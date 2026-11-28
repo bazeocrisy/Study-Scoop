@@ -71,14 +71,14 @@ test('lesson code has no eval, inline styles or lesson-specific branches (one en
   }
 });
 
-test('index.html has a strict Content Security Policy and nine sections', () => {
+test('index.html has a strict Content Security Policy and the two primary links (This Week, All Weeks)', () => {
   const page = read('index.html');
   const csp = /Content-Security-Policy" content="([^"]+)"/.exec(page)?.[1] || '';
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /script-src 'self'(;|$)/);
   assert.match(csp, /connect-src 'self'/);
   refute(/unsafe-inline|unsafe-eval|\*/, csp, 'CSP');
-  assert.equal((page.match(/data-tab="/g) || []).length, 9);
+  assert.deepEqual([...page.matchAll(/data-tab="([a-z]+)"/g)].map((m) => m[1]), ['week', 'weeks']);
   assert.match(page, /<html lang="en">/);
   assert.match(page, /<script type="module" src="js\/app\.js"><\/script>/);
   refute(/\son[a-z]+=/i, page, 'index.html inline event handler');

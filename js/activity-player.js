@@ -353,6 +353,15 @@ export function mountActivity(app, ctx, signal) {
       const parts = act === 'dictate' ? item.say : [item.say[0]];
       return speak(parts, { rate: 0.8, btn, onfail: () => soundOff('Sound is not working. Read the sentence on the screen and ask a grown-up to say the word.') });
     }
+    // Study cards: Hear Word says the shown word only, after a press. Without speech, a note replaces the sound.
+    if (act === 'hear-word') {
+      if (speakingBtn === btn) return stopSpeech();
+      const note = btn.parentElement.querySelector('.hear-status');
+      const fallback = 'Sound is not available on this device. Say the word out loud, one syllable at a time.';
+      if (!synth()) { if (note) note.textContent = fallback; return; }
+      if (note) note.textContent = '';
+      return speak([btn.dataset.word], { rate: 0.8, btn, onfail: () => { if (note) note.textContent = fallback; } });
+    }
     if (act === 'no-sound') return soundOff('No sound. Read the sentence on the screen and ask a grown-up to say the word.');
     if (act === 'bank' && form) {
       const input = form.querySelector('input[name="text"]');
@@ -483,10 +492,17 @@ export function mountActivity(app, ctx, signal) {
       area().querySelector('.flashcard')?.classList.add('flip-anim');
       return;
     }
+    // All Words: jump straight to any card (nothing is locked).
+    if (act === 'card-go') {
+      f.i = Math.max(0, Math.min(words.length - 1, Number(btn.dataset.i) || 0));
+      f.flipped = false;
+      announce(`Word ${f.i + 1} of ${words.length}: ${cardWord().word}.`);
+      return rerender('#stage-h');
+    }
     if (act === 'card-next' || act === 'card-prev') {
       f.i = Math.max(0, Math.min(words.length - 1, f.i + (act === 'card-next' ? 1 : -1)));
       f.flipped = false;
-      announce(`${run.act === 'wreview' || run.act === 'avreview' ? 'Word' : run.act === 'avflash' ? 'Card' : run.act === 'fvflash' ? 'Word' : run.subject === 'math' ? 'Property' : 'Card'} ${f.i + 1} of ${words.length}${run.act === 'avflash' ? '' : cardName()}.`);
+      announce(`${run.act === 'wreview' || run.act === 'avreview' || (run.act === 'cards' && run.subject === 'spelling') || (run.act === 'learn' && run.subject === 'vocab') ? 'Word' : run.act === 'avflash' ? 'Card' : run.act === 'fvflash' ? 'Word' : run.subject === 'math' ? 'Property' : 'Card'} ${f.i + 1} of ${words.length}${run.act === 'avflash' ? '' : cardName()}.`);
       return rerender(`[data-act="${act}"]:not([disabled]), .stage-nav a.btn-primary, [data-act="card-prev"]:not([disabled]), [data-act="card-next"]:not([disabled]), #stage-h`);
     }
     if (act === 'shuffle') {

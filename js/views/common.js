@@ -1,6 +1,7 @@
 import { html, raw } from '../lib/html.js';
 import { pictureName } from '../lib/data.js';
 import { isWordIllustration } from '../lib/word-illustrations.js';
+import { phraseSyllables } from '../lib/syllables.js';
 
 const weekTiming = (ctx) => (ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'an upcoming' : 'an earlier';
 
@@ -79,7 +80,27 @@ export const ICONS = {
   grid: svg('<circle cx="6" cy="6" r="1.6" fill="currentColor"/><circle cx="12" cy="6" r="1.6" fill="currentColor"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/><path d="M3 10h18" stroke-dasharray="2.5 2"/><circle cx="6" cy="14" r="1.6" fill="currentColor"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/><circle cx="18" cy="14" r="1.6" fill="currentColor"/><circle cx="6" cy="19" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/><circle cx="18" cy="19" r="1.6" fill="currentColor"/>'),
   mix: svg('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="M19 5l2 2-2 2M19 15l2 2-2 2"/>'),
   home: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
+  // Redesign icons (handoff assets/icons): math, speaker, printer, arrow, letters, reading, game.
+  math: svg('<path d="M3 6h6M6 3v6m9-3h6M3 15l6 6m0-6-6 6m12-5h6m-6 4h6"/>'),
+  speaker: svg('<path d="M3 9v6h4l5 4V5L7 9H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'),
+  print: svg('<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Z"/>'),
+  arrow: svg('<path d="M4 12h16m-6-6 6 6-6 6"/>'),
+  letters: svg('<path d="M3 18L7.5 6 12 18M4.7 14h5.6M14 10h4a2 2 0 0 1 0 4h-4v-4zm0 4h4.5a2 2 0 0 1 0 4H14z"/>'),
+  reading: svg('<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M9 8h5M9 11.5h3"/>'),
+  news: svg('<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4"/>'),
+  homework: svg('<path d="M9 4h6M9 4a2 2 0 0 0-2 2H5v15h14V6h-2a2 2 0 0 0-2-2M9 12l2 2 4-4"/>'),
+  game: svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/>'),
 };
+
+/** A word in spoken syllables, "con · duc · tor" and "3 syllables", or nothing when the word has no reviewed entry.
+ *  Study and practice screens only: never call this in a scored spelling test. */
+export function syllableLine(word, { count = true, tag = 'p' } = {}) {
+  const parts = phraseSyllables(word);
+  if (!parts) return '';
+  const n = parts.reduce((k, p) => k + p.length, 0);
+  const inner = html`<span class="syl-parts" aria-hidden="true">${parts.map((p, k) => html`${k ? html`<span class="syl-gap"> </span>` : ''}${p.map((x, j) => html`${j ? html`<span class="syl-dot">·</span>` : ''}<span class="syl">${x}</span>`)}`)}</span><span class="sr-only">${word}, in syllables: ${parts.map((p) => p.join(', ')).join('; ')}.</span>${count ? html` <span class="syl-count">${n} ${n === 1 ? 'syllable' : 'syllables'}</span>` : ''}`;
+  return tag === 'span' ? html`<span class="syllables">${inner}</span>` : html`<p class="syllables">${inner}</p>`;
+}
 
 /** "Home > Math > Practice Problems": where the child is. The last step is the page itself (not a link). */
 export function crumbs(ctx, trail) {
@@ -122,11 +143,12 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
 }
 
 /** The first screen of Spelling, Vocabulary and Math. */
-export function menuPage(ctx, subject, { title, context, items, misses, after = '' }) {
+export function menuPage(ctx, subject, { title, context, items, misses, after = '', start = '' }) {
   return html`
     ${pageHead(title, ctx, context, null, subject)}
+    ${start}
     <section class="menu" aria-labelledby="h-menu">
-      <h2 id="h-menu" class="ask">What would you like to do?</h2>
+      <h2 id="h-menu" class="ask">${start ? 'More practice' : 'What would you like to do?'}</h2>
       ${subjectMenu(ctx, subject, items, { misses })}
     </section>
     ${after}`;
@@ -150,4 +172,17 @@ export function scoreLine(right, total, answered, firstTry = true) {
   const pct = total ? Math.round((right / total) * 100) : 0;
   return html`<p class="summary-score">${right} out of ${total} right${firstTry ? ' on the first try' : ''} <span class="pct">(${pct}%)</span></p>
     <p class="score-facts"><span>Answered: ${answered} of ${total}</span> · <span>Missed: ${total - right}</span></p>`;
+}
+
+/** The top of Spelling and Vocabulary (redesign 2026-11-28): Study or Practice first, then the test and printables
+ *  as smaller actions. Every original activity stays on the menu below ("More practice"). */
+export function subjectStart(ctx, subject, { study, practice, actions }) {
+  const card = ([href, label, about, icon], main) => html`<li><a class="menu-card${main ? ' start-main' : ''}" href="${href}">
+    <span class="mc-icon">${ICONS[icon]}</span><span class="mc-text"><span class="mc-title">${label}</span><span class="mc-about">${about}</span></span>
+    <span class="mc-go" aria-hidden="true">›</span></a></li>`;
+  return html`<section class="subject-start" aria-labelledby="h-start">
+    <h2 id="h-start">Start here</h2>
+    <ul class="start-cards subject-${subject}">${card(study, true)}${card(practice, false)}</ul>
+    <p class="side-actions">${actions.filter(Boolean).map(([href, label, icon]) => html`<a class="btn" href="${href}">${ICONS[icon] || ''}<span>${label}</span></a>`)}</p>
+  </section>`;
 }

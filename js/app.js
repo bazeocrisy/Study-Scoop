@@ -18,7 +18,8 @@ import { chapterFor, validateChapters } from './lib/chapters.js';
 import { missCounts, mountActivity, mountTimesApp, runFor } from './activity-player.js';
 import { testsView } from './views/tests.js';
 import { validatePacket } from './lib/homework.js';
-import { SECTIONS, SECTION_IDS, sectionLabel } from './sections.js';
+import { PRIMARY_NAV, SECTION_IDS, sectionLabel } from './sections.js';
+import { weeksView } from './views/weeks.js';
 import { weekView } from './views/week.js';
 import { spellingView } from './views/spelling.js';
 import { vocabView } from './views/vocab.js';
@@ -32,7 +33,7 @@ import { validateReadingIndex, validateStory } from './lib/reading.js';
 
 const VIEWS = {
   week: weekView, spelling: spellingView, vocab: vocabView, reading: readingView, math: mathView,
-  skills: skillsView, homework: homeworkView, newsletter: newsletterView, tests: testsView,
+  skills: skillsView, homework: homeworkView, newsletter: newsletterView, tests: testsView, weeks: weeksView,
 };
 
 const app = document.getElementById('app');
@@ -76,7 +77,7 @@ async function render() {
   // Lessons (Math only): the list, and the lesson named in the address. Unknown lessons fall back to the Math page.
   let lessons = null, lesson = null;
   // This Week also reads the chapter list, to recommend the week's chapter (D26).
-  if (route.section === 'math' || route.section === 'week' || route.section === 'tests') {
+  if (route.section === 'math' || route.section === 'week' || route.section === 'tests' || route.section === 'weeks') {
     try {
       lessons = await loadJSON('data/lessons/index.json');
       if (validateLessonIndex(lessons).length || validateChapters(lessons).length) lessons = null;
@@ -126,6 +127,19 @@ async function render() {
         if (validatePacket(packet, weekId).length) packet = null;
       }
     } catch { packet = null; }
+  }
+  // All Weeks: every listed week's file (for its spelling pattern, word counts and resources) and the libraries.
+  let allWeeks = null, library = null;
+  if (route.section === 'weeks') {
+    allWeeks = await Promise.all(index.weeks.map(async (entry) => {
+      try { const w = await loadWeek(entry.id); return { entry, week: validateWeek(w, entry.id).length ? null : w }; } catch { return { entry, week: null }; }
+    }));
+  }
+  if (route.section === 'weeks' || route.section === 'week') {
+    library = {};
+    try { const r = await loadJSON('data/reading/index.json'); if (!validateReadingIndex(r).length) library.reading = r; } catch { /* no stories listed */ }
+    try { library.tests = (await loadJSON('data/tests/index.json')).weeks || []; } catch { library.tests = []; }
+    try { library.homework = (await loadJSON('data/homework/index.json')).weeks || []; } catch { library.homework = []; }
   }
   // Reading (D27): the story library, and the one story named in the address. An unknown story shows the library.
   let reading = null;
@@ -228,10 +242,13 @@ async function render() {
   select.value = weekId;
   weekLabel.textContent = `3rd grade · ${entry.label}`;
   brand.href = buildHash('week', weekId, index.current);
+  // Two links (This Week, All Weeks). A subject page belongs to its week, so This Week stays lit there
+  // (a style only: aria-current marks the exact page).
   for (const a of nav.querySelectorAll('a[data-tab]')) {
     a.href = buildHash(a.dataset.tab, weekId, index.current);
     if (a.dataset.tab === route.section) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
+    a.classList.toggle('in-section', a.dataset.tab === 'week' && route.section !== 'weeks');
   }
 
   const ctx = {
@@ -245,7 +262,7 @@ async function render() {
     skillHistory: lesson && skillJourney(lesson) ? stateFor(lesson.id, 'parent').history : null,
     actLink: (subject, a) => buildHash(subject, weekId, index.current, { act: a }),
     testLink: (kind) => buildHash('tests', weekId, index.current, { test: kind }),
-    reading, tests, testsProblem, misses: missCounts(contentId), practice, mathWords, area, fractions, packet, page: info?.page ? act : null,
+    allWeeks, library, reading, tests, testsProblem, misses: missCounts(contentId), practice, mathWords, area, fractions, packet, page: info?.page ? act : null,
     mathWeekId: chapterWeekId || lessons?.chapters?.find((c) => c.id === week.mathChapter)?.week || contentId,
   };
   ctx.run = act && !info.page ? runFor(ctx, route.section, act) : testKind ? runFor(ctx, 'tests', testKind) : null;
@@ -330,6 +347,7 @@ document.querySelector('.skip').addEventListener('click', (e) => {
   app.focus();
 });
 
-// The navigation links are written in index.html; check they match the section list.
-if (nav.querySelectorAll('a[data-tab]').length !== SECTIONS.length) console.warn('Navigation does not match SECTIONS');
+// The navigation links are written in index.html; check they are exactly the primary links. Every other section
+// stays in SECTION_IDS, so its address keeps working although it has no tab.
+if ([...nav.querySelectorAll('a[data-tab]')].map((a) => a.dataset.tab).join() !== PRIMARY_NAV.join()) console.warn('Navigation does not match PRIMARY_NAV');
 start();

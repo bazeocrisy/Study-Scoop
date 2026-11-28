@@ -1,0 +1,199 @@
+/* Study Scoop redesign (owner-approved handoff, 2026-11-28; docs/REDESIGN-2026-11-28.md).
+   Loaded after the earlier stylesheets: it re-colours the shared tokens (so every page, menu, lesson, test and
+   activity changes together) and adds the new shell, This Week subject cards, All Weeks and the focused study card.
+   Warm white #FAFCFF, navy #102044, teal #078B98 (fills use #067A85 so white text keeps 5:1), blue #2369BC,
+   yellow #FFD66B. Fonts stay the self-hosted Atkinson Hyperlegible (body) and Baloo 2 (headings). */
+
+:root {
+  --bg: #fafcff; --paper: #ffffff; --sunk: #eef3fa; --line: #d6e0ee; --line-strong: #6b7a99;
+  --ink: #102044; --muted: #4a5878;
+  --berry: #067a85; --berry-dark: #05606a; --berry-tint: #e3f4f5;
+  --teal: #2369bc; --teal-tint: #eaf2fc;
+  --honey: #8a5a00; --honey-tint: #fff6dc; --peach: #a5401c; --peach-tint: #fff1e6;
+  --yellow: #ffd66b; --teal-bright: #078b98; --navy: #102044;
+  --focus: #2369bc; --well: #fbfdff; --on-berry: #ffffff;
+  --blue: var(--berry); --purple: #067a85;
+  --r-sm: 12px; --r: 16px; --r-lg: 22px;
+  --shadow: 0 1px 0 #e3ebf6, 0 8px 24px rgba(16, 32, 68, .07);
+  --page: 1180px;
+}
+:root { --tint-math: #f1f7ff; --tint-math-line: #cfe0f6; --tint-spell: #fffaea; --tint-spell-line: #f2e2b0; --tint-vocab: #f1f9f2; --tint-vocab-line: #cfe7d4;
+  --tint-read: #f1f6ff; --tint-read-line: #d2def3; --tint-res: #f3f7fd; --hero-a: #ffffff; --hero-b: #f3f8ff; --hero-c: #fff8e6; --sample: rgba(255, 255, 255, .8); --green-fill: #2e7d4f; }
+:root[data-theme="dark"] { --yellow: #f2c94c; --teal-bright: #7fd8c8; --navy: #f8ecde;
+  --tint-math: var(--paper); --tint-math-line: var(--line); --tint-spell: var(--paper); --tint-spell-line: var(--line); --tint-vocab: var(--paper); --tint-vocab-line: var(--line);
+  --tint-read: var(--paper); --tint-read-line: var(--line); --tint-res: var(--sunk); --hero-a: var(--paper); --hero-b: var(--paper); --hero-c: var(--sunk); --sample: var(--sunk); --green-fill: #1d6f3f; }
+
+body { font-size: 1.1875rem; }
+@media (max-width: 640px) { body { font-size: 1.0625rem; } }
+h1 { font-size: clamp(2rem, 1.4rem + 2vw, 2.6rem); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* ---------------------------------------------------------------- shell: logo, This Week, All Weeks, week picker */
+.wrap { padding-top: 10px; }
+.top { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; padding: 10px 0 14px; border-bottom: 1px solid var(--line); }
+.brand { gap: 12px; }
+.brand img { width: 52px; height: 42px; }
+.brand .name { font-size: 1.75rem; color: var(--ink); }
+.brand .sub { font-size: .95rem; }
+.tabs { display: flex; gap: 6px; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; margin-left: 8px; }
+.tabs a { min-height: 48px; padding: 8px 18px; font-size: 1.1rem; border-radius: 999px; color: var(--ink); flex-direction: row; }
+.tabs a:hover { background: var(--sunk); }
+.tabs a[aria-current="page"], .tabs a.in-section { background: var(--berry); color: var(--on-berry); }
+.weekpick { margin-left: auto; }
+.weekpick select { border-color: var(--line-strong); border-radius: var(--r-sm); }
+@media (max-width: 760px) {
+  .top { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .tabs { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .tabs a { justify-content: center; font-size: 1.05rem; padding: 8px 10px; }
+  .weekpick { margin: 0; justify-content: space-between; }
+  .weekpick select { flex: 1; }
+  .brand .name { font-size: 1.5rem; }
+}
+.foot { color: var(--muted); text-align: center; font-style: italic; }
+
+/* page heads: one calm band, the subject's colour on the left edge */
+.page-head { background: var(--paper); border: 1px solid var(--line); border-left: 8px solid var(--berry); box-shadow: var(--shadow); }
+[data-section="spelling"] .page-head { background: var(--honey-tint); border-left-color: var(--honey); }
+[data-section="newsletter"] .page-head { background: var(--peach-tint); border-left-color: var(--peach); }
+[data-section="vocab"] .page-head, [data-section="homework"] .page-head { background: var(--tint-vocab); border-left-color: var(--green-fill); }
+[data-section="reading"] .page-head, [data-section="skills"] .page-head { background: var(--teal-tint); border-left-color: var(--teal); }
+[data-section="math"] .page-head, [data-section="tests"] .page-head { background: var(--berry-tint); border-left-color: var(--berry); }
+
+/* buttons: teal fill for the main step, navy outline for the rest */
+.btn { border-radius: var(--r); min-height: 48px; }
+.btn-primary { background: var(--berry); border-color: var(--berry); color: var(--on-berry); }
+.btn-primary:hover { background: var(--berry-dark); border-color: var(--berry-dark); }
+.btn .ico, .btn svg { width: 22px; height: 22px; flex: none; }
+
+/* ---------------------------------------------------------------- This Week */
+.home-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; gap: 8px 24px;
+  border-left: 0; background: linear-gradient(120deg, var(--hero-a) 0%, var(--hero-b) 60%, var(--hero-c) 100%); padding: 22px 26px 12px; }
+.home-head .hh-text { display: grid; gap: 4px; align-content: center; }
+.greet { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 1.1; color: var(--ink); }
+.home-head h1 { font-size: 1.5rem; color: var(--berry); }
+.home-head .hero { width: 100%; height: auto; max-height: 250px; object-fit: contain; }
+@media (max-width: 760px) {
+  .home-head { grid-template-columns: 1fr; padding: 16px; }
+  .home-head .hero { max-height: 130px; order: -1; }
+}
+
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 18px; }
+.subject-card { gap: 12px; padding: 20px 22px; border-width: 2px; }
+.sc-math { background: var(--tint-math); border-color: var(--tint-math-line); }
+.sc-spelling { background: var(--tint-spell); border-color: var(--tint-spell-line); }
+.sc-vocab { background: var(--tint-vocab); border-color: var(--tint-vocab-line); }
+.sc-reading { background: var(--tint-read); border-color: var(--tint-read-line); }
+.sc-head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.sc-head > div:not(.sc-sample) { flex: 1 1 12rem; min-width: 0; display: grid; gap: 2px; }
+.sc-icon { width: 60px; height: 60px; flex: none; border-radius: 16px; display: grid; place-items: center; background: var(--berry); color: var(--on-berry); }
+.sc-icon svg { width: 34px; height: 34px; }
+.sc-spelling .sc-icon { background: var(--yellow); color: #102044; }
+.sc-vocab .sc-icon { background: var(--green-fill); }
+.sc-reading .sc-icon { background: var(--teal); }
+.subject-card h2 { font-size: 1.9rem; display: grid; }
+.sc-sub { font-family: var(--body); font-weight: 400; font-size: 1.05rem; color: var(--muted); }
+.sc-sample { flex: 0 1 14rem; background: var(--sample); border-radius: var(--r); padding: 10px 14px; text-align: center; display: grid; gap: 2px; }
+.sc-word { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
+.sc-sample .syllables { font-size: 1.05rem; }
+.sc-def { background: var(--honey-tint); border-radius: 10px; padding: 4px 8px; font-size: .95rem; }
+.sc-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.sc-btns .btn { flex: 1 1 9rem; justify-content: center; font-size: 1.1rem; }
+.sc-more { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 1rem; }
+.sc-more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.sc-topics { font-size: 1rem; }
+
+.resources { background: var(--tint-res); }
+.res-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 10px; }
+.res { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border-radius: var(--r); background: var(--paper);
+  border: 2px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; }
+.res:hover { border-color: var(--berry); }
+.res svg { width: 26px; height: 26px; flex: none; color: var(--berry); }
+.more-h { margin-top: 6px; }
+
+/* ---------------------------------------------------------------- All Weeks */
+.week-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.week-row { gap: 8px; }
+.week-row.is-current { border: 2px solid var(--berry); }
+.wr-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.wr-head h3 { font-size: 1.45rem; }
+.wr-head h3 a { color: var(--ink); }
+.badge { display: inline-block; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .95rem; background: var(--sunk); color: var(--ink); }
+.is-current .badge { background: var(--yellow); color: #102044; }
+.wr-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); }
+.chip-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line);
+  background: var(--paper); font-weight: 700; text-decoration: none; color: var(--ink); }
+.chip-links a:hover { border-color: var(--berry); }
+.directory { display: grid; gap: 10px; }
+.dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 14px; }
+.dir-grid a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------------------------------------------------------------- syllables (study and practice only) */
+.syllables { font-size: 1.35rem; color: var(--ink); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .2em; }
+.syl-parts { letter-spacing: .02em; }
+.syl-dot { color: var(--berry); font-weight: 700; padding: 0 .3em; }
+.syl-gap { display: inline-block; width: 1em; }
+.syl-count { display: block; width: 100%; text-align: center; font-style: italic; color: var(--muted); font-size: .8em; }
+
+/* ---------------------------------------------------------------- focused study card (Spelling Study Cards, Vocabulary Learn My Words) */
+.mode-switch { display: flex; justify-content: center; }
+.mode-switch ul { list-style: none; margin: 0; padding: 4px; display: inline-flex; gap: 4px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); }
+.mode-switch a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 22px; border-radius: 12px; font-weight: 700; color: var(--ink); text-decoration: none; font-size: 1.1rem; }
+.mode-switch a svg { width: 24px; height: 24px; }
+.mode-switch a[aria-current="page"] { background: var(--berry); color: var(--on-berry); }
+.study-one.focus-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px; border-radius: 26px; }
+.focus-card .fc-count { justify-self: center; background: var(--honey-tint); border: 1px solid var(--tint-spell-line); border-radius: 999px; padding: 4px 18px; font-weight: 700; font-size: 1.15rem; }
+.focus-card .fc-body { display: grid; gap: 22px; align-items: center; }
+@media (min-width: 760px) { .focus-card .fc-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .focus-card .fc-body.no-pic { grid-template-columns: minmax(0, 1fr); } }
+.study-one.focus-card .pic { margin: 0; width: min(100%, 440px); justify-self: center; }
+.focus-card .fc-title { display: flex; justify-content: center; }
+.focus-card h2.fc-count { font-family: var(--body); font-size: 1.15rem; }
+.focus-card .pic img, .focus-card .pic svg { border-radius: 20px; }
+.fc-text { display: grid; gap: 12px; justify-items: center; text-align: center; min-width: 0; }
+.focus-card .fc-word { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 1.6rem + 4vw, 4.4rem); line-height: 1; color: var(--ink);
+  overflow-wrap: break-word; padding-bottom: 8px; background: linear-gradient(var(--yellow), var(--yellow)) bottom / 70% 6px no-repeat; }
+.fc-text .syllables { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem); }
+.fc-text .sentence, .fc-text .example { font-size: 1.3rem; text-align: center; }
+.fc-text .teacher-words, .fc-text .kid-words { text-align: left; justify-self: stretch; }
+.fc-text .read { min-height: 48px; }
+.hear-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 22px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper);
+  font: inherit; font-weight: 700; font-size: 1.2rem; color: var(--ink); cursor: pointer; }
+.hear-btn svg { width: 28px; height: 28px; }
+.hear-btn:hover { background: var(--sunk); }
+.hear-status { min-height: 1.4em; color: var(--muted); font-size: 1rem; }
+.focus-nav { display: flex; justify-content: center; gap: 14px 40px; flex-wrap: wrap; }
+.focus-nav .btn { min-width: 11rem; justify-content: center; font-size: 1.2rem; min-height: 56px; }
+.focus-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 24px; }
+.focus-links a, .focus-links button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: inherit; font-weight: 700; color: var(--berry); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
+.focus-links svg { width: 22px; height: 22px; }
+.all-words { display: grid; gap: 10px; }
+.all-words[open] { flex-basis: 100%; order: 2; }
+.all-words > summary { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--berry); text-decoration: underline; text-underline-offset: 3px; }
+.all-words > summary svg { width: 22px; height: 22px; }
+.all-words ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 8px; }
+.all-words button { width: 100%; min-height: 56px; display: grid; gap: 0; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper);
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-align: center; }
+.all-words button[aria-current="true"] { border-color: var(--berry); background: var(--berry-tint); }
+.all-words .aw-syl { font-weight: 400; color: var(--muted); font-size: .9rem; }
+.print-list { display: none; }
+
+/* "More practice": every original activity, one short list under the main Study / Practice choice */
+.subject-start { display: grid; gap: 14px; }
+.start-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.more-practice > summary { cursor: pointer; font-family: var(--display); font-weight: 800; font-size: 1.35rem; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+.more-practice[open] > summary { margin-bottom: 10px; }
+.side-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media print {
+  .top, .tabs, .weekpick, .foot, .mode-switch, .focus-nav, .focus-links, .all-words, .hear-btn, .hear-status, .home-head .hero { display: none !important; }
+  .focus-card.has-print-list { display: none !important; }
+  .print-list { display: block; }
+  .print-list ol { columns: 2; padding-left: 1.5em; }
+  .print-list li { break-inside: avoid; margin-bottom: 8px; }
+  .print-list .syllables { justify-content: flex-start; font-size: 1rem; }
+  .print-list .syl-count { display: inline; width: auto; }
+  .subject-card, .resources { break-inside: avoid; background: #fff !important; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.start-cards .start-main { background: var(--berry-tint); border-color: var(--berry); }
+.page-head { padding: 16px 22px; }

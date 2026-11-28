@@ -1,7 +1,7 @@
 import { html } from '../lib/html.js';
 import { countdownLabel, daysUntil, formatLongDate } from '../lib/dates.js';
 import { TEST_SECTION, sectionLabel } from '../sections.js';
-import { ICONS, pageHead } from './common.js';
+import { ICONS, syllableLine } from './common.js';
 import { chapterMenu, recommendedChapter } from '../lib/chapters.js';
 
 export function weekView(ctx) {
@@ -10,9 +10,49 @@ export function weekView(ctx) {
   // The week recommends its Math chapter; the Math library keeps every chapter open (D26).
   const now = recommendedChapter(week, ctx.lessons);
   return html`
-    ${pageHead('This Week', ctx, null, week.flyer?.reviewed ? html`<a class="btn" href="${ctx.link('newsletter')}" data-flyer>View Original Newsletter</a>` : '')}
-    ${now ? mathCard(ctx, now) : ''}
+    <div class="page-head section-head home-head">
+      <div class="hh-text">
+        <p class="greet">Ready to learn?</p>
+        <h1 tabindex="-1">This Week</h1>
+        <p class="week-of">${(ctx.shownWeek || week).label}</p>
+        <p class="intro">Pick an activity. Learn at your own pace.</p>
+        ${week.flyer?.reviewed ? html`<div class="btn-row"><a class="btn" href="${ctx.link('newsletter')}" data-flyer>View Original Newsletter</a></div>` : ''}
+      </div>
+      <img class="hero" src="images/art/hero-reading.webp" alt="" width="960" height="563" decoding="async">
+    </div>
+    ${ctx.isCurrent ? '' : html`
+      <p class="notice" role="note">You are looking at ${(ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'an upcoming' : 'an earlier'} week.
+        <a href="${ctx.link('week', ctx.index.current)}">Go to this week</a></p>`}
+
+    <section aria-labelledby="h-subjects" class="subjects">
+      <h2 id="h-subjects" class="sr-only">Subjects</h2>
+      <div class="subject-grid">
+        ${mathCard(ctx, now)}
+        ${spellingCard(ctx)}
+        ${vocabCard(ctx)}
+        ${readingCard(ctx)}
+      </div>
+    </section>
     ${week.mathStudyNote ? html`<p class="card" role="note">${week.mathStudyNote}</p>` : ''}
+
+    <section class="card resources" aria-labelledby="h-resources">
+      <h2 id="h-resources">Your weekly resources</h2>
+      <ul class="res-list">
+        <li><a class="res" href="${ctx.link('homework')}">${ICONS.homework}<span>Homework</span></a></li>
+        <li><a class="res" href="${ctx.link('newsletter')}">${ICONS.news}<span>Newsletter</span></a></li>
+        <li><a class="res" href="${ctx.link('tests')}">${ICONS.list}<span>Tests and quizzes</span></a></li>
+        <li><a class="res" href="${ctx.actLink('spelling', 'learn')}">${ICONS.print}<span>Printable word list</span></a></li>
+      </ul>
+      <h3 class="more-h">More practice and games</h3>
+      <ul class="res-list">
+        <li><a class="res" href="${ctx.link('skills')}">${ICONS.steps}<span>Skill Builders</span></a></li>
+        <li><a class="res" href="games/multiplication-mastery-8.html">${ICONS.game}<span>Multiplication Mastery</span></a></li>
+        <li><a class="res" href="games/fraction-scoop-shop.html">${ICONS.game}<span>Fraction Scoop Shop</span></a></li>
+        ${week.labs?.spelling ? html`<li><a class="res" href="${week.labs.spelling}">${ICONS.letters}<span>Illustrated Spelling Lab</span></a></li>` : ''}
+        ${week.labs?.vocab ? html`<li><a class="res" href="${week.labs.vocab}">${ICONS.book}<span>Illustrated Vocabulary Lab</span></a></li>` : ''}
+        ${week.flashcards ? html`<li><a class="res" href="${week.flashcards}">${ICONS.cards}<span>Spelling Flash Cards</span></a></li>` : ''}
+      </ul>
+    </section>
 
     <section aria-labelledby="h-tests">
       <h2 id="h-tests">Quizzes and tests</h2>
@@ -63,26 +103,74 @@ export function weekView(ctx) {
     </section>`;
 }
 
-/** "Math this week": the week's chapter and shortcuts straight into it (never another chapter). */
+/** A subject card's buttons: the first is the main step (filled), the rest are outlined. */
+const cardButtons = (list) => html`<p class="sc-btns">${list.map(([href, label, icon], k) => html`<a class="btn${k ? '' : ' btn-primary'}" href="${href}">${ICONS[icon] || ''}<span>${label}</span></a>`)}</p>`;
+
+/** "Math this week": the week's chapter and shortcuts straight into it (never another chapter). The whole Math
+ *  library (Choose Your Chapter) is one link away (D26). */
 function mathCard(ctx, c) {
-  // The chapter's own activities (from the chapter registry), so a new chapter needs no change here.
-  const SHORT = { vocab: 'Vocabulary', lessons: 'Lessons', practice: 'Practice', guide: 'Study Guide' };
-  const list = chapterMenu(c.id).filter((r) => SHORT[r.role]).map((r) => [r.act.id, `Chapter ${c.id} ${SHORT[r.role]}`, r.act.icon]);
-  // A stand-alone chapter (D34) links straight into its own page.
-  if (c.href) {
-    const OWN = [['vocab', 'Vocabulary', 'book'], ['lessons', 'Lessons', 'steps'], ['practice', 'Practice Questions', 'pencil'], ['test', 'Test', 'list']];
-    return html`<section class="card math-week" aria-labelledby="h-math-week">
-    <h2 id="h-math-week">Math this week: Chapter ${c.id}: ${c.name}</h2>
-    <p class="hint">${c.summary}</p>
-    <ul class="shortcut-list">${OWN.map(([hash, label, icon]) => html`<li><a class="action shortcut" href="${c.href}#${hash}">${ICONS[icon]}<span>Chapter ${c.id} ${label}</span></a></li>`)}
-      <li><a class="action shortcut" href="${c.href}">${ICONS.steps}<span>All of Chapter ${c.id}</span></a></li></ul>
-  </section>`;
+  if (!c) {
+    return html`<section class="card subject-card sc-math" aria-labelledby="h-math-week">
+      <div class="sc-head"><span class="sc-icon">${ICONS.math}</span><div><h2 id="h-math-week">Math</h2><p class="sc-sub">Choose any chapter.</p></div></div>
+      ${cardButtons([[ctx.link('math'), 'Choose Your Chapter', 'steps']])}
+    </section>`;
   }
-  return html`<section class="card math-week" aria-labelledby="h-math-week">
-    <h2 id="h-math-week">Math this week: Chapter ${c.id}: ${c.name}</h2>
+  // The chapter's own activities (from the chapter registry), so a new chapter needs no change here.
+  // A stand-alone chapter (D34) links straight into its own page.
+  const role = (r) => chapterMenu(c.id).find((e) => e.role === r)?.act.id;
+  const main = c.href
+    ? [[`${c.href}#lessons`, 'Learn', 'book'], [`${c.href}#practice`, 'Practice', 'pencil'], [`${c.href}#test`, 'Test', 'list']]
+    : [[ctx.actLink('math', role('lessons')), 'Learn', 'book'], [ctx.actLink('math', role('practice')), 'Practice', 'pencil'], [ctx.actLink('math', role('test')), 'Test', 'list']];
+  const extra = c.href
+    ? [[`${c.href}#vocab`, `Chapter ${c.id} Vocabulary`], [c.href, `All of Chapter ${c.id}`]]
+    : [[ctx.actLink('math', role('vocab')), `Chapter ${c.id} Vocabulary`], [ctx.actLink('math', role('guide')), `Chapter ${c.id} Study Guide`], [ctx.chapterLink(c.id), `All of Chapter ${c.id}`]];
+  return html`<section class="card subject-card sc-math math-week" aria-labelledby="h-math-week">
+    <div class="sc-head"><span class="sc-icon">${ICONS.math}</span><div>
+      <h2 id="h-math-week"><span class="sc-title">Math</span> <span class="sr-only">this week: </span><span class="sc-sub">Chapter ${c.id}: ${c.name}</span></h2>
+    </div></div>
     <p class="hint">${c.summary}</p>
-    <ul class="shortcut-list">${list.map(([act, label, icon]) => html`<li><a class="action shortcut" href="${ctx.actLink('math', act)}">${ICONS[icon]}<span>${label}</span></a></li>`)}
-      <li><a class="action shortcut" href="${ctx.chapterLink(c.id)}">${ICONS.steps}<span>All of Chapter ${c.id}</span></a></li></ul>
+    ${cardButtons(main)}
+    <p class="sc-more">${extra.map(([href, label]) => html`<a href="${href}">${label}</a>`)}<a href="${ctx.link('math')}">All Math chapters</a></p>
+  </section>`;
+}
+
+/** A sample word with its syllables (the first word on the list), to show what the study cards look like. */
+const sample = (word, extra = '') => html`<div class="sc-sample" aria-hidden="true"><p class="sc-word">${word}</p>${syllableLine(word, { count: true })}${extra}</div>`;
+
+function spellingCard(ctx) {
+  const sp = ctx.week.spelling;
+  const first = sp.words[0]?.word;
+  return html`<section class="card subject-card sc-spelling" aria-labelledby="h-sc-spelling">
+    <div class="sc-head"><span class="sc-icon">${ICONS.letters}</span><div>
+      <h2 id="h-sc-spelling"><span class="sc-title">Spelling</span></h2>
+      <p class="sc-sub">${sp.pattern} words · ${sp.words.length} words. Read it. Clap it. Spell it.</p></div>
+      ${first ? sample(first) : ''}</div>
+    ${cardButtons([[ctx.actLink('spelling', 'cards'), 'Study Words', 'book'], [ctx.link('spelling'), 'Practice', 'pencil']])}
+  </section>`;
+}
+
+function vocabCard(ctx) {
+  const v = ctx.week.vocab;
+  const first = v.words[0];
+  return html`<section class="card subject-card sc-vocab" aria-labelledby="h-sc-vocab">
+    <div class="sc-head"><span class="sc-icon">${ICONS.book}</span><div>
+      <h2 id="h-sc-vocab"><span class="sc-title">Vocabulary</span></h2>
+      <p class="sc-sub">${v.title} · ${v.words.length} words</p></div>
+      ${first ? sample(first.word, first.kid ? html`<p class="sc-def">${first.kid}</p>` : '') : ''}</div>
+    ${cardButtons([[ctx.actLink('vocab', 'learn'), 'Study Words', 'book'], [ctx.link('vocab'), 'Practice', 'pencil']])}
+  </section>`;
+}
+
+function readingCard(ctx) {
+  const topics = ctx.week.learning.filter(([subject]) => /^(Reading|Writing|ELA)$/i.test(subject));
+  const stories = ctx.library?.reading?.stories || [];
+  const first = stories.find((s) => s.step === 1) || stories[0];
+  return html`<section class="card subject-card sc-reading" aria-labelledby="h-sc-reading">
+    <div class="sc-head"><span class="sc-icon">${ICONS.reading}</span><div>
+      <h2 id="h-sc-reading"><span class="sc-title">Reading &amp; Writing</span></h2>
+      <p class="sc-sub">${stories.length ? `${stories.length} stories to read, with questions and read-aloud.` : 'Stories with questions and read-aloud.'}</p></div></div>
+    ${topics.length ? html`<dl class="sc-topics">${topics.map(([subject, topic]) => html`<div><dt>In class: ${subject}</dt><dd>${topic}</dd></div>`)}</dl>` : ''}
+    ${cardButtons([[ctx.link('reading'), 'Explore Stories', 'book'], ...(first ? [[ctx.actLink('reading', first.id), `Read: ${first.title}`, 'reading']] : [])])}
   </section>`;
 }
 

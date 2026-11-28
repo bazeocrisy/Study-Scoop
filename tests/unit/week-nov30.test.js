@@ -6,7 +6,7 @@ import {vocabView} from '../../js/views/vocab.js';
 import {validateWeek} from '../../js/lib/validate.js';
 const week=JSON.parse(fs.readFileSync(new URL('../../data/2026-11-30.json',import.meta.url)));
 const lessons=JSON.parse(fs.readFileSync(new URL('../../data/lessons/index.json',import.meta.url)));
-const ctx={week,lessons,index:{current:'2026-11-16'},section:'week',today:new Date(2026,10,28),link:s=>`#${s}?week=${week.id}`,chapterLink:n=>`#math?ch=${n}`,actLink:(s,a)=>`#${s}?act=${a}`};
+const ctx={week,lessons,index:{current:'2026-11-16'},section:'week',today:new Date(2026,10,28),link:s=>`#${s}?week=${week.id}`,chapterLink:n=>`#math?ch=${n}`,actLink:(s,a)=>`#${s}?act=${a}`,testLink:k=>`#tests?test=${k}`};
 test('division announcement never points at a fractions practice test',()=>{
  const out=weekView(ctx).toString();
  const card=out.slice(out.indexOf('<h3>Division Review Quiz'),out.indexOf('</li>',out.indexOf('<h3>Division Review Quiz')));

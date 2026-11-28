@@ -35,6 +35,9 @@ export const ALLOW = [
   /^data\/homework\/(?:index|\d{4}-\d{2}-\d{2})\.json$/,
   /^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$/,
   /^images\/cone\.svg$/,
+  // Redesign (2026-11-28): the book logo and decorative illustrations.
+  /^images\/logo-book\.svg$/,
+  /^images\/art\/[a-z0-9-]+\.webp$/,
   /^images\/words\/[a-z0-9-]+\.(?:svg|webp)$/,
   // Original newsletter flyers, only after a privacy review recorded in the week file (D26). Raw photos stay in images/newsletters (never published).
   /^images\/flyers\/\d{4}-\d{2}-\d{2}-[a-z]+\.webp$/,

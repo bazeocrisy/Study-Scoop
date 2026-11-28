@@ -119,13 +119,17 @@ test('the week recommends its chapter; the Math library keeps every chapter open
     const out = mathView(ctxFor(id)).s;
     for (const c of [5, 6]) assert.match(out, new RegExp(`href="#math\\?(?:week=${id}&amp;)?ch=${c}"`), `${id}: Chapter ${c} is open`);
   }
-  // This Week: a Math card with shortcuts into the week's chapter only.
+  // This Week: a Math subject card (Learn, Practice, Test, then the chapter's words, guide and whole chapter)
+  // with shortcuts into the week's chapter only, and one link to every chapter (redesign 2026-11-28).
   for (const [id, ch] of [['2026-10-26', 6], ['2026-10-19', 5]]) {
-    const ctx = { ...ctxFor(id), section: 'week', week: WEEK[id] };
+    const ctx = { ...ctxFor(id), section: 'week', week: WEEK[id], testLink: (k) => `#tests?test=${k}` };
     const out = weekView(ctx).s;
-    const card = out.slice(out.indexOf('class="card math-week"'), out.indexOf('</section>', out.indexOf('class="card math-week"')));
-    assert.match(card, new RegExp(`Math this week: Chapter ${ch}`));
-    for (const role of ['vocab', 'lessons', 'practice', 'guide']) {
+    const at = out.indexOf('math-week" aria-labelledby');
+    const card = out.slice(at, out.indexOf('</section>', at));
+    assert.ok(at > 0, 'the Math card is on This Week');
+    assert.match(card, new RegExp(`this week: </span><span class="sc-sub">Chapter ${ch}: `));
+    assert.match(card, /href="#math(?:\?week=[0-9-]+)?">All Math chapters</);
+    for (const role of ['vocab', 'lessons', 'practice', 'guide', 'test']) {
       const act = chapterMenu(ch).find((r) => r.role === role).act.id;
       assert.ok(card.includes(`act=${act}"`), `${id}: ${role} shortcut`);
     }

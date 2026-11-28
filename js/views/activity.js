@@ -7,7 +7,7 @@ import { modelFigure } from '../lib/models.js';
 import { PROPERTIES, definitionOf, teacherExample, teacherWord } from '../lib/mathlearn.js';
 import { formatLongDate } from '../lib/dates.js';
 import { blanks, itemCard, readButton, soundButton, unanswered, teachingFeedbackFor, coachModels } from './lesson.js';
-import { ICONS, facts, scoreLine, subBar, wordPicture } from './common.js';
+import { ICONS, facts, scoreLine, subBar, syllableLine, wordPicture } from './common.js';
 import { packetPage } from './packet.js';
 import { chapterMenu, recommendedChapter } from '../lib/chapters.js';
 
@@ -470,53 +470,84 @@ function flashcards(ctx, run) {
     <p class="hint">Marks are not saved. They clear when you close or refresh this page.</p>`;
 }
 
-/** Spelling > Study Cards: one word at a time with its picture and sentence, and Next to keep going.
- *  For studying only (the word is shown), never a test (D13). */
-function spellingStudyCards(ctx, run) {
+/** The focused study screen (redesign 2026-11-28): Study / Practice switch, "Word 1 of 12", the picture, the big word
+ *  in spoken syllables, Hear Word, Previous / Next, then All Words (jump to any word) and Print Words.
+ *  For studying only: the word, its syllables and its picture are shown, so this is never used in a scored test (D13). */
+function focusStudy(ctx, run, { words, practiceHref, body, printItem, printTitle }) {
   const f = run.flash;
-  const words = ctx.week.spelling.words;
   const w = words[f.order[f.i]];
   const last = f.i === words.length - 1;
+  const pic = wordPicture(ctx, run.subject === 'spelling' ? [w.word, w.img] : w.word,
+    run.subject === 'spelling' ? `Picture for the word "${w.word}"` : `Picture showing what "${w.word}" means`);
   return html`
-    ${stageTitle(`Card ${f.i + 1} of ${words.length}`)}
-    <div class="card study-one spell-study">
-      ${wordPicture(ctx, [w.word, w.img], `Picture for the word "${w.word}"`)}
-      <div class="study-text">
-        <div class="instruct-head"><h3 class="flash-word">${w.word}</h3>${readButton([w.word, w.sentence], 'this card')}</div>
-        ${w.sentence ? html`<p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>` : ''}
+    <nav class="mode-switch" aria-label="Study or practice"><ul>
+      <li><a href="${ctx.actLink(run.subject, run.act)}" aria-current="page">${ICONS.book}<span>Study</span></a></li>
+      <li><a href="${practiceHref}">${ICONS.pencil}<span>Practice</span></a></li>
+    </ul></nav>
+    <div class="card study-one focus-card has-print-list${run.subject === 'spelling' ? ' spell-study' : ''}">
+      <div class="stage-title fc-title"><h2 id="stage-h" tabindex="-1" class="fc-count">Word ${f.i + 1} of ${words.length}</h2></div>
+      <div class="fc-body${pic ? '' : ' no-pic'}">
+        ${pic}
+        <div class="fc-text study-text">
+          ${body(w)}
+        </div>
       </div>
     </div>
-    <div class="stage-nav">
+    <div class="stage-nav focus-nav">
       <button type="button" class="btn" data-act="card-prev"${f.i === 0 ? ' disabled' : ''}>‹ Previous</button>
       ${last ? html`<span class="btn-row"><button type="button" class="btn" data-act="restart">Start over</button><a class="btn btn-primary" href="${menuLink(ctx, run)}">Done: choose an activity</a></span>`
-        : html`<button type="button" class="btn btn-primary" data-act="card-next">Next ›</button>`}
-    </div>`;
+        : html`<button type="button" class="btn btn-primary" data-act="card-next">Next Word ›</button>`}
+    </div>
+    <div class="focus-links">
+      <details class="all-words">
+        <summary>${ICONS.list}<span>All Words (${words.length})</span></summary>
+        <ol>${f.order.map((idx, pos) => html`<li><button type="button" data-act="card-go" data-i="${pos}"${pos === f.i ? ' aria-current="true"' : ''}>
+          <span>${words[idx].word}</span>${syllableLine(words[idx].word, { count: false, tag: 'span' })}</button></li>`)}</ol>
+      </details>
+      <button type="button" data-act="print">${ICONS.print}<span>Print Words</span></button>
+    </div>
+    <section class="print-list" aria-hidden="true">
+      <h2>${printTitle}</h2>
+      <ol>${words.map((x) => html`<li>${printItem(x)}</li>`)}</ol>
+    </section>`;
 }
 
+/** Hear Word: says the word only (a user's press, never automatic). Without speech, a written note says so. */
+const hearWord = (word) => html`<button type="button" class="hear-btn" data-act="hear-word" data-word="${word}" data-label="Hear Word">${ICONS.speaker}<span class="read-label">Hear Word</span></button>
+  <p class="hear-status" role="status"></p>`;
+
+/** Spelling > Study Cards: one word at a time with its syllables, picture and sentence. */
+function spellingStudyCards(ctx, run) {
+  const sp = ctx.week.spelling;
+  return focusStudy(ctx, run, {
+    words: sp.words, practiceHref: ctx.actLink('spelling', 'flash'), printTitle: `Spelling words: ${sp.pattern} (${ctx.week.label})`,
+    body: (w) => html`
+      <h3 class="flash-word fc-word">${w.word}</h3>
+      ${syllableLine(w.word)}
+      ${hearWord(w.word)}
+      ${w.sentence ? html`<p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>` : ''}`,
+    printItem: (w) => html`<strong>${w.word}</strong> ${syllableLine(w.word, { tag: 'span' })} ${w.sentence ? html`<span>${w.sentence}</span>` : ''}`,
+  });
+}
+
+/** Vocabulary > Learn My Words: the word, its syllables, the teacher's words exactly, and a sentence. */
 function studyCards(ctx, run) {
-  const f = run.flash;
-  const words = ctx.week.vocab.words;
-  const w = words[f.order[f.i]];
-  const last = f.i === words.length - 1;
-  const note = ctx.week.vocab.groupsNote;
-  return html`
-    ${stageTitle(`Card ${f.i + 1} of ${words.length}`)}
-    ${f.i === 0 ? html`<p class="hint">${note}${note.includes('purple') ? ` Only these ${words.length} words have been provided; the purple words are not on this list yet.` : ''}</p>` : ''}
-    <div class="card study-one">
-      ${wordPicture(ctx, w.word, `Picture showing what "${w.word}" means`)}
-      <div class="study-text">
-        <div class="instruct-head"><h3 class="vocab-word">${w.word}</h3>${readButton([w.word, `${w.word} means: ${w.def}`, ...(w.kid ? [`In other words: ${w.kid}`] : []), w.sentence], 'this card')}</div>
-        <blockquote class="teacher-words"><span class="label">Teacher's words</span><span class="def">${w.def}</span></blockquote>
-        ${w.kid ? html`<p class="kid-words"><span class="label">In other words</span>${w.kid}</p>` : ''}
-        ${w.note ? html`<p class="hint">Parent note: ${w.note}</p>` : ''}
-        <p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>
-      </div>
-    </div>
-    <div class="stage-nav">
-      <button type="button" class="btn" data-act="card-prev"${f.i === 0 ? ' disabled' : ''}>‹ Previous</button>
-      ${last ? html`<a class="btn btn-primary" href="${menuLink(ctx, run)}">Done: choose an activity</a>`
-        : html`<button type="button" class="btn btn-primary" data-act="card-next">Next ›</button>`}
-    </div>`;
+  const v = ctx.week.vocab;
+  const note = v.groupsNote;
+  return html`${run.flash.i === 0 ? html`<p class="hint">${note}${note.includes('purple') && !v.words.some((w) => w.group === 'purple') && !v.quizWords?.length ? ` Only these ${v.words.length} words have been provided; the purple words are not on this list yet.` : ''}</p>` : ''}
+  ${focusStudy(ctx, run, {
+    words: v.words, practiceHref: ctx.actLink('vocab', 'choice'), printTitle: `Vocabulary: ${v.title} (${ctx.week.label})`,
+    body: (w) => html`
+      <h3 class="vocab-word fc-word">${w.word}</h3>
+      ${syllableLine(w.word)}
+      ${hearWord(w.word)}
+      <blockquote class="teacher-words"><span class="label">Teacher's words</span><span class="def">${w.def}</span></blockquote>
+      ${w.kid ? html`<p class="kid-words"><span class="label">In other words</span>${w.kid}</p>` : ''}
+      ${w.note ? html`<p class="hint">Parent note: ${w.note}</p>` : ''}
+      <p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>
+      ${readButton([w.word, `${w.word} means: ${w.def}`, ...(w.kid ? [`In other words: ${w.kid}`] : []), w.sentence], 'this card')}`,
+    printItem: (w) => html`<strong>${w.word}</strong> ${syllableLine(w.word, { tag: 'span' })}<br>${w.def}<br><em>${w.sentence}</em>`,
+  })}`;
 }
 
 
