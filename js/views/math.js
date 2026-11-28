@@ -6,7 +6,7 @@ import { modelFigure } from '../lib/models.js';
 import { STAGES } from '../lib/lessons.js';
 import { menuItems } from '../lib/activities.js';
 import { GUIDE_STEPS, GUIDE_WORDS, PROPERTIES, UNIT5, definitionOf, hasPropertyWords, propertyByKey, teacherExample, teacherWord } from '../lib/mathlearn.js';
-import { ICONS, crumbs, facts, subBar, subjectMenu, testsNote } from './common.js';
+import { ICONS, crumbs, facts, subBar, subjectMenu, syllableLine, testsNote } from './common.js';
 import { lessonView, readButton } from './lesson.js';
 import { AREA_EXAMPLES, AREA_LEARN, AREA_TIPS, AREA_WORDS, CH6_GUIDE, CH6_MISTAKES } from '../lib/area.js';
 import { chapterLessons, chapterList, chapterMenu, chapterStatus, recommendedChapter } from '../lib/chapters.js';
@@ -132,6 +132,7 @@ function areaLearn(ctx) {
           <div class="pic-card"><div class="models">${modelFigure(c.model, c.caption)}</div></div>
           <div>
             <div class="instruct-head"><h3 class="vocab-word">${k + 1}. ${c.word}</h3>${readButton([c.word, `Teacher's words: ${teacher(c.word)?.def || ''}`, `In other words: ${c.kid}`, ...c.steps], c.word)}</div>
+            ${syllableLine(c.word)}
             <blockquote class="teacher-words"><span class="label">Teacher's words</span><span class="def">${teacher(c.word)?.def || ''}</span></blockquote>
             <p class="kid-words"><span class="label">In other words</span>${c.kid}</p>
             <ol class="steps">${c.steps.map((x, i) => html`<li><span class="sn" aria-hidden="true">${i + 1}</span><span>${facts(x)}</span></li>`)}</ol>

@@ -197,3 +197,19 @@ h1 { font-size: clamp(2rem, 1.4rem + 2vw, 2.6rem); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .start-cards .start-main { background: var(--berry-tint); border-color: var(--berry); }
 .page-head { padding: 16px 22px; }
+/* Math vocabulary cards: syllables under the word, word by word for a phrase ("Square · Unit" -> "Square   U · nit"). */
+.work .syllables, .area-word .syllables { justify-content: flex-start; font-size: 1.2rem; }
+.work .syl-count, .area-word .syl-count { width: auto; text-align: left; margin-left: .6em; }
+/* Phones: the illustration never pushes the subject cards down; Previous and Next stay side by side. */
+@media (max-width: 640px) {
+  .home-head .hero { display: none; }
+  .focus-nav { gap: 10px; flex-wrap: nowrap; }
+  .focus-nav .btn { min-width: 0; flex: 1 1 0; font-size: 1.05rem; padding-inline: 10px; }
+  .focus-nav .btn-row { flex: 2 1 0; flex-wrap: wrap; }
+  .study-one.focus-card { padding: 14px; }
+}
+@media (max-width: 640px) {
+  .focus-nav:has(.btn-row) { flex-wrap: wrap; }
+  .focus-nav:has(.btn-row) > .btn { flex-basis: 100%; }
+  .focus-nav .btn-row .btn { flex: 1 1 0; }
+}

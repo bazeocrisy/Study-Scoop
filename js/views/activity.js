@@ -567,6 +567,7 @@ function propertyCards(ctx, run) {
       </div>
       <div class="card">
         <div class="instruct-head"><h3>${p.name}</h3>${readButton([p.name, d ? `${d.teacher ? "Teacher's words" : 'Definition'}: ${d.text}` : '', d?.text === p.kid ? '' : `In other words: ${p.kid}`, ...p.steps], 'this property')}</div>
+        ${syllableLine(p.name)}
         ${definitionBlock(d)}
         ${d?.text === p.kid ? '' : html`<p class="kid-words"><span class="label">In other words</span>${p.kid}</p>`}
         ${p.contrast ? html`<p class="contrast"><span class="label">Do not mix them up</span> ${facts(p.contrast)}</p>` : ''}
@@ -619,6 +620,7 @@ function wordCards(ctx, run) {
       </div>
       <div class="card">
         <div class="instruct-head"><h3 class="vocab-word">${p.name}</h3>${readButton([p.name, d ? `${d.teacher ? "Teacher's words" : 'Definition'}: ${d.text}` : '', d?.text === p.kid ? '' : `In other words: ${p.kid}`, `Example: ${p.eq}`], 'this word')}</div>
+        ${syllableLine(p.name)}
         ${definitionBlock(d)}
         ${d?.text === p.kid ? '' : html`<p class="kid-words"><span class="label">In other words</span>${p.kid}</p>`}
         <p class="example"><span class="tag">Example</span> <span class="equation">${facts(p.eq)}</span></p>
@@ -647,6 +649,7 @@ function areaWordCards(ctx, run) {
       <div class="card pic-card"><div class="models">${modelFigure(w.model)}</div></div>
       <div class="card">
         <div class="instruct-head"><h3 class="vocab-word">${w.word}</h3>${readButton([w.word, `${w.teacher ? "Teacher's words" : 'Meaning'}: ${w.def}`, `In other words: ${w.kid}`, `Example: ${w.example}`], 'this word')}</div>
+        ${syllableLine(w.word)}
         <p>${areaTag(w)}</p>
         <blockquote class="teacher-words"><span class="label">${w.teacher ? "Teacher's words" : 'Meaning'}</span><span class="def">${w.def}</span></blockquote>
         <p class="kid-words"><span class="label">In other words</span>${facts(w.kid)}</p>
