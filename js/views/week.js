@@ -21,7 +21,7 @@ export function weekView(ctx) {
       <div class="hh-text"><p class="home-eyebrow week-of">${(ctx.shownWeek || week).label}</p>
         <h1 class="sr-only" tabindex="-1">This Week</h1><p class="home-title">What will you learn today?</p>
         <p class="intro">Pick a subject. Take it one step at a time.</p></div>
-      <img class="hero" src="images/art/hero-reading-natural.webp" alt="" width="1536" height="1024" decoding="async">
+      <img class="hero" src="images/art/hero-school.webp" alt="" width="1536" height="1024" decoding="async">
     </div>
     ${ctx.isCurrent ? '' : html`<p class="week-context">${(ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'You are looking at an upcoming week' : 'You are looking at an earlier week'} · <a href="${ctx.link('week', ctx.index.current)}">Return to this week</a></p>`}
     <section class="subjects" aria-labelledby="h-subjects">
