@@ -1,0 +1,37 @@
+/* Shared surface for existing self-contained tools. Engines and saved data are unchanged. */
+@font-face{font-family:Atkinson;src:url('../fonts/atkinson-hyperlegible-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url('../fonts/atkinson-hyperlegible-700.woff2') format('woff2');font-weight:700;font-display:swap}
+html{background:#f7fafc;color-scheme:light}
+body.learning-standalone{background:#f7fafc;color:#183047;font-family:Atkinson,system-ui,sans-serif;font-size:18px}
+.learning-standalone h1,.learning-standalone h2,.learning-standalone h3,.learning-standalone .fun,.learning-standalone .tile .t{font-family:Atkinson,system-ui,sans-serif;letter-spacing:-.025em}
+.learning-standalone button,.learning-standalone a,.learning-standalone summary{touch-action:manipulation}
+.learning-standalone button:focus-visible,.learning-standalone a:focus-visible,.learning-standalone summary:focus-visible{outline:3px solid #087f8c;outline-offset:4px}
+.learning-standalone .btn,.learning-standalone .tile,.learning-standalone .card{box-shadow:none;border-width:1px;border-radius:16px}
+.learning-standalone button{font-weight:700;min-height:48px}
+.learning-standalone .btn{background:#087f8c;color:#fff;border:1px solid #087f8c;box-shadow:none}
+.learning-standalone .btn.alt,.learning-standalone .btn.ghost{background:#fff;color:#183047;border:1px solid #aabcc9;box-shadow:none}
+.learning-standalone .btn:active,.learning-standalone .tile:active{transform:none}
+.learning-standalone .banner{margin-bottom:24px}
+.learning-standalone .banner .top{background:#e7f4f6;color:#183047;border-radius:20px;padding:24px;background-image:none}
+.learning-standalone .banner h1,.learning-standalone .banner .sub{color:#183047;text-shadow:none;font-weight:700}
+.learning-standalone .banner svg.drip,.learning-standalone .banner .cone{display:none}
+.learning-standalone .tile{background:#fff;border-color:#dbe5ec;box-shadow:none;padding:20px;min-height:118px}
+.learning-standalone .tile:hover{border-color:#087f8c;background:#f0f9fa;transform:none}
+.learning-standalone .tile .tag{color:#087480}
+.learning-standalone .card{border-color:#dbe5ec;background:#fff}
+.learning-standalone .hintbar button{box-shadow:none;border:1px solid #a5cbd0;background:#e7f4f6;color:#125b65}
+.learning-standalone .ask{background:#f0f7fa;border:1px solid #dbe5ec}
+.learning-standalone .wrap,.learning-standalone .page{max-width:1120px}
+body[data-learning-surface=lab]{--bg:#f7fafc;--bg2:#f7fafc;--card:#fff;--soft:#536779;--blue:#087f8c;--orange:#855517;--green:#237344;--red:#aa3434;display:block;padding:20px}
+[data-learning-surface=lab] #app{margin:auto;max-width:900px}
+[data-learning-surface=lab] .word,[data-learning-surface=lab] .bigword{color:#183047}
+[data-learning-surface=lab] .syl{background:#e7f4f6;color:#183047;border:1px solid #bfdde1}
+[data-learning-surface=lab] .pill{color:#183047;background:#e7f4f6;border:1px solid #dbe5ec}
+[data-learning-surface=lab] .btn.o,[data-learning-surface=lab] .btn.g,[data-learning-surface=lab] .btn.p{background:#087f8c;box-shadow:none}
+[data-learning-surface=lab] .btn.r{background:#a83434;box-shadow:none}
+[data-learning-surface=flashcards]{--bg:#f7fafc;--line:#dbe5ec;--ink:#183047}
+@media(max-width:600px){.learning-standalone .tiles{grid-template-columns:1fr}.learning-standalone .wrap{padding:12px 16px 40px}.learning-standalone h1{font-size:30px}.learning-standalone .banner .top{padding:18px}.learning-standalone .card{padding:18px}}
+@media print{body.learning-standalone{background:#fff;color:#000}.learning-standalone .banner{break-inside:avoid}.learning-standalone .card{box-shadow:none}}
+.learning-standalone .topbar,.learning-standalone .topbar .brand { color:#183047; }
+.learning-standalone .topbar .brand span { color:#855517; }
+.learning-standalone .topbar .outline { background:#fff;color:#183047;border:1px solid #aabcc9; }

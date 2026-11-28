@@ -1,0 +1,64 @@
+{
+  "base_commit": "678de0345e1b6731f63353938ba2c26002b58e32",
+  "weeks_preserved": [
+    "2026-11-30",
+    "2026-11-16",
+    "2026-11-09",
+    "2026-11-02",
+    "2026-10-26",
+    "2026-10-19",
+    "2026-10-12"
+  ],
+  "weekly_word_counts": {
+    "2026-11-30": {
+      "spelling": 12,
+      "vocabulary": 6
+    },
+    "2026-11-16": {
+      "spelling": 10,
+      "vocabulary": 12
+    },
+    "2026-11-09": {
+      "spelling": 12,
+      "vocabulary": 12
+    },
+    "2026-11-02": {
+      "spelling": 10,
+      "vocabulary": 12
+    },
+    "2026-10-26": {
+      "spelling": 15,
+      "vocabulary": 12
+    },
+    "2026-10-19": {
+      "spelling": 15,
+      "vocabulary": 12
+    },
+    "2026-10-12": {
+      "spelling": 15,
+      "vocabulary": 12
+    }
+  },
+  "original_teacher_definitions": "unchanged",
+  "chapters": 3,
+  "reading_stories": 8,
+  "images_fonts_downloads_lesson_story_homework_data": "all baseline file bytes unchanged",
+  "baseline_publishable_files": 250,
+  "publishable_files": 252,
+  "removed_publishable_files": [],
+  "added_publishable_files": [
+    "css/simple-learning.css",
+    "css/standalone-learning.css"
+  ],
+  "standalone_pages_preserved": [
+    "flashcards/2026-11-30/index.html",
+    "games/fraction-scoop-shop.html",
+    "games/multiplication-mastery-8.html",
+    "labs/2026-11-09-spelling.html",
+    "labs/2026-11-09-vocab.html",
+    "labs/2026-11-16-spelling.html",
+    "labs/2026-11-16-vocab.html",
+    "labs/2026-11-30-spelling.html",
+    "labs/2026-11-30-vocab.html"
+  ]
+}

@@ -17,6 +17,6 @@ export function vocabView(ctx) {
       actions: [[ctx.testLink('vocab'), 'Vocabulary Practice Test', 'list']],
     }),
     after: html`${illustratedLab(ctx, 'vocab')}<p class="hint menu-foot">${v.groupsNote}${v.groupsNote.includes('purple') && !v.words.some(w => w.group === 'purple') && !v.quizWords?.length ? ` Only the ${v.words.length} words here have been provided; the purple words are not on this list yet.` : ''}</p>
-      ${testsNote(ctx, 'The weekly Vocabulary Test')}`,
+      `,
   });
 }

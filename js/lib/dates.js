@@ -25,7 +25,7 @@ export function daysUntil(iso, now) {
 
 export function countdownLabel(days) {
   if (days === null) return '';
-  if (days < 0) return 'Finished';
+  if (days < 0) return 'Date passed';
   if (days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
   return `In ${days} days`;

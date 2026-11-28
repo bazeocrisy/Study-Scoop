@@ -307,8 +307,8 @@ export function itemCard(lesson, item, stage, state) {
   const questionHelp = lesson.id === '7-1';
   // You Do (Lessons 7-2 to 7-7), as in Lesson 7-1: the step that shows the answer waits until 4 tries.
   const answerWaits = stage === 'try' && teachFirst(lesson) && (st.tries || 0) < 4 && opened >= steps.length - 1;
-  const helpAllowed = !test && !done && (questionHelp || (st.tries || 0) >= 1 || (stage === 'together' && teachFirst(lesson))) && opened < steps.length && !answerWaits;
-  const helpLabel = questionHelp ? (opened === 0 ? '? Hint' : opened === steps.length - 1 ? '? Show Answer' : '? Show Steps') : (opened ? 'Next step' : 'Help');
+  const helpAllowed = !test && !done && (lesson.id === 'activity' || questionHelp || (st.tries || 0) >= 1 || (stage === 'together' && teachFirst(lesson))) && opened < steps.length && !answerWaits;
+  const helpLabel = questionHelp ? (opened === 0 ? '? Hint' : opened === steps.length - 1 ? '? Show Answer' : '? Show Steps') : (opened ? 'Next step' : lesson.id === 'activity' ? 'Teach Me' : 'Help');
   const coached = hasChapter7Teaching(lesson) && item.teaching && !test;
   const countReady = test || countComplete(lesson, item, st);
   const feedbackMode = coached && st.coachView === 'feedback' && st.teachingFeedback;
@@ -325,7 +325,7 @@ export function itemCard(lesson, item, stage, state) {
         ${test || writtenReview ? '' : html`
           <div class="btn-row">
             ${done ? '' : html`<button type="submit" class="btn btn-primary"${countReady ? '' : ' disabled'}>Check Answer</button>`}
-            ${helpAllowed ? html`<button type="button" class="btn btn-help" data-act="help" aria-label="${questionHelp ? `${helpLabel.replace('? ', '')} for this question, step ${opened + 1} of ${steps.length}` : opened ? `Next step, step ${opened + 1} of ${steps.length}` : `Help, step 1 of ${steps.length}`}">${helpLabel}</button>` : ''}
+            ${helpAllowed ? html`<button type="button" class="btn btn-help" data-act="help" aria-label="${questionHelp ? `${helpLabel.replace('? ', '')} for this question, step ${opened + 1} of ${steps.length}` : opened ? `Next step, step ${opened + 1} of ${steps.length}` : `${lesson.id === 'activity' ? 'Teach Me' : 'Help'}, step 1 of ${steps.length}`}">${helpLabel}</button>` : ''}
           </div>`}
         ${answerWaits && !done && opened ? html`<p class="hint">Try again with the steps above. The answer can be shown after 4 tries.</p>` : ''}
         ${!test && !writtenReview && opened && !feedbackMode && st.coachView !== 'answer' ? helpPanel(item, steps, opened, st.shown, done, coached, (st.tries || 0) > 0) : ''}

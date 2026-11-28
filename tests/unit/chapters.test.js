@@ -124,18 +124,14 @@ test('the week recommends its chapter; the Math library keeps every chapter open
   for (const [id, ch] of [['2026-10-26', 6], ['2026-10-19', 5]]) {
     const ctx = { ...ctxFor(id), section: 'week', week: WEEK[id], testLink: (k) => `#tests?test=${k}` };
     const out = weekView(ctx).s;
-    const at = out.indexOf('math-week" aria-labelledby');
-    const card = out.slice(at, out.indexOf('</section>', at));
+    const at = out.indexOf('subject-card sc-math');
+    const card = out.slice(at, out.indexOf('</a>', at));
     assert.ok(at > 0, 'the Math card is on This Week');
-    assert.match(card, new RegExp(`this week: </span><span class="sc-sub">Chapter ${ch}: `));
-    assert.match(card, /href="#math(?:\?week=[0-9-]+)?">All Math chapters</);
-    for (const role of ['vocab', 'lessons', 'practice', 'guide', 'test']) {
-      const act = chapterMenu(ch).find((r) => r.role === role).act.id;
-      assert.ok(card.includes(`act=${act}"`), `${id}: ${role} shortcut`);
-    }
-    for (const re of ONLY[ch === 5 ? 6 : 5]) assert.doesNotMatch(card, re, `${id}: the card never opens the other chapter`);
-    // The button shows only when the week has a reviewed flyer (Oct 26); other weeks have none to show.
-    if (WEEK[id].flyer) assert.match(out, /View Original Newsletter/); else assert.doesNotMatch(out, /View Original Newsletter/);
+    assert.match(card, new RegExp(`Chapter ${ch}: `));
+    assert.match(out, /href="#math(?:\?week=[0-9-]+)?" aria-labelledby="h-sc-math"/);
+    assert.doesNotMatch(card, /act=/, 'chapter selection happens once, inside Math');
+    for (const re of ONLY[ch === 5 ? 6 : 5]) assert.doesNotMatch(card, re);
+    assert.match(out, /href="#newsletter/, 'newsletter remains available beside weekly resources');
   }
 });
 

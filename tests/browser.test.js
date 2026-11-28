@@ -286,13 +286,14 @@ async function main() {
       eq(await b.js('return [document.querySelector("#app h1").textContent, document.activeElement === document.querySelector("#app h1")];'), ['All Weeks', true], 'after Enter: focus on the page heading');
       // A subject opens from This Week's subject card the same way.
       await b.hash('#week');
-      await b.js('document.querySelector(".sc-spelling a[href=\'#spelling\']").focus();');
+      await b.js('document.querySelector("a.sc-math").focus();');
       before = await b.js('return document.getElementById("app").dataset.ready;');
       await b.key('Enter');
       await b.ready(before);
-      eq(await b.js('return [document.querySelector("#app h1").textContent, document.activeElement === document.querySelector("#app h1")];'), ['Spelling', true], 'subject card: focus on the page heading');
+      eq(await b.js('return [document.querySelector("#app h1").textContent, document.activeElement === document.querySelector("#app h1")];'), ['Math', true], 'subject card: focus on the page heading');
     });
     await check('skip link moves focus to the content without changing the section', async () => {
+      await b.hash('#spelling');
       await b.js('document.querySelector(".skip").focus();');
       eq(await b.js('const r = document.querySelector(".skip").getBoundingClientRect(); return r.top >= 0;'), true, 'visible when focused');
       await b.key('Enter');
@@ -344,7 +345,7 @@ async function main() {
       await b.media('', [{ name: 'prefers-color-scheme', value: 'dark' }]);
       await b.load(url('#week'));
       eq(await b.js('return [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector(".card")).backgroundColor];'),
-        ['rgb(250, 252, 255)', 'rgb(241, 247, 255)'], 'page and card colours (redesign: warm white page, pale Math card)');
+        ['rgb(247, 250, 252)', 'rgb(255, 255, 255)'], 'page and card colours (redesign: warm white page, pale Math card)');
     });
     await b.media('', [{ name: 'prefers-color-scheme', value: 'light' }]);
 
@@ -1259,22 +1260,22 @@ async function main() {
     });
     await check('every subject opens on its menu, and every choice has Back to the menu and Home', async () => {
       const MENUS = {
-        spelling: ['Learn My Words', 'Study Cards', 'Flashcards', 'Missing Letters', 'Listen & Spell', 'Practice My Misses'],
-        vocab: ['Learn My Words', 'Multiple Choice', 'True or False', 'Fill in the Blank', 'Practice My Misses'],
+        spelling: ['Flashcards', 'Missing Letters', 'Practice My Misses'],
+        vocab: ['True or False', 'Fill in the Blank', 'Practice My Misses'],
         // Math opens on Choose Your Chapter (D26); each card opens a chapter menu.
         math: CHAPTER_TITLES,
       };
       // Redesign: Spelling and Vocabulary start with Study Words and Practice; every activity stays under "More practice".
       const ASK = { spelling: 'More practice', vocab: 'More practice', math: 'Choose Your Chapter' };
-      const START = { spelling: [['Study Words', '#spelling?act=cards'], ['Practice', '#spelling?act=flash']], vocab: [['Study Words', '#vocab?act=learn'], ['Practice', '#vocab?act=choice']], math: [] };
+      const START = { spelling: [['Study Words', '#spelling?act=cards'], ['Practice', '#spelling?act=listen']], vocab: [['Study Words', '#vocab?act=learn'], ['Practice', '#vocab?act=choice']], math: [] };
       const CRUMB = (subject, k, label) => (subject === 'math' ? `Chapter ${CHAPTERS[k].id}` : label);
       const NAME = { spelling: 'Spelling', vocab: 'Vocabulary', math: 'Math' };
       for (const [subject, labels] of Object.entries(MENUS)) {
         await b.load(url('#week'));
         // Each subject opens from its card on This Week (Math: "All Math chapters").
-        await b.js(`document.querySelector('.subject-card a[href="#${subject}"]').click();`);
+        await b.js(`location.hash="#${subject}";`);
         await b.waitFor(`location.hash === "#${subject}" && document.querySelector("#app h1")?.textContent === ${JSON.stringify(NAME[subject])}`);
-        eq(await b.js('return [document.querySelector(".ask").textContent, [...document.querySelectorAll(".menu .menu-card .mc-title")].map((t) => t.firstChild.textContent.trim())];'),
+        eq(await b.js('return [document.querySelector("#h-menu").textContent, [...document.querySelectorAll(".menu .menu-card .mc-title")].map((t) => t.firstChild.textContent.trim())];'),
           [ASK[subject], labels], subject + ' menu');
         eq(await b.js('return [...document.querySelectorAll(".subject-start .menu-card")].map((a) => [a.querySelector(".mc-title").textContent, a.getAttribute("href")]);'), START[subject], subject + ': Study and Practice first');
         // The first choices are on the first screen, even on a small laptop (no scrolling to find them).
@@ -1547,7 +1548,7 @@ async function main() {
     await check('Oct 26 Spelling: Learn My Words groups the -er and -or words by rule; no made-up base words', async () => {
       await b.load(url('#spelling'));
       eq(await b.js('return document.getElementById("weekSelect").value;'), OCT26, 'Oct 26 is the default week');
-      await go('.menu-card[href="#spelling?act=learn"]');
+      await go('.side-actions a[href="#spelling?act=learn"]');
       const groups = await b.js('return [...document.querySelectorAll(".rule-group, .words")].length;');
       expect(groups > 0, 'rule groups shown');
       const text = await b.js('return document.getElementById("app").textContent;');
@@ -1874,16 +1875,15 @@ async function main() {
     });
 
     console.log('Chapter-first Math and the original newsletter (D26)');
-    await check('This Week recommends the week\'s chapter: shortcuts open only that chapter (Oct 26: Chapter 6; Oct 19: Chapter 5)', async () => {
-      // Redesign: Learn (lessons), Practice, Test, then Vocabulary, Study Guide, the whole chapter and every chapter.
-      for (const [id, ch, acts] of [[OCT26, 6, ['ch6', 'areapractice', 'ch6test', 'arealearn', 'ch6guide']], [OCT19, 5, ['ch5', 'practice', 'ch5test', 'learn', 'guide']]]) {
+    await check('This Week recommends its chapter through one Math entry, while both chapter menus stay open', async () => {
+      for (const [id, ch] of [[OCT26, 6], [OCT19, 5]]) {
         await b.load(url(inWeek('#week', id)));
-        eq(await b.js('return document.querySelector(".math-week h2").textContent;'), `Math this week: Chapter ${ch}: ${readJSON('data/lessons/index.json').chapters.find((c) => c.id === ch).name}`, `${id}: the week's chapter`);
-        eq(await b.js('return [...document.querySelectorAll(".math-week a")].map((a) => a.getAttribute("href"));'),
-          [...acts.map((a) => inWeek(`#math?act=${a}`, id)), inWeek(`#math?ch=${ch}`, id), inWeek('#math', id)], `${id}: Lessons, Practice, Test, Vocabulary, Study Guide, the whole chapter and every chapter`);
-        await go(`.math-week a[href="${inWeek(`#math?act=${acts[0]}`, id)}"]`);
-        eq(await b.js('return document.querySelector("#app h1").textContent;'), `Chapter ${ch} Lessons`, `${id}: the shortcut opens Chapter ${ch} Lessons`);
-        expect(await b.js(`return [...document.querySelectorAll(".lesson-num")].every((n) => n.textContent.startsWith("${ch}-"));`), `${id}: only Chapter ${ch} lessons`);
+        expect((await b.js('return document.querySelector(".sc-math .sc-sub").textContent;')).startsWith(`Chapter ${ch}:`), 'recommended chapter');
+        eq(await b.js('return document.querySelector("a.sc-math").getAttribute("href");'), inWeek('#math', id));
+        await go('a.sc-math');
+        for (const n of [5,6]) expect(await b.js(`return !!document.querySelector('a[href="${inWeek(`#math?ch=${n}`, id)}"]');`), `chapter ${n} is accessible`);
+        await go(`a[href="${inWeek(`#math?ch=${ch}`, id)}"]`);
+        expect((await b.js('return document.querySelector("#app h1").textContent;')).startsWith(`Chapter ${ch}:`), 'recommended chapter opens');
       }
     });
     await check('the week picker never moves a child out of a Math chapter; other subjects go to the chosen week\'s menu', async () => {
@@ -1902,7 +1902,7 @@ async function main() {
     });
     await check('Newsletter: the reviewed Oct 26–30 flyer (both pages, zoom, open full size, print); earlier weeks say theirs is unavailable', async () => {
       await b.load(url('#week'));
-      await go('.page-head a[data-flyer]');
+      await go('.resources a[href="#newsletter"]');
       eq(await b.js('return [location.hash, document.querySelector("#app h1").textContent];'), ['#newsletter', 'Newsletter'], 'View Original Newsletter');
       await b.waitFor('[...document.querySelectorAll(".flyer img")].every((i) => i.complete && i.naturalWidth > 0)');
       eq(await b.js('return [...document.querySelectorAll(".flyer img")].map((i) => [i.getAttribute("src"), i.naturalWidth > 1000, i.alt.length > 40]);'),
@@ -2186,7 +2186,7 @@ async function main() {
       // A wrong choice says why; Help opens one step; then every question is answered right.
       const r1 = PACKET_ITEMS[0];
       await packetAnswer(r1, { multi: '0,1' });
-      eq(await packetFb('r1'), 'Not yet 451 rounds to 500. Its tens digit is 5, so the 4 goes up. Press Help to see one step at a time.', 'why the choice is wrong');
+      eq(await packetFb('r1'), 'Not yet 451 rounds to 500. Its tens digit is 5, so the 4 goes up. Press Teach Me to see one step at a time.', 'why the choice is wrong');
       await press('form[data-item="r1"] [data-act="help"]');
       eq(await b.js('return document.querySelectorAll("form[data-item=r1] .help-steps li").length;'), 1, 'one Help step');
       const q1 = PACKET_ITEMS.find((it) => it.id === 'q1');

@@ -12,7 +12,7 @@ import { packetPage } from './packet.js';
 import { chapterMenu, recommendedChapter } from '../lib/chapters.js';
 
 const NOT_SAVED = 'Your answers are not saved. If you close or refresh this page, this activity starts again.';
-const CHECK = { catchAll: 'Try again.' };
+const CHECK = { id: 'activity', catchAll: 'Try again.' };
 /** Tests longer than this get a "take a break" note halfway through. */
 const BREAK_AFTER = 12;
 
@@ -21,6 +21,11 @@ export function activityView(ctx) {
   const run = ctx.run;
   return html`
     ${activityBar(ctx, run)}
+    ${['spelling', 'vocab'].includes(run.subject) ? html`<nav class="activity-modes" aria-label="Learning mode">
+      <a href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'cards' : 'learn')}"${['cards','learn','flash'].includes(run.act) ? ' aria-current="page"' : ''}>Study</a>
+      <a href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'listen' : 'choice')}"${run.mode !== 'test' && !['cards','learn','flash'].includes(run.act) ? ' aria-current="page"' : ''}>Practice</a>
+      <a href="${ctx.testLink(run.subject)}"${run.mode === 'test' ? ' aria-current="page"' : ''}>Test</a>
+    </nav>` : ''}
     <div class="stage" id="act-stage" data-subject="${run.subject}" data-act="${run.act}" data-mode="${run.mode}">
       ${activityInner(ctx)}
     </div>`;
@@ -541,12 +546,15 @@ function studyCards(ctx, run) {
       <h3 class="vocab-word fc-word">${w.word}</h3>
       ${syllableLine(w.word)}
       ${hearWord(w.word)}
-      <blockquote class="teacher-words"><span class="label">Teacher's words</span><span class="def">${w.def}</span></blockquote>
-      ${w.kid ? html`<p class="kid-words"><span class="label">In other words</span>${w.kid}</p>` : ''}
-      ${w.note ? html`<p class="hint">Parent note: ${w.note}</p>` : ''}
+      ${w.learningDef ? html`<p class="kid-words"><span class="label">Meaning</span>${w.learningDef}</p>
+        <details class="quiet-details teacher-note"><summary>Teacher's original wording</summary><blockquote class="teacher-words"><span class="def">${w.def}</span></blockquote><p>${w.note}</p></details>`
+        : html`<blockquote class="teacher-words"><span class="label">Teacher's words</span><span class="def">${w.def}</span></blockquote>
+          ${w.kid ? html`<p class="kid-words"><span class="label">In other words</span>${w.kid}</p>` : ''}
+          ${w.note ? html`<details class="quiet-details teacher-note"><summary>Teacher wording note</summary><p>${w.note}</p></details>` : ''}`}
+
       <p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>
-      ${readButton([w.word, `${w.word} means: ${w.def}`, ...(w.kid ? [`In other words: ${w.kid}`] : []), w.sentence], 'this card')}`,
-    printItem: (w) => html`<strong>${w.word}</strong> ${syllableLine(w.word, { tag: 'span' })}<br>${w.def}<br><em>${w.sentence}</em>`,
+      ${readButton([w.word, `${w.word} means: ${w.learningDef || w.def}`, ...(w.kid ? [`In other words: ${w.kid}`] : []), w.sentence], 'this card')}`,
+    printItem: (w) => html`<strong>${w.word}</strong> ${syllableLine(w.word, { tag: 'span' })}<br>${w.learningDef || w.def}<br><em>${w.sentence}</em>`,
   })}`;
 }
 
