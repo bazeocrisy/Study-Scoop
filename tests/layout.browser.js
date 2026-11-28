@@ -11,19 +11,23 @@ try{
  for(const width of [1366,1920]){
   await b.viewport(width,900,false);
   const headers=[];
-  for(const section of ['week','spelling','vocab','reading','math','skills','homework','newsletter','tests']){
+  // This Week is the landing page with its own greeting and illustration (redesign 2026-11-28); the other eight
+  // section headers (and All Weeks) share one position.
+  await b.load(url('week'));
+  expect(await b.js('return !!document.querySelector(".home-head h1") && document.querySelector(".home-head .hero").getAttribute("alt")==="";'),'week has the greeting head');
+  for(const section of ['spelling','vocab','reading','math','skills','homework','newsletter','tests','weeks']){
    await b.load(url(section));
    headers.push(await b.js('await document.fonts.ready;const h=document.querySelector(".section-head"),t=h.querySelector("h1"),r=h.getBoundingClientRect(),s=t.getBoundingClientRect();return [r.x,r.y,r.width,r.height,s.x,s.y];'));
    expect(await b.js('return !!document.querySelector(".section-head .crumbs a");'),section+' keeps Home navigation');
   }
-  expect(headers.every(h=>h.every((n,i)=>Math.abs(n-headers[0][i])<2)),'all nine section headers and title positions align at '+width);
+  expect(headers.every(h=>h.every((n,i)=>Math.abs(n-headers[0][i])<2)),'all section headers and title positions align at '+width);
  }
  for(const width of [360,390,640,641,768,1024,1100,1200,1201,1366,1920]){
   await b.viewport(width,900,width<1024);await b.load(url('tests'));
   const result=await b.js(`
    await document.fonts.ready;
    const links=[...document.querySelectorAll('.tabs a')];
-   const labels=links.map(a=>{const range=document.createRange();range.selectNodeContents(a.querySelector('span'));const t=range.getBoundingClientRect(),i=a.querySelector('.ico').getBoundingClientRect(),r=a.getBoundingClientRect();return {left:Math.min(t.left,i.left),right:Math.max(t.right,i.right),top:r.top,height:r.height,width:r.width}});
+   const labels=links.map(a=>{const range=document.createRange();range.selectNodeContents(a.querySelector('span'));const t=range.getBoundingClientRect(),r=a.getBoundingClientRect();return {left:t.left,right:t.right,top:r.top,height:r.height,width:r.width}});
    const gaps=labels.slice(0,-1).flatMap((l,k)=>Math.abs(l.top-labels[k+1].top)<1?[labels[k+1].left-l.right]:[]);
    const cards=[...document.querySelectorAll('.test-card')];
    const first=cards.slice(0,2).map(c=>({card:c.getBoundingClientRect(),action:c.querySelector('.test-card-action').getBoundingClientRect(),facts:c.querySelector('.facts').getBoundingClientRect()}));
@@ -41,7 +45,7 @@ try{
   expect(result.twoColumns===(width>=700),'responsive card columns '+width);
   expect(result.unavailableMargin==='0px','unavailable message has no automatic spacer '+width);
   if(width>=700)expect(result.actionAligned&&result.factsAligned,'actions and facts share rows '+width);
-  if(width>1200)expect(result.oneRow&&result.gapSpread<=2,'one desktop navigation row with even label gaps '+width);
+  expect(result.oneRow,'This Week and All Weeks sit on one row '+width);
   if(process.env.SS_LAYOUT_SHOTS&&[390,1366,1920].includes(width))await b.shot(path.join(process.env.SS_LAYOUT_SHOTS,`tests-${width}.png`));
  }
  for(const week of ['2026-10-12','2026-10-19','2026-11-02']){

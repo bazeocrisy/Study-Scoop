@@ -89,6 +89,8 @@ export function validateWeek(week, expectedId) {
       if (Object.keys(week.labs).some((k) => !['spelling', 'vocab'].includes(k))) err('labs contains an unknown subject');
     }
   }
+  // Optional stand-alone spelling flash cards for this week (flashcards/<week>/index.html, redesign 2026-11-28).
+  if (week.flashcards !== undefined && week.flashcards !== `flashcards/${expectedId}/index.html`) err('flashcards must name this week’s flash card page');
   if (week.math !== undefined) validateMath(week.math, err);
   if (week.mathUpcoming !== undefined) {
     const m = week.mathUpcoming;

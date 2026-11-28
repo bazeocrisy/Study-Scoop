@@ -49,6 +49,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
   const lessons = JSON.parse(fs.readFileSync(path.join(REPO, 'data/lessons/index.json'), 'utf8')).lessons.map((l) => `data/lessons/${l.id}.json`);
   const expected = ['index.html', ...repoFiles('css'), ...repoFiles('js').filter((f) => !RETIRED.includes(f)), 'data/weeks.json', 'data/pictures.json', ...weeks,
     'data/lessons/index.json', ...lessons, 'images/cone.svg',
+    // Redesign 2026-11-28: the book logo and the decorative This Week illustration.
+    'images/logo-book.svg', ...repoFiles('images/art').filter((f) => f.endsWith('.webp')),
     // Reading Coach (D27): the library index and every story it lists.
     'data/reading/index.json', ...JSON.parse(fs.readFileSync(path.join(REPO, 'data/reading/index.json'), 'utf8')).stories.map((r) => `data/reading/${r.id}.json`),
     'data/practice/math.json', 'data/practice/math-words.json', 'data/practice/area.json', 'data/tests/index.json', ...JSON.parse(fs.readFileSync(path.join(REPO, 'data/tests/index.json'), 'utf8')).weeks.map((id) => `data/tests/${id}.json`),
@@ -58,10 +60,11 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     // Original newsletter flyers (D26): only the pages a listed week names in its privacy-reviewed "flyer".
     ...weeks.flatMap((f) => { const w = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8')); return [...Object.values(w.labs || {}), ...[w.flyer, w.homeworkPapers].flatMap((papers) => papers?.reviewed ? papers.pages.map((pg) => pg.src) : [])]; }),
     // Stand-alone games (D28, D32).
-    'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html'];
+    'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html',
+    'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
   for (const rel of REQUIRED) assert.ok(PUBLISHED.includes(rel), `${rel} is published`);
-  assert.deepEqual([...new Set(PUBLISHED.map((f) => f.split('/')[0]))].sort(), ['css', 'data', 'downloads', 'fonts', 'games', 'images', 'index.html', 'js', 'labs']);
+  assert.deepEqual([...new Set(PUBLISHED.map((f) => f.split('/')[0]))].sort(), ['css', 'data', 'downloads', 'flashcards', 'fonts', 'games', 'images', 'index.html', 'js', 'labs']);
 });
 
 test('a flyer image is published only when a listed week names it in a reviewed "flyer"; raw newsletter photos never (D26)', () => {
@@ -85,7 +88,7 @@ test('a flyer image is published only when a listed week names it in a reviewed 
 
 test('a draft lesson (not listed) is left out, and a broken lesson fails verification', () => {
   const src = tmp('lesson-src');
-  for (const s of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games']) fs.cpSync(path.join(REPO, s), path.join(src, s), { recursive: true });
+  for (const s of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games', 'flashcards']) fs.cpSync(path.join(REPO, s), path.join(src, s), { recursive: true });
   put(src, 'data/lessons/9-9.json', '{"id":"9-9"}');
   const out = tmp('lesson-out');
   const result = buildSite(out, src);
@@ -115,7 +118,7 @@ test('development files are absent from the built site, not merely unlinked', ()
 
 test('the build leaves out anything not on the allowlist, even inside approved folders', () => {
   const src = tmp('src');
-  for (const s of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games']) fs.cpSync(path.join(REPO, s), path.join(src, s), { recursive: true });
+  for (const s of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games', 'flashcards']) fs.cpSync(path.join(REPO, s), path.join(src, s), { recursive: true });
   for (const rel of ['reference/vocabulary-prototype.html', 'tests/browser.test.js', 'docs/notes.md', 'images/newsletters/2026-10-12.jpg',
     'images/words/scan.png', 'js/notes.md', 'js/.secret.js', 'css/draft.css.bak', 'data/2099-11-02.json', 'data/notes.json',
     'images/mockup.svg']) put(src, rel);
@@ -175,7 +178,7 @@ test('the verifier checks the weekly data and its pictures', () => {
 
 test('a draft practice test (not listed) is left out, and a wrong answer key fails verification', () => {
   const src = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-src-'));
-  for (const s of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games']) fs.cpSync(path.join(REPO, s), path.join(src, s), { recursive: true });
+  for (const s of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games', 'flashcards']) fs.cpSync(path.join(REPO, s), path.join(src, s), { recursive: true });
   put(src, 'data/tests/2026-10-12.json', '{"id":"2026-10-12"}');
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-out-'));
   const result = buildSite(out, src);
@@ -204,7 +207,7 @@ test('the verifier rejects pictures with scripts or outside links, and personal 
   }), /contains the personal name "Ms\. Lee"/);
 });
 
-test('only the owner-approved game is exempt from the personal-name check (D28)', async () => {
+test('only the owner-approved game and flash cards are exempt from the personal-name check (D28)', async () => {
   const { OWNER_APPROVED_NAMES } = await import('../../scripts/build-site.js');
-  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html']);
+  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html']);
 });

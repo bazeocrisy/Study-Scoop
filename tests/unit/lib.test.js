@@ -4,13 +4,16 @@ import assert from 'node:assert/strict';
 import { buildHash, parseHash, resolveWeek } from '../../js/lib/router.js';
 import { countdownLabel, daysUntil, formatLongDate, parseISODate } from '../../js/lib/dates.js';
 import { esc, html, raw } from '../../js/lib/html.js';
-import { SECTION_IDS, SECTIONS } from '../../js/sections.js';
+import { PRIMARY_NAV, SECTION_IDS, SECTIONS } from '../../js/sections.js';
 
 const INDEX = { current: '2026-10-19', weeks: [{ id: '2026-10-19' }, { id: '2026-10-12' }] };
 
-test('there are exactly nine sections in the approved order', () => {
+test('there are exactly ten sections in the approved order; the top navigation shows only This Week and All Weeks', () => {
+  // Redesign 2026-11-28: All Weeks is new; the nine earlier sections all keep their addresses (no tab needed).
   assert.deepEqual(SECTIONS.map((s) => s.label),
-    ['This Week', 'Spelling', 'Vocabulary', 'Reading', 'Math', 'Skill Builders', 'Homework', 'Newsletter', 'Tests']);
+    ['This Week', 'Spelling', 'Vocabulary', 'Reading', 'Math', 'Skill Builders', 'Homework', 'Newsletter', 'Tests', 'All Weeks']);
+  assert.deepEqual(PRIMARY_NAV, ['week', 'weeks']);
+  assert.ok(PRIMARY_NAV.every((id) => SECTION_IDS.includes(id)));
 });
 
 test('parseHash reads sections and weeks', () => {
