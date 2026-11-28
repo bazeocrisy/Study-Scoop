@@ -163,3 +163,28 @@ body { background:#f5f7fc; }
 [data-theme="dark"] .home-eyebrow,[data-theme="dark"] .activity-modes a[aria-current],[data-theme="dark"] .rd-flowbar > button[aria-current] { background:#203e69; color:#dce9ff; border-color:#42628e; }
 [data-theme="dark"] .subject-launch:hover { background:#203b51; }
 @media print { .simple-home .hero { display:none!important; } .subject-launch { box-shadow:none; } .home-eyebrow { color:#000; background:none; } }
+
+/* School homepage: brighter subject colors, with readable dark text. */
+.simple-home { background:linear-gradient(120deg,#e5efff,#edf8ff); border:1px solid #cadcf7; border-radius:26px; padding:28px; margin:26px 0 24px; gap:32px; }
+.simple-home .hero { height:300px; object-position:50% 50%; border-radius:20px; }
+.home-eyebrow { background:#fff; border-color:#b8ccef; color:#214cab; }
+.subject-launch { background:var(--subject-surface); border-color:var(--subject-line); }
+.subject-launch:hover { background:var(--subject-surface); }
+.subject-launch .sc-sub { color:#43566e; }
+.sc-math { --subject-surface:#dceaff; --subject-line:#b1cdf6; }
+.sc-spelling { --subject-surface:#fff0b8; --subject-line:#edcf69; }
+.sc-vocab { --subject-surface:#d3f2e5; --subject-line:#9dd7bd; }
+.sc-reading { --subject-surface:#e9dcff; --subject-line:#cbb0ee; }
+.sc-math .sc-icon { background:#2458d3; color:#fff; }
+.sc-spelling .sc-icon { background:#ffd05a; color:#674000; }
+.sc-vocab .sc-icon { background:#197155; color:#fff; }
+.sc-reading .sc-icon { background:#7046b0; color:#fff; }
+.simple-resources .res { border-color:#b7cbec; background:#edf3ff; }
+.simple-resources .res-list > li:nth-child(2) .res { background:#fff3d5; border-color:#e6ca8e; }
+.simple-resources .res-list > li:nth-child(3) .res { background:#e5f5ec; border-color:#b5d8c7; }
+@media(max-width:760px) { .simple-home { padding:20px; gap:22px; margin-top:22px; } .simple-home .hero { height:240px; } }
+@media(max-width:520px) { .simple-home { padding:20px; gap:20px; margin:20px 0; } .simple-home .hero { height:180px; } .simple-home .home-title { font-size:2.15rem; } }
+[data-theme="dark"] .simple-home { background:linear-gradient(120deg,#142d48,#173d4b); border-color:#42628e; }
+[data-theme="dark"] .subject-launch .sc-sub { color:var(--muted); }
+[data-theme="dark"] .simple-resources .res-list > li:nth-child(n) .res { background:var(--paper); border-color:var(--line); }
+@media print { .simple-home,.subject-launch { background:#fff!important; border-color:#777; } .simple-home { padding:0; margin:16px 0; } }
