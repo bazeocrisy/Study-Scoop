@@ -345,7 +345,7 @@ async function main() {
       await b.media('', [{ name: 'prefers-color-scheme', value: 'dark' }]);
       await b.load(url('#week'));
       eq(await b.js('return [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector(".card")).backgroundColor];'),
-        ['rgb(247, 250, 252)', 'rgb(255, 255, 255)'], 'page and card colours (redesign: warm white page, pale Math card)');
+        ['rgb(245, 247, 252)', 'rgb(255, 255, 255)'], 'page and card colours (modern refresh: pale blue page, white task card)');
     });
     await b.media('', [{ name: 'prefers-color-scheme', value: 'light' }]);
 
