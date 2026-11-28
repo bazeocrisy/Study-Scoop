@@ -23,6 +23,8 @@ export const ALLOW = [
   // Stand-alone games (D28, D32).
   /^games\/multiplication-mastery-8\.html$/,
   /^games\/fraction-scoop-shop\.html$/,
+  // Stand-alone weekly spelling flash cards, one self-contained page per week (owner-approved child's name, like D28).
+  /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/,
   /^css\/[a-z0-9-]+\.css$/,
   /^js\/(?:(?:lib|views)\/)?[a-z0-9-]+\.js$/,
   /^data\/(?:weeks|pictures|\d{4}-\d{2}-\d{2})\.json$/,
@@ -40,7 +42,7 @@ export const ALLOW = [
   /^fonts\/[a-z0-9-]+\.woff2$/,
 ];
 /** Where the build looks. Nothing outside these is ever read. */
-const SOURCES = ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games'];
+const SOURCES = ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'games', 'flashcards'];
 /** Runtime files the site cannot work without. */
 export const REQUIRED = ['index.html', 'css/style.css', 'js/app.js', 'data/weeks.json', 'images/cone.svg'];
 /** Source kept for its audited tests but no longer used by any page (Lesson 7-1 journey replaced the Partition Lab). */
@@ -59,7 +61,7 @@ export const FORBIDDEN = [
 // Personal names from the original materials (DECISIONS D2). None may be published.
 const NAMES = /\bChris\b|Chris's|Christopher|Bazemore|Ms\. Lee|\bMaya\b|\bJordan\b|\bSam\b/;
 /** The Product Owner chose to publish their own child's name and photos in this one game (D28). No other file is exempt. */
-export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html']);
+export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html']);
 
 const isAllowed = (rel) => ALLOW.some((re) => re.test(rel));
 
@@ -133,7 +135,7 @@ export function verifySite(dir) {
   if (problems.length && !has('index.html')) return problems;
 
   // Follow every reference from index.html; each must exist, be relative, and stay inside the site.
-  const entrypoints = ['index.html', ...files.filter((f) => /^(?:labs|games)\//.test(f) && f.endsWith('.html'))];
+  const entrypoints = ['index.html', ...files.filter((f) => /^(?:labs|games|flashcards)\//.test(f) && f.endsWith('.html'))];
   const used = new Set(entrypoints);
   const queue = [...entrypoints];
   while (queue.length) {
