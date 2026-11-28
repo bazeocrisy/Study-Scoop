@@ -16,7 +16,7 @@ function storyCard(ctx, e, { start = false } = {}) {
   </a></li>`;
 }
 
-/** The library: two picks for today, then every story grouped by step (shortest first). */
+/** The library: every story once, grouped by length. */
 function libraryView(ctx) {
   const { index } = ctx.reading;
   const picks = todaysPicks(index.stories.filter((s) => s.step <= 3), ctx.today);
@@ -25,13 +25,8 @@ function libraryView(ctx) {
       ${crumbs(ctx, [{ label: 'Reading' }])}
       <h1 tabindex="-1">Reading</h1>
       <p class="week-of">${(ctx.shownWeek || ctx.week).label}</p>
-      <p class="intro">Listen, tap any word you do not know, then read the story yourself. Read each story three times and watch your speed go up.</p>
+      <p class="intro">Choose a story. Read it, then answer one question at a time.</p>
     </div>
-    <section class="menu subject-reading" aria-labelledby="h-today">
-      <h2 id="h-today" class="ask">Today's reading</h2>
-      <ul class="menu-grid count-${picks.length}">${picks.map((e) => storyCard(ctx, e))}</ul>
-      <p class="hint menu-foot">Pick one. A story is "just right" when you read at least 95 words out of every 100 correctly.</p>
-    </section>
     ${index.steps.map((st) => {
       const list = index.stories.filter((s) => s.step === st.n);
       return list.length ? html`
@@ -41,7 +36,11 @@ function libraryView(ctx) {
           <ul class="menu-grid count-${list.length}">${list.map((e, k) => storyCard(ctx, e, { start: st.n === 1 && k === 0 }))}</ul>
         </section>` : '';
     })}
-    <section class="card rd-tips" aria-labelledby="h-tips">
+    <details class="quiet-details reading-picks"><summary>Help me choose a story</summary><section class="details-body" aria-labelledby="h-today">
+      <h2 id="h-today">Today's reading</h2><ul class="menu-grid">${picks.map((e) => storyCard(ctx, e))}</ul>
+      <p class="hint">Pick one. A story is "just right" when you read at least 95 words out of every 100 correctly.</p>
+    </section></details>
+    <details class="quiet-details"><summary>Tips for grown-ups</summary><section class="details-body rd-tips" aria-labelledby="h-tips">
       <h2 id="h-tips">Tips for grown-ups</h2>
       <ul>
         <li>Read for about 20 minutes a day at the same time each day.</li>
@@ -49,7 +48,7 @@ function libraryView(ctx) {
         <li>On "Your turn", you tap the words that were missed. The page works out words read right per minute.</li>
         <li>Nothing is saved when the page closes. Write the numbers on paper if you want to keep them.</li>
       </ul>
-    </section>`;
+    </section></details>`;
 }
 
 /** One story: the title bar and the place the Reading Coach (js/reading-player.js) fills in. */

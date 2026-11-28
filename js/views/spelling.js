@@ -14,11 +14,11 @@ export function spellingView(ctx) {
     items: menuItems('spelling'), misses: ctx.misses?.spelling,
     start: subjectStart(ctx, 'spelling', {
       study: [ctx.actLink('spelling', 'cards'), 'Study Words', 'One word at a time: picture, syllables and a sentence.', 'book'],
-      practice: [ctx.actLink('spelling', 'flash'), 'Practice', 'Flashcards: hear the word, spell it, then check.', 'pencil'],
+      practice: [ctx.actLink('spelling', 'listen'), 'Practice', 'Hear a word and type its spelling.', 'pencil'],
       actions: [[ctx.testLink('spelling'), 'Spelling Practice Test', 'list'], [ctx.actLink('spelling', 'learn'), 'All Words and Print', 'print'],
         ctx.week.flashcards ? [ctx.week.flashcards, 'Spelling Flash Cards', 'cards'] : null],
     }),
-    after: html`${illustratedLab(ctx, 'spelling')}${testsNote(ctx, 'The weekly Spelling Test')}`,
+    after: html`${illustratedLab(ctx, 'spelling')}`,
   });
 }
 

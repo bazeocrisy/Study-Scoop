@@ -111,3 +111,15 @@ The Product Owner approved a simpler, more welcoming look (redesign handoff, 202
 - **Syllables:** one reviewed list, `js/lib/syllables.js`, covers every spelling, ELA vocabulary and Math vocabulary word. Split by speech, not by suffix (rushed is one syllable). Phrases are split word by word. Never shown in a scored test.
 - **Nov 30 flash cards:** a week may name its stand-alone flash card page (`flashcards`), validated like `labs`. The page itself is unchanged.
 - **Unchanged:** data formats, browser storage, scoring, test rules, Chapter 7 as the Fraction Scoop Shop (D34), the CSP, and the stand-alone games, labs and flash cards (they keep their own scoped styles).
+
+## Focused learning redesign — owner request, November 28, 2026
+
+The owner asked ChatGPT to implement the next design directly after reviewing the preview and its audit. This revision keeps existing content and routes while reducing visible choices:
+
+- Home shows four whole-card links and three weekly resource links. Additional games, printables, school topics and dates are retained in closed disclosures.
+- Spelling and vocabulary open directly into practice from Home. Study / Practice / Test stay available on those screens; subject menus retain all original activity types without duplicate links.
+- Teach Me opens the existing staged help on the current practice question, even before the first answer. Assisted answers do not earn first-attempt credit. Scored tests still have no help.
+- Reading opens the passage, shows one listening/comprehension/story-map question at a time, and retains unchecked drafts across Previous/Next and reading tools for the current visit. Every existing coaching mode, story, and daily recommendation remains available; extra modes/recommendations are collapsed. No new storage is introduced.
+- The November 30 source `def` values and newsletter are unchanged. Explicit `learningDef` values for demolition, precious, assigned and retains use the already-reviewed explanations for instruction, practice and tests; original school wording remains available on study cards. Authoring and validators recognize these overrides.
+- Existing standalone games, labs and flashcards gain shared typography/surface styling without replacing their engines or storage keys. Optional dark mode and printable word decks remain supported.
+- Earlier restrictions on deployments and releases remain in force. A feature branch / PR is reviewable; no main/develop merge or deployment is authorized by this change.

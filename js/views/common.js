@@ -137,7 +137,7 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
           <span class="mc-icon">${ICONS[a.icon] || ''}</span>
           <span class="mc-text">${a.start ? html`<span class="start-here">Start here</span>` : ''}<span class="mc-title">${a.label}${a.misses && misses ? html` <span class="count-badge">${misses}<span class="sr-only"> to practice</span></span>` : ''}</span>
             <span class="mc-about">${a.about}</span></span>
-          <span class="mc-go" aria-hidden="true">›</span>
+
         </a></li>`)}
     </ul>`;
 }
@@ -148,10 +148,9 @@ export function menuPage(ctx, subject, { title, context, items, misses, after = 
     ${pageHead(title, ctx, context, null, subject)}
     ${start}
     <section class="menu" aria-labelledby="h-menu">
-      <h2 id="h-menu" class="ask">${start ? 'More practice' : 'What would you like to do?'}</h2>
-      ${subjectMenu(ctx, subject, items, { misses })}
+      ${start ? html`<details class="quiet-details"><summary id="h-menu">More practice</summary><div class="details-body">${subjectMenu(ctx, subject, items.filter((a) => !(subject === 'vocab' ? ['learn', 'choice'] : ['learn', 'cards', 'listen']).includes(a.id)), { misses })}${after}</div></details>` : html`<h2 id="h-menu" class="ask">What would you like to do?</h2>${subjectMenu(ctx, subject, items, { misses })}`}
     </section>
-    ${after}`;
+    ${start ? '' : after}`;
 }
 
 /** Where the weekly tests are (they stay in Tests, apart from practice). */
@@ -179,9 +178,9 @@ export function scoreLine(right, total, answered, firstTry = true) {
 export function subjectStart(ctx, subject, { study, practice, actions }) {
   const card = ([href, label, about, icon], main) => html`<li><a class="menu-card${main ? ' start-main' : ''}" href="${href}">
     <span class="mc-icon">${ICONS[icon]}</span><span class="mc-text"><span class="mc-title">${label}</span><span class="mc-about">${about}</span></span>
-    <span class="mc-go" aria-hidden="true">›</span></a></li>`;
+    </a></li>`;
   return html`<section class="subject-start" aria-labelledby="h-start">
-    <h2 id="h-start">Start here</h2>
+    <h2 id="h-start" class="sr-only">Choose how to learn</h2>
     <ul class="start-cards subject-${subject}">${card(study, true)}${card(practice, false)}</ul>
     <p class="side-actions">${actions.filter(Boolean).map(([href, label, icon]) => html`<a class="btn" href="${href}">${ICONS[icon] || ''}<span>${label}</span></a>`)}</p>
   </section>`;

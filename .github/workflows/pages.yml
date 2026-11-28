@@ -46,7 +46,7 @@ jobs:
       - name: Browser tests (built site, as published)
         run: node tests/browser.test.js --site _site
       - name: Weekly labs and responsive layout (built site)
-        run: node tests/weekly-labs.browser.js --site _site && node tests/layout.browser.js --site _site
+        run: node tests/weekly-labs.browser.js --site _site && node tests/layout.browser.js --site _site && node tests/redesign.browser.js --site _site && node tests/simple-learning.browser.js --site _site
       - name: November homework journeys (built site)
         run: node tests/homework-nov02.browser.js --site _site
 
@@ -96,6 +96,12 @@ jobs:
       - name: Weekly labs and responsive layout (preview build)
         working-directory: develop
         run: node tests/weekly-labs.browser.js --site "$GITHUB_WORKSPACE/_preview" && node tests/layout.browser.js --site "$GITHUB_WORKSPACE/_preview"
+      - name: Focused learning checks (production when available)
+        working-directory: main
+        run: if test -f tests/simple-learning.browser.js; then node tests/simple-learning.browser.js --site "$GITHUB_WORKSPACE/_site"; fi
+      - name: Focused learning checks (preview when available)
+        working-directory: develop
+        run: if test -f tests/simple-learning.browser.js; then node tests/simple-learning.browser.js --site "$GITHUB_WORKSPACE/_preview"; fi
       - name: Put the preview under /preview/
         run: |
           mv "$GITHUB_WORKSPACE/_preview" "$GITHUB_WORKSPACE/_site/preview"

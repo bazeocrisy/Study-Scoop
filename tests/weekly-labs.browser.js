@@ -24,6 +24,7 @@ try{
   await b.load(base+`#${subject}?week=${id}`);
   const link=`a[href="labs/${id}-${subject}.html"]`;
   expect(await b.js(`return !!document.querySelector('${link}');`),subject+' menu links lab');
+  await b.clickAt('#h-menu');
   await b.clickAt(link);await b.waitFor("typeof LAB_CONFIG !== 'undefined' && !!document.querySelector('#app .menu')");
   expect(await b.js(`return document.querySelector('.lab-return a').getAttribute('href')==='../index.html#${subject}?week=${id}';`),'exact return link');
   for(const width of [360,390,768,1024,1366,1920]){
