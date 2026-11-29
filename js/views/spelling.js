@@ -3,7 +3,7 @@
 import { html } from '../lib/html.js';
 import { menuItems, activityInfo } from '../lib/activities.js';
 import { syllablesOf } from '../lib/syllables.js';
-import { menuPage, subBar, testsNote, wordPicture, illustratedLab } from './common.js';
+import { menuPage, subBar, testsNote, wordPicture, weekLabHref } from './common.js';
 import { activityView } from './activity.js';
 
 const PRINTER = html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>`;
@@ -12,23 +12,24 @@ export function spellingView(ctx) {
   if (ctx.run) return activityView(ctx);
   if (ctx.page === 'learn') return learnWords(ctx);
   const own = activityInfo('spelling', ctx.page);
-  if (own?.weekLink) return linkPage(ctx, own);
+  if (own?.weekLab) return linkPage(ctx, own);
   const sp = ctx.week.spelling;
   return menuPage(ctx, 'spelling', {
     title: 'Spelling', context: `This week's pattern: ${sp.pattern} words (${sp.words.length} words)`,
     items: menuItems('spelling'), misses: ctx.misses?.spelling,
-    after: html`${illustratedLab(ctx, 'spelling')}${testsNote(ctx, 'The weekly Spelling Test')}`,
+    // The week's Spelling Lab is the Spelling Test Prep card at the top (D40), so there is no second lab button here.
+    after: html`${testsNote(ctx, 'The weekly Spelling Test')}`,
   });
 }
 
-/** A card tied to a page of the week (D40): its in-app address shows one button to that week's page. */
+/** Spelling Test Prep (D40): its in-app address shows one button to the week's Spelling Lab. */
 function linkPage(ctx, card) {
-  const href = ctx.week[card.weekLink];
+  const href = weekLabHref(ctx.week, card.weekLab);
   return html`
     ${subBar(ctx, { tone: 'spelling', title: card.label, goal: card.about,
       trail: [{ label: 'Spelling', href: ctx.link('spelling') }, { label: card.label }], back: [{ href: ctx.link('spelling'), label: '‹ Back to Spelling' }] })}
     ${href ? html`<p class="menu-foot"><a class="btn btn-primary" href="${href}">Open ${card.label} ›</a></p>`
-      : html`<p class="menu-foot">This week does not have a Spelling Test Prep page. Use Flashcards and Listen &amp; Spell to practice.</p>`}`;
+      : html`<p class="menu-foot">This week does not have a Spelling Lab. Use Flashcards and Listen &amp; Spell to practice.</p>`}`;
 }
 
 /** "re · port": the reviewed spoken syllables (js/lib/syllables.js), or nothing if a word has none yet. */

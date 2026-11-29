@@ -127,9 +127,9 @@ export function menuPage(ctx, subject, { title, context, items, misses, after = 
   // D40: a card tied to the week's own page (Spelling Test Prep) sits in the page header, only for weeks that have
   // that page, so the subject's own choices keep the first screen.
   const shown = ctx.shownWeek || ctx.week;
-  const out = items.filter((a) => a.weekLink && shown?.[a.weekLink]), own = items.filter((a) => !a.weekLink);
+  const out = items.filter((a) => a.weekLab && weekLabHref(shown, a.weekLab)), own = items.filter((a) => !a.weekLab);
   const aside = out.length ? html`<div class="head-cards">${out.map((a) => html`
-      <a class="menu-card head-card" href="${shown[a.weekLink]}">
+      <a class="menu-card head-card" href="${weekLabHref(shown, a.weekLab)}">
         <span class="mc-icon">${ICONS[a.icon] || ''}</span>
         <span class="mc-text"><span class="mc-title">${a.label}</span><span class="mc-about">${a.about}</span></span>
         <span class="mc-go" aria-hidden="true">›</span>
@@ -146,10 +146,15 @@ export function menuPage(ctx, subject, { title, context, items, misses, after = 
 /** Where the weekly tests are (they stay in Tests, apart from practice). */
 export const testsNote = (ctx, what) => html`<p class="hint menu-foot">${what} is in <a href="${ctx.link('tests')}">Tests</a>.</p>`;
 
-/** Optional weekly illustrated lab; its address stays relative under production and /preview/. */
+/** The week's own illustrated lab for a subject, or '' (its address stays relative under production and /preview/). */
+export function weekLabHref(week, subject) {
+  const src = week?.labs?.[subject];
+  return src && src === `labs/${week.id}-${subject}.html` ? src : '';
+}
+/** Optional weekly illustrated lab button. */
 export function illustratedLab(ctx, subject) {
-  const src = ctx.week.labs?.[subject];
-  if (!src || src !== `labs/${ctx.week.id}-${subject}.html`) return '';
+  const src = weekLabHref(ctx.week, subject);
+  if (!src) return '';
   return html`<p class="menu-foot"><a class="btn btn-primary" href="${src}">Open Illustrated ${subject === 'spelling' ? 'Spelling' : 'Vocabulary'} Lab</a></p>`;
 }
 

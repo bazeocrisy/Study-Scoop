@@ -17,8 +17,9 @@ export const ACTIVITIES = {
     { id: 'letters', label: 'Missing Letters', about: 'Hear a word, then type the missing letters.', icon: 'puzzle' },
     { id: 'listen', label: 'Listen & Spell', about: 'Hear a word and a sentence, then type the word. At the end, add the ending yourself.', icon: 'ear' },
     { id: 'misses', label: 'Practice My Misses', about: 'Practice only the words you missed.', icon: 'redo' },
-    // D40: the week's own Spelling Test Prep page (its "testPrep" in the week data). Shown only for weeks that have one.
-    { id: 'testprep', label: 'Spelling Test Prep', about: 'Get ready for this week\'s spelling test: flash cards, then check your spelling.', icon: 'list', page: true, weekLink: 'testPrep' },
+    // D40: Spelling Test Prep opens the week's own illustrated Spelling Lab (labs.spelling in the week data:
+    // Learn, Flash Cards, Listen & Spell, Practice Test). Shown only for weeks that have a lab.
+    { id: 'testprep', label: 'Spelling Test Prep', about: 'Learn, flash cards, listen and spell, then a practice test with this week\'s words.', icon: 'list', page: true, weekLab: 'spelling' },
   ],
   vocab: [
     { id: 'learn', label: 'Learn My Words', about: 'See each word, its picture, what it means and a sentence.', icon: 'book' },
