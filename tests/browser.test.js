@@ -1246,7 +1246,7 @@ async function main() {
     });
     await check('every subject opens on its menu, and every choice has Back to the menu and Home', async () => {
       const MENUS = {
-        spelling: ['Spelling Test Prep', 'Learn My Words', 'Study Cards', 'Flashcards', 'Missing Letters', 'Listen & Spell', 'Practice My Misses'],
+        spelling: ['Learn My Words', 'Study Cards', 'Flashcards', 'Missing Letters', 'Listen & Spell', 'Practice My Misses'], // the week in this test has no Spelling Test Prep page (D40; tests/unit/spelling-learn.test.js covers Nov 30)
         vocab: ['Learn My Words', 'Multiple Choice', 'True or False', 'Fill in the Blank', 'Practice My Misses'],
         // Math opens on Choose Your Chapter (D26); each card opens a chapter menu.
         math: CHAPTER_TITLES,
