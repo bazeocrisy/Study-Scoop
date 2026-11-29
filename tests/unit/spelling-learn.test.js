@@ -1,9 +1,10 @@
 // D40: Learn My Words shows the words as cards, syllables on every study card, a Print study cards button that prints
-// 6 cards per sheet, and the Spelling Test Prep card tied to the week's own spelling test page.
+// 6 cards per sheet, and the Spelling Test Prep card that opens the week's own Spelling Lab.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spellingView } from '../../js/views/spelling.js';
+import { vocabView } from '../../js/views/vocab.js';
 import { syllablesOf } from '../../js/lib/syllables.js';
 import { activityInfo, menuItems } from '../../js/lib/activities.js';
 import { menuPage } from '../../js/views/common.js';
@@ -31,18 +32,30 @@ test('print layout: only the study cards print, two columns, a page break after 
   assert.match(css, /\.learn-words \.study-card:nth-child\(6n\):not\(:last-child\) \{ break-after: page; \}/);
 });
 
-test('Spelling Test Prep is tied to the week: it opens that week\'s own page, and only weeks with one show it', () => {
+test('Spelling Test Prep opens the week\'s own Spelling Lab; the bottom lab button is gone; weeks without a lab show no card', () => {
   const card = activityInfo('spelling', 'testprep');
   assert.equal(card.label, 'Spelling Test Prep');
-  assert.equal(card.weekLink, 'testPrep');
-  assert.equal(week.testPrep, 'flashcards/2026-11-30/index.html', 'this week points to this week\'s spelling test page');
-  assert.ok(fs.existsSync(week.testPrep), 'the page exists');
+  const lab = 'labs/2026-11-30-spelling.html';
+  assert.equal(week.labs.spelling, lab);
   const menu = menuPage({ ...ctx, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s;
-  assert.ok(menu.includes(`class="menu-card head-card" href="${week.testPrep}"`), 'card opens the week\'s page, same tab');
-  assert.doesNotMatch(menu, /target="_blank"|https?:\/\//, 'no new tab, no outside site');
-  const older = JSON.parse(fs.readFileSync('data/2026-11-16.json', 'utf8'));
-  assert.equal(older.testPrep, undefined);
-  const olderMenu = menuPage({ ...ctx, week: older, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s;
-  assert.doesNotMatch(olderMenu, /Spelling Test Prep/, 'a week without its own page shows no card');
-  assert.ok(spellingView({ ...ctx, page: 'testprep' }).s.includes(`href="${week.testPrep}"`), 'its in-app address shows a button to the page');
+  assert.ok(menu.includes(`class="menu-card head-card" href="${lab}"`), 'card opens this week\'s lab, same tab');
+  assert.doesNotMatch(spellingView({ ...ctx, page: null, isCurrent: true }).s, /Open Illustrated Spelling Lab/, 'no second lab button');
+  const nov16 = JSON.parse(fs.readFileSync('data/2026-11-16.json', 'utf8'));
+  const m16 = menuPage({ ...ctx, week: nov16, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s;
+  assert.ok(m16.includes('href="labs/2026-11-16-spelling.html"'), 'Nov 16–20 opens its own Review List lab');
+  const nov02 = JSON.parse(fs.readFileSync('data/2026-11-02.json', 'utf8'));
+  assert.doesNotMatch(menuPage({ ...ctx, week: nov02, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s, /Spelling Test Prep/, 'a week without a lab shows no card');
+  assert.ok(spellingView({ ...ctx, page: 'testprep' }).s.includes(`href="${lab}"`), 'its in-app address shows a button to the lab');
+});
+
+test('Vocabulary Test Prep opens the week\'s own Vocabulary Lab; no second lab button; the lab carries the owner\'s six pictures', () => {
+  const menu = vocabView({ ...ctx, page: null, isCurrent: true }).s;
+  assert.ok(menu.includes('class="menu-card head-card" href="labs/2026-11-30-vocab.html"'), 'card opens this week\'s Vocabulary Lab');
+  assert.doesNotMatch(menu, /Open Illustrated Vocabulary Lab/, 'no second lab button');
+  assert.ok(vocabView({ ...ctx, page: 'testprep' }).s.includes('href="labs/2026-11-30-vocab.html"'));
+  const lab = fs.readFileSync('labs/2026-11-30-vocab.html', 'utf8');
+  for (const w of week.vocab.words) {
+    const data = 'data:image/webp;base64,' + fs.readFileSync(`images/words/${w.word}-2026-11-30.webp`).toString('base64');
+    assert.ok(lab.includes(data), `${w.word}: the lab shows the current picture`);
+  }
 });

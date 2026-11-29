@@ -173,7 +173,6 @@ export function verifySite(dir) {
       const week = readJSON(path.join(dir, rel));
       problems.push(...validateWeek(week, w.id).map((p) => `${rel}: ${p}`));
       for (const lab of Object.values(week.labs || {})) if (!has(lab)) problems.push(`${rel} names missing illustrated lab ${lab}`);
-      if (week.testPrep && !has(week.testPrep)) problems.push(`${rel} names missing Spelling Test Prep page ${week.testPrep}`);
       for (const paper of [week.flyer, week.homeworkPapers]) {
         for (const pg of paper?.pages || []) if (!has(pg.src)) problems.push(`${rel} names missing original paper ${pg.src}`);
       }

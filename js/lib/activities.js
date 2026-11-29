@@ -17,8 +17,9 @@ export const ACTIVITIES = {
     { id: 'letters', label: 'Missing Letters', about: 'Hear a word, then type the missing letters.', icon: 'puzzle' },
     { id: 'listen', label: 'Listen & Spell', about: 'Hear a word and a sentence, then type the word. At the end, add the ending yourself.', icon: 'ear' },
     { id: 'misses', label: 'Practice My Misses', about: 'Practice only the words you missed.', icon: 'redo' },
-    // D40: the week's own Spelling Test Prep page (its "testPrep" in the week data). Shown only for weeks that have one.
-    { id: 'testprep', label: 'Spelling Test Prep', about: 'Get ready for this week\'s spelling test: flash cards, then check your spelling.', icon: 'list', page: true, weekLink: 'testPrep' },
+    // D40: Spelling Test Prep opens the week's own illustrated Spelling Lab (labs.spelling in the week data:
+    // Learn, Flash Cards, Listen & Spell, Practice Test). Shown only for weeks that have a lab.
+    { id: 'testprep', label: 'Spelling Test Prep', about: 'Learn, flash cards, listen and spell, then a practice test with this week\'s words.', icon: 'list', page: true, weekLab: 'spelling' },
   ],
   vocab: [
     { id: 'learn', label: 'Learn My Words', about: 'See each word, its picture, what it means and a sentence.', icon: 'book' },
@@ -26,6 +27,9 @@ export const ACTIVITIES = {
     { id: 'truefalse', label: 'True or False', about: 'Read a sentence about a word. Is it true?', icon: 'truefalse' },
     { id: 'fill', label: 'Fill in the Blank', about: 'Type the word that fits the sentence.', icon: 'pencil' },
     { id: 'misses', label: 'Practice My Misses', about: 'Practice only the questions you missed.', icon: 'redo' },
+    // D40: Vocabulary Test Prep opens the week's own illustrated Vocabulary Lab (Learn, Flash Cards, Multiple Choice,
+    // Fill in the Blank, Matching, True or False). Shown only for weeks that have a lab.
+    { id: 'testprep', label: 'Vocabulary Test Prep', about: 'Learn, flash cards, then four kinds of practice quizzes with this week\'s words.', icon: 'list', page: true, weekLab: 'vocab' },
   ],
   // Math is chapter-first (D26): Math opens on Choose Your Chapter, and every chapter's menu has the same six roles
   // (CHAPTER_ROLES). Each entry names its chapter; its content comes from that chapter's own data and teacher week.
