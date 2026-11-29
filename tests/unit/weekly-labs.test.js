@@ -107,3 +107,15 @@ test('weekly generator is repeatable and rejects missing reviews, missing words 
     }
   }finally{fs.rmSync(root,{recursive:true,force:true})}
 });
+
+// D43: Amazon Fire tablets (Silk) cannot read words aloud. Listen & Spell and the Practice Test must still open there,
+// with the sentence blanked and a press-and-hold grown-up button, never greyed out.
+test('spelling labs work without speech: 3 and 4 never disabled; no-sound helper present (template and Nov 30 lab)', () => {
+  for (const f of ['scripts/author/lab-templates/spelling.html', 'labs/2026-11-30-spelling.html']) {
+    const s = fs.readFileSync(f, 'utf8');
+    assert.doesNotMatch(s, /onclick="spell\((?:true|false)\)"[^>]*disabled/, f);
+    assert.doesNotMatch(s, /if\(!\('speechSynthesis' in window\)\)\{home\(\);return;\}/, f);
+    assert.match(s, /function helpNoSound\(o\)/, f);
+    assert.match(s, /Grown-up: press and hold to see the word/, f);
+  }
+});

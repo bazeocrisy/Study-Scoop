@@ -40,6 +40,9 @@ h1 span{color:var(--orange)}
 input[type=text]{width:100%;font:inherit;font-size:34px;font-weight:800;text-align:center;letter-spacing:3px;padding:14px;border-radius:16px;border:4px solid var(--blue);background:var(--bg);color:#fff;outline:none;margin-top:14px}
 input[type=text]:focus{border-color:var(--orange)}
 .msg{min-height:30px;font-size:20px;font-weight:800;margin:10px 0 0}
+.nosound{margin:12px auto 4px;max-width:520px;text-align:center}.nosound summary{cursor:pointer;color:var(--soft);font-size:16px}
+.nosound-sent{font-size:20px;margin:10px 0}.btn.grown{background:#3a4a7a;font-size:16px;padding:12px 16px;margin:4px auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.peek{font-size:34px;font-weight:900;letter-spacing:1px;margin:6px 0;color:#ffd27a}.nospeech-note{max-width:620px;margin:8px auto;font-size:16px}
 .good{color:var(--green)}.bad{color:var(--red)}
 .bar{height:12px;background:var(--bg);border-radius:99px;overflow:hidden;margin:0 0 14px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--orange));width:0;transition:width .3s}
@@ -67,7 +70,7 @@ const app=document.getElementById('app');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- speech ---------- */
-let voice=null;
+let voice=null;const NO_SPEECH=!('speechSynthesis' in window);
 function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/(samantha|google|aria|jenny|zira|female)/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(text,rate){
@@ -107,12 +110,12 @@ function home(){
   app.innerHTML=`
   <h1>📘 <span>${esc(LAB_CONFIG.pattern)}</span> Spelling Lab</h1>
   <p class="sub">${WORDS.length} words. ${esc(LAB_CONFIG.testNote)}</p>
-  ${!('speechSynthesis' in window)?'<p role="status">Audio is unavailable in this browser. You can use Learn and Flash Cards. For Listen &amp; Spell and Practice Test, open this lab in a browser with speech support.</p>':''}
+  ${NO_SPEECH?'<p role="status" class="nospeech-note">This device cannot read words aloud. Listen &amp; Spell and the Practice Test still work: a grown-up reads each word to you (they press and hold the grown-up button to see it).</p>':''}
   <div class="menu">
     <button class="btn" onclick="learn(0)">📘 1. Learn<small>See it, hear it, read the sentence</small></button>
     <button class="btn o" onclick="flash()">🃏 2. Flash Cards<small>Flip the card. Missed words come back.</small></button>
-    <button class="btn g" onclick="spell(false)" ${!('speechSynthesis' in window)?'disabled':''}>🎧 3. Listen &amp; Spell<small>Hear the word, type it. One hint to help.</small></button>
-    <button class="btn r" onclick="spell(true)" ${!('speechSynthesis' in window)?'disabled':''}>🏆 4. Practice Test<small>No hints. One try per word.</small></button>
+    <button class="btn g" onclick="spell(false)">🎧 3. Listen &amp; Spell<small>Hear the word, type it. One hint to help.</small></button>
+    <button class="btn r" onclick="spell(true)">🏆 4. Practice Test<small>No hints. One try per word.</small></button>
   </div>
   <p class="sub" style="margin-top:20px">Tip: turn the volume up. Tap a speaker button to hear the word.</p>`;
 }
@@ -172,7 +175,6 @@ function awardFlash(){
 /* ---------- 3 & 4. LISTEN & SPELL / FRIDAY TEST ---------- */
 let sq=[],sTest=false,sTotal=12,sStars=0,sTries=0,sMissed=[],sAttempt=0,sFirstTry=Object.create(null),sResults=[];
 function spell(test){
-  if(!('speechSynthesis' in window)){home();return;}
   sTest=test;sq=shuffle(WORDS);sTotal=sq.length;sStars=0;sMissed=[];sAttempt=0;sFirstTry=Object.create(null);sResults=[];
   spellShow('');
 }
@@ -182,8 +184,9 @@ function spellShow(msgHTML,hintHTML){
   app.innerHTML=topbar(sTest?'Practice Test':'Listen & Spell',sTest?`Word ${sTotal-sq.length+1} of ${sTotal}`:`${sTotal-sq.length} / ${sTotal} done`)+bar(sTotal-sq.length,sTotal)+`
   <div class="card">
     <div class="big">🎧 Listen and spell it</div>
-    <div class="row"><button class="btn o" onclick="sayWord('${o.w}')">🔊 Say word</button>
-    <button class="btn" onclick="saySent(WORDS.find(x=>x.w==='${o.w}').t)">🔊 Sentence</button></div>
+    ${NO_SPEECH?'':`<div class="row"><button class="btn o" onclick="sayWord('${o.w}')">🔊 Say word</button>
+    <button class="btn" onclick="saySent(WORDS.find(x=>x.w==='${o.w}').t)">🔊 Sentence</button></div>`}
+ ${helpNoSound(o)}
     <input type="text" id="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Spell the word you hear" placeholder="type here" onkeydown="if(event.key==='Enter')spellCheck()">
     ${hintHTML||''}
     <div class="msg" role="status" aria-live="polite">${msgHTML||''}</div>
@@ -192,6 +195,16 @@ function spellShow(msgHTML,hintHTML){
   const el=document.getElementById('ans');
   if(el&&!msgHTML){setTimeout(()=>{sayWord(o.w);el.focus()},300)}else if(el){el.focus()}
 }
+/* No sound (e.g. Amazon Fire tablets): the sentence with the word blanked out, and a press-and-hold button that
+   shows the word to the grown-up who reads it aloud. It only shows while held, so the child does not see the answer. */
+function helpNoSound(o){
+  const blank=esc(o.t).replace(new RegExp('\\b'+o.w+'\\b','ig'),'_____');
+  const inner=`<p class="nosound-sent">${blank}</p>
+    <button type="button" class="btn grown" onpointerdown="peek(true)" onpointerup="peek(false)" onpointerleave="peek(false)" onpointercancel="peek(false)" oncontextmenu="return false" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();peek(true)}" onkeyup="peek(false)">👀 Grown-up: press and hold to see the word</button>
+    <div class="peek" id="peek" aria-live="polite" hidden>${esc(o.w)}</div>`;
+  return NO_SPEECH?`<div class="nosound">${inner}</div>`:`<details class="nosound"><summary>Can't hear it?</summary>${inner}</details>`;
+}
+function peek(on){const el=document.getElementById('peek');if(el)el.hidden=!on}
 function spellCheck(){
   const o=sq[0];
   const val=(document.getElementById('ans').value||'').trim().toLowerCase();
