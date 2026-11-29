@@ -5,13 +5,14 @@ import { isWordIllustration } from '../lib/word-illustrations.js';
 const weekTiming = (ctx) => (ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'an upcoming' : 'an earlier';
 
 /** Page heading shared by every section: the section name and the week being shown. */
-export function pageHead(title, ctx, intro, actions, subject) {
+export function pageHead(title, ctx, intro, actions, subject, aside = '') {
   return html`
-    <div class="page-head section-head${subject ? ` menu-head subject-${subject}` : ''}">
+    <div class="page-head section-head${subject ? ` menu-head subject-${subject}` : ''}${aside ? ' has-aside' : ''}">
       ${crumbs(ctx, [{ label: title }])}
       <h1 tabindex="-1">${title}</h1>
       <p class="week-of">${(ctx.shownWeek || ctx.week).label}</p>
       ${intro ? html`<p class="intro">${intro}</p>` : ''}
+      ${aside}
       ${actions ? html`<div class="btn-row">${actions}</div>` : ''}
     </div>
     ${ctx.isCurrent ? '' : html`
@@ -112,7 +113,7 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
   return html`
     <ul class="menu-grid subject-${subject} count-${items.length}">
       ${items.map((a) => html`
-        <li><a class="menu-card${a.misses ? ' misses' : ''}" href="${a.href || ctx.actLink(subject, a.id)}">
+        <li><a class="menu-card${a.misses ? ' misses' : ''}${/^https:/.test(a.href || '') ? ' external' : ''}" href="${a.href || ctx.actLink(subject, a.id)}"${/^https:/.test(a.href || '') ? html` target="_blank" rel="noopener noreferrer"` : ''}>
           <span class="mc-icon">${ICONS[a.icon] || ''}</span>
           <span class="mc-text">${a.start ? html`<span class="start-here">Start here</span>` : ''}<span class="mc-title">${a.label}${a.misses && misses ? html` <span class="count-badge">${misses}<span class="sr-only"> to practice</span></span>` : ''}</span>
             <span class="mc-about">${a.about}</span></span>
@@ -123,11 +124,19 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
 
 /** The first screen of Spelling, Vocabulary and Math. */
 export function menuPage(ctx, subject, { title, context, items, misses, after = '' }) {
+  // D40: a card that leaves Study Scoop sits in the page header, so the subject's own choices keep the first screen.
+  const out = items.filter((a) => /^https:/.test(a.href || '')), own = items.filter((a) => !out.includes(a));
+  const aside = out.length ? html`<div class="head-cards">${out.map((a) => html`
+      <a class="menu-card external head-card" href="${a.href}" target="_blank" rel="noopener noreferrer">
+        <span class="mc-icon">${ICONS[a.icon] || ''}</span>
+        <span class="mc-text"><span class="mc-title">${a.label}</span><span class="mc-about">${a.about}</span></span>
+        <span class="mc-go" aria-hidden="true">↗</span>
+      </a>`)}</div>` : '';
   return html`
-    ${pageHead(title, ctx, context, null, subject)}
+    ${pageHead(title, ctx, context, null, subject, aside)}
     <section class="menu" aria-labelledby="h-menu">
       <h2 id="h-menu" class="ask">What would you like to do?</h2>
-      ${subjectMenu(ctx, subject, items, { misses })}
+      ${subjectMenu(ctx, subject, own, { misses })}
     </section>
     ${after}`;
 }

@@ -17,6 +17,8 @@ export const ACTIVITIES = {
     { id: 'letters', label: 'Missing Letters', about: 'Hear a word, then type the missing letters.', icon: 'puzzle' },
     { id: 'listen', label: 'Listen & Spell', about: 'Hear a word and a sentence, then type the word. At the end, add the ending yourself.', icon: 'ear' },
     { id: 'misses', label: 'Practice My Misses', about: 'Practice only the words you missed.', icon: 'redo' },
+    // D40: the owner's Claude chat for spelling test practice. It opens in a new tab on claude.ai, outside Study Scoop.
+    { id: 'testprep', label: 'Spelling Test Prep', about: 'Practice for the spelling test with Claude. Opens in a new tab.', icon: 'list', page: true, href: 'https://claude.ai/chat/e1e138aa-1438-4516-b45b-2e7345ac353f' },
   ],
   vocab: [
     { id: 'learn', label: 'Learn My Words', about: 'See each word, its picture, what it means and a sentence.', icon: 'book' },

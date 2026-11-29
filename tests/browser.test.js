@@ -1246,7 +1246,7 @@ async function main() {
     });
     await check('every subject opens on its menu, and every choice has Back to the menu and Home', async () => {
       const MENUS = {
-        spelling: ['Learn My Words', 'Study Cards', 'Flashcards', 'Missing Letters', 'Listen & Spell', 'Practice My Misses'],
+        spelling: ['Spelling Test Prep', 'Learn My Words', 'Study Cards', 'Flashcards', 'Missing Letters', 'Listen & Spell', 'Practice My Misses'],
         vocab: ['Learn My Words', 'Multiple Choice', 'True or False', 'Fill in the Blank', 'Practice My Misses'],
         // Math opens on Choose Your Chapter (D26); each card opens a chapter menu.
         math: CHAPTER_TITLES,
@@ -1268,7 +1268,8 @@ async function main() {
         expect(!(await b.js('return !!document.querySelector(".words, .vocab-card, .property, .study-card");')), subject + ': no long content on the menu');
         const hrefs = await b.js('return [...document.querySelectorAll(".menu-card")].map((a) => a.getAttribute("href"));');
         for (const [k, href] of hrefs.entries()) {
-          if (!href.startsWith('#')) { eq(href, 'games/fraction-scoop-shop.html', 'the only card that leaves the app is Chapter 7 (D34)'); continue; }
+          // Chapter 7 (D34) and Spelling Test Prep (D40, opens in a new tab) are the only cards that leave the app.
+          if (!href.startsWith('#')) { expect(['games/fraction-scoop-shop.html', 'https://claude.ai/chat/e1e138aa-1438-4516-b45b-2e7345ac353f'].includes(href), 'card leaving the app: ' + href); continue; }
           await b.hash(href);
           eq(await b.js('return document.querySelector("#app h1").textContent;'), labels[k], href + ' title');
           eq(await b.js('return [...document.querySelectorAll(".crumbs li")].map((l) => l.textContent.trim());'), ['Home', NAME[subject], CRUMB(subject, k, labels[k])], href + ' crumbs');

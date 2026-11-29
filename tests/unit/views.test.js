@@ -50,7 +50,8 @@ for (const [index, id, week] of cases) {
       assert.ok(out.includes(esc(week.label)), 'shows the week label');
       assert.doesNotMatch(out, /undefined|\bnull\b|NaN|\[object /, 'no missing values');
       assert.doesNotMatch(out, /<b>book<\/b>|<not real>/, 'data is escaped, never treated as markup');
-      assert.doesNotMatch(out, /images\/newsletters|https?:\/\//, 'no newsletter photos or external links');
+      // D40: the Spelling menu's one owner-approved link out (Spelling Test Prep) is the only exception.
+      assert.doesNotMatch(out.split('https://claude.ai/chat/e1e138aa-1438-4516-b45b-2e7345ac353f').join(''), /images\/newsletters|https?:\/\//, 'no newsletter photos or external links');
       assert.equal(out.includes('You are looking at an earlier week'), id < index.current);
       assert.equal(out.includes('You are looking at an upcoming week'), id > index.current);
       // Headings never skip a level.
