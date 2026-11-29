@@ -5,7 +5,7 @@ import { html } from '../lib/html.js';
 import { menuItems, activityInfo } from '../lib/activities.js';
 import { roundItem, roundParts, timesItem } from '../lib/skills.js';
 import { PLACE } from '../lib/rounding.js';
-import { menuPage, subBar, subjectMenu, ICONS } from './common.js';
+import { menuPage, subBar, subjectMenu, crumbs, ICONS } from './common.js';
 import { activityView, activityInner, timesFlashView, timesFindView, timesTreeView } from './activity.js';
 import { readButton } from './lesson.js';
 
@@ -16,12 +16,25 @@ const LEARN = { addlearn: 'add', roundlearn: 'round', timeslearn: 'times' };
 export function skillsView(ctx) {
   if (ctx.run) return activityView(ctx);
   if (ctx.page === 'timesapp') return timesAppView(ctx);
+  const own = activityInfo('skills', ctx.page);
+  if (own?.href) return standAlone(ctx, own);
   if (GROUP[ctx.page]) return cardMenu(ctx, activityInfo('skills', ctx.page));
   if (LEARN[ctx.page]) return learnPage(ctx, activityInfo('skills', LEARN[ctx.page]), ctx.page);
   return menuPage(ctx, 'skills', {
     title: 'Skill Builders', items: menuItems('skills'),
     context: 'Short skills to practice any week. Each one has Learn It, practice with Help, and a test.',
   });
+}
+
+/** A card that is its own page (D38): its in-app address shows one button to that page. */
+function standAlone(ctx, card) {
+  return html`
+    <div class="page-head section-head menu-head subject-skills">
+      ${crumbs(ctx, [HOME(ctx), { label: card.label }])}
+      <h1 tabindex="-1">${card.label}</h1>
+      <p class="intro">${card.about}</p>
+    </div>
+    <p class="menu-foot"><a class="btn btn-primary" href="${card.href}">Open ${card.label} ›</a> <a class="btn" href="${ctx.link('skills')}">‹ Back to Skill Builders</a></p>`;
 }
 
 // ---------------------------------------------------------------- Times Tables App
