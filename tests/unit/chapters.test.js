@@ -45,7 +45,11 @@ function ctxFor(shownId, { chapterMenu: chMenu = null, page = null } = {}) {
 test('the chapter registry: Chapters 5 and 6 with lessons and all six activities; Chapter 7 is the stand-alone Fraction Scoop Shop (D34)', () => {
   assert.deepEqual(validateChapters(INDEX), []);
   assert.deepEqual(chapterList(INDEX).map((c) => [c.id, c.name, chapterLessons(INDEX, c.id).length]),
-    [[5, 'Multiplication Properties and Strategies', 7], [6, 'Connect Area and Multiplication', 6], [7, 'Fractions', 0]]);
+    [[5, 'Multiplication Properties and Strategies', 7], [6, 'Connect Area and Multiplication', 6], [7, 'Fractions', 0], [8, 'Fraction Equivalence and Comparison', 0]]);
+  // Lesson 8-1 is a stand-alone lesson (D41): its own page, its own card label, no six-role menu.
+  assert.equal(chapterList(INDEX).find((c) => c.id === 8).href, 'games/lesson-8-1.html');
+  assert.equal(chapterList(INDEX).find((c) => c.id === 8).label, 'Lesson 8-1 · Understand Equivalent Fractions');
+  assert.deepEqual(chapterMenu(8), [], 'Lesson 8-1 has no six-role menu');
   assert.equal(chapterList(INDEX).find((c) => c.id === 7).href, 'games/fraction-scoop-shop.html');
   assert.deepEqual(chapterMenu(7), [], 'Chapter 7 has no six-role menu');
   const badHref = clone(INDEX); badHref.chapters.find((c) => c.id === 7).href = 'https://example.com/x.html';
