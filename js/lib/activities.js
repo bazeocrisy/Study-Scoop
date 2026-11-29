@@ -27,6 +27,9 @@ export const ACTIVITIES = {
     { id: 'truefalse', label: 'True or False', about: 'Read a sentence about a word. Is it true?', icon: 'truefalse' },
     { id: 'fill', label: 'Fill in the Blank', about: 'Type the word that fits the sentence.', icon: 'pencil' },
     { id: 'misses', label: 'Practice My Misses', about: 'Practice only the questions you missed.', icon: 'redo' },
+    // D40: Vocabulary Test Prep opens the week's own illustrated Vocabulary Lab (Learn, Flash Cards, Multiple Choice,
+    // Fill in the Blank, Matching, True or False). Shown only for weeks that have a lab.
+    { id: 'testprep', label: 'Vocabulary Test Prep', about: 'Learn, flash cards, then four kinds of practice quizzes with this week\'s words.', icon: 'list', page: true, weekLab: 'vocab' },
   ],
   // Math is chapter-first (D26): Math opens on Choose Your Chapter, and every chapter's menu has the same six roles
   // (CHAPTER_ROLES). Each entry names its chapter; its content comes from that chapter's own data and teacher week.

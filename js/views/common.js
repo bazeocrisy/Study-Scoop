@@ -151,6 +151,15 @@ export function weekLabHref(week, subject) {
   const src = week?.labs?.[subject];
   return src && src === `labs/${week.id}-${subject}.html` ? src : '';
 }
+/** Test Prep (D40): the in-app address of a Test Prep card shows one button to the week's own lab. */
+export function testPrepPage(ctx, subject, card) {
+  const name = subject === 'spelling' ? 'Spelling' : 'Vocabulary', href = weekLabHref(ctx.week, card.weekLab);
+  return html`
+    ${subBar(ctx, { tone: subject, title: card.label, goal: card.about,
+      trail: [{ label: name, href: ctx.link(subject) }, { label: card.label }], back: [{ href: ctx.link(subject), label: `‹ Back to ${name}` }] })}
+    ${href ? html`<p class="menu-foot"><a class="btn btn-primary" href="${href}">Open ${card.label} ›</a></p>`
+      : html`<p class="menu-foot">This week does not have a ${name} Lab. Use the activities on the ${name} page to practice.</p>`}`;
+}
 /** Optional weekly illustrated lab button. */
 export function illustratedLab(ctx, subject) {
   const src = weekLabHref(ctx.week, subject);

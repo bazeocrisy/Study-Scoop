@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spellingView } from '../../js/views/spelling.js';
+import { vocabView } from '../../js/views/vocab.js';
 import { syllablesOf } from '../../js/lib/syllables.js';
 import { activityInfo, menuItems } from '../../js/lib/activities.js';
 import { menuPage } from '../../js/views/common.js';
@@ -45,4 +46,16 @@ test('Spelling Test Prep opens the week\'s own Spelling Lab; the bottom lab butt
   const nov02 = JSON.parse(fs.readFileSync('data/2026-11-02.json', 'utf8'));
   assert.doesNotMatch(menuPage({ ...ctx, week: nov02, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s, /Spelling Test Prep/, 'a week without a lab shows no card');
   assert.ok(spellingView({ ...ctx, page: 'testprep' }).s.includes(`href="${lab}"`), 'its in-app address shows a button to the lab');
+});
+
+test('Vocabulary Test Prep opens the week\'s own Vocabulary Lab; no second lab button; the lab carries the owner\'s six pictures', () => {
+  const menu = vocabView({ ...ctx, page: null, isCurrent: true }).s;
+  assert.ok(menu.includes('class="menu-card head-card" href="labs/2026-11-30-vocab.html"'), 'card opens this week\'s Vocabulary Lab');
+  assert.doesNotMatch(menu, /Open Illustrated Vocabulary Lab/, 'no second lab button');
+  assert.ok(vocabView({ ...ctx, page: 'testprep' }).s.includes('href="labs/2026-11-30-vocab.html"'));
+  const lab = fs.readFileSync('labs/2026-11-30-vocab.html', 'utf8');
+  for (const w of week.vocab.words) {
+    const data = 'data:image/webp;base64,' + fs.readFileSync(`images/words/${w.word}-2026-11-30.webp`).toString('base64');
+    assert.ok(lab.includes(data), `${w.word}: the lab shows the current picture`);
+  }
 });
