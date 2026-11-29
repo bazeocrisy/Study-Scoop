@@ -74,6 +74,8 @@ export const ACTIVITIES = {
     { id: 'add', label: 'Mental Add', about: 'Make 10, get to the next ten, and break numbers apart to add in your head.', icon: 'puzzle', page: true },
     { id: 'round', label: 'Rounding', about: 'Round to the nearest 10 and 100: underline, arrow, go up or stay.', icon: 'steps', page: true },
     { id: 'times', label: 'Times Tables', about: 'Multiplication facts from the 2s to the 10s, fast and right.', icon: 'grid', page: true },
+    // D38: a stand-alone page (games/), like Chapter 7. Its card leaves the app; the page has a way back to Skill Builders.
+    { id: 'club', label: 'Learning Club', about: 'Grammar, word study, reading and money: lessons, practice and checks.', icon: 'book', href: 'games/learning-club.html' },
     { id: 'addlearn', label: 'Learn It', about: 'See how to make 10 and break numbers apart.', icon: 'book', parent: 'add', page: true, start: true },
     { id: 'addfacts', label: 'Quick Facts', about: 'Make 10, 10 plus a number, and getting to the next ten.', icon: 'cards', parent: 'add', group: 'skilladd' },
     { id: 'addsplit', label: 'Break It Apart', about: 'Break a number into tens and ones, then add.', icon: 'puzzle', parent: 'add', group: 'skilladd' },
