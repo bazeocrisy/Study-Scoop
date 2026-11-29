@@ -67,7 +67,7 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
 
 test('a flyer image is published only when a listed week names it in a reviewed "flyer"; raw newsletter photos never (D26)', () => {
   const src = tmp('flyer-src');
-  for (const x of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs']) fs.cpSync(path.join(REPO, x), path.join(src, x), { recursive: true });
+  for (const x of ['index.html', 'css', 'js', 'data', 'images', 'fonts', 'downloads', 'labs', 'flashcards']) fs.cpSync(path.join(REPO, x), path.join(src, x), { recursive: true });
   put(src, 'images/flyers/2026-10-19-front.webp', 'not reviewed');
   put(src, 'images/newsletters/2026-10-19.jpg', 'raw photo');
   const out = tmp('flyer-out');

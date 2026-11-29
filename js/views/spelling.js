@@ -12,7 +12,7 @@ export function spellingView(ctx) {
   if (ctx.run) return activityView(ctx);
   if (ctx.page === 'learn') return learnWords(ctx);
   const own = activityInfo('spelling', ctx.page);
-  if (own?.href) return linkPage(ctx, own);
+  if (own?.weekLink) return linkPage(ctx, own);
   const sp = ctx.week.spelling;
   return menuPage(ctx, 'spelling', {
     title: 'Spelling', context: `This week's pattern: ${sp.pattern} words (${sp.words.length} words)`,
@@ -21,12 +21,14 @@ export function spellingView(ctx) {
   });
 }
 
-/** A card that opens another site (D40): its in-app address shows one button that opens it in a new tab. */
+/** A card tied to a page of the week (D40): its in-app address shows one button to that week's page. */
 function linkPage(ctx, card) {
+  const href = ctx.week[card.weekLink];
   return html`
     ${subBar(ctx, { tone: 'spelling', title: card.label, goal: card.about,
       trail: [{ label: 'Spelling', href: ctx.link('spelling') }, { label: card.label }], back: [{ href: ctx.link('spelling'), label: '‹ Back to Spelling' }] })}
-    <p class="menu-foot"><a class="btn btn-primary" href="${card.href}" target="_blank" rel="noopener noreferrer">Open ${card.label} (new tab) ›</a></p>`;
+    ${href ? html`<p class="menu-foot"><a class="btn btn-primary" href="${href}">Open ${card.label} ›</a></p>`
+      : html`<p class="menu-foot">This week does not have a Spelling Test Prep page. Use Flashcards and Listen &amp; Spell to practice.</p>`}`;
 }
 
 /** "re · port": the reviewed spoken syllables (js/lib/syllables.js), or nothing if a word has none yet. */

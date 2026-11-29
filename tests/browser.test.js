@@ -1268,8 +1268,8 @@ async function main() {
         expect(!(await b.js('return !!document.querySelector(".words, .vocab-card, .property, .study-card");')), subject + ': no long content on the menu');
         const hrefs = await b.js('return [...document.querySelectorAll(".menu-card")].map((a) => a.getAttribute("href"));');
         for (const [k, href] of hrefs.entries()) {
-          // Chapter 7 (D34) and Spelling Test Prep (D40, opens in a new tab) are the only cards that leave the app.
-          if (!href.startsWith('#')) { expect(['games/fraction-scoop-shop.html', 'https://claude.ai/chat/e1e138aa-1438-4516-b45b-2e7345ac353f'].includes(href), 'card leaving the app: ' + href); continue; }
+          // Chapter 7 (D34) and this week's Spelling Test Prep page (D40) are the only cards that leave the app.
+          if (!href.startsWith('#')) { expect(href === 'games/fraction-scoop-shop.html' || /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/.test(href), 'card leaving the app: ' + href); continue; }
           await b.hash(href);
           eq(await b.js('return document.querySelector("#app h1").textContent;'), labels[k], href + ' title');
           eq(await b.js('return [...document.querySelectorAll(".crumbs li")].map((l) => l.textContent.trim());'), ['Home', NAME[subject], CRUMB(subject, k, labels[k])], href + ' crumbs');

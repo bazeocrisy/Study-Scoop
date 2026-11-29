@@ -89,6 +89,8 @@ export function validateWeek(week, expectedId) {
       if (Object.keys(week.labs).some((k) => !['spelling', 'vocab'].includes(k))) err('labs contains an unknown subject');
     }
   }
+  // D40: the week's own Spelling Test Prep page (this week's spelling test words), if it has one.
+  if (week.testPrep !== undefined && week.testPrep !== `flashcards/${expectedId}/index.html`) err('testPrep must name this week’s flash cards page');
   if (week.math !== undefined) validateMath(week.math, err);
   if (week.mathUpcoming !== undefined) {
     const m = week.mathUpcoming;

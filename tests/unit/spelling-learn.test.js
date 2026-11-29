@@ -1,12 +1,12 @@
 // D40: Learn My Words shows the words as cards, syllables on every study card, a Print study cards button that prints
-// 6 cards per sheet, and the Spelling Test Prep card that opens the owner's Claude chat in a new tab.
+// 6 cards per sheet, and the Spelling Test Prep card tied to the week's own spelling test page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spellingView } from '../../js/views/spelling.js';
 import { syllablesOf } from '../../js/lib/syllables.js';
-import { activityInfo } from '../../js/lib/activities.js';
-import { subjectMenu } from '../../js/views/common.js';
+import { activityInfo, menuItems } from '../../js/lib/activities.js';
+import { menuPage } from '../../js/views/common.js';
 
 const week = JSON.parse(fs.readFileSync('data/2026-11-30.json', 'utf8'));
 const ctx = { week, page: 'learn', link: (s) => `#${s}`, actLink: (s, a) => `#${s}?act=${a}`, misses: {}, index: { current: week.id } };
@@ -31,12 +31,18 @@ test('print layout: only the study cards print, two columns, a page break after 
   assert.match(css, /\.learn-words \.study-card:nth-child\(6n\):not\(:last-child\) \{ break-after: page; \}/);
 });
 
-test('Spelling Test Prep card opens the Claude chat in a new tab', () => {
+test('Spelling Test Prep is tied to the week: it opens that week\'s own page, and only weeks with one show it', () => {
   const card = activityInfo('spelling', 'testprep');
   assert.equal(card.label, 'Spelling Test Prep');
-  assert.match(card.href, /^https:\/\/claude\.ai\/chat\/[0-9a-f-]{36}$/);
-  const menu = subjectMenu(ctx, 'spelling', [card]).s;
-  assert.ok(menu.includes(`href="${card.href}" target="_blank" rel="noopener noreferrer"`));
-  const page = spellingView({ ...ctx, page: 'testprep' }).s;
-  assert.ok(page.includes(`href="${card.href}" target="_blank"`), 'its in-app address shows a button that opens it');
+  assert.equal(card.weekLink, 'testPrep');
+  assert.equal(week.testPrep, 'flashcards/2026-11-30/index.html', 'this week points to this week\'s spelling test page');
+  assert.ok(fs.existsSync(week.testPrep), 'the page exists');
+  const menu = menuPage({ ...ctx, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s;
+  assert.ok(menu.includes(`class="menu-card head-card" href="${week.testPrep}"`), 'card opens the week\'s page, same tab');
+  assert.doesNotMatch(menu, /target="_blank"|https?:\/\//, 'no new tab, no outside site');
+  const older = JSON.parse(fs.readFileSync('data/2026-11-16.json', 'utf8'));
+  assert.equal(older.testPrep, undefined);
+  const olderMenu = menuPage({ ...ctx, week: older, page: null, isCurrent: true }, 'spelling', { title: 'Spelling', items: menuItems('spelling') }).s;
+  assert.doesNotMatch(olderMenu, /Spelling Test Prep/, 'a week without its own page shows no card');
+  assert.ok(spellingView({ ...ctx, page: 'testprep' }).s.includes(`href="${week.testPrep}"`), 'its in-app address shows a button to the page');
 });

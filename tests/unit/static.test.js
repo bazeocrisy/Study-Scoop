@@ -50,8 +50,7 @@ test('the app never stores anything or tracks anyone (except Chapter 7 lesson pr
 
 test('the app makes no external requests (no external URLs; fonts come from this site only)', () => {
   for (const f of APP_FILES) {
-    // D40: the one owner-approved link out (Spelling Test Prep), only in the activity list. A link, not a request.
-    const urls = (code(f).match(/https?:\/\/[^\s"'<>)]+/g) || []).filter((u) => !u.startsWith('http://www.w3.org/2000/svg') && !(f === 'js/lib/activities.js' && u === 'https://claude.ai/chat/e1e138aa-1438-4516-b45b-2e7345ac353f'));
+    const urls = (code(f).match(/https?:\/\/[^\s"'<>)]+/g) || []).filter((u) => !u.startsWith('http://www.w3.org/2000/svg'));
     assert.deepEqual(urls, [], f);
   }
   const css = read('css/style.css');

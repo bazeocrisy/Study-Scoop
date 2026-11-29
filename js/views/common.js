@@ -113,7 +113,7 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
   return html`
     <ul class="menu-grid subject-${subject} count-${items.length}">
       ${items.map((a) => html`
-        <li><a class="menu-card${a.misses ? ' misses' : ''}${/^https:/.test(a.href || '') ? ' external' : ''}" href="${a.href || ctx.actLink(subject, a.id)}"${/^https:/.test(a.href || '') ? html` target="_blank" rel="noopener noreferrer"` : ''}>
+        <li><a class="menu-card${a.misses ? ' misses' : ''}" href="${a.href || ctx.actLink(subject, a.id)}">
           <span class="mc-icon">${ICONS[a.icon] || ''}</span>
           <span class="mc-text">${a.start ? html`<span class="start-here">Start here</span>` : ''}<span class="mc-title">${a.label}${a.misses && misses ? html` <span class="count-badge">${misses}<span class="sr-only"> to practice</span></span>` : ''}</span>
             <span class="mc-about">${a.about}</span></span>
@@ -124,13 +124,15 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
 
 /** The first screen of Spelling, Vocabulary and Math. */
 export function menuPage(ctx, subject, { title, context, items, misses, after = '' }) {
-  // D40: a card that leaves Study Scoop sits in the page header, so the subject's own choices keep the first screen.
-  const out = items.filter((a) => /^https:/.test(a.href || '')), own = items.filter((a) => !out.includes(a));
+  // D40: a card tied to the week's own page (Spelling Test Prep) sits in the page header, only for weeks that have
+  // that page, so the subject's own choices keep the first screen.
+  const shown = ctx.shownWeek || ctx.week;
+  const out = items.filter((a) => a.weekLink && shown?.[a.weekLink]), own = items.filter((a) => !a.weekLink);
   const aside = out.length ? html`<div class="head-cards">${out.map((a) => html`
-      <a class="menu-card external head-card" href="${a.href}" target="_blank" rel="noopener noreferrer">
+      <a class="menu-card head-card" href="${shown[a.weekLink]}">
         <span class="mc-icon">${ICONS[a.icon] || ''}</span>
         <span class="mc-text"><span class="mc-title">${a.label}</span><span class="mc-about">${a.about}</span></span>
-        <span class="mc-go" aria-hidden="true">↗</span>
+        <span class="mc-go" aria-hidden="true">›</span>
       </a>`)}</div>` : '';
   return html`
     ${pageHead(title, ctx, context, null, subject, aside)}

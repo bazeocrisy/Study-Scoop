@@ -259,6 +259,7 @@
       }
     ]
   },
+  "testPrep": "flashcards/2026-11-30/index.html",
   "labs": {
     "spelling": "labs/2026-11-30-spelling.html",
     "vocab": "labs/2026-11-30-vocab.html"
