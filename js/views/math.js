@@ -69,7 +69,7 @@ function chooseChapter(ctx) {
             <span class="mc-icon">${ICONS[c.id === 6 ? 'grid' : 'steps']}</span>
             <span class="mc-text">
               <span class="chapter-status${now?.id === c.id ? ' now' : ''}">${status}</span>
-              <span class="mc-title">Chapter ${c.id}: ${c.name}</span>
+              <span class="mc-title">${c.label || `Chapter ${c.id}: ${c.name}`}</span>
               <span class="mc-about">${c.href ? c.summary : html`${lessonCount(c.id)} lessons: ${c.summary.replace(/^Lessons [^:]*: /, '')}`}</span>
             </span>
             <span class="mc-go" aria-hidden="true">›</span>

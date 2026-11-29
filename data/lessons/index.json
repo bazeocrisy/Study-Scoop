@@ -22,6 +22,14 @@
       "summary": "Fraction Scoop Shop: vocabulary, lessons, homework, test tricks, practice and a chapter test.",
       "week": "2026-11-09",
       "href": "games/fraction-scoop-shop.html"
+    },
+    {
+      "id": 8,
+      "name": "Fraction Equivalence and Comparison",
+      "title": "Lesson 8-1 · Understand Equivalent Fractions",
+      "label": "Lesson 8-1 · Understand Equivalent Fractions",
+      "summary": "Same amount, same-size whole: a guided lesson, practice with step-by-step help, and a lesson check.",
+      "href": "games/lesson-8-1.html"
     }
   ],
   "lessons": [

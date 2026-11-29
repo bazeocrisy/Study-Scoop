@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 8-1: Understand Equivalent Fractions · Study Scoop</title>
+<meta name="description" content="An interactive Study Scoop lesson: equivalent fractions name the same amount of the same-size whole.">
+<style>
+:root{
+  --ink:#1b1f2a; --muted:#475063; --bg:#fff7ec; --card:#ffffff; --line:#1f2937; --soft-line:#d4d8e1;
+  --vocab:#6d28d9; --vocab-soft:#f2ebff; --vocab-fill:#cdb6ff;
+  --learn:#1d4ed8; --learn-soft:#e7efff; --learn-fill:#a9c8ff;
+  --work:#c2410c; --work-soft:#ffefe3; --work-fill:#ffc391;
+  --own:#15803d; --own-soft:#e5f6ea; --own-fill:#95e3ae;
+  --check:#be185d; --check-soft:#fde7f0; --check-fill:#f8b3d2;
+  --home:#0f766e; --home-soft:#e3f5f2; --home-fill:#99dfd3;
+  --good:#14692f; --good-bg:#e5f6ea; --bad:#a3200f; --bad-bg:#fdebe8; --info:#1e3a8a; --info-bg:#eaf0ff;
+  --accent:var(--home); --accent-soft:var(--home-soft); --shade-fill:var(--home-fill); --shade-line:var(--home);
+  --radius:18px;
+  color-scheme: light;
+}
+body[data-stage="vocab"]{--accent:var(--vocab);--accent-soft:var(--vocab-soft);--shade-fill:var(--vocab-fill);--shade-line:var(--vocab)}
+body[data-stage="learn"]{--accent:var(--learn);--accent-soft:var(--learn-soft);--shade-fill:var(--learn-fill);--shade-line:var(--learn)}
+body[data-stage="work"]{--accent:var(--work);--accent-soft:var(--work-soft);--shade-fill:var(--work-fill);--shade-line:var(--work)}
+body[data-stage="own"]{--accent:var(--own);--accent-soft:var(--own-soft);--shade-fill:var(--own-fill);--shade-line:var(--own)}
+body[data-stage="check"]{--accent:var(--check);--accent-soft:var(--check-soft);--shade-fill:var(--check-fill);--shade-line:var(--check)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:18px;line-height:1.5}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:8px;top:-60px;background:#111;color:#fff;padding:10px 14px;border-radius:10px;z-index:50}
+.skip:focus{top:8px}
+:focus-visible{outline:4px solid #111;outline-offset:3px;box-shadow:0 0 0 8px #ffd84d}
+a{color:inherit}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--accent);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem}
+.brand .cone{font-size:1.5rem}
+.brand small{display:block;font-weight:600;color:var(--muted);font-size:.85rem;line-height:1.2}
+.top .top-links{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ss-home{background:#0b6e63;color:#fff;border:3px solid #0b6e63;border-radius:14px;min-height:48px;padding:10px 14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.ss-home:hover{filter:brightness(1.1)}
+
+/* Progress */
+.progress{max-width:1040px;margin:14px auto 0;padding:0 16px}
+.progress ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.progress button{width:100%;min-height:52px;border-radius:12px;border:2px solid var(--c);background:#fff;color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;line-height:1.15;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.progress button .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:.8rem}
+.progress button[aria-current="step"]{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.progress button[aria-current="step"] .num{background:#fff;color:var(--c)}
+.progress .state{font-size:.72rem;font-weight:600}
+.progress-label{margin:6px 2px 0;font-size:.95rem;font-weight:700;color:var(--muted)}
+
+/* Main */
+main{max-width:1040px;margin:0 auto;padding:12px 16px 40px;outline:none}
+.stage-banner{background:var(--accent);color:#fff;border-radius:var(--radius);padding:16px 18px;margin:10px 0 16px}
+.stage-tag{display:inline-block;background:#fff;color:var(--accent);font-weight:800;border-radius:999px;padding:3px 12px;font-size:.9rem;border:2px solid #fff}
+.stage-title{margin:8px 0 4px;font-size:1.7rem;line-height:1.2;outline:none}
+.directions{margin:0;font-size:1.08rem}
+h1,h2,h3{line-height:1.25}
+.card{background:var(--card);border:2px solid var(--soft-line);border-top:8px solid var(--accent);border-radius:var(--radius);padding:16px;margin:0 0 18px}
+.card h2{margin:0 0 8px;font-size:1.35rem}
+.card h3{margin:14px 0 6px;font-size:1.1rem}
+.workspace{background:#fff;border:2px dashed var(--soft-line);border-radius:14px;padding:12px;margin:10px 0}
+.small{font-size:.92rem;color:var(--muted)}
+.big-eq{font-size:2rem;font-weight:800;text-align:center;margin:8px 0}
+
+/* Buttons */
+.btn{font:inherit;font-weight:700;border-radius:14px;min-height:48px;padding:10px 18px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.btn:hover{background:#f4f4f4}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent);filter:brightness(1.1)}
+.btn-big{font-size:1.2rem;min-height:60px;padding:12px 26px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn-home{background:#fff3c4;border-color:#8a6d00;color:#3d2f00}
+.btn-hear{border-color:var(--accent);color:var(--accent)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.stage-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:24px 0 8px;padding-top:16px;border-top:3px dotted var(--soft-line)}
+.stage-nav .btn-big{order:2}
+.stage-nav .btn-home{order:3}
+@media (max-width:600px){.stage-nav{flex-direction:column;align-items:stretch}.stage-nav .btn-big{order:-1}}
+
+/* Fractions */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-weight:800;margin:0 .12em;position:relative}
+.frac .n{border-bottom:3px solid currentColor;padding:0 .18em .08em}
+.frac .d{padding:.08em .18em 0}
+.frac-in{display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:middle}
+.frac-in input{width:4.2rem;height:3rem;font:inherit;font-size:1.4rem;font-weight:800;text-align:center;border:3px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.frac-in input:disabled{background:#f1f2f5}
+.frac-in .bar{width:4.6rem;height:4px;background:var(--line);border-radius:2px}
+.frac-field{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0}
+.frac-field .lbl{font-weight:700}
+.frac-err{color:var(--bad);font-weight:700}
+
+/* Models */
+.model-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start}
+.model-row.stack{flex-direction:column;align-items:center}
+.model{margin:0;background:#fff;border:2px solid var(--soft-line);border-radius:14px;padding:8px;text-align:center;max-width:100%}
+.model-title{font-weight:800;margin-bottom:4px;line-height:1.2}
+.model:not(.mini){width:min-content}
+.model-count{min-width:0}
+.model-count{font-size:.95rem;color:var(--muted);font-weight:600;margin-top:4px}
+.model-svg{display:block;margin:0 auto;height:auto;overflow:visible;touch-action:manipulation}
+.sz-square,.sz-circle{width:min(200px,32vw)}
+.sz-rect{width:min(270px,34vw)}
+.sz-bar{width:min(360px,78vw)}
+.mini .sz-square,.mini .sz-circle{width:86px}
+.mini .sz-rect{width:120px}
+.mini .sz-bar{width:170px}
+.mini.model{padding:4px;border:0}
+.piece{fill:#fff;stroke:var(--line);stroke-width:3;stroke-linejoin:round;transition:fill .12s}
+.piece.on{fill:var(--pat)}
+.piece.tap{cursor:pointer}
+.piece.tap:hover{fill:#f3f5f8}
+.piece.tap.on:hover{fill:var(--pat)}
+.piece:focus{outline:none}
+.piece-label{font-weight:800;fill:#111;pointer-events:none;font-family:inherit}
+.focus-ring{fill:none;stroke:#111;stroke-width:9;pointer-events:none}
+.focus-ring2{fill:none;stroke:#ffd84d;stroke-width:4;pointer-events:none}
+.eq-sign{font-size:2.2rem;font-weight:800;align-self:center}
+
+/* Choices */
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:10px 0}
+.choices.wide{grid-template-columns:1fr}
+.tile{display:flex;align-items:center;gap:10px;border:3px solid var(--soft-line);border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer;min-height:56px;font-weight:600}
+.tile input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
+.tile:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.tile:has(input:focus-visible){outline:4px solid #111;outline-offset:2px;box-shadow:0 0 0 8px #ffd84d}
+.tile:has(input:disabled){cursor:default}
+.tile .tile-body{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tile .letter{font-weight:800;color:var(--accent)}
+.tile.col .tile-body{flex-direction:column;align-items:flex-start}
+
+/* Feedback */
+.fb{border-radius:12px;padding:10px 14px;margin:10px 0;border:3px solid;font-weight:600}
+.fb strong{margin-right:4px}
+.fb-good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.fb-bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.fb-info{background:var(--info-bg);border-color:var(--info);color:var(--info)}
+.fb-hint{background:#fff8d6;border-color:#8a6d00;color:#4a3a00}
+
+/* Vocab */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.vocab-grid .card{margin:0}
+.word{font-size:1.5rem;color:var(--accent);margin:0}
+.def{font-size:1.1rem;font-weight:600}
+
+/* Steps */
+.steps{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:2px solid var(--soft-line);background:#fff}
+.steps li .mark{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:800;background:#fff}
+.steps li.now{border-color:var(--accent);background:var(--accent-soft)}
+.steps li.ok .mark{background:var(--good);border-color:var(--good);color:#fff}
+
+/* Practice */
+.task-dots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;padding:0;list-style:none}
+.task-dots li{min-width:34px;height:34px;border-radius:10px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;background:#fff;font-size:.9rem}
+.task-dots li.ans{background:var(--accent-soft)}
+.task-dots li.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
+.review-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.review-list li{border:2px solid var(--soft-line);border-radius:14px;padding:12px;background:#fff}
+.verdict{font-weight:800}
+.verdict.ok{color:var(--good)}
+.verdict.no{color:var(--bad)}
+.score{font-size:1.6rem;font-weight:800;margin:4px 0}
+textarea{width:100%;min-height:90px;font:inherit;border:3px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+textarea:disabled{background:#f1f2f5}
+table.pies{border-collapse:collapse;margin:8px 0;font-size:1.05rem}
+.table-wrap{max-width:100%;overflow-x:auto}
+@media (max-width:480px){table.pies th,table.pies td{padding:4px 6px;font-size:.9rem}}
+table.pies th,table.pies td{border:2px solid var(--line);padding:6px 14px;text-align:center}
+table.pies th{background:var(--accent-soft)}
+.sample{background:#fffbe8;border:2px dashed #8a6d00;border-radius:12px;padding:10px 12px;margin:8px 0}
+.note-bar{max-width:1040px;margin:10px auto 0;padding:8px 14px;border-radius:12px;background:#fff8d6;border:2px solid #8a6d00;color:#4a3a00;font-weight:600;font-size:.95rem}
+.hero{display:grid;gap:16px;grid-template-columns:1.2fr 1fr;align-items:center}
+@media (max-width:720px){.hero{grid-template-columns:1fr}}
+.stage-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.stage-list li{display:flex;align-items:center;gap:10px;font-weight:700}
+.swatch{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex:none}
+footer{max-width:1040px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.9rem}
+.reset-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:480px){
+  body{font-size:17px}
+  .stage-title{font-size:1.4rem}
+  .progress button{font-size:.68rem;min-height:56px}
+  .progress .full{display:none}
+  .top{position:static}
+  .top .top-links{margin-left:0;width:100%}
+  .top .top-links a{flex:1 1 auto;justify-content:center}
+  .model-row{gap:8px}
+  .workspace{padding:8px}
+  .card{padding:12px}
+}
+@media (min-width:481px){.progress .abbr{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Help, solutions, why */
+.help{margin:14px 0 6px;padding:10px 12px;border:2px solid #8a6d00;border-radius:14px;background:#fffbea}
+.help-title{font-weight:800;margin:0 0 6px;color:#3d2f00;font-size:1rem}
+.btn-help{border-color:#8a6d00;background:#fff3c4;color:#3d2f00}
+.btn-sol{border-color:var(--accent);color:var(--accent)}
+.hint-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.hint-list:empty{display:none}
+.hint-step{background:#fff;border:2px solid #e5c75a;border-radius:10px;padding:8px 10px;font-weight:600}
+.hint-step .hs-n{display:inline-block;background:#8a6d00;color:#fff;border-radius:999px;padding:0 9px;margin-right:6px;font-size:.85rem}
+.solution{margin-top:10px;background:#fff;border:3px solid var(--accent);border-radius:12px;padding:10px 12px}
+.solution h4,.why h4{margin:0 0 6px;font-size:1.05rem}
+.solution ol{margin:6px 0;padding-left:1.4em}
+.solution li{margin:4px 0}
+.sol-note{font-size:.9rem;color:var(--muted);font-weight:600}
+.hl{outline:4px dashed #b45309 !important;outline-offset:5px;position:relative}
+.hl::after{content:attr(data-hl);position:absolute;left:6px;top:-18px;background:#b45309;color:#fff;font-size:.75rem;line-height:1.4;font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}
+.frac.mk-n .n,.frac.mk-d .d{outline:3px solid #b45309;outline-offset:1px;border-radius:4px;background:#fff1d6}
+.mk-lbl{display:inline-block;font-size:.72rem;font-weight:800;color:#fff;background:#b45309;border-radius:999px;padding:0 7px;margin-left:3px;vertical-align:middle}
+.why{background:#eef4ff;border:2px solid #1e3a8a;border-radius:12px;padding:10px 12px;margin:10px 0;color:#14224d}
+.why p{margin:4px 0}
+.mistakes{margin:6px 0;padding-left:1.2em}
+.mistakes li{margin:4px 0}
+.help-tag{display:inline-block;font-size:.85rem;font-weight:800;border-radius:999px;padding:1px 10px;border:2px solid #475063;color:#2c3240;background:#f4f5f8;margin-left:4px}
+.help-tag.h1{border-color:#8a6d00;background:#fff3c4;color:#3d2f00}
+.help-tag.h2{border-color:#7c2d12;background:#ffe6d5;color:#5a1e07}
+.verdict.un{color:#475063}
+.score-sub{font-weight:700;color:var(--muted);margin:0 0 10px}
+.review-models{margin:8px 0}
+</style>
+</head>
+<body data-stage="home">
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="top">
+  <div class="brand"><span class="cone" aria-hidden="true">🍨</span><span>Study Scoop<small>Lesson 8-1 · Understand Equivalent Fractions</small></span></div>
+  <span class="top-links"><a class="btn btn-home" href="../#math">‹ Back to Study Scoop</a><a class="ss-home" href="../index.html#week">🏠 Study Scoop Home</a></span>
+</header>
+<div id="storeNote" class="note-bar" hidden>Progress can’t be saved on this device, but you can still do the whole lesson.</div>
+<nav class="progress" aria-label="Lesson progress"><ol id="progressList"></ol><p class="progress-label" id="progressLabel" aria-live="polite"></p></nav>
+<main id="main" tabindex="-1"></main>
+<footer>
+  <div class="reset-box" id="resetBox"></div>
+  <p>Progress stays only in this browser. No account or name is needed.</p>
+</footer>
+<script>
+(function(){
+'use strict';
+/* ---------- constants ---------- */
+/* Relative to games/: in production this opens https://bazeocrisy.github.io/Study-Scoop/#math (the Math tab), same tab. */
+var RETURN_URL = '../#math';
+var STORE_KEY = 'studyscoop-lesson-8-1-v1';   /* same key as the first build, so saved progress still opens */
+var STAGES = [
+  {id:'vocab', name:'Vocabulary', abbr:'Words', color:'purple'},
+  {id:'learn', name:'Learn', abbr:'Learn', color:'blue'},
+  {id:'work',  name:'Work Together', abbr:'Together', color:'orange'},
+  {id:'own',   name:'On Your Own', abbr:'Own', color:'green'},
+  {id:'check', name:'Lesson 8-1 Check', abbr:'Check', color:'pink'}
+];
+
+/* ---------- storage (works without it) ---------- */
+var storageOK = (function(){ try{ var k='__ss_test'; window.localStorage.setItem(k,'1'); window.localStorage.removeItem(k); return true; }catch(e){ return false; } })();
+function freshOwn(attempt){ return {idx:0, submitted:false, ans:{}, help:{}, reviewIdx:null, attempt:attempt||1}; }
+function freshCheck(attempt){ return {submitted:false, ans:{}, help:{}, attempt:attempt||1}; }
+function freshState(){
+  return {v:1, rev:2, view:'home', stage:0, started:false,
+    vocab:{ok:{}}, learn:{}, work:{}, help:{}, own:freshOwn(1), check:freshCheck(1)};
+}
+function obj(x){ return x && typeof x==='object' && !Array.isArray(x) ? x : null; }
+function loadState(){
+  var s = freshState();
+  if(!storageOK) return s;
+  try{
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if(!raw) return s;
+    var d = JSON.parse(raw);
+    if(!d || d.v !== 1) return s;
+    ['view','stage','started'].forEach(function(k){ if(k in d) s[k]=d[k]; });
+    ['vocab','learn','work','help'].forEach(function(k){ if(obj(d[k])) s[k]=d[k]; });
+    if(obj(d.own)){ s.own = Object.assign(freshOwn(1), d.own); ['ans','help'].forEach(function(k){ if(!obj(s.own[k])) s.own[k]={}; }); }
+    if(obj(d.check)){ s.check = Object.assign(freshCheck(1), d.check); ['ans','help'].forEach(function(k){ if(!obj(s.check[k])) s.check[k]={}; }); }
+    if(!obj(s.vocab.ok)) s.vocab.ok = {};
+    if(!(s.stage>=0 && s.stage<=4)) s.stage = 0;
+    if(s.view!=='home' && s.view!=='stage') s.view='home';
+    if(d.rev !== 2) migrateV1(s);
+    delete s.done;            /* first build stored a "done" list that Next could set; completion is now earned */
+    s.rev = 2;
+    return s;
+  }catch(e){ return freshState(); }
+}
+/* A save from the first build: keep its answers, and credit only stage work that meets the new rules. */
+function migrateV1(s){
+  var V = s.vocab, L = s.learn, W = s.work;
+  if(count(V.whole)===3) V.ok.whole = true;
+  if(V.equal==='a') V.ok.equal = true;
+  if(V.equiv==='a') V.ok.equiv = true;
+  if(L.split && L.q==='amount') L.qok = true;
+  if(W.checked && W.decision==='yes' && count(W.a)===1 && count(W.b)===3) W.ok = true;
+}
+function save(){ if(!storageOK) return; try{ window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+function clearSaved(){ if(!storageOK) return; try{ window.localStorage.removeItem(STORE_KEY); }catch(e){} }
+var state;  /* loaded after helpers are defined (migration uses count) */
+
+/* ---------- stage completion (earned, never set by Next or by opening help) ---------- */
+function isDone(i){
+  if(i===0){ var ok = state.vocab.ok||{}; return !!(ok.whole && ok.equal && ok.equiv); }
+  if(i===1) return !!state.learn.qok;
+  if(i===2) return !!state.work.ok;
+  if(i===3) return !!state.own.submitted;
+  if(i===4) return !!state.check.submitted;
+  return false;
+}
+/* ---------- fraction math ---------- */
+function parseFraction(nStr, dStr){
+  nStr = (nStr==null?'':String(nStr)).trim(); dStr = (dStr==null?'':String(dStr)).trim();
+  if(!nStr && !dStr) return {status:'empty', msg:'Type a top number and a bottom number.'};
+  if(!nStr) return {status:'invalid', msg:'Type the top number (numerator) too.'};
+  if(!dStr) return {status:'invalid', msg:'Type the bottom number (denominator) too.'};
+  if(!/^\d+$/.test(nStr) || !/^\d+$/.test(dStr)) return {status:'invalid', msg:'Use whole numbers only, like 2 or 6. No letters, signs, or decimals.'};
+  if(nStr.length>4 || dStr.length>4) return {status:'invalid', msg:'Use numbers smaller than 10,000.'};
+  var n = parseInt(nStr,10), d = parseInt(dStr,10);
+  if(d===0) return {status:'invalid', msg:'The bottom number can’t be 0. A whole can’t be cut into 0 equal parts.'};
+  return {status:'ok', n:n, d:d};
+}
+/* integer cross-multiplication: a/b = c/d exactly when a*d = c*b */
+function equiv(a, b){ return a.n*b.d === b.n*a.d; }
+window.__lessonMath = {parseFraction:parseFraction, equiv:equiv};
+
+/* ---------- DOM helpers ---------- */
+var uid = 0;
+function h(tag, props){
+  var el = document.createElement(tag);
+  if(props){ Object.keys(props).forEach(function(k){
+    var v = props[k];
+    if(v==null || v===false) return;
+    if(k.slice(0,2)==='on' && typeof v==='function') el.addEventListener(k.slice(2), v);
+    else if(k==='class') el.className = v;
+    else el.setAttribute(k, v===true?'':v);
+  }); }
+  for(var i=2;i<arguments.length;i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, kid){
+  if(kid==null || kid===false) return;
+  if(Array.isArray(kid)){ kid.forEach(function(k){ add(el,k); }); return; }
+  el.appendChild(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs){ var el=document.createElementNS(SVGNS, tag); if(attrs) Object.keys(attrs).forEach(function(k){ if(attrs[k]!=null) el.setAttribute(k, attrs[k]); }); return el; }
+function r2(x){ return Math.round(x*100)/100; }
+function F(n, d){
+  return h('span', {class:'frac'}, h('span',{class:'sr-only'}, n+'/'+d), h('span',{class:'n','aria-hidden':'true'}, n), h('span',{class:'d','aria-hidden':'true'}, d));
+}
+function count(arr){ var c=0; (arr||[]).forEach(function(b){ if(b) c++; }); return c; }
+function firstK(n, k){ var a=[]; for(var i=0;i<n;i++) a.push(i<k); return a; }
+function setFb(slot, kind, title, msg){
+  slot.innerHTML = '';
+  if(!kind) return;
+  var icon = kind==='good'?'✓':kind==='bad'?'✗':kind==='hint'?'💡':'ℹ';
+  slot.appendChild(h('div', {class:'fb fb-'+kind}, h('strong', null, icon+' '+title), ' ', msg));
+}
+function fbSlot(){ return h('div', {class:'fb-slot', role:'status', 'aria-live':'polite'}); }
+
+/* ---------- fraction model (SVG, tap / keyboard to shade) ---------- */
+function makeModel(cfg){
+  var id = 'm' + (++uid);
+  var kind = cfg.kind || 'grid';
+  var shape = kind==='circle' ? 'circle' : (cfg.shape || 'square');
+  var W = shape==='bar' ? 340 : shape==='rect' ? 300 : 200;
+  var H = shape==='bar' ? 90 : 200;
+  var pieces = [];
+  var unequal = false;
+  if(kind==='circle'){
+    var n = cfg.parts, cx=100, cy=100, r=94;
+    if(n===1){ pieces.push({d:'M '+(cx-r)+' '+cy+' a '+r+' '+r+' 0 1 0 '+(2*r)+' 0 a '+r+' '+r+' 0 1 0 '+(-2*r)+' 0 Z', lx:cx, ly:cy}); }
+    else for(var i=0;i<n;i++){
+      var a0=(-90+360*i/n)*Math.PI/180, a1=(-90+360*(i+1)/n)*Math.PI/180, am=(a0+a1)/2;
+      var x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+      pieces.push({d:'M '+cx+' '+cy+' L '+r2(x0)+' '+r2(y0)+' A '+r+' '+r+' 0 '+((360/n)>180?1:0)+' 1 '+r2(x1)+' '+r2(y1)+' Z', lx:cx+r*0.58*Math.cos(am), ly:cy+r*0.58*Math.sin(am)});
+    }
+  } else {
+    var rows=cfg.rows||1, cols=cfg.cols||1, pad=5;
+    var w8 = cfg.colWeights || []; if(w8.length!==cols){ w8=[]; for(var c0=0;c0<cols;c0++) w8.push(1); }
+    unequal = w8.some(function(w){ return w!==w8[0]; });
+    var tot = w8.reduce(function(a,b){return a+b;},0), iw=W-2*pad, ih=H-2*pad, hh=ih/rows;
+    for(var rr=0; rr<rows; rr++){ var x=pad; for(var cc=0; cc<cols; cc++){ var w=iw*w8[cc]/tot, y=pad+rr*hh;
+      pieces.push({d:'M '+r2(x)+' '+r2(y)+' h '+r2(w)+' v '+r2(hh)+' h '+r2(-w)+' Z', lx:x+w/2, ly:y+hh/2}); x+=w; } }
+  }
+  var N = pieces.length;
+  var shaded = (cfg.shaded && cfg.shaded.length===N) ? cfg.shaded.slice() : firstK(N, cfg.shadeFirst||0);
+  var interactive = !!cfg.interactive;
+  var title = cfg.title || '';
+  var shapeWord = shape==='circle' ? 'circle' : shape==='bar' ? 'bar' : shape==='rect' ? 'rectangle' : 'square';
+
+  var svg = S('svg', {viewBox:'-6 -6 '+(W+12)+' '+(H+12), class:'model-svg sz-'+shape, role:'group'});
+  var defs = S('defs'), pat = S('pattern', {id:id+'p', width:'14', height:'14', patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)'});
+  var bg = S('rect', {width:'14', height:'14'}); bg.style.fill='var(--shade-fill)';
+  var ln = S('rect', {x:'0', y:'0', width:'4', height:'14'}); ln.style.fill='var(--shade-line)';
+  pat.appendChild(bg); pat.appendChild(ln); defs.appendChild(pat); svg.appendChild(defs);
+  svg.style.setProperty('--pat', 'url(#'+id+'p)');
+
+  var els = pieces.map(function(p, i){
+    var el = S('path', {d:p.d, class:'piece'});
+    el.addEventListener('click', function(){ if(interactive) toggle(i); });
+    el.addEventListener('keydown', function(e){ if(!interactive) return; if(e.key===' '||e.key==='Enter'||e.key==='Spacebar'){ e.preventDefault(); toggle(i); } });
+    el.addEventListener('focus', function(){ ring.setAttribute('d', p.d); ring2.setAttribute('d', p.d); ring.style.display=''; ring2.style.display=''; });
+    el.addEventListener('blur', function(){ ring.style.display='none'; ring2.style.display='none'; });
+    svg.appendChild(el); return el;
+  });
+  if(cfg.labels){
+    pieces.forEach(function(p){
+      var t = S('text', {x:r2(p.lx), y:r2(p.ly), 'text-anchor':'middle', 'dominant-baseline':'central', class:'piece-label', 'font-size': N<=4?'24':'17', 'aria-hidden':'true'});
+      t.textContent = '1/'+N; svg.appendChild(t);
+    });
+  }
+  var ring = S('path', {class:'focus-ring'}), ring2 = S('path', {class:'focus-ring2'});
+  ring.style.display='none'; ring2.style.display='none'; svg.appendChild(ring); svg.appendChild(ring2);
+
+  var countEl = h('div', {class:'model-count', 'aria-hidden':'true'});
+  var fig = h('figure', {class:'model'+(cfg.mini?' mini':'')}, title ? h('div',{class:'model-title'}, title) : null, svg, cfg.mini?null:countEl);
+
+  function describe(){
+    var k = count(shaded);
+    return (title? title+'. ':'') + 'A '+shapeWord+' cut into '+N+(unequal?' parts that are NOT equal':' equal parts')+'. '+k+' of '+N+' '+(N===1?'part':'parts')+' shaded.' + (interactive?' Tap or press Space on a part to shade it.':'');
+  }
+  function update(){
+    var k = count(shaded);
+    els.forEach(function(el, i){
+      el.classList.toggle('on', !!shaded[i]);
+      el.classList.toggle('tap', interactive);
+      if(interactive){
+        el.setAttribute('tabindex','0'); el.setAttribute('role','checkbox');
+        el.setAttribute('aria-checked', shaded[i]?'true':'false');
+        el.setAttribute('aria-label', 'Part '+(i+1)+' of '+N+(shaded[i]?', shaded':', not shaded'));
+      } else {
+        el.setAttribute('tabindex','-1'); el.setAttribute('focusable','false'); el.removeAttribute('role'); el.removeAttribute('aria-checked'); el.removeAttribute('aria-label');
+        el.setAttribute('aria-hidden','true');
+      }
+      if(interactive) el.removeAttribute('aria-hidden');
+    });
+    svg.setAttribute('aria-label', describe());
+    countEl.textContent = 'Shaded: '+k+' of '+N+(unequal?' parts (not equal)':' equal parts');
+  }
+  function toggle(i){ shaded[i] = !shaded[i]; update(); if(cfg.onChange) cfg.onChange(shaded.slice(), api); }
+  var api = {
+    el: fig, N: N,
+    get shaded(){ return shaded.slice(); },
+    count: function(){ return count(shaded); },
+    set: function(arr, silent){ shaded = arr.slice(0,N); while(shaded.length<N) shaded.push(false); update(); if(!silent && cfg.onChange) cfg.onChange(shaded.slice(), api); },
+    setInteractive: function(b){ interactive = !!b; update(); }
+  };
+  update();
+  return api;
+}
+
+/* ---------- controls ---------- */
+function choiceGroup(opts){
+  // opts: {label (Node|string), options:[{value, content}], selected, onSelect, disabled, wide}
+  var name = 'c' + (++uid), labelId = name + 'l';
+  var wrap = h('div', {class:'choices'+(opts.wide?' wide':''), role:'radiogroup', 'aria-labelledby': opts.labelId || null});
+  opts.options.forEach(function(o){
+    var input = h('input', {type:'radio', name:name, value:o.value});
+    if(opts.selected===o.value) input.checked = true;
+    if(opts.disabled) input.disabled = true;
+    input.addEventListener('change', function(){ if(input.checked) opts.onSelect(o.value); });
+    wrap.appendChild(h('label', {class:'tile'+(o.col?' col':'')}, input, h('span', {class:'tile-body'}, o.content)));
+  });
+  return wrap;
+}
+function fracInput(opts){
+  // opts: {label, value:{n,d}, onInput, disabled}
+  var v = opts.value || {n:'', d:''};
+  var idN = 'f'+(++uid), idD = 'f'+(++uid);
+  var inN = h('input', {id:idN, type:'text', inputmode:'numeric', autocomplete:'off', maxlength:'5', 'aria-label': opts.label+': top number (numerator)'});
+  var inD = h('input', {id:idD, type:'text', inputmode:'numeric', autocomplete:'off', maxlength:'5', 'aria-label': opts.label+': bottom number (denominator)'});
+  inN.value = v.n || ''; inD.value = v.d || '';
+  if(opts.disabled){ inN.disabled = true; inD.disabled = true; }
+  var err = h('div', {class:'frac-err', role:'status', 'aria-live':'polite'});
+  function fire(){ err.textContent=''; if(opts.onInput) opts.onInput({n:inN.value, d:inD.value}); }
+  inN.addEventListener('input', fire); inD.addEventListener('input', fire);
+  var el = h('div', {class:'frac-field'}, h('span', {class:'lbl', 'aria-hidden':'true'}, opts.label+':'), h('span', {class:'frac-in'}, inN, h('span',{class:'bar','aria-hidden':'true'}), inD), err);
+  return {el:el, err:err, inputs:[inN, inD], showError:function(m){ err.textContent = m ? '⚠ '+m : ''; }};
+}
+function backLink(){ return h('a', {class:'btn btn-home', href:RETURN_URL}, '‹ Back to Study Scoop'); }
+
+/* ---------- help: step hints, full solution, why ---------- */
+function Fx(n, d, mark){
+  var el = F(n, d); el.classList.add('mk-'+mark);
+  return h('span', null, el, h('span', {class:'mk-lbl'}, mark==='n' ? 'top number' : 'bottom number'));
+}
+function M(cfg){ return makeModel(cfg).el; }
+function row(){ var r = h('div', {class:'model-row review-models'}); for(var i=0;i<arguments.length;i++) add(r, arguments[i]); return r; }
+function eqSign(){ return h('span', {class:'eq-sign','aria-hidden':'true'}, '='); }
+function helpLabel(r){ if(!r || (!r.h && !r.s)) return 'No help used'; return r.s ? 'Viewed full solution' : 'Used hints'; }
+function helpTag(r){ var l = helpLabel(r); return h('span', {class:'help-tag '+(l==='No help used'?'h0':l==='Used hints'?'h1':'h2')}, l); }
+function recFor(store, key){
+  return {get:function(){ var r = store[key]; return r ? {h:r.h||0, s:!!r.s} : {h:0, s:false}; },
+          set:function(r){ store[key] = {h:r.h, s:r.s}; save(); }};
+}
+var activeHl = [];
+function clearHl(){ activeHl.forEach(function(el){ el.classList.remove('hl'); el.removeAttribute('data-hl'); }); activeHl = []; }
+function applyHl(list){
+  clearHl();
+  (list||[]).forEach(function(x){ var el = typeof x.el==='function' ? x.el() : x.el; if(el){ el.classList.add('hl'); el.setAttribute('data-hl', x.label); activeHl.push(el); } });
+}
+/* o: {rec, hints:[{t:fn->nodes, hl:[{el,label}]}], solution:fn->Node}
+   Never changes the learner's answers or models: it only adds text and outlines. */
+function helpPanel(o){
+  var r = o.rec.get(), n = o.hints.length; if(r.h > n) r.h = n;
+  var list = h('ol', {class:'hint-list', 'aria-live':'polite'});
+  var btn = h('button', {type:'button', class:'btn btn-help'});
+  var solBtn = h('button', {type:'button', class:'btn btn-sol', 'aria-expanded':'false'}, '📖 Show the full solution');
+  var solBox = h('div', {class:'solution', hidden:true});
+  var built = false;
+  function stepEl(i){ return h('li', {class:'hint-step'}, h('span', {class:'hs-n'}, 'Step '+(i+1)+' of '+n), o.hints[i].t()); }
+  function label(){
+    btn.textContent = r.h===0 ? '💡 Help me solve it' : r.h<n ? '💡 Next step ('+(r.h+1)+' of '+n+')' : '💡 All '+n+' steps shown';
+    btn.disabled = r.h>=n;
+  }
+  for(var i=0;i<r.h;i++) list.appendChild(stepEl(i));
+  btn.addEventListener('click', function(){
+    if(r.h>=n) return;
+    list.appendChild(stepEl(r.h)); applyHl(o.hints[r.h].hl); r.h++; o.rec.set(r); label();
+    if(btn.disabled) solBtn.focus();
+  });
+  solBtn.addEventListener('click', function(){
+    var opening = solBox.hidden;
+    if(opening && !built){ add(solBox, [h('h4', null, '📖 Full solution'), o.solution(), h('p', {class:'sol-note'}, 'This is a worked example. Your own answer and model have not been changed.')]); built = true; }
+    solBox.hidden = !opening;
+    solBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    solBtn.textContent = opening ? '📖 Hide the full solution' : '📖 Show the full solution';
+    if(opening && !r.s){ r.s = true; o.rec.set(r); }
+  });
+  label();
+  return h('div', {class:'help'}, h('p', {class:'help-title'}, 'Stuck? Tap for one step at a time, and try the problem between steps.'),
+    h('div', {class:'btn-row', style:'margin:4px 0'}, btn, solBtn), list, solBox);
+}
+function sol(models, steps, answer){
+  return h('div', null, models || null,
+    h('ol', null, steps.map(function(s){ return h('li', null, s); })),
+    h('p', null, h('b', null, 'Answer: '), answer));
+}
+function whyBox(content){ return h('div', {class:'why'}, h('h4', null, '🧠 Why this works'), h('p', null, content)); }
+function showWhy(slot, content){ slot.appendChild(whyBox(content)); }
+
+/* ---------- shell rendering ---------- */
+var main = document.getElementById('main');
+function renderProgress(){
+  var ol = document.getElementById('progressList'); ol.innerHTML='';
+  STAGES.forEach(function(st, i){
+    var cur = state.view==='stage' && state.stage===i, done = isDone(i);
+    var b = h('button', {type:'button', 'aria-current': cur?'step':null, style:'--c:var(--'+st.id+')', onclick:function(){ go(i); }},
+      h('span', {class:'num','aria-hidden':'true'}, done?'✓':(i<4?String(i+1):'★')),
+      h('span', {class:'full'}, st.name), h('span', {class:'abbr','aria-hidden':'true'}, st.abbr),
+      h('span', {class:'state'}, cur?'Now':done?'Done':''),
+      h('span', {class:'sr-only'}, (i<4?'Stage '+(i+1)+', ':'')+st.color+'. '+(done?'Done.':'Not done yet.')));
+    ol.appendChild(h('li', {'data-done': done?'1':'0'}, b));
+  });
+  var lbl = document.getElementById('progressLabel');
+  var doneCount = [0,1,2,3,4].filter(isDone).length;
+  lbl.textContent = state.view==='home' ? (doneCount+' of 5 parts done') :
+    (state.stage<4 ? 'Stage '+(state.stage+1)+' of 4: '+STAGES[state.stage].name : 'Lesson 8-1 Check') + ' · ' + doneCount + ' of 5 parts done';
+}
+function renderReset(){
+  var box = document.getElementById('resetBox'); box.innerHTML='';
+  box.appendChild(h('button', {type:'button', class:'btn', onclick:function(){
+    box.innerHTML='';
+    box.appendChild(h('span', {style:'font-weight:700;color:var(--ink)'}, 'Erase all progress for this lesson?'));
+    var yes = h('button', {type:'button', class:'btn', style:'border-color:var(--bad);color:var(--bad)', onclick:function(){ resetAll(); }}, 'Yes, start over');
+    box.appendChild(yes);
+    box.appendChild(h('button', {type:'button', class:'btn', onclick:function(){ renderReset(); box.querySelector('button').focus(); }}, 'Cancel'));
+    yes.focus();
+  }}, '↺ Reset progress'));
+}
+function resetAll(){ state = freshState(); clearSaved(); render(); focusTop(); }
+function render(){
+  clearHl(); activeHl = [];
+  document.body.dataset.stage = state.view==='home' ? 'home' : STAGES[state.stage].id;
+  renderProgress(); renderReset();
+  main.innerHTML='';
+  if(state.view==='home') renderHome(); else [renderVocab, renderLearn, renderWork, renderOwn, renderCheck][state.stage]();
+  save();
+}
+function focusTop(){ var t = main.querySelector('h1'); if(t){ t.setAttribute('tabindex','-1'); t.focus({preventScroll:true}); } window.scrollTo(0,0); }
+function go(i){ state.view='stage'; state.stage=i; state.started=true; render(); focusTop(); }
+function goHome(){ state.view='home'; render(); focusTop(); }
+function stageHeader(i, title, directions){
+  var label = i<4 ? 'Stage '+(i+1)+' of 4 · '+STAGES[i].name : 'Lesson check';
+  main.appendChild(h('section', {class:'stage-banner'}, h('span', {class:'stage-tag'}, label), h('h1', {class:'stage-title', tabindex:'-1'}, title), h('p', {class:'directions'}, directions)));
+}
+/* Next only moves on. It never marks a stage Done. */
+function stageNav(i, nextLabel){
+  return h('div', {class:'stage-nav'},
+    h('button', {type:'button', class:'btn', onclick:function(){ if(i>0) go(i-1); else goHome(); }}, i>0 ? '← Back' : '← Lesson home'),
+    nextLabel ? h('button', {type:'button', class:'btn btn-primary btn-big', onclick:function(){ go(i+1); }}, nextLabel) : null,
+    backLink());
+}
+function doneNote(i, text){
+  return h('p', {class:'small', style:'font-weight:700'}, isDone(i) ? '✓ Stage done.' : 'To finish this stage: '+text);
+}
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  var resume = state.started;
+  var heroModels = h('div', {class:'model-row'},
+    M({kind:'grid', shape:'square', cols:2, shaded:[true,false], title:'1/2', labels:true}), eqSign(),
+    M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], title:'2/4', labels:true}));
+  var primary = h('button', {type:'button', class:'btn btn-primary btn-big', onclick:function(){ go(resume ? state.stage : 0); }},
+    resume ? 'Continue: '+STAGES[state.stage].name+' →' : 'Start the lesson →');
+  main.appendChild(h('section', {class:'card hero'},
+    h('div', null,
+      h('p', {class:'stage-tag', style:'background:var(--accent);color:#fff'}, 'Lesson 8-1'),
+      h('h1', {class:'stage-title', tabindex:'-1'}, 'Understand Equivalent Fractions'),
+      h('p', {class:'def'}, 'Goal: I can show that two fractions name the same amount of the same-size whole.'),
+      h('div', {class:'btn-row'}, primary, backLink())),
+    heroModels));
+  var list = h('ol', {class:'stage-list'});
+  [['Vocabulary','vocab','purple'],['Learn','learn','blue'],['Work Together','work','orange'],['On Your Own','own','green'],['Lesson 8-1 Check','check','pink']].forEach(function(s, i){
+    list.appendChild(h('li', null, h('span', {class:'swatch', style:'background:var(--'+s[1]+')','aria-hidden':'true'}), s[0]+' ('+s[2]+')', isDone(i) ? h('span', {class:'verdict ok'}, ' ✓ done') : null));
+  });
+  main.appendChild(h('section', {class:'card'}, h('h2', null, 'What you will do'), list,
+    h('p', {class:'small'}, 'Tap parts of a shape to shade them. You can also use Tab and the Space bar. Every problem has a “Help me solve it” button.')));
+}
+
+/* ---------- STAGE 1: VOCABULARY ---------- */
+function hearButton(word, def){
+  var ok = ('speechSynthesis' in window) && typeof window.SpeechSynthesisUtterance === 'function';
+  if(!ok) return h('div', null, h('button', {type:'button', class:'btn btn-hear', disabled:true}, '🔇 Hear the word'), h('p', {class:'small'}, 'Sound isn’t available here. The word and meaning are written above.'));
+  var msg = h('p', {class:'small', role:'status', 'aria-live':'polite'});
+  return h('div', null, h('button', {type:'button', class:'btn btn-hear', onclick:function(){
+    try{ window.speechSynthesis.cancel(); var u = new window.SpeechSynthesisUtterance(word+'. '+def); u.rate=0.85; u.lang='en-US'; window.speechSynthesis.speak(u); msg.textContent=''; }
+    catch(e){ msg.textContent = 'Sound didn’t play. The word and meaning are written above.'; }
+  }}, '🔊 Hear the word'), msg);
+}
+function renderVocab(){
+  stageHeader(0, 'Words to know', 'Read each word and its meaning. Tap “Hear the word” to listen. Then try the example.');
+  var V = state.vocab; if(!V.ok) V.ok = {};
+  var grid = h('div', {class:'vocab-grid'});
+  var noteSlot = h('div');
+
+  // whole
+  (function(){
+    var slot = fbSlot();
+    var m = makeModel({kind:'circle', parts:3, interactive:true, shaded:V.whole, title:'Try it: shade the whole', onChange:function(s){ V.whole=s; if(count(s)===3) V.ok.whole=true; save(); fb(); refreshDone(); }});
+    function fb(){
+      var k = m.count();
+      if(k===3){ setFb(slot,'good','You shaded the whole!','3 of 3 equal parts is 3/3, and that is 1 whole.'); showWhy(slot, 'A whole is all of its equal parts together. 3/3 means 3 parts out of 3 equal parts, so no part is left out. That makes 1 whole.'); }
+      else if(k>0) setFb(slot,'info','Keep going.', k+' of 3 parts shaded. '+(3-k)+' part'+(3-k>1?'s are':' is')+' still white. Shade every part to make the whole.');
+      else setFb(slot);
+    }
+    var def = 'One complete shape or thing. All of its parts together make 1 whole.';
+    var help = helpPanel({rec:recFor(state.help,'v-whole'), hints:[
+      {t:function(){ return 'The question asks you to shade the whole circle. The whole means every part of the shape.'; }},
+      {t:function(){ return 'Count the equal parts in this circle: 1, 2, 3. There are 3 equal parts.'; }, hl:[{el:m.el, label:'3 equal parts'}]},
+      {t:function(){ return 'Tap each part that is still white until no white is left. Check the count under the circle. It should say 3 of 3.'; }, hl:[{el:m.el, label:'Shade all 3'}]}
+    ], solution:function(){ return sol(row(M({kind:'circle', parts:3, shaded:[true,true,true], title:'3/3 = 1 whole'})),
+      ['The circle has 3 equal parts.', 'Shade part 1, part 2, and part 3.', ['3 of 3 parts are shaded: ', F(3,3), ' = 1 whole.']], 'All 3 parts are shaded.'); }});
+    grid.appendChild(h('section', {class:'card', id:'v-whole'}, h('h2', {class:'word'}, 'whole'), h('p', {class:'def'}, def), hearButton('whole', def),
+      h('div', {class:'workspace'}, h('div', {class:'model-row'}, M({kind:'circle', parts:4, shaded:[true,true,true,true], title:'4/4 = 1 whole'}))),
+      h('h3', null, 'Tap every part of this circle.'), h('div', {class:'model-row'}, m.el), slot, help));
+    if(V.whole) fb();
+  })();
+
+  // equal parts
+  (function(){
+    var slot = fbSlot();
+    var def = 'Parts of a whole that are all the same size.';
+    function fb(v){
+      if(v==='a'){ setFb(slot,'good','Yes!','All 3 parts of shape A are the same size, so they are equal parts.'); showWhy(slot, 'Each part of shape A is the same width, so each one is 1 of 3 equal parts. Shape B’s parts are thin, wide and medium. Parts that are different sizes are not equal parts.'); }
+      else if(v==='b') setFb(slot,'bad','Not yet.','The parts of shape B are different sizes: one is thin and one is wide. Next: look for the shape whose parts all match, and pick again.');
+    }
+    var q = h('h3', {id:'vq2'}, 'Which shape is cut into equal parts?');
+    var g = choiceGroup({labelId:'vq2', selected:V.equal, onSelect:function(v){ V.equal=v; if(v==='a') V.ok.equal=true; save(); fb(v); refreshDone(); }, options:[
+      {value:'a', content:[h('span',{class:'letter'},'A'), M({kind:'grid', shape:'bar', cols:3, mini:true})]},
+      {value:'b', content:[h('span',{class:'letter'},'B'), M({kind:'grid', shape:'bar', cols:3, colWeights:[1,3,2], mini:true})]}
+    ]});
+    var help = helpPanel({rec:recFor(state.help,'v-equal'), hints:[
+      {t:function(){ return 'The question asks which shape has parts that are all the same size.'; }},
+      {t:function(){ return 'Look at shape A. Are its 3 parts all the same width?'; }, hl:[{el:g.children[0], label:'Shape A'}]},
+      {t:function(){ return 'Now look at shape B. Is its middle part the same width as its left part?'; }, hl:[{el:g.children[1], label:'Shape B'}]},
+      {t:function(){ return 'Choose the shape where every part matches.'; }, hl:[{el:g, label:'Choose one'}]}
+    ], solution:function(){ return sol(row(M({kind:'grid', shape:'bar', cols:3, title:'A: 3 equal parts'}), M({kind:'grid', shape:'bar', cols:3, colWeights:[1,3,2], title:'B: parts not equal'})),
+      ['Shape A: all 3 parts are the same width.', 'Shape B: the parts are thin, wide and medium, so they are not the same size.', 'Equal parts must all be the same size.'], 'Shape A.'); }});
+    grid.appendChild(h('section', {class:'card', id:'v-equal'}, h('h2', {class:'word'}, 'equal parts'), h('p', {class:'def'}, def), hearButton('equal parts', def),
+      h('div', {class:'workspace'}, h('div', {class:'model-row'}, M({kind:'grid', shape:'square', rows:2, cols:2, title:'4 equal parts'}))),
+      q, g, slot, help));
+    if(V.equal) fb(V.equal);
+  })();
+
+  // equivalent fractions
+  (function(){
+    var slot = fbSlot();
+    var def = 'Fractions that name the same amount of the same-size whole.';
+    function fb(v){
+      if(v==='a'){ setFb(slot,'good','Yes!','2/4 covers the same amount as 1/2 of the same-size square.'); showWhy(slot, '2 of 4 equal parts fill the same left half as 1 of 2 equal parts. The squares are the same size and the shaded amount is the same, so 1/2 = 2/4.'); }
+      else if(v==='b') setFb(slot,'bad','Not yet.','1/4 covers only 1 of 4 parts. That is less than half of the square. Next: find the square with half of it shaded.');
+      else if(v==='c') setFb(slot,'bad','Not yet.','3/4 covers 3 of 4 parts. That is more than half of the square. Next: find the square with half of it shaded.');
+    }
+    var ref = makeModel({kind:'grid', shape:'square', cols:2, shaded:[true,false], mini:true, title:'1/2'});
+    var q = h('h3', {id:'vq3'}, 'Which square shows the same amount as ', F(1,2), '?');
+    var g = choiceGroup({labelId:'vq3', selected:V.equiv, onSelect:function(v){ V.equiv=v; if(v==='a') V.ok.equiv=true; save(); fb(v); refreshDone(); }, options:[
+      {value:'a', content:[h('span',{class:'letter'},'A'), M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], mini:true}), F(2,4)]},
+      {value:'b', content:[h('span',{class:'letter'},'B'), M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,false,false], mini:true}), F(1,4)]},
+      {value:'c', content:[h('span',{class:'letter'},'C'), M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,true,true,false], mini:true}), F(3,4)]}
+    ]});
+    var help = helpPanel({rec:recFor(state.help,'v-equiv'), hints:[
+      {t:function(){ return ['The question asks which square covers the same amount as ', F(1,2), ' of the square.']; }},
+      {t:function(){ return ['In ', Fx(1,2,'d'), ' the bottom number 2 means the square has 2 equal parts. 1 of them is shaded, so half the square is shaded.']; }, hl:[{el:ref.el, label:'Half is shaded'}]},
+      {t:function(){ return 'Check each choice. Which one has exactly half of the square shaded? Half of 4 equal parts is 2 parts.'; }, hl:[{el:g, label:'Compare these'}]}
+    ], solution:function(){ return sol(row(M({kind:'grid', shape:'square', cols:2, shaded:[true,false], title:'1/2'}), eqSign(), M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], title:'2/4'})),
+      ['1/2 covers the left half of the square.', 'Choice A shades 2 of 4 equal parts. Those 2 parts fill the same left half.', 'Choice B (1/4) covers less. Choice C (3/4) covers more.'], ['A, ', F(2,4), '.']); }});
+    grid.appendChild(h('section', {class:'card', id:'v-equiv'}, h('h2', {class:'word'}, 'equivalent fractions'), h('p', {class:'def'}, def), hearButton('equivalent fractions', def),
+      h('div', {class:'workspace'}, h('div', {class:'model-row'},
+        M({kind:'grid', shape:'square', cols:2, shaded:[true,false], title:'1/2'}), eqSign(),
+        M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], title:'2/4'}))),
+      q, h('div', {class:'model-row'}, ref.el), g, slot, help));
+    if(V.equiv) fb(V.equiv);
+  })();
+
+  function refreshDone(){ renderProgress(); noteSlot.innerHTML=''; noteSlot.appendChild(doneNote(0, 'get each of the 3 try-it examples right. Listening is optional.')); }
+  main.appendChild(grid);
+  main.appendChild(noteSlot); refreshDone();
+  main.appendChild(stageNav(0, 'Next: Learn →'));
+}
+
+/* ---------- STAGE 2: LEARN ---------- */
+function renderLearn(){
+  stageHeader(1, 'Same amount, different pieces', 'First, warm up. Then shade two same-size sandwiches and compare.');
+  var L = state.learn;
+  var noteSlot = h('div');
+  function refreshDone(){ renderProgress(); noteSlot.innerHTML=''; noteSlot.appendChild(doneNote(1, 'shade both sandwiches, cut Ava’s halves, and answer what stayed the same.')); }
+
+  // Which doesn't belong?
+  (function(){
+    var slot = fbSlot();
+    var reasons = {
+      a:['A could be the odd one out:', 'it is the only model with rows and columns. It shows 2/4.'],
+      b:['B could be the odd one out:', 'it is the only circle. It shows 1/2.'],
+      c:['C could be the odd one out:', 'it has the most parts, 6. It shows 3/6.'],
+      d:['D could be the odd one out:', 'its 2 parts are NOT equal, so the shaded part is not 1/2.']
+    };
+    function fb(v){ var r=reasons[v]; setFb(slot,'good',r[0], r[1]); showWhy(slot, 'Any model can be the odd one out if you give a reason. A, B and C have different numbers of pieces (4, 2 and 6), but each has half of its whole shaded: 2/4, 1/2 and 3/6. D is different in an important way: its parts are not equal, so its small shaded part is less than half.'); }
+    var g = choiceGroup({labelId:'wodb', selected:L.wodb, onSelect:function(v){ L.wodb=v; save(); fb(v); }, options:[
+      {value:'a', col:true, content:[h('span',{class:'letter'},'A'), M({kind:'grid', shape:'rect', rows:2, cols:2, shaded:[true,false,true,false], mini:true})]},
+      {value:'b', col:true, content:[h('span',{class:'letter'},'B'), M({kind:'circle', parts:2, shaded:[true,false], mini:true})]},
+      {value:'c', col:true, content:[h('span',{class:'letter'},'C'), M({kind:'grid', shape:'rect', rows:2, cols:3, shaded:[true,true,true,false,false,false], mini:true})]},
+      {value:'d', col:true, content:[h('span',{class:'letter'},'D'), M({kind:'grid', shape:'rect', cols:2, colWeights:[1,3], shaded:[true,false], mini:true})]}
+    ]});
+    var help = helpPanel({rec:recFor(state.help,'l-wodb'), hints:[
+      {t:function(){ return 'The question asks you to find one model that is different from the other three. There is more than one good answer.'; }},
+      {t:function(){ return 'Compare the shapes (rectangles or a circle) and count the parts in each model.'; }, hl:[{el:g, label:'Compare all four'}]},
+      {t:function(){ return 'Now check whether each model’s parts are equal. Look closely at D.'; }, hl:[{el:g.children[3], label:'Look at D'}]},
+      {t:function(){ return 'Pick one model, and say to yourself why it is different.'; }}
+    ], solution:function(){ return sol(null, [
+        ['A is a rectangle with 4 equal parts; 2 are shaded (', F(2,4), ').'], ['B is a circle with 2 equal parts; 1 is shaded (', F(1,2), ').'],
+        ['C is a rectangle with 6 equal parts; 3 are shaded (', F(3,6), ').'], 'D has 2 parts that are NOT the same size.'],
+      'Any choice with a good reason works. A strong choice is D: its parts are not equal, so its shaded part is not 1/2. A, B and C all show one half.'); }});
+    main.appendChild(h('section', {class:'card', id:'l-wodb'}, h('h2', {id:'wodb'}, 'Warm-up: Which doesn’t belong?'),
+      h('p', null, 'Look at all four models. Pick one that is different from the others. There is more than one good answer!'), g, slot, help));
+    if(L.wodb) fb(L.wodb);
+  })();
+
+  // Sandwich models
+  var card = h('section', {class:'card', id:'l-sandwich'});
+  main.appendChild(card);
+  card.appendChild(h('h2', null, 'Two same-size sandwiches'));
+  card.appendChild(h('p', null, 'Ms. Lane makes two square sandwiches that are the same size. She cuts the first sandwich into 2 equal parts and gives 1 part to Ava. She cuts the second sandwich into 4 equal parts and gives 2 parts to Leo.'));
+  card.appendChild(h('p', null, h('strong', null, 'Did Ava and Leo get the same amount of sandwich?')));
+  var steps = h('ol', {class:'steps'});
+  card.appendChild(steps);
+  var leftHolder = h('div', {class:'holder'}), rightHolder = h('div', {class:'holder'});
+  card.appendChild(h('div', {class:'workspace'}, h('div', {class:'model-row'}, leftHolder, rightHolder)));
+  var slot = fbSlot(); card.appendChild(slot);
+  var splitBtn = h('button', {type:'button', class:'btn btn-primary'});
+  var resetBtn = h('button', {type:'button', class:'btn', onclick:function(){ state.learn = {wodb:L.wodb, qok:L.qok}; save(); render(); var c=document.getElementById('l-sandwich'); if(c){ c.scrollIntoView(); var f=c.querySelector('[tabindex="0"]'); if(f) f.focus(); } }}, '↺ Shade again');
+  card.appendChild(h('div', {class:'btn-row'}, splitBtn, resetBtn));
+  var after = h('div'); card.appendChild(after);
+  card.appendChild(helpPanel({rec:recFor(state.help,'l-sandwich'), hints:[
+    {t:function(){ return 'The question asks whether Ava and Leo got the same amount. The sandwiches are the same size, so you can compare the shaded parts.'; }},
+    {t:function(){ return ['Ava: in ', Fx(1,2,'d'), ' the bottom number 2 means 2 equal parts. The top number 1 means Ava gets 1 part. Tap 1 part of Ava’s sandwich.']; }, hl:[{el:leftHolder, label:'Ava: shade 1 of 2'}]},
+    {t:function(){ return ['Leo: in ', Fx(2,4,'d'), ' the bottom number 4 means 4 equal parts. Leo gets 2 parts. Tap 2 parts of Leo’s sandwich.']; }, hl:[{el:rightHolder, label:'Leo: shade 2 of 4'}]},
+    {t:function(){ return 'Press “Cut each half in two.” Watch Ava’s sandwich: each half becomes 2 smaller pieces.'; }, hl:[{el:splitBtn, label:'Press this'}]},
+    {t:function(){ return 'Read the table: the pieces went from 2 to 4, and the shaded pieces went from 1 to 2. Now look at the shaded space itself. Did it get bigger, get smaller, or stay the same? Answer the question.'; }, hl:[{el:after, label:'Compare here'}]}
+  ], solution:function(){ return sol(row(
+      M({kind:'grid', shape:'square', cols:2, shaded:[true,false], labels:true, title:'Ava: 1/2'}),
+      M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], labels:true, title:'Ava, cut: 2/4'}),
+      M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], labels:true, title:'Leo: 2/4'})),
+    ['Shade 1 of Ava’s 2 equal parts: 1/2.', 'Shade 2 of Leo’s 4 equal parts: 2/4.', 'Cut each of Ava’s halves in two. Her 1 shaded half becomes 2 shaded fourths.', 'The shaded space did not change. Only the number of pieces changed.'],
+    ['Yes, they got the same amount: ', F(1,2), ' = ', F(2,4), '. What stayed the same is the amount of sandwich that is shaded.']); }}));
+  card.appendChild(noteSlot);
+
+  if(!L.left) L.left=[false,false];
+  if(!L.right) L.right=[false,false,false,false];
+  var left, right;
+  function leftDone(){ return count(L.left)===1; }
+  function rightDone(){ return count(L.right)===2; }
+  function buildLeft(){
+    leftHolder.innerHTML='';
+    if(L.split){
+      var c = L.left.indexOf(true);
+      var arr = [false,false,false,false]; if(c>=0){ arr[c]=true; arr[2+c]=true; }
+      left = makeModel({kind:'grid', shape:'square', rows:2, cols:2, shaded:arr, labels:true, title:'Ava’s sandwich (halves cut in two)'});
+    } else {
+      left = makeModel({kind:'grid', shape:'square', cols:2, shaded:L.left, labels:true, interactive:true, title:'Ava’s sandwich', onChange:function(s){ L.left=s; save(); sync('left'); }});
+    }
+    leftHolder.appendChild(left.el);
+  }
+  function buildRight(){
+    rightHolder.innerHTML='';
+    right = makeModel({kind:'grid', shape:'square', rows:2, cols:2, shaded:L.right, labels:true, interactive:!L.split, title:'Leo’s sandwich', onChange:function(s){ L.right=s; save(); sync('right'); }});
+    rightHolder.appendChild(right.el);
+  }
+  function sync(who){
+    var s1 = leftDone(), s2 = rightDone(), s3 = !!L.split, s4 = !!L.split && L.q==='amount';
+    steps.innerHTML='';
+    var items = [
+      [s1, ['Ava’s sandwich has 2 equal parts. Tap ', h('b',null,'1 part'), ' to shade it.']],
+      [s2, ['Leo’s sandwich has 4 equal parts. Tap ', h('b',null,'2 parts'), ' to shade them.']],
+      [s3, ['Press ', h('b',null,'“Cut each half in two”'), ' and watch Ava’s sandwich.']],
+      [s4, ['Answer the question: what stayed the same?']]
+    ];
+    var nowSet = false;
+    items.forEach(function(it, i){
+      var now = !it[0] && !nowSet; if(now) nowSet = true;
+      steps.appendChild(h('li', {class:(it[0]?'ok':'')+(now?' now':'')}, h('span',{class:'mark','aria-hidden':'true'}, it[0]?'✓':String(i+1)), h('span',null, it[1], h('span',{class:'sr-only'}, it[0]?' Done.':now?' Do this now.':''))));
+    });
+    if(who==='left'){
+      var k = count(L.left);
+      if(k===1) setFb(slot,'good','Nice!',['Ava has 1 of 2 equal parts: ', F(1,2), ' of a sandwich.']);
+      else if(k===0) setFb(slot,'info','Tap a part.','Shade 1 of the 2 equal parts.');
+      else setFb(slot,'bad','Too many.','Ava gets only 1 part. Tap a shaded part to unshade it.');
+    } else if(who==='right'){
+      var k2 = count(L.right);
+      if(k2===2) setFb(slot,'good','Nice!',['Leo has 2 of 4 equal parts: ', F(2,4), ' of a sandwich.']);
+      else if(k2<2) setFb(slot,'info','Keep going.','Leo gets 2 parts. You shaded '+k2+'.');
+      else setFb(slot,'bad','Too many.','Leo gets only 2 parts. You shaded '+k2+'. Tap one to unshade it.');
+    }
+    splitBtn.textContent = L.split ? '↩ Put the halves back' : '✂ Cut each half in two';
+    splitBtn.disabled = !L.split && !(s1 && s2);
+    if(splitBtn.disabled) splitBtn.title = 'Shade both sandwiches first'; else splitBtn.removeAttribute('title');
+    renderAfter();
+  }
+  splitBtn.addEventListener('click', function(){
+    L.split = !L.split; save(); buildLeft(); buildRight();
+    if(L.split) setFb(slot,'info','Look closely!','Ava’s 2 halves are now cut into 4 equal parts. Her shaded part is now 2 pieces, but it covers the same space.');
+    else setFb(slot);
+    sync(); splitBtn.focus();
+  });
+  function renderAfter(){
+    after.innerHTML='';
+    if(!L.split) return;
+    after.appendChild(h('div', {class:'workspace'},
+      h('div', {class:'table-wrap'}, h('table', {class:'pies'}, h('thead', null, h('tr', null, h('th',null,'Ava’s sandwich'), h('th',null,'Shaded pieces'), h('th',null,'Equal parts'), h('th',null,'Fraction'))),
+        h('tbody', null,
+          h('tr', null, h('td',null,'Before the cut'), h('td',null,'1'), h('td',null,'2'), h('td',null,F(1,2))),
+          h('tr', null, h('td',null,'After the cut'), h('td',null,'2'), h('td',null,'4'), h('td',null,F(2,4)))))),
+      h('p', {class:'big-eq'}, F(1,2), ' = ', F(2,4)),
+      h('p', null, h('b', null, 'More pieces, same amount!'), ' ', F(1,2), ' and ', F(2,4), ' name the same amount of the same-size whole. They are ', h('b', null, 'equivalent fractions'), '. So yes, Ava and Leo got the same amount.')));
+    var qslot = fbSlot();
+    function qfb(v){
+      if(v==='amount'){ setFb(qslot,'good','Yes!','The shaded amount stayed the same. Only the number of pieces changed.'); showWhy(qslot, 'Cutting each half into 2 equal pieces makes more, smaller pieces, but no sandwich is added or taken away. 1 half covers the same space as 2 fourths, so 1/2 and 2/4 are equivalent.'); }
+      else if(v==='pieces') setFb(qslot,'bad','Not quite.','The number of pieces changed from 2 to 4. Next: look at how much of the square is shaded before and after, and choose again.');
+      else if(v==='shaded') setFb(qslot,'bad','Not quite.','The number of shaded pieces changed from 1 to 2. Next: look at how much of the square is shaded before and after, and choose again.');
+    }
+    after.appendChild(h('h3', {id:'lq'}, 'Quick question: When we cut the halves, what stayed the same?'));
+    after.appendChild(choiceGroup({labelId:'lq', selected:L.q, wide:true, onSelect:function(v){ L.q=v; if(v==='amount' && L.split && leftDone() && rightDone()) L.qok=true; save(); qfb(v); sync(); refreshDone(); var t=document.querySelector('#l-sandwich input[value="'+v+'"]'); if(t) t.focus(); }, options:[
+      {value:'pieces', content:'The number of pieces'},
+      {value:'amount', content:'The amount of sandwich that is shaded'},
+      {value:'shaded', content:'The number of shaded pieces'}
+    ]}));
+    after.appendChild(qslot);
+    if(L.q) qfb(L.q);
+  }
+  buildLeft(); buildRight(); sync(); refreshDone();
+  main.appendChild(stageNav(1, 'Next: Work Together →'));
+}
+
+/* ---------- STAGE 3: WORK TOGETHER ---------- */
+function renderWork(){
+  stageHeader(2, 'Is 3/6 the same as 1/2?', 'Follow the steps. Use “Help me solve it” if you get stuck.');
+  var W = state.work;
+  if(!W.a) W.a=[false,false];
+  if(!W.b) W.b=[false,false,false,false,false,false];
+  var card = h('section', {class:'card', id:'w-circles'});
+  main.appendChild(card);
+  card.appendChild(h('h2', null, 'How can you decide whether ', F(3,6), ' of a circle is equivalent to ', F(1,2), ' of a circle?'));
+  card.appendChild(h('p', null, 'Both circles are the same size. Shade each one, then compare.'));
+  var steps = h('ol', {class:'steps'}); card.appendChild(steps);
+  var slot = fbSlot();
+  var A = makeModel({kind:'circle', parts:2, interactive:true, shaded:W.a, title:'Circle A: show 1/2', onChange:function(s){ W.a=s; W.checked=false; save(); sync('a'); }});
+  var B = makeModel({kind:'circle', parts:6, interactive:true, shaded:W.b, title:'Circle B: show 3/6', onChange:function(s){ W.b=s; W.checked=false; save(); sync('b'); }});
+  card.appendChild(h('div', {class:'workspace'}, h('div', {class:'model-row'}, A.el, B.el)));
+  card.appendChild(slot);
+  var lineBtn = h('button', {type:'button', class:'btn', onclick:function(){
+    W.a = firstK(2, count(W.a)); W.b = firstK(6, count(W.b)); A.set(W.a, true); B.set(W.b, true); save();
+    setFb(slot,'info','Lined up.','Now the shaded parts start at the top of each circle. Compare how much of each circle is covered.');
+  }}, '⇄ Line up the shaded parts');
+  var retryBtn = h('button', {type:'button', class:'btn', onclick:function(){ state.work = {ok:W.ok}; save(); render(); var f = main.querySelector('.piece[tabindex="0"]'); if(f) f.focus(); }}, '↺ Start over');
+  card.appendChild(h('div', {class:'btn-row'}, lineBtn, retryBtn));
+  var q = h('h3', {id:'wq'}, 'Step 3: Are ', F(3,6), ' and ', F(1,2), ' equivalent?');
+  var decSlot = fbSlot();
+  var group = choiceGroup({labelId:'wq', selected:W.decision, onSelect:function(v){ W.decision=v; W.checked=false; save(); setFb(decSlot); }, options:[
+    {value:'yes', content:'Equivalent: the shaded amounts are the same'},
+    {value:'no', content:'Not equivalent: the shaded amounts are different'}
+  ]});
+  var checkBtn = h('button', {type:'button', class:'btn btn-primary', onclick:function(){ W.checked=true; if(W.decision==='yes' && count(W.a)===1 && count(W.b)===3) W.ok=true; save(); decide(); sync(); refreshDone(); }}, 'Check my answer');
+  card.appendChild(q); card.appendChild(group); card.appendChild(h('div', {class:'btn-row'}, checkBtn)); card.appendChild(decSlot);
+  card.appendChild(helpPanel({rec:recFor(state.help,'w-circles'), hints:[
+    {t:function(){ return ['The question asks if ', F(3,6), ' of a circle and ', F(1,2), ' of a same-size circle are the same amount.']; }},
+    {t:function(){ return ['Circle A shows ', Fx(1,2,'d'), '. The bottom number 2 means 2 equal parts. The top number 1 means shade 1 part.']; }, hl:[{el:A.el, label:'Circle A: 2 parts'}]},
+    {t:function(){ return ['Circle B shows ', Fx(3,6,'d'), '. The bottom number 6 means 6 equal parts. The top number 3 means shade 3 parts.']; }, hl:[{el:B.el, label:'Circle B: 6 parts'}]},
+    {t:function(){ return 'Press “Line up the shaded parts.” Look: does the shading in each circle cover half of the circle?'; }, hl:[{el:lineBtn, label:'Press this'}]},
+    {t:function(){ return 'If the shaded amounts match, the fractions are equivalent. Choose your answer, then press “Check my answer.”'; }, hl:[{el:group, label:'Decide'}]}
+  ], solution:function(){ return sol(row(M({kind:'circle', parts:2, shaded:[true,false], title:'1/2'}), eqSign(), M({kind:'circle', parts:6, shaded:[true,true,true,false,false,false], title:'3/6'})),
+    ['Shade 1 of the 2 equal parts in Circle A.', 'Shade 3 of the 6 equal parts in Circle B.', 'Line them up: both shaded parts cover the right half of the circle.', 'The circles are the same size and the shaded amounts match.'],
+    ['Equivalent. ', F(3,6), ' = ', F(1,2), '.']); }}));
+  var noteSlot = h('div'); card.appendChild(noteSlot);
+  function refreshDone(){ renderProgress(); noteSlot.innerHTML=''; noteSlot.appendChild(doneNote(2, 'shade both circles correctly and check the correct answer.')); }
+
+  function decide(){
+    var ha=count(W.a), hb=count(W.b);
+    if(!W.decision){ setFb(decSlot,'info','Choose an answer.','Pick “Equivalent” or “Not equivalent,” then check.'); return; }
+    if(ha!==1 || hb!==3){
+      var parts=[]; if(ha!==1) parts.push('Circle A needs 1 of 2 parts shaded (it has '+ha+')'); if(hb!==3) parts.push('Circle B needs 3 of 6 parts shaded (it has '+hb+')');
+      setFb(decSlot,'info','Finish shading first.', parts.join('. ')+'. Then check again.'); return;
+    }
+    if(W.decision==='yes'){ setFb(decSlot,'good','Correct!',['3 of 6 equal parts covers half of the circle, the same as 1 of 2 equal parts. So ', F(3,6), ' = ', F(1,2), '.']);
+      showWhy(decSlot, 'Each half of Circle B holds 3 of its 6 equal parts. So 3 sixths fill exactly the same half as 1 half. For grown-ups: 3 × 2 = 6 and 1 × 6 = 6, so the fractions are equal.'); }
+    else setFb(decSlot,'bad','Not yet.','You chose “Not equivalent,” but both shaded parts cover half of a same-size circle. Next: press “Line up the shaded parts,” compare, and choose again.');
+  }
+  function sync(who){
+    var ha=count(W.a), hb=count(W.b), done3 = W.checked && W.decision==='yes' && ha===1 && hb===3;
+    steps.innerHTML='';
+    var items=[[ha===1,['Shade ', F(1,2), ' of Circle A.']],[hb===3,['Shade ', F(3,6), ' of Circle B.']],[done3,'Decide: do the shaded amounts match?']];
+    var nowSet=false;
+    items.forEach(function(it,i){ var now=!it[0]&&!nowSet; if(now) nowSet=true;
+      steps.appendChild(h('li',{class:(it[0]?'ok':'')+(now?' now':'')}, h('span',{class:'mark','aria-hidden':'true'}, it[0]?'✓':String(i+1)), h('span',null,'Step '+(i+1)+': ', it[1], h('span',{class:'sr-only'}, it[0]?' Done.':now?' Do this now.':'')))); });
+    if(who==='a'){ if(ha===1) setFb(slot,'good','Circle A shows 1/2.','1 of 2 equal parts is shaded.'); else if(ha===0) setFb(slot); else setFb(slot,'bad','Circle A has '+ha+' parts shaded.','1/2 means shade only 1 of the 2 equal parts. Tap a part to unshade it.'); }
+    if(who==='b'){ if(hb===3) setFb(slot,'good','Circle B shows 3/6.','3 of 6 equal parts are shaded.'); else if(hb<3) setFb(slot,'info','Circle B: '+hb+' of 6 shaded.','3/6 means shade 3 of the 6 equal parts. Keep going.'); else setFb(slot,'bad','Circle B has '+hb+' parts shaded.','3/6 means shade only 3 of the 6 equal parts. Tap a part to unshade it.'); }
+  }
+  sync(); refreshDone();
+  if(W.checked) decide();
+  main.appendChild(stageNav(2, 'Next: On Your Own →'));
+}
+
+/* ---------- STAGE 4: ON YOUR OWN ---------- */
+/* grade() returns {status:'correct'|'wrong'|'unanswered', summary, issues:[text], why} */
+function partsOf(cfg){ return cfg.kind==='circle' ? cfg.parts : (cfg.rows||1)*(cfg.cols||1); }
+function shadeTask(id, given, target, a, b, need){
+  var P = partsOf(target), k = P / b;
+  var solTarget = Object.assign({}, target); delete solTarget.shaded;
+  return {id:id, kind:'shade', title:'Shade to match', format:'Book p.43 #1–4: shade a second model to show an equivalent fraction',
+    render:function(box, ans, ro, refresh){
+      box.appendChild(h('p', {class:'def'}, 'Model A shows ', F(a,b), '. Shade Model B to show an equivalent fraction. Then write the fraction you shaded.'));
+      var gm = makeModel(Object.assign({}, given, {title:'Model A: '+a+'/'+b}));
+      var tm = makeModel(Object.assign({}, target, {interactive:!ro, shaded:ans.shade, title: ro?'Model B':'Model B: tap to shade', onChange:function(s){ ans.shade=s; save(); refresh(); }}));
+      box.appendChild(h('div', {class:'workspace'}, h('div', {class:'model-row'+(target.shape==='bar'?' stack':'')}, gm.el, tm.el)));
+      var fi = fracInput({label:'Fraction you shaded in Model B', value:ans.frac, disabled:ro, onInput:function(v){ ans.frac=v; save(); refresh(); }});
+      box.appendChild(fi.el);
+      return {fracs:[fi], A:gm.el, B:tm.el, F:fi.el};
+    },
+    hints:function(r){ return [
+      {t:function(){ return ['Model A shows ', F(a,b), '. The question asks you to shade the same amount of Model B, then write the fraction you shaded.']; }},
+      {t:function(){ return ['Look at the bottom number in ', Fx(a,b,'d'), '. Model A has '+b+' equal parts. Count Model B: it has '+P+' equal parts. Both wholes are the same size.']; }, hl:[{el:r.A, label:'Model A: '+b+' parts'},{el:r.B, label:'Model B: '+P+' parts'}]},
+      {t:function(){ return 'Each part of Model A is the same size as '+k+' parts of Model B. Model A has '+a+' part'+(a>1?'s':'')+' shaded, so shade '+a+' × '+k+' = '+need+' parts of Model B.'; }, hl:[{el:r.B, label:'Shade '+need+' here'}]},
+      {t:function(){ return 'Check: does your shading cover the same amount as Model A’s? Then write the fraction. The top number counts the parts you shaded. The bottom number counts all the equal parts in Model B.'; }, hl:[{el:r.F, label:'Write it here'}]}
+    ]; },
+    solution:function(){ return sol(row(M(Object.assign({}, given, {title:'Model A: '+a+'/'+b})), M(Object.assign({}, solTarget, {shadeFirst:need, title:'Model B: '+need+'/'+P}))),
+      ['Model A has '+b+' equal parts, and '+a+' '+(a>1?'are':'is')+' shaded.', 'Model B has '+P+' equal parts, so each part of Model A matches '+k+' parts of Model B.',
+       'Each shaded part of Model A becomes '+k+' smaller parts: '+a+' × '+k+' = '+need+' shaded parts.', 'Shade '+need+' of the '+P+' parts. The shaded amount is the same as Model A’s.', ['Write ', F(need,P), '.']],
+      [F(a,b), ' = ', F(need,P)]); },
+    why:'Model B’s pieces are smaller: each 1/'+b+' piece is cut into '+k+' equal pieces. The '+a+' shaded piece'+(a>1?'s become ':' becomes ')+need+' smaller pieces that cover the same amount, so '+a+'/'+b+' = '+need+'/'+P+'.',
+    answered:function(ans){ return count(ans.shade)>0 || !!(ans.frac && (ans.frac.n||ans.frac.d)); },
+    validate:function(ans){ var p = parseFraction(ans.frac&&ans.frac.n, ans.frac&&ans.frac.d); return p.status==='invalid' ? [p.msg] : [null]; },
+    grade:function(ans){
+      var ks = count(ans.shade), p = parseFraction(ans.frac&&ans.frac.n, ans.frac&&ans.frac.d);
+      var summary = 'Shaded '+ks+' of '+P+' parts; wrote '+(p.status==='ok'? p.n+'/'+p.d : p.status==='empty'?'no fraction':'an incomplete fraction')+'.';
+      if(ks===0 && p.status==='empty') return {status:'unanswered', summary:'No answer.', issues:['Nothing was shaded or written. Next: shade '+need+' of Model B’s '+P+' equal parts and write '+need+'/'+P+'.'], why:this.why};
+      var issues = [];
+      if(ks!==need){
+        if(ks===0) issues.push('Model B is not shaded. Next: shade '+need+' of its '+P+' equal parts.');
+        else if(ks===a) issues.push('You shaded '+a+' part'+(a>1?'s':'')+', the same number as Model A. But Model B’s parts are smaller, so '+a+' of them cover less. Next: shade '+need+' parts so the shaded amount matches Model A.');
+        else if(ks*b < a*P) issues.push('You shaded '+ks+' of '+P+' parts. That is less than '+a+'/'+b+'. Next: shade '+need+' parts.');
+        else issues.push('You shaded '+ks+' of '+P+' parts. That is more than '+a+'/'+b+'. Next: shade '+need+' parts.');
+      }
+      if(p.status==='empty') issues.push('You did not write a fraction. Next: write the parts you shaded on top and the '+P+' equal parts on the bottom.');
+      else if(p.status==='invalid') issues.push('The fraction is not complete: '+p.msg);
+      else {
+        if(p.d!==P) issues.push('Model B’s whole has '+P+' equal pieces, so the bottom number should be '+P+', not '+p.d+'. Check the bottom number.');
+        if(ks>0 && p.n!==ks) issues.push('You shaded '+ks+' part'+(ks>1?'s':'')+', but your top number is '+p.n+'. The top number counts the shaded parts.');
+        else if(ks===0 && p.n!==need) issues.push('The top number should be '+need+', the number of parts to shade.');
+      }
+      var ok = ks===need && p.status==='ok' && p.n===need && p.d===P;
+      return {status: ok?'correct':'wrong', summary:summary, issues: ok?[]:issues, why:this.why};
+    },
+    key:function(){ return 'Shade '+need+' of '+P+' and write '+need+'/'+P+' (both required)'; }
+  };
+}
+function equivTask(id, f1, f2, isEq, why, solSteps){
+  var a=f1[0], b=f1[1], c=f2[0], d=f2[1];
+  var nm1 = a+'/'+b, nm2 = c+'/'+d;
+  return {id:id, kind:'equiv', title:'Equivalent or not?', format:'Book p.44 #7–10: shade two circle models, then write equivalent or not equivalent',
+    render:function(box, ans, ro, refresh){
+      box.appendChild(h('p', {class:'def'}, 'Shade both models to decide. Are ', F(a,b), ' and ', F(c,d), ' equivalent?'));
+      var m1 = makeModel({kind:'circle', parts:b, interactive:!ro, shaded:ans.m1, title:'Show '+nm1, onChange:function(s){ ans.m1=s; save(); refresh(); }});
+      var m2 = makeModel({kind:'circle', parts:d, interactive:!ro, shaded:ans.m2, title:'Show '+nm2, onChange:function(s){ ans.m2=s; save(); refresh(); }});
+      box.appendChild(h('div', {class:'workspace'}, h('div', {class:'model-row'}, m1.el, m2.el)));
+      var line = null;
+      if(!ro){ line = h('button', {type:'button', class:'btn', onclick:function(){ ans.m1 = firstK(b, count(ans.m1)); ans.m2 = firstK(d, count(ans.m2)); m1.set(ans.m1, true); m2.set(ans.m2, true); save(); }}, '⇄ Line up the shaded parts'); box.appendChild(h('div', {class:'btn-row'}, line)); }
+      var lid = 'eq'+(++uid);
+      box.appendChild(h('h3', {id:lid}, 'Choose one:'));
+      var g = choiceGroup({labelId:lid, selected:ans.choice, disabled:ro, onSelect:function(v){ ans.choice=v; save(); refresh(); }, options:[{value:'yes', content:'Equivalent'},{value:'no', content:'Not equivalent'}]});
+      box.appendChild(g);
+      return {m1:m1.el, m2:m2.el, line:line, g:g};
+    },
+    hints:function(r){ return [
+      {t:function(){ return ['The question asks if ', F(a,b), ' and ', F(c,d), ' cover the same amount of same-size circles. Shade both, then decide.']; }},
+      {t:function(){ return ['First circle: ', Fx(a,b,'d'), ' means '+b+' equal parts. Shade '+a+' of them (the top number).']; }, hl:[{el:r.m1, label:b+' parts: shade '+a}]},
+      {t:function(){ return ['Second circle: ', Fx(c,d,'d'), ' means '+d+' equal parts. Shade '+c+' of them.']; }, hl:[{el:r.m2, label:d+' parts: shade '+c}]},
+      {t:function(){ return 'Press “Line up the shaded parts.” Does the shading in both circles end in the same place?'; }, hl:[{el:r.line, label:'Press this'}]},
+      {t:function(){ return 'Same amount: choose Equivalent. Different amounts: choose Not equivalent.'; }, hl:[{el:r.g, label:'Decide'}]}
+    ]; },
+    solution:function(){ return sol(row(M({kind:'circle', parts:b, shadeFirst:a, title:nm1}), M({kind:'circle', parts:d, shadeFirst:c, title:nm2})),
+      ['Shade '+a+' of the '+b+' equal parts in the first circle.', 'Shade '+c+' of the '+d+' equal parts in the second circle.'].concat(solSteps),
+      isEq ? 'Equivalent.' : 'Not equivalent.'); },
+    why:why,
+    answered:function(ans){ return !!ans.choice || count(ans.m1)>0 || count(ans.m2)>0; },
+    validate:function(){ return []; },
+    /* Credit needs BOTH models shaded correctly AND the correct decision. */
+    grade:function(ans){
+      var k1 = count(ans.m1), k2 = count(ans.m2), ch = ans.choice;
+      var summary = 'Shaded '+k1+' of '+b+' and '+k2+' of '+d+'; chose '+(ch ? '“'+(ch==='yes'?'Equivalent':'Not equivalent')+'”' : 'nothing')+'.';
+      if(!ch && k1===0 && k2===0) return {status:'unanswered', summary:'No answer.', issues:['Nothing was shaded or chosen. Next: shade '+a+' of '+b+' and '+c+' of '+d+', then decide.'], why:why};
+      var issues = [];
+      if(k1===0) issues.push('The '+nm1+' circle is not shaded. Next: shade '+a+' of its '+b+' equal parts.');
+      else if(k1!==a) issues.push('The '+nm1+' circle has '+k1+' part'+(k1>1?'s':'')+' shaded, but '+nm1+' means '+a+' of '+b+' equal parts. Next: shade exactly '+a+'.');
+      if(k2===0) issues.push('The '+nm2+' circle is not shaded. Next: shade '+c+' of its '+d+' equal parts.');
+      else if(k2!==c) issues.push('The '+nm2+' circle has '+k2+' part'+(k2>1?'s':'')+' shaded, but '+nm2+' means '+c+' of '+d+' equal parts. Next: shade exactly '+c+'.');
+      if(!ch) issues.push('You did not choose Equivalent or Not equivalent. Next: compare the shaded amounts and choose.');
+      else if((ch==='yes')!==isEq) issues.push(isEq ? 'You chose “Not equivalent,” but when both models are shaded correctly and lined up, the shaded amounts match.' : 'You chose “Equivalent,” but when both models are shaded correctly and lined up, the shaded amounts are different.');
+      return {status: issues.length ? 'wrong' : 'correct', summary:summary, issues:issues, why:why};
+    },
+    key:function(){ return 'Shade '+a+' of '+b+' AND '+c+' of '+d+' AND choose '+(isEq?'Equivalent':'Not equivalent')+' ('+a+'×'+d+' = '+(a*d)+', '+c+'×'+b+' = '+(c*b)+'). All three are required.'; }
+  };
+}
+var PIES = [['Cheese', 3, 4], ['Veggie', 2, 6], ['Pepperoni', 1, 3]];
+var OWN = [
+  shadeTask('p1', {kind:'circle', parts:4, shadeFirst:1}, {kind:'circle', parts:8}, 1, 4, 2),
+  shadeTask('p2', {kind:'grid', shape:'bar', cols:3, shadeFirst:2}, {kind:'grid', shape:'bar', cols:6}, 2, 3, 4),
+  shadeTask('p3', {kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,true,true,false]}, {kind:'grid', shape:'square', rows:2, cols:4}, 3, 4, 6),
+  equivTask('p4', [2,3], [4,6], true, 'Each third of a circle is the same size as 2 sixths. So 2 thirds is the same amount as 4 sixths: 2/3 = 4/6.',
+    ['Line them up: both shaded parts end in the same place.', 'Each third matches 2 sixths, so 2 thirds = 4 sixths.']),
+  equivTask('p5', [1,4], [2,6], false, '2 sixths is the same amount as 1 third, because each third holds 2 sixths. A third is bigger than a fourth, so 2/6 covers more of the circle than 1/4. The amounts are different, so they are not equivalent.',
+    ['Line them up: the 2/6 shading goes past the 1/4 shading.', '2/6 covers more than 1/4, so the amounts are different.']),
+  {id:'p6', kind:'story', title:'Story problem', format:'Book p.43 #5: table of three same-size pies; find the two equal amounts, shade, explain',
+    render:function(box, ans, ro, refresh){
+      box.appendChild(h('p', {class:'def'}, 'Three pizzas are the same size. The table shows how much of each pizza is left. Which two pizzas have the same amount left?'));
+      box.appendChild(h('table', {class:'pies'}, h('thead', null, h('tr', null, PIES.map(function(p){ return h('th', null, p[0]); }))), h('tbody', null, h('tr', null, PIES.map(function(p){ return h('td', null, F(p[1],p[2])); })))));
+      if(!ans.models) ans.models = {};
+      var rw = h('div', {class:'model-row'}), figs = {}, apis = {};
+      PIES.forEach(function(p){ var m = makeModel({kind:'circle', parts:p[2], interactive:!ro, shaded:ans.models[p[0]], title:p[0]+' ('+p[1]+'/'+p[2]+')', onChange:function(s){ ans.models[p[0]]=s; save(); }}); figs[p[0]] = m.el; apis[p[0]] = m; rw.appendChild(m.el); });
+      var line = null, lineSlot = fbSlot();
+      if(!ro) line = h('button', {type:'button', class:'btn', onclick:function(){
+        /* Same starting point (the top of each pizza), same number of slices the learner shaded. */
+        PIES.forEach(function(p){ var k = count(ans.models[p[0]]); ans.models[p[0]] = firstK(p[2], k); apis[p[0]].set(ans.models[p[0]], true); });
+        save();
+        setFb(lineSlot, 'info', 'Lined up.', 'Each pizza’s shaded slices now start at the top and go around the same way. Your number of slices did not change. Compare where each shaded part ends.');
+      }}, '⇄ Line up the shaded parts');
+      box.appendChild(h('div', {class:'workspace'}, h('p', {class:'small'}, 'Shade the pizza models to help you (optional).'), rw, line ? h('div', {class:'btn-row'}, line) : null, lineSlot));
+      var lid = 'st'+(++uid);
+      box.appendChild(h('h3', {id:lid}, 'Which two pizzas have the same amount left?'));
+      var g = choiceGroup({labelId:lid, selected:ans.choice, disabled:ro, wide:true, onSelect:function(v){ ans.choice=v; save(); refresh(); }, options:[
+        {value:'cv', content:'Cheese and Veggie'}, {value:'cp', content:'Cheese and Pepperoni'}, {value:'vp', content:'Veggie and Pepperoni'}]});
+      box.appendChild(g);
+      var tid = 'tx'+(++uid);
+      var ta = h('textarea', {id:tid, disabled:ro}); ta.value = ans.explain || '';
+      ta.addEventListener('input', function(){ ans.explain = ta.value.slice(0,600); save(); });
+      box.appendChild(h('label', {for:tid, class:'def', style:'display:block;margin-top:10px'}, 'Explain how your models show it (optional, not scored):'));
+      box.appendChild(ta);
+      return {figs:figs, row:rw, g:g, line:line};
+    },
+    hints:function(r){ return [
+      {t:function(){ return 'The question asks which 2 pizzas have the same amount left. The pizzas are the same size, so you can compare their fractions with models.'; }},
+      {t:function(){ return ['Use the bottom numbers to see the parts: Cheese ', Fx(3,4,'d'), ' has 4 parts, Veggie ', Fx(2,6,'d'), ' has 6 parts, and Pepperoni ', Fx(1,3,'d'), ' has 3 parts.']; }, hl:[{el:r.figs.Cheese, label:'4 parts'},{el:r.figs.Veggie, label:'6 parts'},{el:r.figs.Pepperoni, label:'3 parts'}]},
+      {t:function(){ return 'Shade the top number of parts on each pizza: 3 on Cheese, 2 on Veggie, and 1 on Pepperoni.'; }, hl:[{el:r.row, label:'Shade the pizzas'}]},
+      {t:function(){ return 'Press “Line up the shaded parts.” Now every pizza’s shading starts at the top. Which pizza has the most left? Which two shaded amounts end in the same place?'; }, hl:[{el:r.line, label:'Press this'}]},
+      {t:function(){ return 'Choose that pair. If you like, explain how your models show it.'; }, hl:[{el:r.g, label:'Choose the pair'}]}
+    ]; },
+    solution:function(){ return sol(row(M({kind:'circle', parts:4, shadeFirst:3, title:'Cheese 3/4'}), M({kind:'circle', parts:6, shadeFirst:2, title:'Veggie 2/6'}), M({kind:'circle', parts:3, shadeFirst:1, title:'Pepperoni 1/3'})),
+      ['Shade 3 of 4 parts (Cheese), 2 of 6 parts (Veggie), and 1 of 3 parts (Pepperoni).', 'Line up the shaded slices so each one starts at the top of its pizza.', 'Cheese covers most of its pizza, more than half.', 'Veggie’s 2 sixths and Pepperoni’s 1 third end in exactly the same place: one third takes up the same space as two sixths on same-size pizzas.'],
+      ['Veggie and Pepperoni: ', F(2,6), ' = ', F(1,3), '.']); },
+    why:'The pizzas are the same size. If you cut one third of a pizza into 2 equal slices, each slice is one sixth, so one third takes up the same space as two sixths. That is why Veggie’s 2/6 and Pepperoni’s 1/3 end in the same place when they are lined up: 2/6 = 1/3. Cheese has 3/4 left, which is more than half, so it does not match either one.',
+    sample:'I shaded 2 of the 6 parts of the Veggie pizza and 1 of the 3 parts of the Pepperoni pizza. The pizzas are the same size, and the shaded parts end in the same place, so 2/6 = 1/3.',
+    goodIncludes:'A good explanation names the two fractions, says the pizzas are the same size, and tells how the models show the amounts match. For example, “the shading ends in the same place,” or “1 third splits into 2 sixths.” Any clear reason like this works.',
+    answered:function(ans){ return !!ans.choice; },
+    validate:function(){ return []; },
+    grade:function(ans){
+      var names = {cv:'Cheese and Veggie', cp:'Cheese and Pepperoni', vp:'Veggie and Pepperoni'};
+      if(!ans.choice) return {status:'unanswered', summary:'No answer.', issues:['No pair was chosen. Next: shade the models and compare.'], why:this.why};
+      var summary = 'Chose '+names[ans.choice]+'.';
+      if(ans.choice==='vp') return {status:'correct', summary:summary, issues:[], why:this.why};
+      var iss = ans.choice==='cv' ? 'Cheese has 3/4 left, which is most of its pizza. Veggie has only 2/6 left. Those amounts are different. Next: compare Veggie and Pepperoni.'
+                                  : 'Cheese has 3/4 left, which is most of its pizza. Pepperoni has only 1/3 left. Those amounts are different. Next: compare Veggie and Pepperoni.';
+      return {status:'wrong', summary:summary, issues:[iss], why:this.why};
+    },
+    key:function(){ return 'Veggie and Pepperoni (2/6 = 1/3; 2×3 = 6 and 1×6 = 6). Explanation is self-check only.'; }
+  },
+  {id:'p7', kind:'error', title:'Error analysis', format:'Book p.43 #6: decide whether a student’s claim about two same-size models is right, and explain',
+    render:function(box, ans, ro, refresh){
+      box.appendChild(h('p', {class:'def'}, 'Riley draws two rectangles that are the same size. One has 6 equal parts with 3 parts shaded. The other has 2 equal parts with 1 part shaded. Riley says they do ', h('b',null,'not'), ' show equivalent fractions.'));
+      var f1 = M({kind:'grid', shape:'rect', rows:2, cols:3, shaded:[true,true,true,false,false,false], title:'Riley’s first rectangle'});
+      var f2 = M({kind:'grid', shape:'rect', cols:2, shaded:[true,false], title:'Riley’s second rectangle'});
+      box.appendChild(h('div', {class:'workspace'}, h('div', {class:'model-row'}, f1, f2)));
+      var l1='ea'+(++uid), l2='eb'+(++uid);
+      box.appendChild(h('h3', {id:l1}, 'Part 1: Do you agree with Riley?'));
+      var g1 = choiceGroup({labelId:l1, selected:ans.agree, disabled:ro, onSelect:function(v){ ans.agree=v; save(); refresh(); }, options:[{value:'agree', content:'I agree with Riley'},{value:'disagree', content:'I disagree with Riley'}]});
+      box.appendChild(g1);
+      box.appendChild(h('h3', {id:l2}, 'Part 2: Which reason is best?'));
+      var g2 = choiceGroup({labelId:l2, selected:ans.reason, disabled:ro, wide:true, onSelect:function(v){ ans.reason=v; save(); refresh(); }, options:[
+        {value:'more', content:'3/6 has more shaded pieces, so it is a bigger amount.'},
+        {value:'same', content:'3/6 and 1/2 cover the same amount of the same-size rectangle.'},
+        {value:'diff', content:'The pieces are different sizes, so you cannot compare them.'}]});
+      box.appendChild(g2);
+      return {f1:f1, f2:f2, g1:g1, g2:g2};
+    },
+    hints:function(r){ return [
+      {t:function(){ return ['The question asks whether Riley is right. Riley says ', F(3,6), ' and ', F(1,2), ' are not equivalent.']; }},
+      {t:function(){ return ['First rectangle: ', Fx(3,6,'d'), ' has 6 equal parts with 3 shaded.']; }, hl:[{el:r.f1, label:'6 parts, 3 shaded'}]},
+      {t:function(){ return ['Second rectangle: ', Fx(1,2,'d'), ' has 2 equal parts with 1 shaded.']; }, hl:[{el:r.f2, label:'2 parts, 1 shaded'}]},
+      {t:function(){ return 'Both rectangles are the same size. Is half of each one shaded? If the amounts match, Riley is wrong.'; }},
+      {t:function(){ return 'In Part 1, choose whether you agree. In Part 2, choose the reason that talks about the amount of the same-size whole.'; }, hl:[{el:r.g1, label:'Part 1'},{el:r.g2, label:'Part 2'}]}
+    ]; },
+    solution:function(){ return sol(row(M({kind:'grid', shape:'rect', rows:2, cols:3, shaded:[true,true,true,false,false,false], title:'3/6'}), eqSign(), M({kind:'grid', shape:'rect', cols:2, shaded:[true,false], title:'1/2'})),
+      ['The first rectangle has 3 of 6 equal parts shaded: the top half.', 'The second rectangle has 1 of 2 equal parts shaded: half.', 'The rectangles are the same size, and both have half shaded.'],
+      'Disagree. 3/6 and 1/2 cover the same amount of the same-size rectangle, so they are equivalent.'); },
+    why:'Half of Riley’s 6-part rectangle is 3 sixths. So 3 sixths and 1 half cover the same space of same-size rectangles: 3/6 = 1/2. Riley counted pieces instead of comparing amounts.',
+    answered:function(ans){ return !!(ans.agree || ans.reason); },
+    validate:function(){ return []; },
+    grade:function(ans){
+      var summary = (ans.agree ? (ans.agree==='agree'?'Agreed':'Disagreed') : 'No Part 1 choice')+'; reason: '+(ans.reason==='same'?'same amount of same-size whole':ans.reason==='more'?'more shaded pieces is bigger':ans.reason==='diff'?'cannot compare':'none')+'.';
+      if(!ans.agree && !ans.reason) return {status:'unanswered', summary:'No answer.', issues:['Neither part was answered. Next: compare the two rectangles.'], why:this.why};
+      var issues = [];
+      if(!ans.agree) issues.push('Part 1 has no answer. Next: decide whether you agree with Riley.');
+      else if(ans.agree==='agree') issues.push('Part 1: you agreed with Riley, but both rectangles have half shaded, so the fractions are equivalent. Next: choose “I disagree.”');
+      if(!ans.reason) issues.push('Part 2 has no answer. Next: choose the best reason.');
+      else if(ans.reason==='more') issues.push('Part 2: “more shaded pieces means more” is a common mistake. Sixths are smaller pieces, so 3 sixths fill the same space as 1 half.');
+      else if(ans.reason==='diff') issues.push('Part 2: we can compare, because both wholes are the same size even though the pieces are different sizes.');
+      return {status: issues.length?'wrong':'correct', summary:summary, issues:issues, why:this.why};
+    },
+    key:function(){ return 'Part 1: Disagree; Part 2: same amount of the same-size rectangle (3/6 = 1/2). Both parts required.'; }
+  },
+  {id:'p8', kind:'ext', title:'Extend your thinking', format:'Book p.44 #11: list 2 more equivalent fractions and describe a pattern (book uses 1/2; this uses 1/3)',
+    render:function(box, ans, ro, refresh){
+      box.appendChild(h('p', {class:'def'}, F(1,3), ' and ', F(2,6), ' are equivalent. Write ', h('b',null,'two more'), ' fractions that are equivalent to ', F(1,3), '.'));
+      if(!ans.f) ans.f = [{n:'',d:''},{n:'',d:''}];
+      var f1 = fracInput({label:'Fraction 1', value:ans.f[0], disabled:ro, onInput:function(v){ ans.f[0]=v; save(); refresh(); }});
+      var f2 = fracInput({label:'Fraction 2', value:ans.f[1], disabled:ro, onInput:function(v){ ans.f[1]=v; save(); refresh(); }});
+      box.appendChild(h('div', {class:'workspace'}, f1.el, f2.el));
+      var tid = 'tx'+(++uid);
+      var ta = h('textarea', {id:tid, disabled:ro}); ta.value = ans.pattern || '';
+      ta.addEventListener('input', function(){ ans.pattern = ta.value.slice(0,600); save(); });
+      box.appendChild(h('label', {for:tid, class:'def', style:'display:block;margin-top:10px'}, 'What pattern do you notice? (optional, not scored)'));
+      box.appendChild(ta);
+      return {fracs:[f1, f2], F1:f1.el, F2:f2.el};
+    },
+    hints:function(r){ return [
+      {t:function(){ return ['The question asks for 2 new fractions that equal ', F(1,3), '. They must be different from 1/3 and 2/6, and different from each other.']; }},
+      {t:function(){ return ['Compare ', Fx(1,3,'d'), ' and ', Fx(2,6,'d'), '. In both, the bottom number is 3 times the top number: 1 × 3 = 3 and 2 × 3 = 6.']; }},
+      {t:function(){ return 'Pick a new top number, like 3 or 4. Multiply it by 3 to get the bottom number. Write it in Fraction 1.'; }, hl:[{el:r.F1, label:'Fraction 1'}]},
+      {t:function(){ return 'Do the same with a different top number for Fraction 2. Check: is each bottom number 3 times its top number? Are your two fractions different?'; }, hl:[{el:r.F2, label:'Fraction 2'}]}
+    ]; },
+    solution:function(){ return sol(h('div', {class:'model-row stack review-models'}, M({kind:'grid', shape:'bar', cols:3, shadeFirst:1, title:'1/3'}), M({kind:'grid', shape:'bar', cols:9, shadeFirst:3, title:'3/9'}), M({kind:'grid', shape:'bar', cols:12, shadeFirst:4, title:'4/12'})),
+      ['Start with 1/3: 1 of 3 equal parts is shaded.', 'Cut each third into 3 equal pieces. Now there are 9 pieces, and the shaded third is 3 pieces: 3/9.', 'Cut each third into 4 equal pieces. Now there are 12 pieces, and 4 are shaded: 4/12.', 'Pattern: the bottom number is always 3 times the top number.'],
+      ['For example ', F(3,9), ' and ', F(4,12), ' (also 5/15, 10/30, and more).']); },
+    why:'Cutting every third into the same number of smaller pieces keeps the shaded amount the same. If each third becomes 3 pieces, 1 third = 3 ninths. So any fraction whose bottom number is 3 times its top number names the same amount as 1/3.',
+    sample:'The bottom number is always 3 times the top number: 1/3, 2/6, 3/9, 4/12. When the top number goes up by 1, the bottom number goes up by 3.',
+    goodIncludes:'A good pattern names a rule that works for every example, such as “the bottom number is 3 times the top number,” or “the top goes up by 1 and the bottom goes up by 3.” Any correct rule in your own words works.',
+    answered:function(ans){ return !!(ans.f && (ans.f[0].n||ans.f[0].d||ans.f[1].n||ans.f[1].d)); },
+    validate:function(ans){ return (ans.f||[]).map(function(f){ var p=parseFraction(f.n,f.d); return p.status==='invalid'?p.msg:null; }); },
+    grade:function(ans){
+      var base = {n:1,d:3};
+      var fs = (ans.f||[{},{}]).map(function(f){ return parseFraction(f.n, f.d); });
+      var summary = 'Wrote '+fs.map(function(p){ return p.status==='ok'? p.n+'/'+p.d : p.status==='empty'?'(blank)':'(incomplete)'; }).join(' and ')+'.';
+      if(fs.every(function(p){ return p.status==='empty'; })) return {status:'unanswered', summary:'No answer.', issues:['Both fractions are blank. Next: pick a top number and multiply it by 3 for the bottom number.'], why:this.why};
+      var issues = [], good = [];
+      fs.forEach(function(p, i){
+        var label = 'Fraction '+(i+1);
+        if(p.status==='empty'){ issues.push(label+' is blank. Next: write another fraction equal to 1/3.'); return; }
+        if(p.status==='invalid'){ issues.push(label+': '+p.msg); return; }
+        var s = p.n+'/'+p.d;
+        if(!equiv(p, base)){ issues.push(s+' is not equivalent to 1/3. '+(p.n*3 > p.d ? 'Its bottom number is too small' : 'Its bottom number is too big')+': for 1/3 the bottom number must be 3 times the top number ('+p.n+' × 3 = '+(p.n*3)+'). Next: check the bottom number.'); return; }
+        if((p.n===1&&p.d===3)||(p.n===2&&p.d===6)){ issues.push(s+' was already given. Next: find a new one, like a fraction with top number 3.'); return; }
+        if(good.some(function(g){ return g.n===p.n && g.d===p.d; })){ issues.push('You wrote '+s+' twice. Next: change one of them to a different fraction.'); return; }
+        good.push(p);
+      });
+      var ok = good.length===2;
+      return {status: ok?'correct':'wrong', summary:summary, issues: ok?[]:issues, why:this.why};
+    },
+    key:function(){ return 'Any two different fractions n/(3n) other than 1/3 and 2/6, e.g. 3/9 and 4/12. Each is checked by cross-multiplication (n×3 = d×1); duplicates and given fractions are rejected. Pattern text is self-check only.'; }
+  }
+];
+
+function issuesList(issues){ return issues.length ? h('ul', {class:'mistakes'}, issues.map(function(t){ return h('li', null, t); })) : null; }
+function verdictEl(status){
+  return h('span', {class:'verdict '+(status==='correct'?'ok':status==='wrong'?'no':'un')}, status==='correct'?'✓ Correct':status==='wrong'?'✗ Not yet':'○ Unanswered');
+}
+function scoreLine(results, helps, total){
+  var correct = results.filter(function(r){ return r.status==='correct'; }).length;
+  var noHelp = results.filter(function(r, i){ return r.status==='correct' && helpLabel(helps[i])==='No help used'; }).length;
+  var un = results.filter(function(r){ return r.status==='unanswered'; }).length;
+  return {correct:correct, text: correct+' of '+total+' correct · '+noHelp+' correct without help'+(un ? ' · '+un+' unanswered' : '')};
+}
+
+function renderOwn(){
+  var O = state.own;
+  stageHeader(3, 'Practice on your own', O.submitted ? 'Here are your results. Tap a task to look at it again.' : 'Do 8 tasks, one at a time. Each task has “Help me solve it.” When you finish, submit to see your feedback.');
+  if(O.submitted){ renderOwnResults(); return; }
+  var idx = Math.max(0, Math.min(7, O.idx||0));
+  var dots = h('ol', {class:'task-dots', 'aria-label':'Tasks'});
+  OWN.forEach(function(t, i){ var a=O.ans[t.id]||{}; dots.appendChild(h('li', {class:(i===idx?'cur ':'')+(t.answered(a)?'ans':''), 'aria-current': i===idx?'step':null}, String(i+1), h('span',{class:'sr-only'}, t.answered(a)?' answered':' not answered'))); });
+  main.appendChild(dots);
+  var task = OWN[idx];
+  if(!O.ans[task.id]) O.ans[task.id] = {};
+  var a = O.ans[task.id];
+  var card = h('section', {class:'card', id:'task-'+task.id}, h('h2', null, 'Task '+(idx+1)+' of 8: '+task.title));
+  var box = h('div'); card.appendChild(box);
+  var msg = h('p', {class:'frac-err', role:'status', 'aria-live':'polite'});
+  var refs = task.render(box, a, false, function(){ dots.children[idx].classList.toggle('ans', task.answered(a)); msg.textContent=''; });
+  card.appendChild(helpPanel({rec:recFor(O.help, task.id), hints:task.hints(refs), solution:task.solution}));
+  card.appendChild(msg);
+  main.appendChild(card);
+  function checkInvalid(){
+    var errs = task.validate(a), bad = false;
+    (refs.fracs||[]).forEach(function(fi, i){ fi.showError(errs[i]); if(errs[i]) bad = true; });
+    if(bad){ msg.textContent = '⚠ Fix the fraction above before moving on.'; var inp = card.querySelector('.frac-err:not(:empty)'); var fld = inp && inp.parentNode.querySelector('input'); if(fld) fld.focus(); }
+    return !bad;
+  }
+  var prev = h('button', {type:'button', class:'btn', disabled: idx===0, onclick:function(){ if(!checkInvalid()) return; O.idx=idx-1; save(); render(); focusTop(); }}, '← Previous task');
+  var next;
+  if(idx<7) next = h('button', {type:'button', class:'btn btn-primary btn-big', onclick:function(){ if(!checkInvalid()) return; O.idx=idx+1; O.confirm=false; save(); render(); focusTop(); }}, 'Next task →');
+  else next = h('button', {type:'button', class:'btn btn-primary btn-big', onclick:function(){
+    if(!checkInvalid()) return;
+    var missing = OWN.map(function(t,i){ return t.answered(O.ans[t.id]||{}) ? null : i+1; }).filter(Boolean);
+    if(missing.length && !O.confirm){ O.confirm = true; save(); msg.textContent = '⚠ You have not answered task'+(missing.length>1?'s ':' ')+missing.join(', ')+' yet. Go back to finish, or press Submit again to submit anyway.'; return; }
+    O.submitted = true; O.confirm = false; O.reviewIdx = null; save(); render(); focusTop();
+  }}, 'Submit my practice ✓');
+  main.appendChild(h('div', {class:'btn-row'}, prev, next));
+  main.appendChild(stageNav(3, null));
+}
+function feedbackBlock(r, t){
+  var kind = r.status==='correct' ? 'good' : r.status==='wrong' ? 'bad' : 'info';
+  var slot = h('div');
+  setFb(slot, kind, r.status==='correct'?'Correct.':r.status==='wrong'?'Not yet.':'Unanswered.', r.status==='correct' ? 'Nice work.' : 'Here is what to fix:');
+  if(r.issues && r.issues.length && r.status!=='correct') slot.firstChild.appendChild(issuesList(r.issues));
+  slot.appendChild(whyBox(r.why));
+  if(t && t.sample) slot.appendChild(h('div', {class:'sample'}, h('b', null, 'Worked sample (check yourself): '), t.sample, h('p', {style:'margin:6px 0 0'}, h('b', null, 'What a good response includes: '), t.goodIncludes)));
+  return slot;
+}
+function renderOwnResults(){
+  var O = state.own;
+  var results = OWN.map(function(t){ return t.grade(O.ans[t.id]||{}); });
+  var helps = OWN.map(function(t){ return O.help[t.id]; });
+  if(O.reviewIdx!=null){
+    var i = O.reviewIdx, t = OWN[i], r = results[i];
+    var card = h('section', {class:'card', id:'review-'+t.id}, h('h2', null, 'Task '+(i+1)+' of 8: '+t.title+' (review)'),
+      h('p', null, verdictEl(r.status), ' ', helpTag(helps[i])));
+    var box = h('div'); card.appendChild(box);
+    t.render(box, JSON.parse(JSON.stringify(O.ans[t.id]||{})), true, function(){});
+    card.appendChild(feedbackBlock(r, t));
+    card.appendChild(h('div', {class:'solution'}, h('h4', null, '📖 Full solution'), t.solution()));
+    main.appendChild(card);
+    main.appendChild(h('div', {class:'btn-row'},
+      h('button', {type:'button', class:'btn', disabled:i===0, onclick:function(){ O.reviewIdx=i-1; save(); render(); focusTop(); }}, '← Previous'),
+      h('button', {type:'button', class:'btn btn-primary', onclick:function(){ O.reviewIdx=null; save(); render(); focusTop(); }}, 'All results'),
+      h('button', {type:'button', class:'btn', disabled:i===7, onclick:function(){ O.reviewIdx=i+1; save(); render(); focusTop(); }}, 'Next →')));
+    main.appendChild(stageNav(3, 'Next: Lesson Check →'));
+    return;
+  }
+  var sc = scoreLine(results, helps, 8);
+  var list = h('ol', {class:'review-list'});
+  results.forEach(function(r, i){
+    list.appendChild(h('li', {'data-task':OWN[i].id, 'data-status':r.status, 'data-help':helpLabel(helps[i])},
+      h('div', null, h('b', null, 'Task '+(i+1)+': '+OWN[i].title+' '), verdictEl(r.status), ' ', helpTag(helps[i])),
+      h('div', {class:'small'}, 'Your answer: '+r.summary),
+      r.status!=='correct' ? issuesList(r.issues) : null,
+      whyBox(r.why),
+      h('button', {type:'button', class:'btn', style:'margin-top:8px', onclick:function(){ O.reviewIdx=i; save(); render(); focusTop(); }}, 'Look at task '+(i+1))));
+  });
+  main.appendChild(h('section', {class:'card'}, h('h2', null, 'Your practice results'),
+    h('p', {class:'score'}, sc.text),
+    h('p', {class:'score-sub'}, 'Attempt '+O.attempt+'. Correct answers and help used are shown separately for each task.'),
+    list,
+    h('div', {class:'btn-row'}, h('button', {type:'button', class:'btn', onclick:function(){ state.own = freshOwn((O.attempt||1)+1); save(); render(); focusTop(); }}, '↺ Practice again (new attempt)'), backLink())));
+  main.appendChild(stageNav(3, 'Next: Lesson Check →'));
+}
+
+/* ---------- LESSON CHECK ---------- */
+var CHECK = [
+  {id:'c1', title:'Vocabulary', format:'Vocabulary: meaning of equivalent fractions (multiple choice)',
+    render:function(lid, a, ro){
+      var g = choiceGroup({labelId:lid, wide:true, selected:a.c1, disabled:ro, onSelect:function(v){ a.c1=v; save(); }, options:[
+        {value:'top', content:'have the same top number'}, {value:'same', content:'name the same amount of the same-size whole'}, {value:'parts', content:'have the same number of equal parts'}]});
+      return {node:g, refs:{g:g}};
+    },
+    q:function(){ return 'Equivalent fractions are fractions that…'; },
+    hints:function(r){ return [
+      {t:function(){ return 'The question asks what makes two fractions equivalent.'; }},
+      {t:function(){ return ['Think about ', F(1,2), ' and ', F(2,4), '. They have different top numbers and different numbers of parts, but they are equivalent.']; }},
+      {t:function(){ return 'So the answer is not about matching numbers. Look for the choice about the amount of the whole.'; }, hl:[{el:r.g, label:'Choose one'}]}
+    ]; },
+    solution:function(){ return sol(row(M({kind:'grid', shape:'square', cols:2, shaded:[true,false], title:'1/2'}), eqSign(), M({kind:'grid', shape:'square', rows:2, cols:2, shaded:[true,false,true,false], title:'2/4'})),
+      ['1/2 and 2/4 are equivalent.', 'Their top numbers are different (1 and 2), and their numbers of parts are different (2 and 4).', 'What matches is the amount: both cover half of same-size squares.'], 'They name the same amount of the same-size whole.'); },
+    why:'Equivalent fractions can have different numbers. What matters is the amount: they cover the same part of same-size wholes, like 1/2 and 2/4.',
+    answered:function(a){ return !!a.c1; },
+    grade:function(a){
+      var show = {same:'name the same amount of the same-size whole', top:'have the same top number', parts:'have the same number of equal parts'}[a.c1];
+      if(!a.c1) return {status:'unanswered', summary:'No answer.', issues:[], why:this.why};
+      if(a.c1==='same') return {status:'correct', summary:show, issues:[], why:this.why};
+      return {status:'wrong', summary:show, issues:[a.c1==='top' ? 'The same top number does not make fractions equivalent: 1/2 and 1/4 both have top number 1, but 1/4 is a smaller amount. Next: think about the amount.' : 'The same number of parts does not make fractions equivalent: 1/4 and 3/4 both have 4 parts, but they are different amounts. Next: think about the amount.'], why:this.why};
+    },
+    key:'“name the same amount of the same-size whole”'},
+  {id:'c2', title:'Build a model', format:'Model building: shade a model to show a fraction equivalent to 1/2',
+    render:function(lid, a, ro){
+      var m = makeModel({kind:'grid', shape:'rect', rows:2, cols:3, interactive:!ro, shaded:a.c2, title: ro?'Your model':'Tap to shade', onChange:function(s){ a.c2=s; save(); }});
+      return {node:h('div', {class:'workspace'}, h('div', {class:'model-row'}, m.el)), refs:{m:m.el}};
+    },
+    q:function(){ return ['Shade this rectangle to show a fraction equivalent to ', F(1,2), '.']; },
+    hints:function(r){ return [
+      {t:function(){ return ['The question asks you to shade an amount equal to ', F(1,2), ' of the rectangle.']; }},
+      {t:function(){ return 'Count the equal parts in this rectangle. Touch each one as you count. How many equal parts are there?'; }, hl:[{el:r.m, label:'Count the parts'}]},
+      {t:function(){ return 'There are six equal parts. If you split the six pieces into two equal groups, how many pieces go in each group?'; }, hl:[{el:r.m, label:'Two equal groups'}]},
+      {t:function(){ return 'One of those two equal groups is half of the rectangle. Shade that many parts. Check: is your shaded group the same size as the white group?'; }, hl:[{el:r.m, label:'Shade one group'}]}
+    ]; },
+    solution:function(){ return sol(row(M({kind:'grid', shape:'rect', rows:2, cols:3, shadeFirst:3, title:'Shade 3 of 6'})),
+      ['Count the equal parts: there are 6.', 'Split the 6 pieces into two equal groups: 3 and 3, because 3 + 3 = 6.', 'One group is half. Shade 3 of 6. The 3 shaded parts and the 3 white parts are the same amount.'], ['Shade 3 of 6: ', F(3,6), ' = ', F(1,2), '.']); },
+    why:'The rectangle has 6 equal parts. 3 of them make half, because the other 3 make the other half. So 3/6 = 1/2.',
+    answered:function(a){ return count(a.c2)>0; },
+    grade:function(a){
+      var k = count(a.c2), summary = 'Shaded '+k+' of 6 parts.';
+      if(k===0) return {status:'unanswered', summary:'No answer.', issues:[], why:this.why};
+      if(k===3) return {status:'correct', summary:summary, issues:[], why:this.why};
+      return {status:'wrong', summary:summary, issues:['You shaded '+k+' of 6 parts. That is '+(k<3?'less':'more')+' than half. Next: split the 6 pieces into two equal groups (3 and 3) and shade one group: Shade 3 of 6.'], why:this.why};
+    },
+    key:'Shade exactly 3 of the 6 parts (Shade 3 of 6 = 3/6)'},
+  {id:'c3', title:'Find the equivalent fraction', format:'Identify equivalence: choose the fraction equivalent to 2/3',
+    render:function(lid, a, ro){
+      var bar = makeModel({kind:'grid', shape:'bar', cols:3, shadeFirst:2, title:'2/3'});
+      var g = choiceGroup({labelId:lid, selected:a.c3, disabled:ro, onSelect:function(v){ a.c3=v; save(); }, options:[
+        {value:'2/6', content:F(2,6)}, {value:'4/6', content:F(4,6)}, {value:'3/4', content:F(3,4)}]});
+      return {node:h('div', null, h('div', {class:'model-row'}, bar.el), g), refs:{bar:bar.el, g:g}};
+    },
+    q:function(){ return ['Which fraction is equivalent to ', F(2,3), '?']; },
+    hints:function(r){ return [
+      {t:function(){ return ['Find the fraction that covers the same amount as ', F(2,3), '.']; }},
+      {t:function(){ return ['Look at the bar. ', Fx(2,3,'d'), ' means 3 equal parts with 2 shaded.']; }, hl:[{el:r.bar, label:'3 parts, 2 shaded'}]},
+      {t:function(){ return 'Imagine cutting each third into 2 equal pieces. How many pieces are in the whole now? How many are shaded?'; }},
+      {t:function(){ return 'Find the choice that matches. Careful: the same top number does not mean the same amount.'; }, hl:[{el:r.g, label:'Choose one'}]}
+    ]; },
+    solution:function(){ return sol(h('div', {class:'model-row stack review-models'}, M({kind:'grid', shape:'bar', cols:3, shadeFirst:2, title:'2/3'}), M({kind:'grid', shape:'bar', cols:6, shadeFirst:4, title:'4/6'})),
+      ['2/3 is 2 of 3 equal parts.', 'Cut each third into 2 equal pieces: now there are 6 pieces.', 'The 2 shaded thirds become 4 shaded sixths, and the shading ends in the same place.'], ['', F(4,6), '.']); },
+    why:'Cutting each third into 2 equal pieces makes sixths. The 2 shaded thirds become 4 shaded sixths covering the same amount, so 2/3 = 4/6.',
+    answered:function(a){ return !!a.c3; },
+    grade:function(a){
+      if(!a.c3) return {status:'unanswered', summary:'No answer.', issues:[], why:this.why};
+      if(a.c3==='4/6') return {status:'correct', summary:'Chose 4/6.', issues:[], why:this.why};
+      return {status:'wrong', summary:'Chose '+a.c3+'.', issues:[a.c3==='2/6' ? '2/6 has the same top number as 2/3, but sixths are smaller pieces, so 2/6 covers less. It is the same as 1/3. Next: count how many sixths fill 2 thirds.' : '3/4 covers more than 2/3. 3/4 leaves only 1 fourth unshaded, but 2/3 leaves a bigger third unshaded. Next: cut each third into 2 pieces and count.'], why:this.why};
+    },
+    key:'4/6 (2×6 = 12 = 4×3); 2/6 and 3/4 are not equivalent'},
+  {id:'c4', title:'Explain why', format:'Explain: choose the reason 1/2 = 3/6 (graded) and explain in own words (self-check, not scored)',
+    render:function(lid, a, ro){
+      var tid = 'c4t';
+      var ta = h('textarea', {id:tid, disabled:ro}); ta.value = a.c4text || '';
+      ta.addEventListener('input', function(){ a.c4text = ta.value.slice(0,600); save(); });
+      var g = choiceGroup({labelId:lid, wide:true, selected:a.c4, disabled:ro, onSelect:function(v){ a.c4=v; save(); }, options:[
+        {value:'more', content:'3/6 has more pieces, so it is more.'}, {value:'bottom', content:'They have the same bottom number.'}, {value:'same', content:'They show the same amount of the same-size whole.'}]});
+      return {node:h('div', null, g, h('label', {for:tid, class:'def', style:'display:block;margin-top:10px'}, 'Explain in your own words (optional, not scored):'), ta), refs:{g:g, ta:ta}};
+    },
+    q:function(){ return ['Why are ', F(1,2), ' and ', F(3,6), ' equivalent fractions?']; },
+    hints:function(r){ return [
+      {t:function(){ return ['The question asks why ', F(1,2), ' and ', F(3,6), ' are equivalent.']; }},
+      {t:function(){ return ['Picture two same-size squares. Shade 1 of 2 equal parts (', Fx(1,2,'d'), ') in one, and 3 of 6 equal parts (', Fx(3,6,'d'), ') in the other.']; }},
+      {t:function(){ return 'Do the shaded parts cover the same amount? Pick the reason about the amount. Then explain in your own words.'; }, hl:[{el:r.g, label:'Choose the reason'}]}
+    ]; },
+    solution:function(){ return sol(row(M({kind:'grid', shape:'square', cols:2, shaded:[true,false], title:'1/2'}), eqSign(), M({kind:'grid', shape:'square', rows:3, cols:2, shaded:[true,false,true,false,true,false], title:'3/6'})),
+      ['Shade 1 of 2 equal parts of a square: the left half.', 'Shade 3 of 6 equal parts of a same-size square: the 3 parts on the left.', 'Both shaded parts cover the same left half.'], 'They show the same amount of the same-size whole.'); },
+    why:'1/2 and 3/6 have different numbers, but on same-size wholes they cover the same half. Sixths are smaller pieces, so it takes 3 of them to fill the space of 1 half.',
+    sample:'If I shade 1 of 2 equal parts of one square and 3 of 6 equal parts of a same-size square, both shaded parts cover half of the square. They name the same amount, so 1/2 = 3/6.',
+    goodIncludes:'A good explanation says the wholes are the same size and that the shaded amounts match. You might use a drawing, say “both are half,” or say “each half holds 3 sixths.” Any of these ways works.',
+    answered:function(a){ return !!a.c4; },
+    grade:function(a){
+      var show = {same:'They show the same amount of the same-size whole.', more:'3/6 has more pieces, so it is more.', bottom:'They have the same bottom number.'}[a.c4];
+      if(!a.c4) return {status:'unanswered', summary:'No answer.', issues:[], why:this.why};
+      if(a.c4==='same') return {status:'correct', summary:show, issues:[], why:this.why};
+      return {status:'wrong', summary:show, issues:[a.c4==='more' ? 'More pieces does not mean more. Sixths are smaller, so 3 of them fill the same half as 1 half. Next: compare the amounts, not the number of pieces.' : '1/2 and 3/6 have different bottom numbers (2 and 6). Next: compare the amounts they cover.'], why:this.why};
+    },
+    key:'“They show the same amount of the same-size whole” (graded); written explanation is self-check with a sample'}
+];
+window.__lessonGrade = function(id, ans){ var t = OWN.filter(function(x){ return x.id===id; })[0] || CHECK.filter(function(x){ return x.id===id; })[0]; return t.grade(ans); };
+window.__lessonKeys = function(){ return OWN.map(function(t,i){ return (i+1)+'. '+t.key(); }); };
+window.__lessonAudit = function(){ return OWN.concat(CHECK).map(function(t){ return {id:t.id, title:t.title, format:t.format, why:t.why, key: typeof t.key==='function'?t.key():t.key, sample:t.sample||null, goodIncludes:t.goodIncludes||null}; }); };
+window.__checkKeys = function(){ return CHECK.map(function(c,i){ return (i+1)+'. '+c.key; }); };
+
+function renderCheck(){
+  var C = state.check, a = C.ans;
+  stageHeader(4, 'Lesson 8-1 Check', C.submitted ? 'Here is how you did.' : 'Answer all 4 questions. Each one has “Help me solve it.” Then press Submit to see how you did.');
+  if(C.submitted){ renderCheckResults(); return; }
+  CHECK.forEach(function(c, i){
+    var lid = 'cq'+(i+1);
+    var built = c.render(lid, a, false);
+    main.appendChild(h('section', {class:'card', id:'q'+(i+1)}, h('h2', {id:lid}, 'Question '+(i+1)+'. ', c.q()), built.node,
+      helpPanel({rec:recFor(C.help, c.id), hints:c.hints(built.refs), solution:c.solution})));
+  });
+  var msg = h('p', {class:'frac-err', role:'status', 'aria-live':'polite'});
+  main.appendChild(msg);
+  main.appendChild(h('div', {class:'btn-row'}, h('button', {type:'button', class:'btn btn-primary btn-big', onclick:function(){
+    var missing = CHECK.map(function(c, i){ return c.answered(a) ? null : i+1; }).filter(Boolean);
+    if(missing.length){ msg.textContent = '⚠ Please answer question'+(missing.length>1?'s ':' ')+missing.join(', ')+' before you submit.'; var first = document.getElementById('q'+missing[0]); if(first){ var f = first.querySelector('input,[tabindex="0"]'); if(f) f.focus(); } return; }
+    C.submitted = true; save(); render(); focusTop();
+  }}, 'Submit my check ✓')));
+  main.appendChild(stageNav(4, null));
+}
+function renderCheckResults(){
+  var C = state.check, a = C.ans;
+  var results = CHECK.map(function(c){ return c.grade(a); });
+  var helps = CHECK.map(function(c){ return C.help[c.id]; });
+  var sc = scoreLine(results, helps, 4);
+  var list = h('ol', {class:'review-list'});
+  CHECK.forEach(function(c, i){
+    var r = results[i];
+    var li = h('li', {'data-task':c.id, 'data-status':r.status, 'data-help':helpLabel(helps[i])},
+      h('div', null, h('b', null, 'Question '+(i+1)+': '+c.title+' '), verdictEl(r.status), ' ', helpTag(helps[i])),
+      h('div', {class:'small'}, 'Your answer: '+r.summary));
+    if(c.id==='c2'){ var m = c.render('x', JSON.parse(JSON.stringify(a)), true); li.appendChild(row(m.node.querySelector('figure'), M({kind:'grid', shape:'rect', rows:2, cols:3, shadeFirst:3, title:'Shade 3 of 6'}))); }
+    li.appendChild(feedbackBlock(r, c.id==='c4' ? c : null));
+    if(c.id==='c4') li.appendChild(h('div', {class:'small', style:'margin-top:6px'}, 'Your explanation (not scored): ' + ((a.c4text||'').trim() ? '“'+a.c4text.trim()+'”' : '(none written)')));
+    li.appendChild(h('details', null, h('summary', {class:'btn', style:'margin-top:8px'}, '📖 See the full solution'), h('div', {class:'solution'}, c.solution())));
+    list.appendChild(li);
+  });
+  main.appendChild(h('section', {class:'card'}, h('h2', null, 'Check results'),
+    h('p', {class:'score'}, sc.text),
+    h('p', {class:'score-sub'}, 'Attempt '+C.attempt+'. Questions 1–4 are scored automatically. Help used is shown separately. Your written explanation is not scored.'),
+    list,
+    h('div', {class:'btn-row'},
+      h('button', {type:'button', class:'btn', onclick:function(){ state.check = freshCheck((C.attempt||1)+1); save(); render(); focusTop(); }}, '↺ Try the check again (new attempt)'),
+      h('button', {type:'button', class:'btn', onclick:function(){ go(0); }}, 'Review the lesson'),
+      backLink())));
+  main.appendChild(stageNav(4, null));
+}
+
+/* ---------- boot ---------- */
+state = loadState();
+if(!storageOK) document.getElementById('storeNote').hidden = false;
+render();
+})();
+</script>
+</body>
+</html>
