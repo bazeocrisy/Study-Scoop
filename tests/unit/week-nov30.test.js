@@ -11,8 +11,14 @@ test('division announcement never points at a fractions practice test',()=>{
  const out=weekView(ctx).toString();
  const card=out.slice(out.indexOf('<h3>Division Review Quiz'),out.indexOf('</li>',out.indexOf('<h3>Division Review Quiz')));
  assert.match(card,/10 questions/);assert.doesNotMatch(card,/href=/);
- assert.match(out,/Equivalent fractions and comparing fractions/);
- assert.match(out,/games\/fraction-scoop-shop.html/);
+ assert.match(out,/starts Chapter 8 with Lesson 8-1: Understand Equivalent Fractions/);
+});
+test('This Week recommends Chapter 8 and points to Lesson 8-1 (D44)',()=>{
+ const out=weekView(ctx).toString();
+ const tile=out.slice(out.indexOf('sc-math'),out.indexOf('</a>',out.indexOf('sc-math')));
+ assert.match(tile,/Chapter 8: Fraction Equivalence and Comparison/);
+ assert.match(tile,/Start with Lesson 8-1 · Understand Equivalent Fractions/);
+ assert.doesNotMatch(tile,/Chapter 7|General review/);
 });
 test('provided purple vocabulary words never show the old missing-list message',()=>{
  const out=vocabView({...ctx,section:'vocab'}).toString();
