@@ -25,6 +25,8 @@ export const ALLOW = [
   /^games\/fraction-scoop-shop\.html$/,
   // Learning Club, a stand-alone page linked from Skill Builders (D38).
   /^games\/learning-club\.html$/,
+  // Lesson 8-1, a stand-alone lesson on the Math chapter picker (D41).
+  /^games\/lesson-8-1\.html$/,
   // Stand-alone weekly spelling flash cards, one self-contained page per week (owner-approved child's name, like D28).
   /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/,
   /^css\/[a-z0-9-]+\.css$/,

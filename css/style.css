@@ -1067,6 +1067,15 @@ textarea.sentence { width: 100%; font: inherit; font-size: 1.1rem; line-height: 
 /* Review fixes (D26): full-size links are real touch targets; two chapters fill the row; guide and newsletter print cleanly. */
 .flyer-page figcaption a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 @media (min-width: 700px) { .chapter-grid.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Four chapter cards (D41): two compact rows, so every choice stays on the first screen of a small laptop. */
+@media (min-width: 700px) {
+  .chapter-grid.count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .chapter-grid.count-4 .menu-card { min-height: 72px; padding: 10px 14px; gap: 12px; }
+  .chapter-grid.count-4 .mc-icon { width: 44px; height: 44px; }
+  .chapter-grid.count-4 .mc-icon svg { width: 24px; height: 24px; }
+  .chapter-grid.count-4 .mc-title { font-size: 1.15rem; }
+  .chapter-grid.count-4 .mc-about { font-size: .95rem; line-height: 1.35; }
+}
 @media print {
   .guide-part, h2, h3 { break-after: avoid; page-break-after: avoid; }
   .guide-sections > li, .guide-steps li, .card.work { break-inside: avoid; }
