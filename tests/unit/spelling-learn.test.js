@@ -60,7 +60,7 @@ test('Vocabulary Test Prep opens the week\'s own Vocabulary Lab; no second lab b
   }
 });
 
-test('Vocabulary Learn My Words (D41): word cards, picture study cards with syllables and the teacher\'s exact meaning, Print; the one-at-a-time view is Study Cards', () => {
+test('Vocabulary Learn My Words (D42): word cards, picture study cards with syllables and the teacher\'s exact meaning, Print; the one-at-a-time view is Study Cards', () => {
   const out = vocabView({ ...ctx, page: 'words' }).s;
   assert.equal((out.match(/class="word-chip"/g) || []).length, week.vocab.words.length);
   assert.equal((out.match(/class="card study-card"/g) || []).length, week.vocab.words.length);
@@ -73,4 +73,14 @@ test('Vocabulary Learn My Words (D41): word cards, picture study cards with syll
   assert.ok(out.includes('href="#vocab?act=learn">Next: Study Cards'));
   assert.equal(activityInfo('vocab', 'words').label, 'Learn My Words');
   assert.equal(activityInfo('vocab', 'learn').label, 'Study Cards');
+});
+
+test('Vocabulary Learn My Words uses the selected week\'s own words only (D42): Nov 16–20 shows its 12, never Nov 30\'s', () => {
+  const nov16 = JSON.parse(fs.readFileSync('data/2026-11-16.json', 'utf8'));
+  const out = vocabView({ ...ctx, week: nov16, page: 'words' }).s;
+  assert.equal((out.match(/class="card study-card"/g) || []).length, nov16.vocab.words.length);
+  assert.equal(nov16.vocab.words.length, 12);
+  for (const w of nov16.vocab.words) assert.ok(out.includes(`<h3>${w.word}</h3>`), w.word);
+  for (const w of week.vocab.words) assert.ok(!out.includes(`<h3>${w.word}</h3>`), `${w.word} (Nov 30) is not mixed in`);
+  assert.match(out, /Prints 2 sheets of paper, 6 cards on each/);
 });

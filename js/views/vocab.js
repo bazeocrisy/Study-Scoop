@@ -20,7 +20,7 @@ export function vocabView(ctx) {
   });
 }
 
-/** D41: Learn My Words, like Spelling's: the week's words as cards, then picture study cards with syllables,
+/** D42: Learn My Words, like Spelling's: the week's words as cards, then picture study cards with syllables,
  *  the teacher's meaning (exactly as written) and a sentence. Print study cards prints 6 cards per sheet. */
 function learnWords(ctx) {
   const v = ctx.week.vocab, cards = v.words, sheets = Math.ceil(cards.length / 6);
