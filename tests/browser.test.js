@@ -1988,6 +1988,8 @@ async function main() {
       await b.load(url('#skills'));
       eq(await b.js('return [...document.querySelectorAll(".menu-card .mc-title")].map((t) => t.firstChild.textContent.trim());'), ['Mental Add', 'Rounding', 'Times Tables', 'Learning Club'], 'skill cards');
       eq(await b.js('return document.querySelector(".menu-card:last-of-type, li:last-child > .menu-card") && [...document.querySelectorAll(".menu-card")].at(-1).getAttribute("href");'), 'games/learning-club.html', 'Learning Club card opens the stand-alone page');
+      await b.load(url('#skills?act=club'));
+      eq(await b.js('return [document.querySelector("#app h1").textContent, document.querySelector(".menu-foot a.btn-primary").getAttribute("href")];'), ['Learning Club', 'games/learning-club.html'], 'its in-app address shows a button to the page');
       for (const [card, labels] of [['add', ['Learn It', 'Quick Facts', 'Break It Apart', 'Practice My Misses', 'Mental Add Test']],
         ['round', ['Learn It', 'Nearest 10', 'Nearest 100', 'Practice My Misses', 'Rounding Test']],
         ['times', ['Learn It', 'Practice Facts', 'All Facts', 'Tricky Facts', 'Practice My Misses', 'Times Tables Test']]]) {
