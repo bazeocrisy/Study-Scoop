@@ -5,13 +5,14 @@ import { isWordIllustration } from '../lib/word-illustrations.js';
 const weekTiming = (ctx) => (ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'an upcoming' : 'an earlier';
 
 /** Page heading shared by every section: the section name and the week being shown. */
-export function pageHead(title, ctx, intro, actions, subject) {
+export function pageHead(title, ctx, intro, actions, subject, aside = '') {
   return html`
-    <div class="page-head section-head${subject ? ` menu-head subject-${subject}` : ''}">
+    <div class="page-head section-head${subject ? ` menu-head subject-${subject}` : ''}${aside ? ' has-aside' : ''}">
       ${crumbs(ctx, [{ label: title }])}
       <h1 tabindex="-1">${title}</h1>
       <p class="week-of">${(ctx.shownWeek || ctx.week).label}</p>
       ${intro ? html`<p class="intro">${intro}</p>` : ''}
+      ${aside}
       ${actions ? html`<div class="btn-row">${actions}</div>` : ''}
     </div>
     ${ctx.isCurrent ? '' : html`
@@ -123,11 +124,21 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
 
 /** The first screen of Spelling, Vocabulary and Math. */
 export function menuPage(ctx, subject, { title, context, items, misses, after = '' }) {
+  // D40: a card tied to the week's own page (Spelling Test Prep) sits in the page header, only for weeks that have
+  // that page, so the subject's own choices keep the first screen.
+  const shown = ctx.shownWeek || ctx.week;
+  const out = items.filter((a) => a.weekLink && shown?.[a.weekLink]), own = items.filter((a) => !a.weekLink);
+  const aside = out.length ? html`<div class="head-cards">${out.map((a) => html`
+      <a class="menu-card head-card" href="${shown[a.weekLink]}">
+        <span class="mc-icon">${ICONS[a.icon] || ''}</span>
+        <span class="mc-text"><span class="mc-title">${a.label}</span><span class="mc-about">${a.about}</span></span>
+        <span class="mc-go" aria-hidden="true">›</span>
+      </a>`)}</div>` : '';
   return html`
-    ${pageHead(title, ctx, context, null, subject)}
+    ${pageHead(title, ctx, context, null, subject, aside)}
     <section class="menu" aria-labelledby="h-menu">
       <h2 id="h-menu" class="ask">What would you like to do?</h2>
-      ${subjectMenu(ctx, subject, items, { misses })}
+      ${subjectMenu(ctx, subject, own, { misses })}
     </section>
     ${after}`;
 }
