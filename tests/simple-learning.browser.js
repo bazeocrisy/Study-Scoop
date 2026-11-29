@@ -48,7 +48,10 @@ try{
  });
  await check('mode switches retain the selected week; scored spelling test has no teaching controls',async()=>{
   await click('.activity-modes a');await b.waitFor('document.querySelector(".focus-card")');
-  assert.match(await b.js('return location.hash'),/week=2026-11-30/);
+  // The selected week (Nov 30) is kept: named in the address, or left out because it is now the current week.
+  const hash=await b.js('return location.hash');
+  assert.ok(/week=2026-11-30/.test(hash)||!/week=/.test(hash),hash);
+  assert.match(await b.js('return document.getElementById("weekLabel").textContent'),/Nov 30/);
   assert.equal(await b.js('return document.querySelectorAll(".activity-modes").length'),1);
   assert.equal(await b.js('return document.querySelector(".mode-switch") && getComputedStyle(document.querySelector(".mode-switch")).display'),'none');
   await go('#tests?week=2026-11-30&test=spelling');
