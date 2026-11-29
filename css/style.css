@@ -1378,3 +1378,15 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 .readiness .verdict.ready { border-left-color: var(--teal); }
 .readiness .verdict.review { border-left-color: var(--honey); }
 .readiness .verdict.notyet { border-left-color: var(--berry); }
+
+/* D39: Home is a solid teal button on every page; secondary action buttons get a light lavender tint.
+   Main actions stay solid purple; toggles (aria-pressed) and disabled buttons keep their own look. */
+:root { --on-teal: #ffffff; --berry-line: #c9a3d6; --teal-hover: #08584f; }
+:root[data-theme="dark"] { --on-teal: #1d130d; --berry-line: #6e4a78; --teal-hover: #a6e6da; }
+.btn.home, .bar-btns .btn.home, a.btn.home { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.btn.home:hover, .bar-btns .btn.home:hover { background: var(--teal-hover); border-color: var(--teal-hover); color: var(--on-teal); }
+.btn:not(.btn-primary):not(.home):not([aria-pressed]):not([disabled]):not(.goto), .action, .read:not([aria-pressed="true"]):not(.is-reading),
+.bar-btns .btn:not(.home) { background: var(--berry-tint); border-color: var(--berry-line); }
+.btn:not(.btn-primary):not(.home):not([aria-pressed]):not([disabled]):not(.goto):hover, .action:hover, .read:not([aria-pressed="true"]):not(.is-reading):hover,
+.bar-btns .btn:not(.home):hover { background: var(--tile-a); border-color: var(--berry); }
+.crumbs li:first-child a { color: var(--teal); }
