@@ -25,7 +25,7 @@ export function weekView(ctx) {
             const study = t.kind === 'math' && now ? (now.href || ctx.chapterLink(now.id)) : section ? ctx.link(section) : null;
             const chapterTest = t.kind === 'math' && now?.id === 7 && chapterMenu(now.id).find((entry) => entry.role === 'test');
             // A stand-alone chapter (D34) has its own Chapter Test page.
-            const practice = t.kind === 'math' && now?.href ? `${now.href}#test` : chapterTest ? ctx.actLink('math', chapterTest.act.id) : ctx.link('tests');
+            const practice = t.kind === 'math' && now?.href ? (now.label ? now.href : `${now.href}#test`) : chapterTest ? ctx.actLink('math', chapterTest.act.id) : ctx.link('tests');
             return html`
               <li class="card test test-${t.kind}">
                 <p class="count${days !== null && days < 0 ? ' past' : ''}">${countdownLabel(days)}</p>
@@ -68,6 +68,14 @@ function mathCard(ctx, c) {
   // The chapter's own activities (from the chapter registry), so a new chapter needs no change here.
   const SHORT = { vocab: 'Vocabulary', lessons: 'Lessons', practice: 'Practice', guide: 'Study Guide' };
   const list = chapterMenu(c.id).filter((r) => SHORT[r.role]).map((r) => [r.act.id, `Chapter ${c.id} ${SHORT[r.role]}`, r.act.icon]);
+  // A stand-alone lesson (D41, has a label): one link straight into the lesson page.
+  if (c.href && c.label) {
+    return html`<section class="card math-week" aria-labelledby="h-math-week">
+    <h2 id="h-math-week">Math this week: Chapter ${c.id}: ${c.name}</h2>
+    <p class="hint">${c.summary}</p>
+    <ul class="shortcut-list"><li><a class="action shortcut" href="${c.href}">${ICONS.steps}<span>${c.label}</span></a></li></ul>
+  </section>`;
+  }
   // A stand-alone chapter (D34) links straight into its own page.
   if (c.href) {
     const OWN = [['vocab', 'Vocabulary', 'book'], ['lessons', 'Lessons', 'steps'], ['practice', 'Practice Questions', 'pencil'], ['test', 'Test', 'list']];
