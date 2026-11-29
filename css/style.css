@@ -1409,9 +1409,9 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 /* D40: a card that leaves Study Scoop (Spelling Test Prep) sits in the page header: beside the title on wide screens,
    under it on phones, so the subject's own choices keep the first screen */
 .head-cards { display: grid; gap: 10px; margin: 12px 0 0; }
-.head-card { min-height: 0; padding: 10px 14px; max-width: 26rem; }
+.head-card { min-height: 0; padding: 10px 14px; max-width: 22rem; }
 .head-card .mc-go { font-size: 1.3rem; }
 @media (min-width: 900px) {
-  .page-head.has-aside { position: relative; padding-right: calc(26rem + 48px); }
-  .page-head.has-aside .head-cards { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 26rem; margin: 0; }
+  .page-head.has-aside { position: relative; padding-right: calc(22rem + 40px); }
+  .page-head.has-aside .head-cards { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 22rem; margin: 0; }
 }
