@@ -15,7 +15,8 @@ export function vocabView(ctx) {
     title: 'Vocabulary', context: `${v.title} · ${v.words.length} words · Quiz: ${v.quiz}`,
     items: menuItems('vocab'), misses: ctx.misses?.vocab,
     start: subjectStart(ctx, 'vocab', {
-      study: [ctx.actLink('vocab', 'learn'), 'Study Words', 'One word at a time: syllables, the teacher\'s words and a sentence.', 'book'],
+      // D42: the one-word-at-a-time view is named Study Cards (its address stays #vocab?act=learn).
+      study: [ctx.actLink('vocab', 'learn'), 'Study Cards', 'One word at a time: syllables, the teacher\'s words and a sentence.', 'book'],
       practice: [ctx.actLink('vocab', 'choice'), 'Practice', 'Multiple choice: pick the right meaning or word.', 'pencil'],
       actions: [[ctx.testLink('vocab'), 'Vocabulary Practice Test', 'list'], [ctx.actLink('vocab', 'words'), 'All Words and Print', 'print']],
     }),

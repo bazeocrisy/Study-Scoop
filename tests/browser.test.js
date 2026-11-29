@@ -1267,7 +1267,7 @@ async function main() {
       };
       // Redesign: Spelling and Vocabulary start with Study Words and Practice; every activity stays under "More practice".
       const ASK = { spelling: 'More practice', vocab: 'More practice', math: 'Choose Your Chapter' };
-      const START = { spelling: [['Study Words', '#spelling?act=cards'], ['Practice', '#spelling?act=listen']], vocab: [['Study Words', '#vocab?act=learn'], ['Practice', '#vocab?act=choice']], math: [] };
+      const START = { spelling: [['Study Words', '#spelling?act=cards'], ['Practice', '#spelling?act=listen']], vocab: [['Study Cards', '#vocab?act=learn'], ['Practice', '#vocab?act=choice']], math: [] };
       const CRUMB = (subject, k, label) => (subject === 'math' ? `Chapter ${CHAPTERS[k].id}` : label);
       const NAME = { spelling: 'Spelling', vocab: 'Vocabulary', math: 'Math' };
       for (const [subject, labels] of Object.entries(MENUS)) {
