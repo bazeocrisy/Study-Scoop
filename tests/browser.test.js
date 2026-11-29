@@ -1286,7 +1286,8 @@ async function main() {
         expect(!(await b.js('return !!document.querySelector(".words, .vocab-card, .property, .study-card");')), subject + ': no long content on the menu');
         const hrefs = await b.js('return [...document.querySelectorAll(".menu .menu-card")].map((a) => a.getAttribute("href"));');
         for (const [k, href] of hrefs.entries()) {
-          if (!href.startsWith('#')) { eq(href, 'games/fraction-scoop-shop.html', 'the only card that leaves the app is Chapter 7 (D34)'); continue; }
+          // Chapter 7 (D34) and Lesson 8-1 (D41) are the only cards that leave the app.
+          if (!href.startsWith('#')) { expect(href === 'games/fraction-scoop-shop.html' || href === 'games/lesson-8-1.html', 'card leaving the app: ' + href); continue; }
           await b.hash(href);
           eq(await b.js('return document.querySelector("#app h1").textContent;'), labels[k], href + ' title');
           eq(await b.js('return [...document.querySelectorAll(".crumbs li")].map((l) => l.textContent.trim());'), ['Home', NAME[subject], CRUMB(subject, k, labels[k])], href + ' crumbs');

@@ -46,11 +46,13 @@ const clean = (out, label) => {
 
 test('Math: choose Chapters 5, 6 or 7; Chapters 5 and 6 list their lessons, Chapter 7 opens the Fraction Scoop Shop', () => {
   assert.deepEqual(INDEX.lessons.map((l) => l.id), ['5-1', '5-2', '5-3', '5-4', '5-5', '5-6', '5-7', '6-1', '6-2', '6-3', '6-4', '6-5', '6-6']);
-  assert.deepEqual(INDEX.chapters.map((c) => c.id), [5, 6, 7]);
+  assert.deepEqual(INDEX.chapters.map((c) => c.id), [5, 6, 7, 8]);
   for (const l of INDEX.lessons) assert.ok(l.title && l.summary && l.strategy && l.chapter === Number(l.id[0]), l.id);
   const chooser = mathView(ctxFor({})).s;
   clean(chooser, 'Choose Your Chapter');
   assert.ok(chooser.includes('href="#math?ch=5"') && chooser.includes('href="#math?ch=6"') && chooser.includes('href="games/fraction-scoop-shop.html"'), 'all three chapters (Chapter 7 is the Fraction Scoop Shop, D34)');
+  assert.ok(chooser.includes('href="games/lesson-8-1.html"') && chooser.includes('Lesson 8-1 · Understand Equivalent Fractions'), 'the Lesson 8-1 card opens its page in one click (D41)');
+  assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-1.html"'), 'an old #math?ch=8 link points to Lesson 8-1');
   for (const ch of [5, 6]) assert.ok(mathView(ctxFor({ chapterMenu: ch })).s.includes(`href="#math?act=ch${ch}"`), `Chapter ${ch} > Math Lessons`);
   assert.ok(mathView(ctxFor({ chapterMenu: 7 })).s.includes('href="games/fraction-scoop-shop.html"'), 'an old Chapter 7 link points to the Fraction Scoop Shop');
   assert.ok(chooser.includes('Chapter 6: Connect Area and Multiplication'), 'chapter 6 title');

@@ -61,6 +61,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     ...weeks.flatMap((f) => { const w = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8')); return [...Object.values(w.labs || {}), ...[w.flyer, w.homeworkPapers].flatMap((papers) => papers?.reviewed ? papers.pages.map((pg) => pg.src) : [])]; }),
     // Stand-alone games (D28, D32).
     'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html',
+    // Lesson 8-1, stand-alone (D41).
+    'games/lesson-8-1.html',
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
   for (const rel of REQUIRED) assert.ok(PUBLISHED.includes(rel), `${rel} is published`);
