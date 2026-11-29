@@ -151,8 +151,9 @@
       ],
       "illustration": {
         "file": "images/words/demolition-2026-11-30.webp",
-        "alt": "An excavator demolishes an empty building with nobody nearby.",
-        "reviewed": true
+        "alt": "A yellow excavator knocks down a brick wall.",
+        "reviewed": true,
+        "source": "Product Owner supplied (Chris_Vocabulary_Images_for_Claude.zip, 2026-11-29); printed word label cropped off, padded square, 640 px WebP"
       }
     },
     "projects": {
@@ -162,8 +163,9 @@
       ],
       "illustration": {
         "file": "images/words/projects-2026-11-30.webp",
-        "alt": "Two Black children work on a model bridge project.",
-        "reviewed": true
+        "alt": "Two Black children build a model town from cardboard and paper.",
+        "reviewed": true,
+        "source": "Product Owner supplied (Chris_Vocabulary_Images_for_Claude.zip, 2026-11-29); printed word label cropped off, padded square, 640 px WebP"
       }
     },
     "precious": {
@@ -173,8 +175,9 @@
       ],
       "illustration": {
         "file": "images/words/precious-2026-11-30.webp",
-        "alt": "A Black child holds a precious family photograph. Everyone in the photograph is Black.",
-        "reviewed": true
+        "alt": "A Black boy hugs a photo album with a picture of his grandmother.",
+        "reviewed": true,
+        "source": "Product Owner supplied (Chris_Vocabulary_Images_for_Claude.zip, 2026-11-29); printed word label cropped off, padded square, 640 px WebP"
       }
     },
     "assigned": {
@@ -184,8 +187,9 @@
       ],
       "illustration": {
         "file": "images/words/assigned-2026-11-30.webp",
-        "alt": "A Black teacher gives a student the task of watering a classroom plant.",
-        "reviewed": true
+        "alt": "A Black teacher hands a boy a card that shows his job: watering the plant.",
+        "reviewed": true,
+        "source": "Product Owner supplied (Chris_Vocabulary_Images_for_Claude.zip, 2026-11-29); printed word label cropped off, padded square, 640 px WebP"
       }
     },
     "mosaics": {
@@ -196,8 +200,9 @@
       ],
       "illustration": {
         "file": "images/words/mosaics-2026-11-30.webp",
-        "alt": "A flower mosaic is made from many small pieces of colored glass or stone.",
-        "reviewed": true
+        "alt": "Two Black children make a butterfly mosaic from small colored tiles.",
+        "reviewed": true,
+        "source": "Product Owner supplied (Chris_Vocabulary_Images_for_Claude.zip, 2026-11-29); printed word label cropped off, padded square, 640 px WebP"
       }
     },
     "retains": {
@@ -207,8 +212,9 @@
       ],
       "illustration": {
         "file": "images/words/retains-2026-11-30.webp",
-        "alt": "A Black child retains a favorite teddy bear while putting other toys into a box.",
-        "reviewed": true
+        "alt": "A Black boy keeps a baseball safe in a wooden keepsake box.",
+        "reviewed": true,
+        "source": "Product Owner supplied (Chris_Vocabulary_Images_for_Claude.zip, 2026-11-29); printed word label cropped off, padded square, 640 px WebP"
       }
     }
   }

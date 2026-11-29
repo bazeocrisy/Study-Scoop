@@ -1267,7 +1267,7 @@ async function main() {
       };
       // Redesign: Spelling and Vocabulary start with Study Words and Practice; every activity stays under "More practice".
       const ASK = { spelling: 'More practice', vocab: 'More practice', math: 'Choose Your Chapter' };
-      const START = { spelling: [['Study Words', '#spelling?act=cards'], ['Practice', '#spelling?act=listen']], vocab: [['Study Words', '#vocab?act=learn'], ['Practice', '#vocab?act=choice']], math: [] };
+      const START = { spelling: [['Study Words', '#spelling?act=cards'], ['Practice', '#spelling?act=listen']], vocab: [['Study Cards', '#vocab?act=learn'], ['Practice', '#vocab?act=choice']], math: [] };
       const CRUMB = (subject, k, label) => (subject === 'math' ? `Chapter ${CHAPTERS[k].id}` : label);
       const NAME = { spelling: 'Spelling', vocab: 'Vocabulary', math: 'Math' };
       for (const [subject, labels] of Object.entries(MENUS)) {
@@ -1286,8 +1286,8 @@ async function main() {
         expect(!(await b.js('return !!document.querySelector(".words, .vocab-card, .property, .study-card");')), subject + ': no long content on the menu');
         const hrefs = await b.js('return [...document.querySelectorAll(".menu .menu-card")].map((a) => a.getAttribute("href"));');
         for (const [k, href] of hrefs.entries()) {
-          // Chapter 7 (D34) and Lesson 8-1 (D41) are the only cards that leave the app.
-          if (!href.startsWith('#')) { expect(href === 'games/fraction-scoop-shop.html' || href === 'games/lesson-8-1.html', 'card leaving the app: ' + href); continue; }
+          // Chapter 7 (D34), Lesson 8-1 (D41) and the week's Test Prep labs (D40) are the only cards that leave the app.
+          if (!href.startsWith('#')) { expect(href === 'games/fraction-scoop-shop.html' || href === 'games/lesson-8-1.html' || /^labs\/\d{4}-\d{2}-\d{2}-(?:spelling|vocab)\.html$/.test(href), 'card leaving the app: ' + href); continue; }
           await b.hash(href);
           eq(await b.js('return document.querySelector("#app h1").textContent;'), labels[k], href + ' title');
           eq(await b.js('return [...document.querySelectorAll(".crumbs li")].map((l) => l.textContent.trim());'), ['Home', NAME[subject], CRUMB(subject, k, labels[k])], href + ' crumbs');

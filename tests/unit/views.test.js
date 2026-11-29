@@ -62,7 +62,7 @@ for (const [index, id, week] of cases) {
   test(`${id} vocabulary opens on its menu; Learn My Words shows every teacher definition exactly (escaped)`, () => {
     const menu = vocabView(ctxFor(index, id, 'vocab', week)).s;
     for (const w of week.vocab.words) assert.ok(!menu.includes(esc(w.def)), `the menu comes first: ${w.word}`);
-    for (const name of ['Study Words', 'Practice', 'True or False', 'Fill in the Blank', 'Practice My Misses']) assert.ok(menu.includes(name), name);
+    for (const name of ['Study Cards', 'Practice', 'All Words and Print', 'True or False', 'Fill in the Blank', 'Practice My Misses']) assert.ok(menu.includes(name), name);
     week.vocab.words.forEach((w, i) => {
       const ctx = { ...ctxFor(index, id, 'vocab', week) };
       ctx.run = { subject: 'vocab', act: 'learn', mode: 'practice', title: 'Learn My Words', items: [], items_: {}, flash: { order: week.vocab.words.map((_, k) => k), i, flipped: false, marks: {} } };
