@@ -113,6 +113,54 @@ footer{margin-top:22px; text-align:center}
   *,*::before,*::after{transition:none !important; animation:none !important; scroll-behavior:auto !important}
   .btn:active{transform:none}
 }
+
+/* ---- v2: compact phone layout + colour ---- */
+:root{--ac:#0f766e; --tint:#fff3d6}
+body{background:linear-gradient(180deg,var(--tint) 0%,#fff7e6 70%) fixed}
+main{padding:10px 12px 28px}
+.hdrwrap{margin:0 0 8px}
+.hdr{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:6px}
+.hdr .count{text-align:center; font-size:1.05rem}
+.hdr .tag{font-size:.8rem; padding:1px 10px; background:var(--ac); color:#fff; border-color:var(--ink)}
+.btn.small{min-height:44px; padding:4px 8px; font-size:.95rem}
+.hdrwrap .bar{height:12px; margin:2px 0 0}
+.bar > i{background:var(--ac)}
+.card{margin:8px 0; padding:12px; box-shadow:0 4px 0 var(--ink)}
+.card.tinted{background:var(--tint)}
+.pic{width:min(100%, clamp(190px, 27vh, 330px)); height:auto; margin:0 auto 8px}
+.word{font-size:clamp(2.1rem,11vw,3.4rem); margin:0; line-height:1.1; color:var(--ink)}
+.chips{margin:4px 0 0; gap:6px}
+button.chip{font:inherit; font-weight:900; font-size:1.4rem; min-height:46px; cursor:pointer; color:var(--ink); box-shadow:0 3px 0 var(--ink)}
+button.chip:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink)}
+.chip{font-size:1.4rem; min-height:46px; padding:2px 14px}
+.chip.c0{background:#93c5fd} .chip.c1{background:#fdba74} .chip.c2{background:#86efac}
+.chip.on{background:#ffd23f}
+.count-line{margin:2px 0 8px; font-size:.92rem}
+.row3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.btn.audio{background:var(--ac); color:#fff; min-height:50px; padding:6px 6px; font-size:.95rem; gap:5px}
+.btn.audio:hover{filter:brightness(.92)}
+.btn.audio svg{width:20px; height:20px}
+.card > .btn{margin-top:8px}
+.note{margin:6px 0 0; min-height:0}
+.note:empty{height:0; margin:0; padding:0; overflow:hidden; border:0}
+.btn.sun{background:#ffd23f; color:var(--ink)}
+.btn.sun:hover{background:#ffc400}
+.btn.sel-warm{background:#ffedd5}
+.btn.sel-good{background:#dcfce7}
+.btn.sel-warm[aria-pressed="true"]{background:var(--orange); color:#fff}
+.btn.sel-good[aria-pressed="true"]{background:var(--good); color:#fff}
+.btn.link[aria-pressed="true"]{background:var(--purple); color:#fff; border-color:var(--purple)}
+.controls{display:grid; gap:8px; margin:8px 0}
+.reveal{margin:8px 0 0; padding:10px 12px; font-size:1rem}
+.hero{padding:16px 14px}
+.hero .lead{margin:10px auto}
+.hero h1 span{display:inline-block}
+h2{font-size:1.25rem}
+@media (hover:none){.kbd{display:none}}
+.controls .row.two,.card .row.two{grid-template-columns:1fr 1fr}
+.controls .btn{min-height:50px; padding:6px 8px; font-size:1rem}
+@media (max-height:640px){.btn.small{min-height:44px} .controls .btn{min-height:46px} .btn.audio{min-height:46px} .card{padding:8px; margin:6px 0} .controls{gap:6px; margin:6px 0} main{padding-top:4px} button.chip{min-height:46px} .word{font-size:clamp(1.9rem,10vw,2.8rem)} .pic{width:clamp(120px,22vh,330px)} .count-line{margin-bottom:6px} .hdrwrap{margin-bottom:4px}}
+@media (max-width:380px){ .btn.audio{font-size:.88rem} .btn.audio svg{display:none} }
 </style>
 <link rel="stylesheet" href="../../css/standalone-learning.css">
 </head>
@@ -152,8 +200,8 @@ function btn(label, cls, onclick, extra){
   b.append(label.nodeType ? label : document.createTextNode(label));
   return b;
 }
-function audioBtn(label, onclick, k){
-  const b = h("button", {type:"button", class:"btn", "data-k":k, on:{click:onclick}});
+function audioBtn(label, onclick, k, aria){
+  const b = h("button", {type:"button", class:"btn audio", "data-k":k, "aria-label":aria, on:{click:onclick}});
   b.insertAdjacentHTML("afterbegin", SPK);
   b.append(document.createTextNode(label));
   return b;
@@ -262,14 +310,23 @@ function hearSentence(i){ Speech.say(WORDS[i].sentence, NORMAL); }
 const S = {view:"home", revealed:false, wordShown:false, clap:0, confirmReset:false, fb:null, draft:"", focus:null, copyText:null, copyMsg:""};
 const app = document.getElementById("app");
 
-function chips(i, withClap){
-  const w = WORDS[i];
-  const wrap = h("div", {class:"chips", role:"list", "aria-label":"Syllables: " + w.syllables.join(", ")});
+function chips(i, interactive){
+  const w = WORDS[i], n = w.syllables.length;
+  const wrap = h("div", interactive
+    ? {class:"chips", role:"group", "aria-label":"Syllables. Tap each one to clap."}
+    : {class:"chips", role:"list", "aria-label":"Syllables: " + w.syllables.join(", ")});
   w.syllables.forEach((s, k) => {
-    if (k) wrap.append(h("span", {class:"dot", "aria-hidden":"true", text:"·"}));
-    wrap.append(h("span", {class:"chip c" + (k % 3), role:"listitem", "data-syl":k, text:s}));
+    if (k) wrap.append(h("span", {class:"dot", "aria-hidden":"true", text:"\u00b7"}));
+    const cls = "chip c" + (k % 3);
+    if (interactive) wrap.append(h("button", {type:"button", class:cls, "aria-label":s + ", syllable " + (k + 1) + " of " + n, text:s, on:{click:e => clapChip(e.currentTarget)}}));
+    else wrap.append(h("span", {class:cls, role:"listitem", text:s}));
   });
   return wrap;
+}
+function clapChip(el){
+  app.querySelectorAll(".chip.on").forEach(c => c.classList.remove("on"));
+  el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 450);
 }
 function progress(done, total, label){
   return h("div", {class:"bar", role:"progressbar", "aria-label":label, "aria-valuemin":0, "aria-valuemax":total, "aria-valuenow":done},
@@ -278,6 +335,28 @@ function progress(done, total, label){
 function picture(i, hidden){
   return h("img", {class:"pic", src:IMG[WORDS[i].word], alt:hidden ? "Picture clue for the hidden word" : WORDS[i].alt, width:720, height:720});
 }
+function hdr(count, tag, done, total, label){
+  return h("div", {class:"hdrwrap"},
+    h("div", {class:"hdr"},
+      btn("\u2190 Home", "link small", () => go("home")),
+      h("span", {class:"count", "aria-live":"polite", text:count}),
+      h("span", {class:"tag", text:tag})),
+    progress(done, total, label));
+}
+function audioRow(i){
+  return h("div", {class:"row3"},
+    audioBtn("Word", () => hearWord(i, NORMAL), "hw", "Hear word"),
+    audioBtn("Slowly", () => hearWord(i, SLOW), "hs", "Hear slowly"),
+    audioBtn("Sentence", () => hearSentence(i), "hn", "Hear sentence"));
+}
+const ACC = [
+  {ac:"#1d4ed8", tint:"#dbeafe"}, {ac:"#c2410c", tint:"#ffedd5"}, {ac:"#15803d", tint:"#dcfce7"},
+  {ac:"#6d28d9", tint:"#ede9fe"}, {ac:"#be185d", tint:"#fce7f3"}, {ac:"#0f766e", tint:"#ccfbf1"}];
+function setAccent(i){
+  const a = i == null ? {ac:"#0f766e", tint:"#fff3d6"} : ACC[i % ACC.length];
+  const r = document.documentElement.style;
+  r.setProperty("--ac", a.ac); r.setProperty("--tint", a.tint);
+}
 
 /* ---------- Views ---------- */
 function viewHome(){
@@ -285,12 +364,12 @@ function viewHome(){
   const inCheck = P.check && !P.check.done && (P.check.i > 0 || Object.keys(P.check.res).length);
   const parts = [];
   parts.push(h("section", {class:"card hero"},
-    h("h1", {tabindex:"-1", "data-main":"1", text:"Chris's Spelling Club"}),
+    h("h1", {tabindex:"-1", "data-main":"1"}, h("span", {style:"color:#1d4ed8", text:"Chris's"}), " ", h("span", {style:"color:#c2410c", text:"Spelling"}), " ", h("span", {style:"color:#15803d", text:"Club"})),
     h("p", {class:"sub", text:"November 30–December 4 • 12 words"}),
     h("p", {class:"lead", text:"Look at each picture, listen to the word, and learn how it is spelled. When you feel ready, check your spelling!"}),
     h("div", {class:"stack"},
       hasLearn
-        ? [btn("Continue learning", "primary big", () => { S.revealed = false; S.wordShown = false; S.clap = 0; go("learn"); }, {"data-k":"start"}),
+        ? [btn("Continue learning", "primary big", () => { S.revealed = false; S.wordShown = false; go("learn"); }, {"data-k":"start"}),
            btn("Start the 12 cards over", "", () => startLearn(range(N), "all"))]
         : btn("Start", "primary big", () => startLearn(range(N), "all"), {"data-k":"start"}),
       btn(inCheck ? "Continue my spelling check" : "Check my spelling", "warm", () => { if (!inCheck) startCheck(); else go("check"); })
@@ -312,51 +391,39 @@ function viewHome(){
 function viewLearn(){
   const i = P.deck[P.pos], w = WORDS[i], n = P.deck.length;
   const hidden = P.hide && !S.wordShown;
-  const card = h("section", {class:"card", "aria-label":"Flash card"});
+  const card = h("section", {class:"card tinted", "aria-label":"Flash card"});
   card.append(picture(i, hidden));
   if (hidden){
-    card.append(h("p", {class:"count-line", text:"The word is hidden. Listen, look at the picture, and spell it out loud!"}));
-    card.append(btn("Show the word", "", () => { S.wordShown = true; S.focus = "reveal"; render(); }, {"data-k":"showword"}));
+    card.append(h("p", {class:"count-line", text:"Word hidden. Listen, look, and spell it out loud!"}));
+    card.append(btn("Show the word", "sun", () => { S.wordShown = true; S.focus = "reveal"; render(); }, {"data-k":"showword", style:"width:100%"}));
   } else {
-    card.append(h("div", {class:"word", "aria-label":"Word: " + w.word, text:w.word}));
-    card.append(chips(i));
-    card.append(h("p", {class:"count-line", text:w.syllables.length + " syllables"}));
-    card.append(btn("Tap to clap the syllables", "", clapTap, {"data-k":"clap", style:"width:100%"}));
+    card.append(h("div", {class:"word", "aria-label":"Word: " + w.word, text:w.word}), chips(i, true),
+      h("p", {class:"count-line", text:w.syllables.length + " syllables \u00b7 tap each one to clap"}));
+  }
+  card.append(audioRow(i), noteEl);
+  if (!hidden){
     const rev = S.revealed;
-    card.append(h("div", {style:"margin-top:12px"},
-      btn(rev ? "Hide meaning" : "Show meaning", "", () => { S.revealed = !S.revealed; S.focus = "reveal"; render(); }, {"data-k":"reveal", "aria-expanded":rev ? "true" : "false", style:"width:100%"})));
+    card.append(btn(rev ? "Hide meaning" : "Show meaning", "", () => { S.revealed = !S.revealed; S.focus = "reveal"; render(); }, {"data-k":"reveal", "aria-expanded":rev ? "true" : "false", style:"width:100%"}));
     if (rev) card.append(h("div", {class:"reveal"},
       h("p", null, h("span", {class:"lbl", text:"Meaning: "}), w.definition),
       h("p", null, h("span", {class:"lbl", text:"Sentence: "}), w.sentence)));
   }
-  const audio = h("div", {class:"row", style:"margin-top:12px"},
-    audioBtn("Hear word", () => hearWord(i, NORMAL), "hw"),
-    audioBtn("Hear slowly", () => hearWord(i, SLOW), "hs"),
-    audioBtn("Hear sentence", () => hearSentence(i), "hn"));
-  card.append(audio, noteEl);
-
   const isKnown = P.known.includes(i), isReview = P.review.includes(i);
-  const self = h("section", {class:"card", "aria-label":"How did that feel?"},
-    h("h2", {text:"How did that feel?", style:"margin-bottom:10px"}),
+  const controls = h("section", {class:"controls", "aria-label":"Mark this word and move between cards"},
     h("div", {class:"row two"},
       btn("Practice again", "sel-warm", () => markWord(i, "review"), {"aria-pressed":isReview ? "true" : "false", "data-k":"mr"}),
-      btn("I know it", "sel-good", () => markWord(i, "known"), {"aria-pressed":isKnown ? "true" : "false", "data-k":"mk"})));
-  const nav = h("section", {class:"card", "aria-label":"Move between cards"},
+      btn("I know it", "sel-good", () => markWord(i, "known"), {"aria-pressed":isKnown ? "true" : "false", "data-k":"mk"})),
     h("div", {class:"row two"},
-      btn("← Previous", "", prev, {"data-k":"prev", disabled:P.pos === 0}),
-      btn(P.pos === n - 1 ? "Finish" : "Next →", "primary", next, {"data-k":"next"})),
-    h("div", {class:"row", style:"margin-top:10px"},
-      btn("Shuffle", "", shuffleDeck, {"data-k":"shuf"}),
-      btn("Hide word: " + (P.hide ? "On" : "Off"), "", toggleHide, {"data-k":"hide", "aria-pressed":P.hide ? "true" : "false"})));
+      btn("\u2190 Previous", "", prev, {"data-k":"prev", disabled:P.pos === 0}),
+      btn(P.pos === n - 1 ? "Finish" : "Next \u2192", "sun", next, {"data-k":"next"})),
+    h("div", {class:"row two"},
+      btn("Shuffle", "link small", shuffleDeck, {"data-k":"shuf"}),
+      btn("Hide word: " + (P.hide ? "On" : "Off"), "link small", toggleHide, {"data-k":"hide", "aria-pressed":P.hide ? "true" : "false"})));
   return [
-    h("div", {class:"topbar"},
-      btn("← Home", "link", () => go("home")),
-      P.mode === "review" ? h("span", {class:"tag", text:"Practice-again deck"}) : h("span", {class:"tag", text:"Learn"})),
+    hdr("Card " + (P.pos + 1) + " of " + n, P.mode === "review" ? "Practice-again deck" : "Learn", P.pos + 1, n, "Card progress"),
     h("h1", {class:"sr", tabindex:"-1", "data-main":"1", text:"Learn the words"}),
-    h("p", {class:"count", "aria-live":"polite", style:"margin:6px 0 0", text:"Card " + (P.pos + 1) + " of " + n}),
-    progress(P.pos + 1, n, "Card progress"),
-    card, self, nav,
-    h("p", {class:"small", style:"text-align:center", text:"Tip: the left and right arrow keys also move between cards."})
+    card, controls,
+    h("p", {class:"small kbd", style:"text-align:center", text:"Tip: the left and right arrow keys also move between cards."})
   ];
 }
 
@@ -379,12 +446,9 @@ function viewCheck(){
   const c = P.check, idx = c.order[c.i], w = WORDS[idx];
   const r = c.res[idx] || {first:null, how:null};
   const done = !!r.how;
-  const card = h("section", {class:"card", "aria-label":"Spelling question"});
-  card.append(h("h2", {text:done ? "Here is the word" : "Listen, then type the word", style:"text-align:center;margin-bottom:12px"}));
-  card.append(h("div", {class:"row", style:"margin-bottom:6px"},
-    audioBtn("Hear word", () => hearWord(idx, NORMAL), "hw"),
-    audioBtn("Hear slowly", () => hearWord(idx, SLOW), "hs"),
-    audioBtn("Hear it in a sentence", () => hearSentence(idx), "hn")), noteEl);
+  const card = h("section", {class:"card tinted", "aria-label":"Spelling question"});
+  card.append(h("h2", {text:done ? "Here is the word" : "Listen, then type the word", style:"text-align:center;margin-bottom:10px"}));
+  card.append(audioRow(idx), noteEl);
   if (!done){
     const input = h("input", {type:"text", id:"answer", autocomplete:"off", autocapitalize:"none", autocorrect:"off", spellcheck:"false", enterkeyhint:"done", "aria-describedby":"fbbox", value:S.draft,
       on:{input:e => { S.draft = e.target.value; }, keydown:e => { if (e.key === "Enter"){ e.preventDefault(); submitAnswer(); } }}});
@@ -396,16 +460,14 @@ function viewCheck(){
   } else {
     card.append(h("div", {id:"fbbox", role:"status", "aria-live":"polite"}, fbNode()));
     card.append(h("img", {class:"pic", src:IMG[w.word], alt:w.alt, width:720, height:720}));
-    card.append(h("div", {class:"word", text:w.word}), chips(idx));
+    card.append(h("div", {class:"word", text:w.word}), chips(idx, false));
     card.append(h("p", {class:"count-line", text:w.syllables.length + " syllables"}));
     card.append(h("div", {class:"reveal"}, h("p", null, h("span", {class:"lbl", text:"Meaning: "}), w.definition), h("p", null, h("span", {class:"lbl", text:"Sentence: "}), w.sentence)));
-    card.append(btn(c.i === N - 1 ? "See my score" : "Next word →", "primary big", nextQuestion, {"data-k":"nextq", style:"width:100%"}));
+    card.append(btn(c.i === N - 1 ? "See my score" : "Next word \u2192", "sun big", nextQuestion, {"data-k":"nextq", style:"width:100%"}));
   }
   return [
-    h("div", {class:"topbar"}, btn("← Home", "link", () => go("home")), h("span", {class:"tag", text:"Check my spelling"})),
+    hdr("Word " + (c.i + 1) + " of " + N, "Spelling check", c.i + (done ? 1 : 0), N, "Spelling check progress"),
     h("h1", {class:"sr", tabindex:"-1", "data-main":"1", text:"Check my spelling"}),
-    h("p", {class:"count", "aria-live":"polite", style:"margin:6px 0 0", text:"Word " + (c.i + 1) + " of " + N}),
-    progress(c.i + (done ? 1 : 0), N, "Spelling check progress"),
     card
   ];
 }
@@ -464,6 +526,7 @@ let lastView = null;
 function render(){
   const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   const viewChanged = lastView !== S.view; lastView = S.view;
+  setAccent(S.view === "learn" ? P.deck[P.pos] : S.view === "check" && P.check && P.check.i < N ? P.check.order[P.check.i] : null);
   app.replaceChildren(...VIEWS[S.view]());
   let target = null;
   if (S.focus){
@@ -483,7 +546,7 @@ function render(){
 function go(v){ S.view = v; S.fb = null; S.draft = ""; S.confirmReset = false; S.copyText = null; S.copyMsg = ""; note(""); render(); }
 
 /* ---------- Learn actions ---------- */
-function resetCard(){ S.revealed = false; S.wordShown = false; S.clap = 0; }
+function resetCard(){ S.revealed = false; S.wordShown = false; }
 function startLearn(deck, mode){
   P.deck = deck; P.pos = 0; P.mode = mode; P.started = true; resetCard(); save(); go("learn");
 }
@@ -497,14 +560,6 @@ function markWord(i, kind){
   else { P.review = P.review.includes(i) ? drop(P.review, i) : [...P.review, i]; P.known = drop(P.known, i); }
   save(); render();
 }
-function clapTap(){
-  const w = WORDS[P.deck[P.pos]], chipEls = app.querySelectorAll(".chip");
-  const k = S.clap % w.syllables.length; S.clap++;
-  chipEls.forEach(c => c.classList.remove("on"));
-  if (chipEls[k]){ chipEls[k].classList.add("on"); setTimeout(() => chipEls[k] && chipEls[k].classList.remove("on"), 450); }
-  note(k === w.syllables.length - 1 ? "That is " + w.syllables.length + " claps. Great rhythm!" : "Clap " + (k + 1) + "...");
-}
-
 /* ---------- Check actions ---------- */
 function startCheck(){
   P.check = {order:shuffled(range(N)), i:0, res:{}, done:false}; S.fb = null; S.draft = ""; save(); go("check");
