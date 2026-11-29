@@ -6,13 +6,14 @@ import { phraseSyllables } from '../lib/syllables.js';
 const weekTiming = (ctx) => (ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'an upcoming' : 'an earlier';
 
 /** Page heading shared by every section: the section name and the week being shown. */
-export function pageHead(title, ctx, intro, actions, subject) {
+export function pageHead(title, ctx, intro, actions, subject, aside = '') {
   return html`
-    <div class="page-head section-head${subject ? ` menu-head subject-${subject}` : ''}">
+    <div class="page-head section-head${subject ? ` menu-head subject-${subject}` : ''}${aside ? ' has-aside' : ''}">
       ${crumbs(ctx, [{ label: title }])}
       <h1 tabindex="-1">${title}</h1>
       <p class="week-of">${(ctx.shownWeek || ctx.week).label}</p>
       ${intro ? html`<p class="intro">${intro}</p>` : ''}
+      ${aside}
       ${actions ? html`<div class="btn-row">${actions}</div>` : ''}
     </div>
     ${ctx.isCurrent ? '' : html`
@@ -144,11 +145,21 @@ export function subjectMenu(ctx, subject, items, { misses = 0 } = {}) {
 
 /** The first screen of Spelling, Vocabulary and Math. */
 export function menuPage(ctx, subject, { title, context, items, misses, after = '', start = '' }) {
+  // D40: a card tied to the week's own lab (Spelling / Vocabulary Test Prep) sits in the page header, only for weeks
+  // that have a lab, so the subject's own choices keep the first screen.
+  const shown = ctx.shownWeek || ctx.week;
+  const out = items.filter((a) => a.weekLab && weekLabHref(shown, a.weekLab)), own = items.filter((a) => !a.weekLab);
+  const aside = out.length ? html`<div class="head-cards">${out.map((a) => html`
+      <a class="menu-card head-card" href="${weekLabHref(shown, a.weekLab)}">
+        <span class="mc-icon">${ICONS[a.icon] || ''}</span>
+        <span class="mc-text"><span class="mc-title">${a.label}</span><span class="mc-about">${a.about}</span></span>
+        <span class="mc-go" aria-hidden="true">›</span>
+      </a>`)}</div>` : '';
   return html`
-    ${pageHead(title, ctx, context, null, subject)}
+    ${pageHead(title, ctx, context, null, subject, aside)}
     ${start}
     <section class="menu" aria-labelledby="h-menu">
-      ${start ? html`<details class="quiet-details"><summary id="h-menu">More practice</summary><div class="details-body">${subjectMenu(ctx, subject, items.filter((a) => !(subject === 'vocab' ? ['learn', 'choice'] : ['learn', 'cards', 'listen']).includes(a.id)), { misses })}${after}</div></details>` : html`<h2 id="h-menu" class="ask">What would you like to do?</h2>${subjectMenu(ctx, subject, items, { misses })}`}
+      ${start ? html`<details class="quiet-details"><summary id="h-menu">More practice</summary><div class="details-body">${subjectMenu(ctx, subject, own.filter((a) => !(subject === 'vocab' ? ['learn', 'choice', 'words'] : ['learn', 'cards', 'listen']).includes(a.id)), { misses })}${after}</div></details>` : html`<h2 id="h-menu" class="ask">What would you like to do?</h2>${subjectMenu(ctx, subject, own, { misses })}`}
     </section>
     ${start ? '' : after}`;
 }
@@ -156,10 +167,24 @@ export function menuPage(ctx, subject, { title, context, items, misses, after = 
 /** Where the weekly tests are (they stay in Tests, apart from practice). */
 export const testsNote = (ctx, what) => html`<p class="hint menu-foot">${what} is in <a href="${ctx.link('tests')}">Tests</a>.</p>`;
 
-/** Optional weekly illustrated lab; its address stays relative under production and /preview/. */
+/** The week's own illustrated lab for a subject, or '' (its address stays relative under production and /preview/). */
+export function weekLabHref(week, subject) {
+  const src = week?.labs?.[subject];
+  return src && src === `labs/${week.id}-${subject}.html` ? src : '';
+}
+/** Test Prep (D40): the in-app address of a Test Prep card shows one button to the week's own lab. */
+export function testPrepPage(ctx, subject, card) {
+  const name = subject === 'spelling' ? 'Spelling' : 'Vocabulary', href = weekLabHref(ctx.week, card.weekLab);
+  return html`
+    ${subBar(ctx, { tone: subject, title: card.label, goal: card.about,
+      trail: [{ label: name, href: ctx.link(subject) }, { label: card.label }], back: [{ href: ctx.link(subject), label: `‹ Back to ${name}` }] })}
+    ${href ? html`<p class="menu-foot"><a class="btn btn-primary" href="${href}">Open ${card.label} ›</a></p>`
+      : html`<p class="menu-foot">This week does not have a ${name} Lab. Use the activities on the ${name} page to practice.</p>`}`;
+}
+/** Optional weekly illustrated lab button. */
 export function illustratedLab(ctx, subject) {
-  const src = ctx.week.labs?.[subject];
-  if (!src || src !== `labs/${ctx.week.id}-${subject}.html`) return '';
+  const src = weekLabHref(ctx.week, subject);
+  if (!src) return '';
   return html`<p class="menu-foot"><a class="btn btn-primary" href="${src}">Open Illustrated ${subject === 'spelling' ? 'Spelling' : 'Vocabulary'} Lab</a></p>`;
 }
 
@@ -185,3 +210,7 @@ export function subjectStart(ctx, subject, { study, practice, actions }) {
     <p class="side-actions">${actions.filter(Boolean).map(([href, label, icon]) => html`<a class="btn" href="${href}">${ICONS[icon] || ''}<span>${label}</span></a>`)}</p>
   </section>`;
 }
+
+/** D40: the printer icon on the Print study cards buttons. */
+export const PRINTER = html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>`;
+
