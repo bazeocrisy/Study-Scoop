@@ -59,3 +59,18 @@ test('Vocabulary Test Prep opens the week\'s own Vocabulary Lab; no second lab b
     assert.ok(lab.includes(data), `${w.word}: the lab shows the current picture`);
   }
 });
+
+test('Vocabulary Learn My Words (D41): word cards, picture study cards with syllables and the teacher\'s exact meaning, Print; the one-at-a-time view is Study Cards', () => {
+  const out = vocabView({ ...ctx, page: 'words' }).s;
+  assert.equal((out.match(/class="word-chip"/g) || []).length, week.vocab.words.length);
+  assert.equal((out.match(/class="card study-card"/g) || []).length, week.vocab.words.length);
+  for (const w of week.vocab.words) {
+    assert.ok(out.includes(`syllables: ${syllablesOf(w.word).join(', ')}`), `${w.word} syllables`);
+    assert.ok(out.includes(`<span class="def-label">Means:</span> ${w.def.replace(/'/g, '&#39;')}</p>`), `${w.word}: the teacher's meaning, word for word`);
+  }
+  assert.match(out, /data-act="print"[^>]*>.*Print study cards/s);
+  assert.match(out, /Prints 1 sheet of paper, 6 cards on each/);
+  assert.ok(out.includes('href="#vocab?act=learn">Next: Study Cards'));
+  assert.equal(activityInfo('vocab', 'words').label, 'Learn My Words');
+  assert.equal(activityInfo('vocab', 'learn').label, 'Study Cards');
+});

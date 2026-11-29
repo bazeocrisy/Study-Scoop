@@ -1415,3 +1415,16 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
   .page-head.has-aside { position: relative; padding-right: calc(22rem + 40px); }
   .page-head.has-aside .head-cards { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 22rem; margin: 0; }
 }
+
+/* D41: Vocabulary Learn My Words: the meaning on each study card */
+.study-card .def { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
+.study-card .def-label { color: var(--teal); }
+@media print {
+  .learn-words .study-card .def { font-size: 10.5pt; margin: .02in 0 0; }
+  .learn-words .study-card .def-label { color: #000; }
+  .vocab-learn .study-card .pic { width: 1.05in; height: 1.05in; }
+  .vocab-learn .study-card h3 { font-size: 18pt; }
+  .vocab-learn .study-card .syllables { font-size: 11pt; }
+  .vocab-learn .study-card .def { font-size: 10pt; line-height: 1.2; }
+  .vocab-learn .study-card .sentence { font-size: 9.5pt; line-height: 1.2; }
+}

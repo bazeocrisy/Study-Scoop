@@ -1,6 +1,7 @@
 import { html, raw } from '../lib/html.js';
 import { pictureName } from '../lib/data.js';
 import { isWordIllustration } from '../lib/word-illustrations.js';
+import { syllablesOf } from '../lib/syllables.js';
 
 const weekTiming = (ctx) => (ctx.shownWeekId || ctx.weekId) > ctx.index.current ? 'an upcoming' : 'an earlier';
 
@@ -176,3 +177,12 @@ export function scoreLine(right, total, answered, firstTry = true) {
   return html`<p class="summary-score">${right} out of ${total} right${firstTry ? ' on the first try' : ''} <span class="pct">(${pct}%)</span></p>
     <p class="score-facts"><span>Answered: ${answered} of ${total}</span> · <span>Missed: ${total - right}</span></p>`;
 }
+
+/** D40: the printer icon on the Print study cards buttons. */
+export const PRINTER = html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>`;
+
+/** D40: "re · port": the reviewed spoken syllables (js/lib/syllables.js), or nothing if a word has none yet. */
+export const syllableLine = (word) => {
+  const parts = syllablesOf(word);
+  return parts && parts.length ? html`<p class="syllables" aria-label="${parts.length} syllable${parts.length > 1 ? 's' : ''}: ${parts.join(', ')}">${parts.map((p, i) => html`${i ? html`<span class="dot" aria-hidden="true">·</span>` : ''}<span class="syl">${p}</span>`)}</p>` : '';
+};

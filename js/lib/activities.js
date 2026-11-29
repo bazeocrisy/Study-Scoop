@@ -22,7 +22,10 @@ export const ACTIVITIES = {
     { id: 'testprep', label: 'Spelling Test Prep', about: 'Learn, flash cards, listen and spell, then a practice test with this week\'s words.', icon: 'list', page: true, weekLab: 'spelling' },
   ],
   vocab: [
-    { id: 'learn', label: 'Learn My Words', about: 'See each word, its picture, what it means and a sentence.', icon: 'book' },
+    // D41: Learn My Words shows every word at once, like Spelling's (word cards, picture study cards, Print).
+    { id: 'words', label: 'Learn My Words', about: 'See all of this week\'s words, pictures and meanings, and print the cards.', icon: 'book', page: true },
+    // The one-word-at-a-time cards (D19). The address stays #vocab?act=learn so earlier links keep working.
+    { id: 'learn', label: 'Study Cards', about: 'One word at a time: its picture, what it means and a sentence.', icon: 'cards' },
     { id: 'choice', label: 'Multiple Choice', about: 'Pick the right meaning or the right word.', icon: 'choice' },
     { id: 'truefalse', label: 'True or False', about: 'Read a sentence about a word. Is it true?', icon: 'truefalse' },
     { id: 'fill', label: 'Fill in the Blank', about: 'Type the word that fits the sentence.', icon: 'pencil' },
