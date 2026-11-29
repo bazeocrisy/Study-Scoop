@@ -27,7 +27,7 @@ export function weekView(ctx) {
     <section class="subjects" aria-labelledby="h-subjects">
       <h2 id="h-subjects" class="sr-only">Choose a subject</h2>
       <div class="subject-grid">
-        ${subject('math', 'Math', chapter ? `Chapter ${chapter.id}: ${chapter.name}` : 'Choose a chapter', ctx.link('math'), 'math', week.mathStudyNote ? 'General review. This week’s new fraction topics are not covered yet.' : '')}
+        ${subject('math', 'Math', chapter ? `Chapter ${chapter.id}: ${chapter.name}` : 'Choose a chapter', ctx.link('math'), 'math', chapter?.label ? `Start with ${chapter.label}` : week.mathStudyNote ? 'General review. This week’s new fraction topics are not covered yet.' : '')}
         ${subject('spelling', 'Spelling', `${week.spelling.words.length} words · Hear it. Spell it.`, ctx.actLink('spelling', 'listen'), 'letters')}
         ${subject('vocab', 'Vocabulary', `${week.vocab.words.length} words · Find the meaning.`, ctx.actLink('vocab', 'choice'), 'book')}
         ${subject('reading', 'Reading & Writing', 'Choose a story. Read and answer.', ctx.link('reading'), 'reading')}
@@ -55,7 +55,7 @@ export function weekView(ctx) {
         ${tests.length ? html`<ul class="cards tests">${tests.map((t) => {
           const section = TEST_SECTION[t.kind];
           const study = t.kind === 'math' && chapter ? (chapter.href || ctx.chapterLink(chapter.id)) : section ? ctx.link(section) : null;
-          const practice = t.kind === 'math' && chapter?.href ? `${chapter.href}#test` : ctx.link('tests');
+          const practice = t.kind === 'math' && chapter?.href ? (chapter.label ? chapter.href : `${chapter.href}#test`) : ctx.link('tests');
           return html`<li class="card test test-${t.kind}"><p class="count">${countdownLabel(daysUntil(t.date, ctx.today))}</p>
             <h3>${t.title}</h3><p class="date">${formatLongDate(t.date)}</p>${t.detail ? html`<p>${t.detail}</p>` : ''}
             <p class="links">${section && t.study !== false ? html`<a class="action" href="${study}">Study in ${sectionLabel(section)}</a>` : ''}
