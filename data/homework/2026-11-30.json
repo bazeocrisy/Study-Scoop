@@ -1,0 +1,1504 @@
+{
+  "week": "2026-11-30",
+  "title": "Homework: November 30–December 4",
+  "about": "Practice the four class assignments. Use the recreated class papers for the original diagrams and passage. Save your work before leaving.",
+  "pages": [
+    {
+      "id": "compare",
+      "title": "Comparing Fractions",
+      "subject": "Math",
+      "directions": "Write the fraction of each shaded part. Then compare the fractions using <, >, or =.",
+      "problems": [
+        {
+          "n": 1,
+          "items": [
+            {
+              "id": "p1l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 6
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 6
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 6 equal parts and one shaded part.",
+                "Write 1/6."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 6 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p1r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 3
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 3
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 3 equal parts and one shaded part.",
+                "Write 1/3."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 3 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p1compare",
+              "type": "choice",
+              "prompt": "Compare 1/6 and 1/3. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 6 and 3.",
+                "1/6 < 1/3"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 6 equal parts has smaller pieces than the whole divided into 3 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "items": [
+            {
+              "id": "p2l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 3
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 3
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 3 equal parts and one shaded part.",
+                "Write 1/3."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 3 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p2r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 2
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 2
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 2 equal parts and one shaded part.",
+                "Write 1/2."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 2 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p2compare",
+              "type": "choice",
+              "prompt": "Compare 1/3 and 1/2. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 3 and 2.",
+                "1/3 < 1/2"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 3 equal parts has smaller pieces than the whole divided into 2 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "items": [
+            {
+              "id": "p3l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 4
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 4
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 4 equal parts and one shaded part.",
+                "Write 1/4."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 4 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p3r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 4
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 4
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 4 equal parts and one shaded part.",
+                "Write 1/4."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 4 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p3compare",
+              "type": "choice",
+              "prompt": "Compare 1/4 and 1/4. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": true
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 4 and 4.",
+                "1/4 = 1/4"
+              ],
+              "yes": "Correct!",
+              "explain": "The same numerator and denominator represent equal amounts."
+            }
+          ]
+        },
+        {
+          "n": 4,
+          "items": [
+            {
+              "id": "p4l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 2
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 2
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 2 equal parts and one shaded part.",
+                "Write 1/2."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 2 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p4r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 8
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 8
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 8 equal parts and one shaded part.",
+                "Write 1/8."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 8 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p4compare",
+              "type": "choice",
+              "prompt": "Compare 1/2 and 1/8. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": ">",
+                  "correct": true
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 2 and 8.",
+                "1/2 > 1/8"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 8 equal parts has smaller pieces than the whole divided into 2 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 5,
+          "items": [
+            {
+              "id": "p5l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 4
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 4
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 4 equal parts and one shaded part.",
+                "Write 1/4."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 4 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p5r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 6
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 6
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 6 equal parts and one shaded part.",
+                "Write 1/6."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 6 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p5compare",
+              "type": "choice",
+              "prompt": "Compare 1/4 and 1/6. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": ">",
+                  "correct": true
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 4 and 6.",
+                "1/4 > 1/6"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 6 equal parts has smaller pieces than the whole divided into 4 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 6,
+          "items": [
+            {
+              "id": "p6l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 6
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 6
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 6 equal parts and one shaded part.",
+                "Write 1/6."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 6 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p6r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 6
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 6
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 6 equal parts and one shaded part.",
+                "Write 1/6."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 6 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p6compare",
+              "type": "choice",
+              "prompt": "Compare 1/6 and 1/6. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": true
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 6 and 6.",
+                "1/6 = 1/6"
+              ],
+              "yes": "Correct!",
+              "explain": "The same numerator and denominator represent equal amounts."
+            }
+          ]
+        },
+        {
+          "n": 7,
+          "items": [
+            {
+              "id": "p7l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 8
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 8
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 8 equal parts and one shaded part.",
+                "Write 1/8."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 8 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p7r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 3
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 3
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 3 equal parts and one shaded part.",
+                "Write 1/3."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 3 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p7compare",
+              "type": "choice",
+              "prompt": "Compare 1/8 and 1/3. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 8 and 3.",
+                "1/8 < 1/3"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 8 equal parts has smaller pieces than the whole divided into 3 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "items": [
+            {
+              "id": "p8l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 2
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 2
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 2 equal parts and one shaded part.",
+                "Write 1/2."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 2 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p8r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 4
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 4
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 4 equal parts and one shaded part.",
+                "Write 1/4."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 4 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p8compare",
+              "type": "choice",
+              "prompt": "Compare 1/2 and 1/4. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": ">",
+                  "correct": true
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 2 and 4.",
+                "1/2 > 1/4"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 4 equal parts has smaller pieces than the whole divided into 2 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 9,
+          "items": [
+            {
+              "id": "p9l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 8
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 8
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 8 equal parts and one shaded part.",
+                "Write 1/8."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 8 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p9r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 6
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 6
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 6 equal parts and one shaded part.",
+                "Write 1/6."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 6 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p9compare",
+              "type": "choice",
+              "prompt": "Compare 1/8 and 1/6. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 8 and 6.",
+                "1/8 < 1/6"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 8 equal parts has smaller pieces than the whole divided into 6 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 10,
+          "items": [
+            {
+              "id": "p10l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 6
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 6
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 6 equal parts and one shaded part.",
+                "Write 1/6."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 6 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p10r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "bar",
+                "n": 1,
+                "d": 3
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 3
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 3 equal parts and one shaded part.",
+                "Write 1/3."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 3 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p10compare",
+              "type": "choice",
+              "prompt": "Compare 1/6 and 1/3. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 6 and 3.",
+                "1/6 < 1/3"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 6 equal parts has smaller pieces than the whole divided into 3 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 11,
+          "items": [
+            {
+              "id": "p11l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 4
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 4
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 4 equal parts and one shaded part.",
+                "Write 1/4."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 4 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p11r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 2
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 2
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 2 equal parts and one shaded part.",
+                "Write 1/2."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 2 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p11compare",
+              "type": "choice",
+              "prompt": "Compare 1/4 and 1/2. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 4 and 2.",
+                "1/4 < 1/2"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 4 equal parts has smaller pieces than the whole divided into 2 equal parts."
+            }
+          ]
+        },
+        {
+          "n": 12,
+          "items": [
+            {
+              "id": "p12l",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the left model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 8
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 8
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 8 equal parts and one shaded part.",
+                "Write 1/8."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 8 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p12r",
+              "type": "blanks",
+              "prompt": "Write the fraction shaded in the right model.",
+              "fraction": {
+                "kind": "circle",
+                "n": 1,
+                "d": 3
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 1,
+                "b": 3
+              },
+              "hints": [
+                "Count all equal parts for the denominator.",
+                "Count the shaded parts for the numerator."
+              ],
+              "show": [
+                "There are 3 equal parts and one shaded part.",
+                "Write 1/3."
+              ],
+              "yes": "Correct!",
+              "explain": "One of 3 equal parts is shaded.",
+              "retry": "Count all the equal parts, then count the shaded parts."
+            },
+            {
+              "id": "p12compare",
+              "type": "choice",
+              "prompt": "Compare 1/8 and 1/3. Choose the correct symbol.",
+              "options": [
+                {
+                  "text": "<",
+                  "correct": true
+                },
+                {
+                  "text": ">",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                },
+                {
+                  "text": "=",
+                  "correct": false,
+                  "why": "For unit fractions of equal-sized wholes, more equal parts means smaller pieces."
+                }
+              ],
+              "hints": [
+                "Both numerators are one.",
+                "When equal-sized wholes are divided into more pieces, each piece is smaller."
+              ],
+              "show": [
+                "Compare the denominators 8 and 3.",
+                "1/8 < 1/3"
+              ],
+              "yes": "Correct!",
+              "explain": "The whole divided into 8 equal parts has smaller pieces than the whole divided into 3 equal parts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equivalent",
+      "title": "Equivalent Fractions Using Number Lines",
+      "subject": "Math",
+      "directions": "Use the number lines to find equivalent fractions. Match positions on the two number lines of the class paper.",
+      "problems": [
+        {
+          "n": 1,
+          "items": [
+            {
+              "id": "eq1",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 1/2 using a number line divided into 4 equal parts.",
+              "fractionLine": {
+                "n": 2,
+                "d": 4,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 2,
+                "b": 4
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 2 steps from zero on a line with 4 equal parts.",
+                "Write 2/4."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "items": [
+            {
+              "id": "eq2",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 1/4 using a number line divided into 8 equal parts.",
+              "fractionLine": {
+                "n": 2,
+                "d": 8,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 2,
+                "b": 8
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 2 steps from zero on a line with 8 equal parts.",
+                "Write 2/8."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "items": [
+            {
+              "id": "eq3",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 2/4 using a number line divided into 6 equal parts.",
+              "fractionLine": {
+                "n": 3,
+                "d": 6,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 3,
+                "b": 6
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 3 steps from zero on a line with 6 equal parts.",
+                "Write 3/6."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 4,
+          "items": [
+            {
+              "id": "eq4",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 2/3 using a number line divided into 6 equal parts.",
+              "fractionLine": {
+                "n": 4,
+                "d": 6,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 4,
+                "b": 6
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 4 steps from zero on a line with 6 equal parts.",
+                "Write 4/6."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 5,
+          "items": [
+            {
+              "id": "eq5",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 3/4 using a number line divided into 8 equal parts.",
+              "fractionLine": {
+                "n": 6,
+                "d": 8,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 6,
+                "b": 8
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 6 steps from zero on a line with 8 equal parts.",
+                "Write 6/8."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 6,
+          "items": [
+            {
+              "id": "eq6",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 3/5 using a number line divided into 10 equal parts.",
+              "fractionLine": {
+                "n": 6,
+                "d": 10,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 6,
+                "b": 10
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 6 steps from zero on a line with 10 equal parts.",
+                "Write 6/10."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 7,
+          "items": [
+            {
+              "id": "eq7",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 1/3 using a number line divided into 9 equal parts.",
+              "fractionLine": {
+                "n": 3,
+                "d": 9,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 3,
+                "b": 9
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 3 steps from zero on a line with 9 equal parts.",
+                "Write 3/9."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "items": [
+            {
+              "id": "eq8",
+              "type": "blanks",
+              "prompt": "Find a fraction equal to 2/3 using a number line divided into 12 equal parts.",
+              "fractionLine": {
+                "n": 8,
+                "d": 12,
+                "wholes": 1,
+                "labelParts": true
+              },
+              "text": [
+                "Numerator: [a]",
+                "Denominator: [b]"
+              ],
+              "answer": {
+                "a": 8,
+                "b": 12
+              },
+              "hints": [
+                "Find the given fraction on the first number line of the class paper.",
+                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+              ],
+              "show": [
+                "The matching position is 8 steps from zero on a line with 12 equal parts.",
+                "Write 8/12."
+              ],
+              "yes": "Correct!",
+              "explain": "Both fractions mark the same distance from zero.",
+              "retry": "Match the position, then count the spaces from zero."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fluency",
+      "title": "Fun at the Pumpkin Patch — Reading Fluency",
+      "subject": "Reading",
+      "directions": "Open the class passage and read aloud three times. A grown-up records words read right and errors. Follow the teacher’s timing directions.",
+      "problems": [],
+      "fluency": {
+        "title": "Fun at the Pumpkin Patch",
+        "words": 178
+      }
+    },
+    {
+      "id": "comprehension",
+      "title": "Fun at the Pumpkin Patch — Comprehension Questions",
+      "subject": "Reading",
+      "directions": "Read the class passage. Restate each question and answer in a complete sentence.",
+      "problems": [
+        {
+          "n": 1,
+          "items": [
+            {
+              "id": "c1",
+              "type": "sentence",
+              "prompt": "What does the author say is one of their favorite family traditions?",
+              "example": "One of the author's favorite family traditions is visiting the pumpkin patch every year.",
+              "keywords": [
+                "pumpkin",
+                "patch"
+              ],
+              "minKeywords": 0,
+              "minWords": 5,
+              "hints": [
+                "Reread the first two sentences.",
+                "Restate the question and name the tradition."
+              ],
+              "show": [
+                "Compare your response with this example.",
+                "One of the author's favorite family traditions is visiting the pumpkin patch every year."
+              ],
+              "yes": "Compare your answer with a grown-up.",
+              "explain": "A grown-up checks your meaning and the details from the passage."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "items": [
+            {
+              "id": "c2",
+              "type": "sentence",
+              "prompt": "What do you think the word annual means?",
+              "example": "Annual means something that happens every year.",
+              "keywords": [
+                "annual",
+                "year"
+              ],
+              "minKeywords": 0,
+              "minWords": 5,
+              "hints": [
+                "Look for the words every year in the passage.",
+                "Use that clue to explain the meaning of annual."
+              ],
+              "show": [
+                "Compare your response with this example.",
+                "Annual means something that happens every year."
+              ],
+              "yes": "Compare your answer with a grown-up.",
+              "explain": "A grown-up checks your meaning and the details from the passage."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
