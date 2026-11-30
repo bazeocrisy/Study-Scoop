@@ -179,9 +179,9 @@ test('the original newsletter: shown only when the week lists a privacy-reviewed
   assert.ok(validateWeek(w2, w2.id).some((e) => /flyer\.pages\[0\]\.src/.test(e)));
 });
 
-test('Chapter 8 holds Lessons 8-1 and 8-2 as stand-alone pages in one card (D46)', () => {
+test('Chapter 8 holds Lessons 8-1, 8-2 and 8-3 as stand-alone pages in one card (D46, D47)', () => {
   const c8 = chapterList(INDEX).find((c) => c.id === 8);
-  assert.deepEqual(c8.pages.map((p) => [p.href, p.label]), [['games/lesson-8-1.html', 'Lesson 8-1 · Understand Equivalent Fractions'], ['games/lesson-8-2.html', 'Lesson 8-2 · Represent Equivalent Fractions']]);
+  assert.deepEqual(c8.pages.map((p) => [p.href, p.label]), [['games/lesson-8-1.html', 'Lesson 8-1 · Understand Equivalent Fractions'], ['games/lesson-8-2.html', 'Lesson 8-2 · Represent Equivalent Fractions'], ['games/lesson-8-3.html', 'Lesson 8-3 · Represent Equivalent Fractions on a Number Line']]);
   for (const p of c8.pages) assert.ok(fs.existsSync(path.join(ROOT, p.href)), p.href);
   const bad = (f) => { const x = clone(INDEX); f(x.chapters.find((c) => c.id === 8)); return validateChapters(x); };
   assert.ok(bad((c) => { c.pages[1].href = 'https://example.com/x.html'; }).some((e) => /games\/ "href"/.test(e)), 'a page must be in games/');

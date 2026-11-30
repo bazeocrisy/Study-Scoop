@@ -1470,3 +1470,13 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 .lesson-set .ll-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lesson-set .lesson-link .mc-go { font-size: 1.5rem; padding-left: 0; }
 @media print { .lesson-set .lesson-link .mc-go { display: none; } }
+/* Chapter 8 with three lessons (D47): on a two-column chapter grid the lesson buttons use the card's full width, so all three sit in one row and every chapter stays on a 1366x768 first screen. */
+@media (min-width: 700px) {
+  .chapter-grid.count-4 .lesson-set .mc-text { flex: 1; }
+  .chapter-grid.count-4 .lesson-set .lesson-links { margin-left: -56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 6px; margin-top: 6px; }
+  .chapter-grid.count-4 .lesson-set .lesson-link { min-height: 44px; padding: 5px 8px; gap: 4px; }
+  .chapter-grid.count-4 .lesson-set .ll-text { line-height: 1.2; }
+  .chapter-grid.count-4 .lesson-set .ll-num { font-size: .8rem; }
+  .chapter-grid.count-4 .lesson-set .ll-name { font-size: .88rem; }
+  .chapter-grid.count-4 .lesson-set .lesson-link .mc-go { display: none; }
+}

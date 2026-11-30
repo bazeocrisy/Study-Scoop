@@ -1268,7 +1268,7 @@ async function main() {
         expect(!(await b.js('return !!document.querySelector(".words, .vocab-card, .property, .study-card");')), subject + ': no long content on the menu');
         // The Chapter 8 card (D46) is not a link itself: it holds one link per stand-alone lesson.
         if (subject === 'math') eq(await b.js('return [...document.querySelectorAll(".menu-card.lesson-set a")].map((a) => [a.textContent.replace("›", "").trim(), a.getAttribute("href")]);'),
-          [['Lesson 8-1 · Understand Equivalent Fractions', 'games/lesson-8-1.html'], ['Lesson 8-2 · Represent Equivalent Fractions', 'games/lesson-8-2.html']], 'Chapter 8 card: Lessons 8-1 and 8-2, one click each');
+          [['Lesson 8-1 · Understand Equivalent Fractions', 'games/lesson-8-1.html'], ['Lesson 8-2 · Represent Equivalent Fractions', 'games/lesson-8-2.html'], ['Lesson 8-3 · Represent Equivalent Fractions on a Number Line', 'games/lesson-8-3.html']], 'Chapter 8 card: Lessons 8-1, 8-2 and 8-3, one click each');
         const hrefs = await b.js('return [...document.querySelectorAll(".menu-card")].map((a) => a.getAttribute("href") ?? a.querySelector("a.lesson-link").getAttribute("href"));');
         for (const [k, href] of hrefs.entries()) {
           // Chapter 7 (D34), Lessons 8-1 and 8-2 (D41, D46) and this week's Spelling Test Prep page (D40) are the only cards that leave the app.
