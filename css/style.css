@@ -1441,8 +1441,8 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 
 /* Focused learning (2026-11-30): Study / Practice / Test choice on Spelling and Vocabulary activities */
 .activity-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 16px; }
-.activity-modes .btn { min-width: 7.5rem; justify-content: center; }
-.activity-modes .btn[aria-current="page"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal, #fff); }
+.activity-modes .btn { min-width: 6.5rem; justify-content: center; }
+@media (max-width: 420px) { .activity-modes { gap: 6px; } .activity-modes .btn { min-width: 0; flex: 1 1 0; padding-inline: 8px; } }
 @media print { .activity-modes { display: none !important; } }
 
 /* Focused reading (2026-11-30): one question or story part at a time, the story kept one tap away */

@@ -34,8 +34,8 @@ function modeSwitch(ctx, run) {
   if (!['spelling', 'vocab'].includes(run.subject) || run.mode === 'test') return '';
   const study = STUDY_ACTS.includes(run.act);
   return html`<nav class="activity-modes" aria-label="Study, practice or test">
-    <a class="btn" href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'cards' : 'learn')}"${study ? ' aria-current="page"' : ''}>Study</a>
-    <a class="btn" href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'listen' : 'choice')}"${study ? '' : ' aria-current="page"'}>Practice</a>
+    <a class="btn${study ? ' btn-primary' : ''}" href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'cards' : 'learn')}"${study ? ' aria-current="page"' : ''}>Study</a>
+    <a class="btn${study ? '' : ' btn-primary'}" href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'listen' : 'choice')}"${study ? '' : ' aria-current="page"'}>Practice</a>
     <a class="btn" href="${ctx.testLink(run.subject)}">Test</a>
   </nav>`;
 }
