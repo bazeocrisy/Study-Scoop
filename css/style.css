@@ -1207,6 +1207,7 @@ button.times-flashcard.is-flipped .times-product { color: var(--berry); }
 
 /* Homework activities reuse the packet engine; four short subject entry points. */
 .hw-subject { list-style: none; grid-column: 1 / -1; }
+.hw-model-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hw-fraction { margin: 1rem auto; width: fit-content; max-width: 100%; }
 .hw-fraction svg, [data-result] svg { max-width: 100%; height: auto; }
 [data-partition] { margin-block: 1rem; padding-block: 1rem; border-top: 1px solid #aaa; }

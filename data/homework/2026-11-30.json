@@ -1143,7 +1143,7 @@
       "id": "equivalent",
       "title": "Equivalent Fractions Using Number Lines",
       "subject": "Math",
-      "directions": "Use the number lines to find equivalent fractions. Match positions on the two number lines of the class paper.",
+      "directions": "Use the number lines to find equivalent fractions. Match positions on the two number lines below.",
       "problems": [
         {
           "n": 1,
@@ -1156,7 +1156,11 @@
                 "n": 2,
                 "d": 4,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 1,
+                  "d": 2
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1167,8 +1171,8 @@
                 "b": 4
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 2 steps from zero on a line with 4 equal parts.",
@@ -1191,7 +1195,11 @@
                 "n": 2,
                 "d": 8,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 1,
+                  "d": 4
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1202,8 +1210,8 @@
                 "b": 8
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 2 steps from zero on a line with 8 equal parts.",
@@ -1226,7 +1234,11 @@
                 "n": 3,
                 "d": 6,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 2,
+                  "d": 4
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1237,8 +1249,8 @@
                 "b": 6
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 3 steps from zero on a line with 6 equal parts.",
@@ -1261,7 +1273,11 @@
                 "n": 4,
                 "d": 6,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 2,
+                  "d": 3
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1272,8 +1288,8 @@
                 "b": 6
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 4 steps from zero on a line with 6 equal parts.",
@@ -1296,7 +1312,11 @@
                 "n": 6,
                 "d": 8,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 3,
+                  "d": 4
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1307,8 +1327,8 @@
                 "b": 8
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 6 steps from zero on a line with 8 equal parts.",
@@ -1331,7 +1351,11 @@
                 "n": 6,
                 "d": 10,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 3,
+                  "d": 5
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1342,8 +1366,8 @@
                 "b": 10
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 6 steps from zero on a line with 10 equal parts.",
@@ -1366,7 +1390,11 @@
                 "n": 3,
                 "d": 9,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 1,
+                  "d": 3
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1377,8 +1405,8 @@
                 "b": 9
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 3 steps from zero on a line with 9 equal parts.",
@@ -1401,7 +1429,11 @@
                 "n": 8,
                 "d": 12,
                 "wholes": 1,
-                "labelParts": true
+                "labelParts": true,
+                "given": {
+                  "n": 2,
+                  "d": 3
+                }
               },
               "text": [
                 "Numerator: [a]",
@@ -1412,8 +1444,8 @@
                 "b": 12
               },
               "hints": [
-                "Find the given fraction on the first number line of the class paper.",
-                "Look at the same position on the second number line. Count equal spaces from zero to that position."
+                "Find the marked fraction on the top line. Both lines show the same whole, from zero to one.",
+                "Look straight down to the box on the bottom line. Count the spaces from zero to the box for the numerator. Count all the spaces for the denominator."
               ],
               "show": [
                 "The matching position is 8 steps from zero on a line with 12 equal parts.",
@@ -1431,11 +1463,12 @@
       "id": "fluency",
       "title": "Fun at the Pumpkin Patch — Reading Fluency",
       "subject": "Reading",
-      "directions": "Open the class passage and read aloud three times. A grown-up records words read right and errors. Follow the teacher’s timing directions.",
+      "directions": "Open the class passage and read aloud three times. Use the one-minute timer when a grown-up is ready to count words read right and errors.",
       "problems": [],
       "fluency": {
         "title": "Fun at the Pumpkin Patch",
-        "words": 178
+        "words": 178,
+        "timed": true
       }
     },
     {
@@ -1500,5 +1533,6 @@
         }
       ]
     }
-  ]
+  ],
+  "saveInTab": true
 }

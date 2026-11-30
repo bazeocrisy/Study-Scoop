@@ -1,6 +1,6 @@
 import { mountPacketTools } from './views/packet-tools.js';
 // Activity player: the DOM code for Spelling, Vocabulary and Math practice and for the practice tests (DECISIONS D18, D19).
-// Progress, misses and test answers live in memory for this visit only (never stored), keyed by week, so weeks never mix.
+// Progress is keyed by week. Homework can opt into tab-only storage. Other activity progress lives in memory.
 import { check, helpSteps, solution } from './lib/lessons.js';
 import { showNewStep } from './lib/help-scroll.js';
 import { WORD_MODES, activityInfo, isMissesAct, mathItems, mathWordItems, missGroup, rng, shuffle, shuffleRounds, spellItem, spellingItems, testFor, vocabItems, vocabPractice } from './lib/activities.js';
@@ -81,6 +81,7 @@ function newRun(ctx, section, act) {
     const page = pages.find((pg) => pg.id === act);
     run.items = packetItems(ctx.packet).filter((it) => act === 'packet' || it.page === act);
     run.packet = true;
+    run.saveInTab = ctx.packet?.saveInTab === true;
     run.packetFluency = pages.find((pg) => pg.fluency)?.fluency;
     run.unavailable = !ctx.packet || (act !== 'packet' && !page);
     run.title = page?.title || run.title;
@@ -105,6 +106,16 @@ export function runFor(ctx, section, act) {
     return old;
   }
   const run = newRun(ctx, section, act);
+  if (run?.saveInTab && !run.unavailable) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(`study-scoop:homework:v1:${key}`));
+      if (saved?.items_ && typeof saved.items_ === 'object') {
+        run.items_ = saved.items_;
+        run.pi = saved.pi;
+        run.tools = saved.tools;
+      }
+    } catch { /* Storage may be unavailable. Work still stays in memory. */ }
+  }
   if (run) runs.set(key, run);
   return run;
 }
@@ -170,7 +181,6 @@ function speak(parts, { rate = 0.9, btn = null, onfail = () => {} } = {}) {
 
 // ---------------------------------------------------------------- mount
 export function mountActivity(app, ctx, signal) {
-  if (ctx.run.packet) mountPacketTools(app, () => run, signal, () => rerender('#stage-h'));
   const key = () => `${ctx.weekId}:${ctx.section}:${ctx.run.act}`;
   const live = document.getElementById('live');
   const area = () => app.querySelector('#act-stage');
@@ -249,7 +259,15 @@ export function mountActivity(app, ctx, signal) {
     dlg.querySelector('[data-choice="stay"]').focus();
   }
 
+  const savePacket = () => {
+    if (!run.saveInTab) return;
+    try {
+      const { items_, pi, tools } = run;
+      sessionStorage.setItem(`study-scoop:homework:v1:${key()}`, JSON.stringify({ items_, pi, tools }));
+    } catch { /* Continue in memory when storage is unavailable. */ }
+  };
   const rerender = (focus) => {
+    savePacket();
     stopSpeech();
     area().innerHTML = activityInner({ ...ctx, run }).s;
     prepare();
@@ -257,6 +275,7 @@ export function mountActivity(app, ctx, signal) {
     const el = focus && [].concat(focus).map((s) => area().querySelector(s)).find(Boolean);
     if (el) el.focus({ preventScroll: false });
   };
+  if (ctx.run.packet) mountPacketTools(app, () => run, signal, () => rerender('#stage-h'), savePacket);
   const itemState = (id) => (run.items_[id] ||= { resp: {}, tries: 0, hints: 0 });
   const readForm = (form) => {
     const resp = {};
@@ -268,7 +287,11 @@ export function mountActivity(app, ctx, signal) {
     for (const r of form.querySelectorAll('input[type="radio"]:checked')) resp[r.name] = r.value;
     return resp;
   };
-  const saveForm = (form) => { if (form?.dataset.item) itemState(form.dataset.item).resp = readForm(form); };
+  const saveForm = (form) => {
+    if (!form?.dataset.item) return;
+    itemState(form.dataset.item).resp = readForm(form);
+    savePacket();
+  };
 
   // Misses: a question missed on the first try (or shown) is added; in Practice My Misses, a first-try right answer removes it.
   const noteFirst = (item, first) => {
@@ -285,7 +308,7 @@ export function mountActivity(app, ctx, signal) {
     const keyed = JSON.stringify(st.resp);
     if (keyed === st.lastChecked && st.status !== 'empty') return; // a double click is not a new try
     const r = check(item, st.resp, { catchAll: 'Try again.' });
-    st.say = r.say;
+    st.say = run.packet && r.status === 'correct' && item.explain ? `${r.say} ${item.explain}` : r.say;
     st.wrong = r.wrong;
     if (r.status === 'empty') {
       st.status = 'empty';
