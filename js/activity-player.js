@@ -305,7 +305,7 @@ export function mountActivity(app, ctx, signal) {
       }
     }
     if (!st.first) { st.first = st.help > 0 ? 'assisted' : r.status; noteFirst(item, st.first); }
-    if (r.status !== 'correct' && st.tries === 1 && !(st.help > 0)) st.say += ' Press Teach Me to see one step at a time.';
+    if (r.status !== 'correct' && st.tries === 1 && !(st.help > 0)) st.say += run.packet ? ' Press Help to see one step at a time.' : ' Press Teach Me to see one step at a time.';
     announce(r.status === 'correct' ? st.say : `Not yet. ${st.say}`);
     // In the homework packet, a right answer moves on to the next question on the page.
     const after = run.packet ? run.items[run.items.findIndex((it) => it.id === item.id) + 1] : null;
