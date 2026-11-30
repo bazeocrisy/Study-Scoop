@@ -51,7 +51,8 @@ export function packetPage(ctx, run) {
             <li class="problem${run.act !== 'packet' && pr.n !== (run.pi||0)+1?' hw-offscreen':''}" id="${pg.id}-${pr.n}">
               <h3 class="pnum">${pg.passage ? 'Question' : 'Problem'} ${pr.n}</h3>
               ${pr.story ? html`<div class="story card"><p>${pr.story}</p>${readButton(pr.story, 'the problem')}</div><div class="print-only show-work">Show your work</div>` : ''}
-              ${pr.items.map((it) => html`${it.fraction ? fractionFigure(it.fraction) : ''}${it.fractionLine ? fractionNumberLine(it.fractionLine) : ''}${view(byId.get(it.id))}`)}
+              ${pg.id === 'compare' ? html`<div class="hw-model-pair">${pr.items.filter(it => it.fraction).map(it => fractionFigure(it.fraction))}</div>` : ''}
+              ${pr.items.map((it) => html`${it.fraction && pg.id !== 'compare' ? fractionFigure(it.fraction) : ''}${it.fractionLine?.given ? fractionNumberLine({ ...it.fractionLine.given, wholes: 1, labelParts: true, mark: true }) : ''}${it.fractionLine ? fractionNumberLine(it.fractionLine) : ''}${view(byId.get(it.id))}`)}
             </li>`)}
         </ol>
         ${pg.drawing ? html`<div class="${run.act !== 'packet' && (run.pi||0)!==pg.problems.length?'hw-offscreen':''}">${drawingTools(run)}</div>` : ''}
@@ -60,7 +61,7 @@ export function packetPage(ctx, run) {
       <h2>How you are doing</h2>
       ${run.act === 'fluency' ? html`<p data-fluency-summary>${fluencyStatus(run)}</p>` : html`<p><strong>${finished} of ${run.items.length}</strong> questions done · ${answered} answered · ${firstTry} of ${scored.length} right on the first try (written answers are compared with an example, not scored)</p>`}
       ${pages.some(pg=>pg.drawing) ? html`<p>Drawing tasks: check your triangle and rectangle separately in the final step.</p>` : ''}
-      <p class="hint">Your answers are not saved. To keep them, press Save my work before you close this page.</p>
+      <p class="hint">${run.saveInTab ? 'Your work stays in this tab, even if you refresh. Print or save a PDF to keep a copy.' : 'To keep your answers, press Save my work before you close this page.'}</p>
     </div>
     <div class="stage-nav no-print">
       <span class="btn-row">

@@ -45,6 +45,12 @@ export function validatePacket(packet, weekId) {
         !Number.isInteger(line.n) || line.n < 1 || line.n >= line.d * line.wholes ||
         typeof line.labelParts !== 'boolean' || (line.labelParts && line.wholes !== 1) ||
         Number(it.answer?.a) !== line.n || Number(it.answer?.b) !== line.d)) err(`${it.id}: fraction number line must match its answer`);
+    if (line?.given) {
+      const { n, d } = line.given;
+      if (!line.labelParts || !Number.isInteger(n) || !Number.isInteger(d) || n < 1 || n >= d || d > 12 || n * line.d !== line.n * d) {
+        err(`${it.id}: paired number lines must mark the same fraction of one whole`);
+      }
+    }
     const f = it.fraction || it.fractionWords;
     if (f && (!Number.isInteger(f.n) || !Number.isInteger(f.d) || f.n < 0 || f.n > f.d || f.d < 2 || f.d > 12 || (it.fraction && !['bar','circle','set'].includes(f.kind)) || Number(it.answer?.a) !== f.n || Number(it.answer?.b) !== f.d)) err(`${it.id}: fraction picture/words must match numerator and denominator`);
   }

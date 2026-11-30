@@ -15,21 +15,21 @@ export function fractionFigure(f) {
   }
   return html`<figure class="hw-fraction"><svg role="img" aria-label="${f.kind==='set'?'A set of objects. Count all objects and the dotted objects.':'A whole divided into equal parts. Count all parts and the shaded parts.'}" viewBox="0 0 200 200" width="200" height="200">${raw(shapes.join(''))}</svg><span class="sr-only">${Array.from({length:f.d},(_,i)=>html`<span>${f.kind==='set'?'Object':'Part'} ${i+1}: ${i<f.n?'shaded'+(f.kind==='set'?', dotted':''):'unshaded'}. </span>`)}</span></figure>`;
 }
-export function fractionNumberLine({ n, d, wholes, labelParts }) {
+export function fractionNumberLine({ n, d, wholes, labelParts, mark = false }) {
   const steps = d * wholes;
   const position = (tick) => 24 + tick * 392 / steps;
-  const label = labelParts
+  const label = mark ? `Top number line from zero to one. The given fraction ${n}/${d} is marked.` : labelParts
     ? `Number line from zero to one with equal steps. The blank is at tick ${n} after zero. Other fraction ticks are labeled.`
     : `Number line from zero to ${wholes} with ${d} equal steps per whole. X is at tick ${n} after zero.`;
   return html`<figure class="hw-fraction"><svg role="img" aria-label="${label}" viewBox="0 0 440 82" width="440" height="82">
     <path d="M 10 35 H 430 M 10 35 l 8 -5 m -8 5 l 8 5 M 430 35 l -8 -5 m 8 5 l -8 5" fill="none" stroke="currentColor" stroke-width="2"/>
     ${Array.from({ length: steps + 1 }, (_, tick) => {
       const x = position(tick);
-      const tickLabel = tick % d === 0 ? tick / d : labelParts && tick !== n ? `${tick}/${d}` : '';
+      const tickLabel = tick % d === 0 ? tick / d : labelParts && (mark || tick !== n) ? `${tick}/${d}` : '';
       return html`<path d="M ${x} 29 v 12" stroke="currentColor" stroke-width="2"/>
         <text x="${x}" y="62" text-anchor="middle" fill="currentColor" font-size="17">${tickLabel}</text>`;
     })}
-    ${labelParts
+    ${mark ? html`<circle cx="${position(n)}" cy="35" r="5" fill="currentColor"/>` : labelParts
       ? html`<rect x="${position(n) - 13}" y="46" width="26" height="21" fill="none" stroke="currentColor" stroke-width="2"/>`
       : html`<circle cx="${position(n)}" cy="35" r="5" fill="currentColor"/><text x="${position(n)}" y="22" text-anchor="middle" fill="currentColor" font-size="17">X</text>`}
   </svg></figure>`;
@@ -54,18 +54,42 @@ const fluencyDetails = (run) => typeof run.packetFluency === 'object'
   ? run.packetFluency : { title: 'My Favorite Author', words: 196 };
 
 export function fluencyTracker(run) {
- const { title, words } = fluencyDetails(run);
+ const { title, words, timed } = fluencyDetails(run);
  const st=run.tools||{};
- return html`<div class="card"><h3>Class passage: parent-assisted reading tracker</h3><p>Read ${title} from your class paper three times. A grown-up enters words read right (WRR) and errors for each attempt. These are manual records, not automatic scores. Print before leaving to keep your record.</p><div class="hw-table-scroll"><table class="fluency"><caption>Class passage — three reading attempts (not saved)</caption><thead><tr><th scope="col">Record</th>${[1,2,3].map(n=>html`<th scope="col">Read ${n}</th>`)}</tr></thead><tbody>${[['right','Words read right'],['errors','Errors']].map(([key,label])=>html`<tr><th scope="row">${label}</th>${[1,2,3].map(n=>html`<td><input type="number" min="0" max="${words}" step="1" data-fluency="${key}${n}" value="${st[key+n]??''}" aria-label="${label}, class passage read ${n}"></td>`)}</tr>`)}</tbody></table></div><p class="hint">The class page has ${words} words. Count errors only among the words attempted; WRR is words attempted minus errors. Follow the teacher’s directions for what counts as an error.</p></div>`;
+ return html`<div class="card"><h3>Class passage: parent-assisted reading tracker</h3><p>Read ${title} from your class paper three times. A grown-up enters words read right (WRR) and errors for each attempt. These are manual records, not automatic scores. ${run.saveInTab ? 'Records stay in this tab. Print to keep a copy.' : 'Print before leaving to keep your record.'}</p>${timed ? html`<div class="btn-row no-print"><button type="button" class="btn" data-reading-timer="start">Start one-minute timer</button><button type="button" class="btn" data-reading-timer="reset">Reset timer</button><span data-timer-display role="timer">1:00</span><span data-timer-status role="status"></span></div>` : ''}<div class="hw-table-scroll"><table class="fluency"><caption>Class passage — three reading attempts${run.saveInTab ? '' : ' (not saved)'}</caption><thead><tr><th scope="col">Record</th>${[1,2,3].map(n=>html`<th scope="col">Read ${n}</th>`)}</tr></thead><tbody>${[['right','Words read right'],['errors','Errors']].map(([key,label])=>html`<tr><th scope="row">${label}</th>${[1,2,3].map(n=>html`<td><input type="number" min="0" max="${words}" step="1" data-fluency="${key}${n}" value="${st[key+n]??''}" aria-label="${label}, class passage read ${n}"></td>`)}</tr>`)}</tbody></table></div><p class="hint">The class page has ${words} words. Count errors only among the words attempted; WRR is words attempted minus errors. Follow the teacher’s directions for what counts as an error.</p></div>`;
 }
-export function mountPacketTools(app,getRun,signal,onUpdate) {
+export function mountPacketTools(app,getRun,signal,onUpdate,save) {
+ const updateTimer = () => {
+   const display = app.querySelector('[data-timer-display]');
+   if (!display) return;
+   const deadline = getRun().tools?.deadline;
+   const seconds = deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 60;
+   display.textContent = seconds === 60 ? '1:00' : `0:${String(seconds).padStart(2, '0')}`;
+   app.querySelector('[data-reading-timer="start"]').disabled = Boolean(deadline && seconds);
+   const status = app.querySelector('[data-timer-status]');
+   const message = seconds === 0 ? 'Time is up.' : '';
+   if (status.textContent !== message) status.textContent = message;
+ };
+ if (getRun().packetFluency?.timed && app.querySelector('[data-timer-display]')) {
+   const interval = setInterval(updateTimer, 200);
+   signal.addEventListener('abort', () => clearInterval(interval), { once: true });
+   updateTimer();
+   app.addEventListener('click', (e) => {
+     const action = e.target.closest('[data-reading-timer]')?.dataset.readingTimer;
+     if (!action) return;
+     const run = getRun();
+     (run.tools ||= {}).deadline = action === 'start' ? Date.now() + 60000 : 0;
+     save();
+     updateTimer();
+   }, { signal });
+ }
  app.addEventListener('click',e=>{const btn=e.target.closest('[data-hw-nav]');if(!btn)return;const run=getRun();run.pi=Math.max(0,(run.pi||0)+Number(btn.dataset.hwNav));onUpdate();},{signal});
- app.addEventListener('input',e=>{const key=e.target.dataset.fluency;if(key){const run=getRun();(run.tools||={})[key]=e.target.value; const summary=app.querySelector('[data-fluency-summary]');if(summary)summary.textContent=fluencyStatus(run);}},{signal});
+ app.addEventListener('input',e=>{const key=e.target.dataset.fluency;if(key){const run=getRun();(run.tools||={})[key]=e.target.value; save(); const summary=app.querySelector('[data-fluency-summary]');if(summary)summary.textContent=fluencyStatus(run);}},{signal});
  app.addEventListener('submit',e=>{const form=e.target.closest('form[data-partition]');if(!form)return;e.preventDefault();const run=getRun();const kind=form.dataset.partition;const fd=new FormData(form);const st=kind==='triangle'?{cut:fd.get('cut')}:{rows:Number(fd.get('rows')),cols:Number(fd.get('cols'))};(run.tools||={})[kind]=st;form.querySelector('[data-result]').innerHTML=(kind==='triangle'?triangleResult(st.cut):rectangleResult(st.rows,st.cols)).s;},{signal});
 }
 
 export function fluencyStatus(run) {
  const { words } = fluencyDetails(run);
  const st=run.tools||{};const filled=[1,2,3].filter(n=>['right','errors'].every(k=>st[k+n]!==undefined && st[k+n]!=='' && Number.isInteger(Number(st[k+n])) && Number(st[k+n])>=0 && Number(st[k+n])<=words) && Number(st['right'+n])+Number(st['errors'+n])<=words).length;
- return `${filled} of 3 reading attempts recorded with valid counts. A grown-up checks accuracy; print to keep your record.`;
+ return `${filled} of 3 reading attempts recorded with valid counts. A grown-up checks accuracy. Print to keep a copy.`;
 }
