@@ -255,6 +255,8 @@ async function render() {
   if (location.hash && location.hash !== canonical) history.replaceState(null, '', canonical);
   mounted?.abort();
   mounted = null;
+  const live = document.getElementById('live');
+  if (live) live.textContent = '';
   document.body.dataset.section = route.section;
   document.body.classList.toggle('in-lesson', Boolean(lesson));
   document.body.classList.toggle('in-activity', Boolean(ctx.run));

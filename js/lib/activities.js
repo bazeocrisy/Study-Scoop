@@ -1,6 +1,6 @@
 // Weekly practice activities and Study Scoop practice tests (pure, no DOM). DECISIONS D18.
-// Vocabulary and spelling questions are built from the week's verified data (teacher definitions are used
-// exactly as written); the math and vocabulary tests are authored in data/tests/<week>.json and checked here.
+// Vocabulary and spelling questions are built from the week's verified data (teacher wording is preserved;
+// explicit reviewed learning meanings are used for instruction); the math and vocabulary tests are authored in data/tests/<week>.json and checked here.
 
 import { decompositionOf, normWord, validateQuiz } from './lessons.js';
 import { pictureName } from './data.js';
@@ -22,7 +22,10 @@ export const ACTIVITIES = {
     { id: 'testprep', label: 'Spelling Test Prep', about: 'Learn, flash cards, listen and spell, then a practice test with this week\'s words.', icon: 'list', page: true, weekLab: 'spelling' },
   ],
   vocab: [
-    { id: 'learn', label: 'Learn My Words', about: 'See each word, its picture, what it means and a sentence.', icon: 'book' },
+    // D42: Learn My Words shows every word at once, like Spelling's (word cards, picture study cards, Print).
+    { id: 'words', label: 'Learn My Words', about: 'See all of this week\'s words, pictures and meanings, and print the cards.', icon: 'book', page: true },
+    // The one-word-at-a-time cards (D19). The address stays #vocab?act=learn so earlier links keep working.
+    { id: 'learn', label: 'Study Cards', about: 'One word at a time: its picture, what it means and a sentence.', icon: 'cards' },
     { id: 'choice', label: 'Multiple Choice', about: 'Pick the right meaning or the right word.', icon: 'choice' },
     { id: 'truefalse', label: 'True or False', about: 'Read a sentence about a word. Is it true?', icon: 'truefalse' },
     { id: 'fill', label: 'Fill in the Blank', about: 'Type the word that fits the sentence.', icon: 'pencil' },
@@ -163,7 +166,8 @@ export function blankSentence(sentence, word) {
 // ---------------------------------------------------------------- vocabulary
 
 // The child sees the teacher's words and, where they are hard to read (forensic audit 2026-11-13), the everyday meaning.
-const means = (w) => `${q(w.word)} means: ${w.def}.${w.kid ? ` In other words: ${w.kid}` : ''}`;
+export const vocabDefinition = (w) => w.learningDef || w.def;
+const means = (w) => `${q(w.word)} means: ${vocabDefinition(w)}.${w.kid && w.kid.replace(/\.$/, '') !== vocabDefinition(w) ? ` In other words: ${w.kid}` : ''}`;
 
 /**
  * The practice form of a vocabulary question: a hint that points back to the word's sentence (never the answer),
@@ -227,10 +231,10 @@ const formIn = (w) => new RegExp(`\\b${w.word}[a-z]*`, 'i').exec(w.sentence)?.[0
  * Practice questions for one vocabulary activity, built from the week's words and teacher definitions.
  * Each activity has 20 questions (when the week has at least 10 words): every word once, then words again in the
  * other form (the other kind of multiple-choice question, the other true-or-false statement, the example sentence
- * as a second fill-in sentence). Teacher definitions are used exactly; no word or definition is invented.
+ * as a second fill-in sentence). Teacher definitions are retained in source; an explicit reviewed learningDef overrides instructional wording.
  */
 export function vocabItems(week, kind, rand = Math.random) {
-  const words = week.vocab.words;
+  const words = week.vocab.words.map((w) => ({ ...w, def: vocabDefinition(w) }));
   const others = (w) => shuffle(words.filter((x) => x !== w), rand);
   const size = Math.min(ACTIVITY_SIZE, words.length * 2);
   if (kind === 'choice') {
@@ -505,21 +509,21 @@ function vocabTestProblems(t, week) {
     used.add(w);
     const correct = it.options?.find((o) => o.correct)?.text;
     if (it.kind === 'meaning' || it.kind === 'context') {
-      if (correct !== w.def) out.push(`${it.id}: the correct answer must be the teacher's definition of ${w.word}`);
-      for (const o of it.options || []) if (!o.correct && o.text === w.def) out.push(`${it.id}: a wrong option is the right definition`);
+      if (correct !== vocabDefinition(w)) out.push(`${it.id}: the correct answer must be the teacher's definition or an explicitly reviewed learning definition of ${w.word}`);
+      for (const o of it.options || []) if (!o.correct && o.text === vocabDefinition(w)) out.push(`${it.id}: a wrong option is the right definition`);
     }
     if (it.kind === 'meaning' && !it.prompt.includes(`"${w.word}"`)) out.push(`${it.id}: the question must name ${w.word}`);
     if (it.kind === 'meaning' || it.kind === 'tf') {
       for (const x of week.vocab.words) if (x !== w && it.prompt.includes(`"${x.word}"`)) out.push(`${it.id}: the question also names ${x.word}`);
     }
-    if (it.kind === 'word' && !it.prompt.includes(`"${w.def}"`)) out.push(`${it.id}: the question must quote the definition of ${w.word}`);
+    if (it.kind === 'word' && !it.prompt.includes(`"${vocabDefinition(w)}"`)) out.push(`${it.id}: the question must quote the definition of ${w.word}`);
     if (it.kind === 'context' && !normWord(it.prompt).includes(normWord(w.word))) out.push(`${it.id}: the sentence must use ${w.word}`);
     if (it.kind === 'word' && normWord(correct) !== normWord(w.word)) out.push(`${it.id}: the correct answer must be ${w.word}`);
     if (it.kind === 'tf') {
-      const truth = it.prompt.includes(`"${w.def}"`);
-      const stated = week.vocab.words.find((x) => it.prompt.includes(`"${x.def}"`));
+      const truth = it.prompt.includes(`"${vocabDefinition(w)}"`);
+      const stated = week.vocab.words.find((x) => it.prompt.includes(`"${vocabDefinition(x)}"`));
       if (!it.prompt.startsWith(`True or false? "${w.word}" means`)) out.push(`${it.id}: the statement must be about ${w.word}`);
-      if (!stated) out.push(`${it.id}: a true-or-false statement must quote a teacher definition`);
+      if (!stated) out.push(`${it.id}: a true-or-false statement must quote a reviewed definition`);
       else if ((it.options.find((o) => o.correct)?.text === 'True') !== truth) out.push(`${it.id}: the answer key does not match the statement`);
     }
     if (it.type === 'word' && normWord(it.answer) !== normWord(w.word)) out.push(`${it.id}: the answer must be ${w.word}`);

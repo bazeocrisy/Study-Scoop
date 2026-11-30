@@ -7,12 +7,12 @@ import { modelFigure } from '../lib/models.js';
 import { PROPERTIES, definitionOf, teacherExample, teacherWord } from '../lib/mathlearn.js';
 import { formatLongDate } from '../lib/dates.js';
 import { blanks, itemCard, readButton, soundButton, unanswered, teachingFeedbackFor, coachModels } from './lesson.js';
-import { ICONS, facts, scoreLine, subBar, wordPicture } from './common.js';
+import { ICONS, facts, scoreLine, subBar, syllableLine, wordPicture } from './common.js';
 import { packetPage } from './packet.js';
 import { chapterMenu, recommendedChapter } from '../lib/chapters.js';
 
 const NOT_SAVED = 'Your answers are not saved. If you close or refresh this page, this activity starts again.';
-const CHECK = { catchAll: 'Try again.' };
+const CHECK = { id: 'activity', catchAll: 'Try again.' };
 /** Tests longer than this get a "take a break" note halfway through. */
 const BREAK_AFTER = 12;
 
@@ -21,9 +21,23 @@ export function activityView(ctx) {
   const run = ctx.run;
   return html`
     ${activityBar(ctx, run)}
+    ${modeSwitch(ctx, run)}
     <div class="stage" id="act-stage" data-subject="${run.subject}" data-act="${run.act}" data-mode="${run.mode}">
       ${activityInner(ctx)}
     </div>`;
+}
+
+/** Spelling and Vocabulary practice: a clear Study, Practice or Test choice (focused learning, 2026-11-28).
+ *  Not shown inside a scored test, so a test stays focused. */
+const STUDY_ACTS = ['cards', 'learn', 'flash'];
+function modeSwitch(ctx, run) {
+  if (!['spelling', 'vocab'].includes(run.subject) || run.mode === 'test') return '';
+  const study = STUDY_ACTS.includes(run.act);
+  return html`<nav class="activity-modes" aria-label="Study, practice or test">
+    <a class="btn${study ? ' btn-primary' : ''}" href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'cards' : 'learn')}"${study ? ' aria-current="page"' : ''}>Study</a>
+    <a class="btn${study ? '' : ' btn-primary'}" href="${ctx.actLink(run.subject, run.subject === 'spelling' ? 'listen' : 'choice')}"${study ? '' : ' aria-current="page"'}>Practice</a>
+    <a class="btn" href="${ctx.testLink(run.subject)}">Test</a>
+  </nav>`;
 }
 
 function activityBar(ctx, run) {
@@ -439,6 +453,7 @@ function spellingStudyCards(ctx, run) {
       ${wordPicture(ctx, [w.word, w.img], `Picture for the word "${w.word}"`)}
       <div class="study-text">
         <div class="instruct-head"><h3 class="flash-word">${w.word}</h3>${readButton([w.word, w.sentence], 'this card')}</div>
+        ${syllableLine(w.word)}
         ${w.sentence ? html`<p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>` : ''}
       </div>
     </div>
@@ -461,9 +476,11 @@ function studyCards(ctx, run) {
     <div class="card study-one">
       ${wordPicture(ctx, w.word, `Picture showing what "${w.word}" means`)}
       <div class="study-text">
-        <div class="instruct-head"><h3 class="vocab-word">${w.word}</h3>${readButton([w.word, `${w.word} means: ${w.def}`, ...(w.kid ? [`In other words: ${w.kid}`] : []), w.sentence], 'this card')}</div>
+        <div class="instruct-head"><h3 class="vocab-word">${w.word}</h3>${readButton([w.word, `${w.word} means: ${w.learningDef || w.def}`, ...(w.kid && w.kid.replace(/\.$/, '') !== (w.learningDef || w.def) ? [`In other words: ${w.kid}`] : []), w.sentence], 'this card')}</div>
+        ${syllableLine(w.word)}
         <blockquote class="teacher-words"><span class="label">Teacher's words</span><span class="def">${w.def}</span></blockquote>
-        ${w.kid ? html`<p class="kid-words"><span class="label">In other words</span>${w.kid}</p>` : ''}
+        ${w.learningDef ? html`<p class="kid-words"><span class="label">Reviewed meaning</span>${w.learningDef}</p>`
+          : w.kid ? html`<p class="kid-words"><span class="label">In other words</span>${w.kid}</p>` : ''}
         ${w.note ? html`<p class="hint">Parent note: ${w.note}</p>` : ''}
         <p class="example"><span class="tag">In a sentence</span> ${w.sentence}</p>
       </div>

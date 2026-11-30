@@ -92,7 +92,7 @@ test('daysUntil counts calendar days regardless of the time of day', () => {
 });
 
 test('countdown labels', () => {
-  assert.equal(countdownLabel(-3), 'Finished');
+  assert.equal(countdownLabel(-3), 'Date passed');
   assert.equal(countdownLabel(0), 'Today');
   assert.equal(countdownLabel(1), 'Tomorrow');
   assert.equal(countdownLabel(7), 'In 7 days');

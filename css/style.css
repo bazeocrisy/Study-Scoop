@@ -1406,8 +1406,8 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
   body:has(.learn-words) .top, body:has(.learn-words) .act-bar, body:has(.learn-words) .page-head { display: none !important; }
   .learn-words .print-title { display: block; margin: 0 0 .12in; font-size: 11pt; font-weight: 700; text-align: center; }
   .learn-words .study-cards { display: grid !important; grid-template-columns: 1fr 1fr; gap: .14in; margin: 0; padding: 0; }
-  .learn-words .study-card { height: 3.15in; padding: .12in; border: 2px dashed #000 !important; border-radius: 10px; display: flex; flex-direction: column;
-    align-items: center; text-align: center; break-inside: avoid; overflow: hidden; }
+  .learn-words .study-card { min-height: 3.15in; height: auto; padding: .12in; border: 2px dashed #000 !important; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; text-align: center; break-inside: avoid; overflow: visible; }
   .learn-words .study-card .pic { width: 1.42in; height: 1.42in; aspect-ratio: auto; flex: none; border: 0; }
   .learn-words .study-card h3 { font-size: 22pt; margin: .04in 0 0; }
   .learn-words .study-card .syllables { justify-content: center; font-size: 13pt; margin: 0; }
@@ -1424,3 +1424,37 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
   .page-head.has-aside { position: relative; padding-right: calc(22rem + 40px); }
   .page-head.has-aside .head-cards { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 22rem; margin: 0; }
 }
+
+/* D42: Vocabulary Learn My Words: the meaning on each study card */
+.study-card .def { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
+.study-card .def-other { font-weight: 600; }
+.study-card .def-label { color: var(--teal); }
+@media print {
+  .learn-words .study-card .def { font-size: 10.5pt; margin: .02in 0 0; }
+  .learn-words .study-card .def-label { color: #000; }
+  .vocab-learn .study-card .pic { width: 1.05in; height: 1.05in; }
+  .vocab-learn .study-card h3 { font-size: 18pt; }
+  .vocab-learn .study-card .syllables { font-size: 11pt; }
+  .vocab-learn .study-card .def { font-size: 10pt; line-height: 1.2; }
+  .vocab-learn .study-card .sentence { font-size: 9.5pt; line-height: 1.2; }
+}
+
+/* Focused learning (2026-11-30): Study / Practice / Test choice on Spelling and Vocabulary activities */
+.activity-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 16px; }
+.activity-modes .btn { min-width: 6.5rem; justify-content: center; }
+@media (max-width: 420px) { .activity-modes { gap: 6px; } .activity-modes .btn { min-width: 0; flex: 1 1 0; padding-inline: 8px; } }
+@media print { .activity-modes { display: none !important; } }
+
+/* Focused reading (2026-11-30): one question or story part at a time, the story kept one tap away */
+.rd-flowbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+.rd-flowbar > button { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 18px; border: 2px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); cursor: pointer; }
+.rd-flowbar > button[aria-current] { border-color: var(--honey); background: var(--honey-tint); }
+.rd-flowbar details { margin-left: auto; }
+.rd-flowbar summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; padding: 0 8px; }
+.rd-flowbar details[open] .rd-steps { margin: 8px 0 0; }
+.reading-counter { color: var(--muted); font-weight: 700; margin: 0 0 8px; }
+.reading-passage, .reading-help { background: var(--sunk); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 14px; margin: 12px 0; }
+.reading-passage summary, .reading-help summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.reading-question-nav { justify-content: space-between; margin: 20px 0 0; }
+@media (max-width: 640px) { .rd-flowbar details { width: 100%; margin: 0; } .rd-flowbar details .rd-step .rd-sl { position: static; width: auto; height: auto; clip: auto; } }
+@media print { .rd-flowbar, .reading-question-nav { display: none !important; } }

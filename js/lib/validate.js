@@ -149,6 +149,7 @@ function validateVocab(v, err) {
     if (seen.has(w.word.toLowerCase())) err(`${at}: "${w.word}" is listed twice`);
     seen.add(w.word.toLowerCase());
     if (!isText(w.def)) err(`${at}.def is missing`);
+    if (w.learningDef !== undefined && (!isText(w.learningDef) || !isText(w.note))) err(`${at}.learningDef needs a reviewed meaning and a teacher-wording note`);
     // Practice questions use other words' meanings as wrong answers, so no two meanings may be the same.
     else if (v.words.slice(0, i).some((x) => isObj(x) && String(x.def).trim().toLowerCase() === w.def.trim().toLowerCase())) err(`${at}: "${w.word}" has the same meaning as another word`);
     if (!isText(w.sentence)) err(`${at}.sentence is missing`);
