@@ -1,24 +1,21 @@
 # Publishing the Website
 
-One GitHub Pages site holds two versions (DECISIONS D15):
+One GitHub Pages site, production only:
 
 | | URL | Built from | Updates when |
 |---|---|---|---|
 | **Production** | https://bazeocrisy.github.io/Study-Scoop/ | `main` | an approved pull request is merged into `main` |
-| **Live preview** | https://bazeocrisy.github.io/Study-Scoop/preview/ | `develop` | Claude pushes work to `develop` |
 
-Every publish rebuilds **both** from their branches, so a preview update never changes production content and vice versa.
+The public live preview at `/preview/` (built from `develop`) was retired by the Product Owner on 2026-11-30 (DECISIONS D45). The `develop` branch and its history stay in the repository for rollback, but they are no longer built or published.
 
 ## Development flow
 
 1. The Product Architect designs a feature.
-2. Claude builds it on `develop` (or a feature branch merged into `develop`), runs the tests, and pushes.
-3. GitHub tests both branches, builds both sites and publishes. The preview URL shows the new work within a few minutes.
-4. The Product Owner tests the preview on a computer or phone and gives feedback until it is approved.
-5. Claude opens (or updates) a pull request `develop` → `main` and names the PR number and head commit.
-6. **The Product Owner explicitly approves that merge.** After it is merged, production updates automatically.
+2. Claude builds it on a feature branch from `main` and runs the tests. A pull request to `main` runs every test and builds and verifies the site (nothing is published).
+3. The Product Owner reviews the pull request and screenshots, or runs the branch locally (`npm run serve`).
+4. **The Product Owner explicitly approves the merge.** After it is merged, production updates automatically.
 
-Nothing ever merges automatically. A failing test on either branch stops the whole publish, and the live site stays as it was.
+Nothing ever merges automatically. A failing test stops the publish, and the live site stays as it was.
 
 ## What is published
 
@@ -35,18 +32,18 @@ The verifier fails the build if a forbidden path appears, a reference is missing
 ## Workflow (`.github/workflows/pages.yml`)
 
 - **Pull requests:** all tests, build and verify. Nothing is published.
-- **Push to `main` or `develop`:** unit tests for both branches, allowlist builds, browser tests against each built site, then one publish containing production at `/` and preview at `/preview/`.
-- **Run workflow (Actions tab):** rebuilds and republishes both; use after a GitHub outage.
-- Actions are pinned to commit SHAs; each job has least-privilege permissions. Only `main` and `develop` may deploy (the `github-pages` environment's branch rules).
+- **Push to `main`:** unit tests, the allowlist build, browser tests against the built site, then one publish of production at `/`. The build fails if a `preview/` folder appears.
+- **Run workflow (Actions tab):** rebuilds and republishes production; use after a GitHub outage.
+- Actions are pinned to commit SHAs; each job has least-privilege permissions. Only `main` publishes.
 
 ## Weekly content
 
-Friday newsletter or Monday homework changes follow the same flow: Claude updates the week on `develop`, the Product Owner checks it on the preview (including every vocabulary definition against the class sheet), then approves the `develop` → `main` merge.
+Friday newsletter or Monday homework changes follow the same flow: Claude updates the week on a feature branch, the Product Owner checks it (including every vocabulary definition against the class sheet), then approves the merge into `main`.
 
 ## Rollback
 
 - **Production:** revert the bad merge on `main` (GitHub's *Revert* button on the merged pull request); production republishes automatically.
-- **Preview:** push a fix or revert to `develop`.
+- **Bring back the preview:** revert the D45 workflow change (`.github/workflows/pages.yml`); `develop` is still in the repository.
 - **Take the whole site down:** Settings → Pages → *Unpublish site*.
 
 ## Checking locally
