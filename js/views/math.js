@@ -65,6 +65,15 @@ function chooseChapter(ctx) {
       ${list.length ? html`<ul class="menu-grid chapter-grid subject-math count-${list.length}">
         ${list.map((c) => {
           const status = chapterStatus(c, shown);
+          // Stand-alone lessons of one chapter (D46): one card, one link per lesson (each opens in one click).
+          if (c.pages) return html`<li><div class="menu-card chapter-card lesson-set${now?.id === c.id ? ' current' : ''}" data-chapter="${c.id}" role="group" aria-labelledby="ch${c.id}-title">
+            <span class="mc-icon">${ICONS.steps}</span>
+            <span class="mc-text">
+              <span class="chapter-status${now?.id === c.id ? ' now' : ''}">${status}</span>
+              <span class="mc-title" id="ch${c.id}-title">Chapter ${c.id}: ${c.name}</span>
+              <span class="lesson-links">${c.pages.map((pg) => { const [num, name] = pg.label.split(' · '); return html`<a class="btn lesson-link" href="${pg.href}"><span class="ll-text"><span class="ll-num">${num}</span>${name ? html`<span class="ll-sep"> · </span><span class="ll-name">${name}</span>` : ''}</span><span class="mc-go" aria-hidden="true">›</span></a>`; })}</span>
+            </span>
+          </div></li>`;
           return html`<li><a class="menu-card chapter-card${now?.id === c.id ? ' current' : ''}" href="${c.href || ctx.chapterLink(c.id)}" data-chapter="${c.id}">
             <span class="mc-icon">${ICONS[c.id === 6 ? 'grid' : 'steps']}</span>
             <span class="mc-text">
@@ -91,7 +100,7 @@ function chapterPage(ctx, id) {
       <h1 tabindex="-1">${own.title}</h1>
       <p class="intro">${own.summary}</p>
     </div>
-    <p class="menu-foot"><a class="btn btn-primary" href="${own.href}">Open Chapter ${own.id} ›</a> <a class="btn" href="${ctx.link('math')}">‹ Back to Math</a></p>`;
+    <p class="menu-foot">${own.pages ? own.pages.map((pg) => html`<a class="btn btn-primary" href="${pg.href}">${pg.label} ›</a> `) : html`<a class="btn btn-primary" href="${own.href}">Open Chapter ${own.id} ›</a> `}<a class="btn" href="${ctx.link('math')}">‹ Back to Math</a></p>`;
   const c = chapterList(ctx.lessons).find((x) => x.id === id);
   const shown = ctx.shownWeek || ctx.week;
   const menu = chapterMenu(id);

@@ -178,3 +178,15 @@ test('the original newsletter: shown only when the week lists a privacy-reviewed
   w2.flyer.pages[0].src = 'images/flyers/2026-10-19-front.webp';
   assert.ok(validateWeek(w2, w2.id).some((e) => /flyer\.pages\[0\]\.src/.test(e)));
 });
+
+test('Chapter 8 holds Lessons 8-1 and 8-2 as stand-alone pages in one card (D46)', () => {
+  const c8 = chapterList(INDEX).find((c) => c.id === 8);
+  assert.deepEqual(c8.pages.map((p) => [p.href, p.label]), [['games/lesson-8-1.html', 'Lesson 8-1 · Understand Equivalent Fractions'], ['games/lesson-8-2.html', 'Lesson 8-2 · Represent Equivalent Fractions']]);
+  for (const p of c8.pages) assert.ok(fs.existsSync(path.join(ROOT, p.href)), p.href);
+  const bad = (f) => { const x = clone(INDEX); f(x.chapters.find((c) => c.id === 8)); return validateChapters(x); };
+  assert.ok(bad((c) => { c.pages[1].href = 'https://example.com/x.html'; }).some((e) => /games\/ "href"/.test(e)), 'a page must be in games/');
+  assert.ok(bad((c) => { c.pages.reverse(); }).some((e) => /first page/.test(e)), 'the first page is the chapter href');
+  assert.ok(bad((c) => { c.pages[1] = { ...c.pages[0] }; }).some((e) => /listed twice/.test(e)), 'no page twice');
+  assert.ok(bad((c) => { c.pages[1].label = ''; }).some((e) => /"label"/.test(e)), 'every page has a label');
+  assert.ok(bad((c) => { c.pages = []; }).length, 'an empty list is an error');
+});
