@@ -29,6 +29,8 @@ export const ALLOW = [
   /^games\/lesson-8-1\.html$/,
   // Lesson 8-2, beside 8-1 inside the Chapter 8 card (D46).
   /^games\/lesson-8-2\.html$/,
+  // Chapter 8 Homework Lean, a stand-alone learn-then-practice page beside the lessons in the Chapter 8 card.
+  /^games\/chapter-8-homework\.html$/,
   // Stand-alone weekly spelling flash cards, one self-contained page per week (owner-approved child's name, like D28).
   /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/,
   /^css\/[a-z0-9-]+\.css$/,

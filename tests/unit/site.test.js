@@ -60,7 +60,7 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     // Stand-alone games (D28, D32).
     'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html',
     // Lessons 8-1 and 8-2, stand-alone (D41, D46).
-    'games/lesson-8-1.html', 'games/lesson-8-2.html',
+    'games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/chapter-8-homework.html',
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
   for (const rel of REQUIRED) assert.ok(PUBLISHED.includes(rel), `${rel} is published`);

@@ -1462,11 +1462,11 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 
 /* Chapter 8 (D46): one card holding a link to each stand-alone lesson; the card itself is not a link. */
 .menu-card.lesson-set:hover { transform: none; border-color: var(--line); }
-.lesson-set .lesson-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 8px; margin-top: 8px; }
-.lesson-set .lesson-link { justify-content: space-between; gap: 8px; min-height: 48px; padding: 6px 12px; text-align: left; white-space: normal; }
-.lesson-set .ll-text { display: flex; flex-direction: column; line-height: 1.25; }
+.lesson-set .lesson-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 8px; margin-top: 8px; }
+.lesson-set .lesson-link { justify-content: space-between; gap: 8px; min-height: 48px; padding: 4px 8px; text-align: left; white-space: normal; }
+.lesson-set .ll-text { display: flex; flex-direction: column; line-height: 1.2; }
 .lesson-set .ll-num { font-size: .85rem; }
-.lesson-set .ll-name { font-size: .95rem; }
+.lesson-set .ll-name { font-size: .9rem; }
 .lesson-set .ll-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lesson-set .lesson-link .mc-go { font-size: 1.5rem; padding-left: 0; }
 @media print { .lesson-set .lesson-link .mc-go { display: none; } }
