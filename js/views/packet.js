@@ -6,7 +6,7 @@ import { passageLines } from '../lib/homework.js';
 import { itemCard, readButton } from './lesson.js';
 import { ICONS } from './common.js';
 
-const CHECK = { catchAll: 'Try again.' };
+const CHECK = { id: 'activity', catchAll: 'Try again.' };
 
 export function packetPage(ctx, run) {
   const p = ctx.packet;

@@ -2150,7 +2150,7 @@ async function main() {
       // A wrong choice says why; Help opens one step; then every question is answered right.
       const r1 = PACKET_ITEMS[0];
       await packetAnswer(r1, { multi: '0,1' });
-      eq(await packetFb('r1'), 'Not yet 451 rounds to 500. Its tens digit is 5, so the 4 goes up. Press Help to see one step at a time.', 'why the choice is wrong');
+      eq(await packetFb('r1'), 'Not yet 451 rounds to 500. Its tens digit is 5, so the 4 goes up. Press Teach Me to see one step at a time.', 'why the choice is wrong');
       await press('form[data-item="r1"] [data-act="help"]');
       eq(await b.js('return document.querySelectorAll("form[data-item=r1] .help-steps li").length;'), 1, 'one Help step');
       const q1 = PACKET_ITEMS.find((it) => it.id === 'q1');

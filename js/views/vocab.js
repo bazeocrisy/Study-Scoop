@@ -54,6 +54,8 @@ function learnWords(ctx) {
             <h3>${w.word}</h3>
             ${syllableLine(w.word)}
             <p class="def"><span class="def-label">Means:</span> ${w.def}</p>
+            ${(w.learningDef || w.kid) && (w.learningDef || w.kid).replace(/\.$/, '').toLowerCase() !== w.def.replace(/\.$/, '').toLowerCase()
+              ? html`<p class="def def-other"><span class="def-label">In other words:</span> ${w.learningDef || w.kid}</p>` : ''}
             ${w.sentence ? html`<p class="sentence">${w.sentence}</p>` : ''}
           </li>`)}
       </ul>

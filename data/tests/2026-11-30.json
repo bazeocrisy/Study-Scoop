@@ -12,7 +12,7 @@
         "type": "choice",
         "kind": "word",
         "word": "demolition",
-        "prompt": "Which word matches this class-sheet definition? \"to tear down and destroy\"",
+        "prompt": "Which word matches this class-sheet definition? \"The act of tearing down or destroying something\"",
         "options": [
           {
             "text": "demolition",
@@ -24,14 +24,14 @@
           },
           {
             "text": "precious",
-            "why": "Precious: something that is important or valuable"
+            "why": "Precious: Very important or valuable"
           },
           {
             "text": "assigned",
             "why": "Assigned: Gave someone a task to do."
           }
         ],
-        "explain": "Demolition: to tear down and destroy. In everyday words: The act of tearing down or destroying something."
+        "explain": "Demolition: The act of tearing down or destroying something. In everyday words: The act of tearing down or destroying something."
       },
       {
         "id": "v2",
@@ -50,7 +50,7 @@
           },
           {
             "text": "precious",
-            "why": "Precious: something that is important or valuable"
+            "why": "Precious: Very important or valuable"
           },
           {
             "text": "assigned",
@@ -64,7 +64,7 @@
         "type": "choice",
         "kind": "word",
         "word": "precious",
-        "prompt": "Which word matches this class-sheet definition? \"something that is important or valuable\"",
+        "prompt": "Which word matches this class-sheet definition? \"Very important or valuable\"",
         "options": [
           {
             "text": "mosaics",
@@ -83,14 +83,14 @@
             "why": "Assigned: Gave someone a task to do."
           }
         ],
-        "explain": "Precious: something that is important or valuable."
+        "explain": "Precious: Very important or valuable."
       },
       {
         "id": "v4",
         "type": "choice",
         "kind": "word",
         "word": "assigned",
-        "prompt": "Which word matches this class-sheet definition? \"a task given to you for someone to complete\"",
+        "prompt": "Which word matches this class-sheet definition? \"Gave someone a task to do\"",
         "options": [
           {
             "text": "mosaics",
@@ -109,7 +109,7 @@
             "correct": true
           }
         ],
-        "explain": "Assigned: a task given to you for someone to complete. In everyday words: Gave someone a task to do."
+        "explain": "Assigned: Gave someone a task to do. In everyday words: Gave someone a task to do."
       },
       {
         "id": "v5",
@@ -142,11 +142,11 @@
         "type": "choice",
         "kind": "word",
         "word": "retains",
-        "prompt": "Which word matches this class-sheet definition? \"something that you have and keep it\"",
+        "prompt": "Which word matches this class-sheet definition? \"Keeps or continues to have something\"",
         "options": [
           {
             "text": "precious",
-            "why": "Precious: something that is important or valuable"
+            "why": "Precious: Very important or valuable"
           },
           {
             "text": "retains",
@@ -161,7 +161,7 @@
             "why": "Projects: tasks that take time and effort to complete"
           }
         ],
-        "explain": "Retains: something that you have and keep it. In everyday words: Keeps or continues to have something."
+        "explain": "Retains: Keeps or continues to have something. In everyday words: Keeps or continues to have something."
       }
     ]
   }

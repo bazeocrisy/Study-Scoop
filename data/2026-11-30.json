@@ -90,7 +90,7 @@
       }
     }
   ],
-  "mathChapter": 7,
+  "mathChapter": 8,
   "spelling": {
     "pattern": "port",
     "rules": {
@@ -186,7 +186,8 @@
         "fill": "The tearing down of an old building is called ___.",
         "group": "purple",
         "kid": "The act of tearing down or destroying something.",
-        "note": "The class sheet gives an action. Demolition is the name of that action."
+        "note": "The class sheet gives an action. Demolition is the name of that action.",
+        "learningDef": "The act of tearing down or destroying something"
       },
       {
         "word": "projects",
@@ -202,7 +203,8 @@
         "fill": "The necklace is ___ to me because it belonged to Grandma.",
         "group": "purple",
         "kid": "Very important or valuable.",
-        "note": "The class sheet describes something valuable. Precious describes how important or valuable it is."
+        "note": "The class sheet describes something valuable. Precious describes how important or valuable it is.",
+        "learningDef": "Very important or valuable"
       },
       {
         "word": "assigned",
@@ -211,7 +213,8 @@
         "fill": "The teacher ___ each student a job to complete.",
         "group": "purple",
         "kid": "Gave someone a task to do.",
-        "note": "The class sheet describes a task. Assigned tells what someone did when giving the task."
+        "note": "The class sheet describes a task. Assigned tells what someone did when giving the task.",
+        "learningDef": "Gave someone a task to do"
       },
       {
         "word": "mosaics",
@@ -227,7 +230,8 @@
         "fill": "He ___ his old baseball glove, which means he keeps it.",
         "group": "purple",
         "kid": "Keeps or continues to have something.",
-        "note": "The class sheet describes something kept. Retains means keeps or continues to have."
+        "note": "The class sheet describes something kept. Retains means keeps or continues to have.",
+        "learningDef": "Keeps or continues to have something"
       }
     ],
     "quizWords": [
@@ -263,5 +267,5 @@
     "spelling": "labs/2026-11-30-spelling.html",
     "vocab": "labs/2026-11-30-vocab.html"
   },
-  "mathStudyNote": "Chapter 7 is available for general fractions review. Equivalent fractions and comparing fractions with different denominators are class topics not yet taught in this chapter."
+  "mathStudyNote": "This week the class starts Chapter 8 with Lesson 8-1: Understand Equivalent Fractions. Later Chapter 8 lessons, such as comparing fractions, are not on Study Scoop yet. Chapter 7 stays open in the Math tab for fractions review."
 }

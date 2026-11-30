@@ -182,7 +182,7 @@ export function mountActivity(app, ctx, signal) {
     if (!live) return;
     clearTimeout(announceTimer);
     live.textContent = '';
-    announceTimer = setTimeout(() => { live.textContent = text; }, 60);
+    announceTimer = setTimeout(() => { if (!signal.aborted) live.textContent = text; }, 60);
   };
   // No sound (no speech on this device, a speech error, or "I can't hear it"): the written clue replaces the sound
   // buttons for the rest of this activity or test.
@@ -304,8 +304,8 @@ export function mountActivity(app, ctx, signal) {
         if (st.teachingFeedback.revealsAnswer && r.status !== 'correct') noteFractionHistory(run, item, 'reveal');
       }
     }
-    if (!st.first) { st.first = r.status; noteFirst(item, r.status); }
-    if (r.status !== 'correct' && st.tries === 1 && !(st.help > 0)) st.say += ' Press Help to see one step at a time.';
+    if (!st.first) { st.first = st.help > 0 ? 'assisted' : r.status; noteFirst(item, st.first); }
+    if (r.status !== 'correct' && st.tries === 1 && !(st.help > 0)) st.say += ' Press Teach Me to see one step at a time.';
     announce(r.status === 'correct' ? st.say : `Not yet. ${st.say}`);
     // In the homework packet, a right answer moves on to the next question on the page.
     const after = run.packet ? run.items[run.items.findIndex((it) => it.id === item.id) + 1] : null;
@@ -376,7 +376,7 @@ export function mountActivity(app, ctx, signal) {
       // Help opens one step at a time; the last step fills in the answer (the question then counts as missed).
       const item = byId().get(form.dataset.item);
       const st = itemState(item.id);
-      if (!st.tries || st.status === 'correct' || st.shown) return;
+      if (run.mode === 'test' || st.status === 'correct' || st.shown) return;
       saveForm(form);
       const visualHelp = run.chapter === 7 && item.teaching;
       const steps = visualHelp ? lessonHelpSteps({ chapter: 7 }, item) : helpSteps(item);
@@ -567,7 +567,7 @@ export function mountTimesApp(app, ctx, signal) {
   const announce = (text) => {
     if (!live) return;
     live.textContent = '';
-    setTimeout(() => { live.textContent = text; }, 60);
+    setTimeout(() => { if (!signal.aborted) live.textContent = text; }, 60);
   };
 
   const rerender = (focusSel) => {

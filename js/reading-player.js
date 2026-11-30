@@ -48,7 +48,7 @@ export function mountReading(app, ctx, signal) {
   synth()?.getVoices();
 
   const fresh = () => ({
-    step: 'guide', keyClues: false, shown: new Set(), slow: false, playing: false, listenPlayed: !canSpeak,
+    step: 'along', positions: { listen: 0, quiz: 0, map: 0 }, drafts: {}, keyClues: false, shown: new Set(), slow: false, playing: false, listenPlayed: !canSpeak,
     echo: 0, card: null, tapped: [], readings: [],
     turn: { phase: 'ready', startedAt: 0, seconds: 0, errors: new Set(), stop: null, tool: 'error' },
     answers: {}, events: { picked: [], slips: 0 },
@@ -57,7 +57,7 @@ export function mountReading(app, ctx, signal) {
   let stopSpeech = () => {};
   let timer = null;
 
-  const announce = (t) => { if (live) { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 40); } };
+  const announce = (t) => { if (live) { live.textContent = ''; setTimeout(() => { if (!signal.aborted) live.textContent = t; }, 40); } };
   const stopTimer = () => { clearInterval(timer); timer = null; };
   signal.addEventListener('abort', () => { stopSpeech(); stopAll(); stopTimer(); });
 
@@ -153,7 +153,10 @@ export function mountReading(app, ctx, signal) {
       return html`
         <h2 id="rd-h" tabindex="-1">Story map</h2>
         <p>Show what you remember. If you miss one, look at the clue sentence and try again.</p>
-        <ol class="rd-map">${guide.map((e) => mapCard(e))}</ol>`;
+        <p class="reading-counter">Story part ${S.positions.map + 1} of ${guide.length}</p>
+        <details class="reading-passage"><summary>Look back at the story</summary>${passage()}${wordCard()}</details>
+        <ol class="rd-map">${mapCard(guide[S.positions.map])}</ol>
+        ${questionNav('map', guide.length)}`;
     },
     quiz() {
       return html`<h2 id="rd-h" tabindex="-1">Questions</h2><p>Read each question. Go back to the story to find the answer.</p>
@@ -224,7 +227,8 @@ export function mountReading(app, ctx, signal) {
     }
     if (d.fmt === 'blank') {
       const [before, after] = d.ask.split('___'), done = st?.done;
-      return html`<p class="rd-qask rd-blankline">${before}<input type="text" class="rd-blank${done ? ' is-right' : ''}" id="in-${d.id}" data-id="${d.id}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Fill in the blank"${done ? html` value="${st.value}" disabled` : ''}>${after}</p>
+      const draft = st?.value ?? S.drafts[d.id] ?? '';
+      return html`<p class="rd-qask rd-blankline">${before}<input type="text" class="rd-blank${done ? ' is-right' : ''}" id="in-${d.id}" data-id="${d.id}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Fill in the blank" value="${draft}"${done ? ' disabled' : ''}>${after}</p>
         ${done ? '' : html`<p class="btn-row"><button type="button" class="btn" data-act="check-blank" data-id="${d.id}">Check</button></p>`}${feedbackHtml(d, st)}`;
     }
     return html`<p class="rd-qask">${d.ask}</p>${st?.shown ? html`<div class="rd-model"><p><b>A good answer:</b> ${d.model}</p><p class="hint">Look at: <q>${sentenceOf(d.find)}</q></p>
@@ -232,8 +236,27 @@ export function mountReading(app, ctx, signal) {
         : html`<p>Did you say something like this?</p><p class="btn-row"><button type="button" class="btn btn-primary" data-act="say-grade" data-id="${d.id}" data-ok="1">I got it</button><button type="button" class="btn" data-act="say-grade" data-id="${d.id}" data-ok="0">Not yet</button></p>`}</div>`
       : html`<p class="hint">Say your answer out loud to a grown-up, or write it down. Then check it.</p><p class="btn-row"><button type="button" class="btn" data-act="say-show" data-id="${d.id}">Show a good answer</button></p>`}`;
   }
+  function questionNav(group, length) {
+    const at = S.positions[group];
+    return html`<div class="btn-row reading-question-nav">
+      <button type="button" class="btn" data-act="question-prev" data-group="${group}"${at === 0 ? ' disabled' : ''}>Previous</button>
+      <button type="button" class="btn btn-primary" data-act="question-next" data-group="${group}" data-count="${length}">${at === length - 1 ? 'Finish this activity' : 'Next question'}</button>
+    </div>`;
+  }
   function questions(list) {
-    return html`<ol class="rd-qs">${list.map((q) => html`<li class="rd-q">${itemHtml(describe(`q${q.i}`))}</li>`)}</ol>`;
+    if (!list.length) return html`<p>No questions in this activity.</p>`;
+    const group = S.step === 'listen' ? 'listen' : 'quiz';
+    const at = Math.min(S.positions[group], list.length - 1);
+    const q = list[at];
+    return html`<p class="reading-counter" role="status">Question ${at + 1} of ${list.length}</p>
+      <details class="reading-passage"><summary>Look back at the story</summary>${passage()}${wordCard()}</details>
+      <ol class="rd-qs" start="${at + 1}"><li class="rd-q">${itemHtml(describe(`q${q.i}`))}</li></ol>
+      <details class="reading-help"><summary>Teach Me</summary>
+        <p>Read the question first. What does it ask you to find?</p>
+        <p>Open the story above. Look for a sentence that gives you a clue, then read the sentence before and after it.</p>
+        <p>For a word meaning, try the meaning in the sentence. Does it make sense? Then try your answer below.</p>
+      </details>
+      ${questionNav(group, list.length)}`;
   }
 
   // ------------------------------------------------------------ story map
@@ -300,20 +323,31 @@ export function mountReading(app, ctx, signal) {
   }
 
   // ------------------------------------------------------------ drawing
+  function captureDrafts() {
+    for (const input of stage.querySelectorAll('.rd-blank:not([disabled])')) S.drafts[input.dataset.id] = input.value;
+  }
   function render(focus = true) {
+    captureDrafts();
     stopTimer();
     const si = STEPS.findIndex((s) => s.id === S.step);
     stage.innerHTML = html`
-      <ol class="rd-steps" aria-label="Steps">${STEPS.map((s, k) => html`<li><button type="button" class="rd-step${k === si ? ' is-now' : ''}${k < si ? ' is-past' : ''}" data-act="go" data-step="${s.id}"${k === si ? ' aria-current="step"' : ''}><span class="rd-sn">${k + 1}</span><span class="rd-sl">${s.label}</span></button></li>`)}</ol>
+      <div class="rd-flowbar" aria-label="Reading activities">
+        <button type="button" data-act="go" data-step="along"${S.step === 'along' ? ' aria-current="page"' : ''}>Read the story</button>
+        <button type="button" data-act="go" data-step="quiz"${S.step === 'quiz' ? ' aria-current="page"' : ''}>Questions</button>
+        <details><summary>More reading tools</summary>
+          <ol class="rd-steps" aria-label="Steps">${STEPS.map((s, k) => html`<li><button type="button" class="rd-step${k === si ? ' is-now' : ''}${k < si ? ' is-past' : ''}" data-act="go" data-step="${s.id}"${k === si ? ' aria-current="step"' : ''}><span class="rd-sn">${k + 1}</span><span class="rd-sl">${s.label}</span></button></li>`)}</ol>
+        </details>
+      </div>
       <div class="card rd-stage" id="rd-stage">${stepViews[S.step]()}</div>
-      <p class="btn-row rd-nav"><button type="button" class="btn" data-act="prev"${si === 0 ? ' disabled' : ''}>Back</button>
-        <button type="button" class="btn btn-primary" data-act="next"${si === STEPS.length - 1 ? ' disabled' : ''}>Next</button></p>`.s;
+      ${['quiz', 'map'].includes(S.step) || (S.step === 'listen' && S.listenPlayed) ? '' : html`<p class="btn-row rd-nav"><button type="button" class="btn" data-act="prev"${si === 0 ? ' disabled' : ''}>Back</button>
+        <button type="button" class="btn btn-primary" data-act="next"${si === STEPS.length - 1 ? ' disabled' : ''}>${S.step === 'along' ? 'Answer questions' : 'Next activity'}</button></p>`}`.s;
     if (S.step === 'turn' && S.turn.phase === 'running') tick();
     if (focus) stage.querySelector('#rd-h')?.focus({ preventScroll: false });
     app.dataset.rendered = String(Number(app.dataset.rendered || 0) + 1);
   }
   /** Redraws only the part under the step heading (keeps focus on the button just pressed). */
   function refresh(focusSel) {
+    captureDrafts();
     stopTimer();
     const box = stage.querySelector('#rd-stage');
     // Words already typed into other blanks stay put when one question redraws.
@@ -332,6 +366,10 @@ export function mountReading(app, ctx, signal) {
   }
   function go(step) {
     stopSpeech(); stopAll(); S.playing = false;
+    captureDrafts();
+    if (S.step === 'turn' && S.turn.phase === 'running' && step !== 'turn') {
+      S.turn.seconds = (Date.now() - S.turn.startedAt) / 1000; S.turn.phase = 'marking';
+    }
     S.step = step; S.card = null; if (step !== 'answers') { S.keyClues = false; S.shown = new Set(); }
     if (step === 'echo') S.echo = Math.min(S.echo, story.sentences.length - 1);
     render();
@@ -456,7 +494,14 @@ export function mountReading(app, ctx, signal) {
     const a = b.dataset.act, si = STEPS.findIndex((s) => s.id === S.step);
     switch (a) {
       case 'go': return go(b.dataset.step);
-      case 'next': return go(STEPS[Math.min(STEPS.length - 1, si + 1)].id);
+      case 'next': return go(S.step === 'along' ? 'quiz' : STEPS[Math.min(STEPS.length - 1, si + 1)].id);
+      case 'question-prev':
+        captureDrafts(); S.positions[b.dataset.group] = Math.max(0, S.positions[b.dataset.group] - 1); refresh('#rd-h'); announce(`Question ${S.positions[b.dataset.group] + 1}`); return;
+      case 'question-next': {
+        captureDrafts(); const group = b.dataset.group;
+        if (S.positions[group] >= Number(b.dataset.count) - 1) return go(group === 'listen' ? 'along' : group === 'map' ? 'quiz' : 'done');
+        S.positions[group]++; refresh('#rd-h'); announce(`Question ${S.positions[group] + 1} of ${b.dataset.count}`); return;
+      }
       case 'prev': return go(STEPS[Math.max(0, si - 1)].id);
       case 'toggle-key': S.shown.has(b.dataset.id) ? S.shown.delete(b.dataset.id) : S.shown.add(b.dataset.id); return refresh(`[data-id="${b.dataset.id}"]`);
       case 'key-all': S.shown = S.shown.size ? new Set() : new Set(allKeyIds()); return refresh('[data-act="key-all"]');
@@ -482,7 +527,7 @@ export function mountReading(app, ctx, signal) {
       case 'turn-again': S.turn = fresh().turn; return refresh('#rd-h');
       case 'answer': return answer(b.dataset.id, Number(b.dataset.k));
       case 'event': return pickEvent(b.dataset.c);
-      case 'restart': S = fresh(); return render();
+      case 'restart': stage.innerHTML = ''; S = fresh(); return render();
       default:
     }
   }, { signal });

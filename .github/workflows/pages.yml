@@ -49,6 +49,8 @@ jobs:
         run: node tests/weekly-labs.browser.js --site _site && node tests/layout.browser.js --site _site
       - name: November homework journeys (built site)
         run: node tests/homework-nov02.browser.js --site _site
+      - name: Focused learning checks (built site)
+        run: node tests/simple-learning.browser.js --site _site
 
   build:
     name: Test and build production + preview
@@ -93,6 +95,9 @@ jobs:
       - name: Weekly labs and responsive layout (production build)
         working-directory: main
         run: node tests/weekly-labs.browser.js --site "$GITHUB_WORKSPACE/_site" && node tests/layout.browser.js --site "$GITHUB_WORKSPACE/_site"
+      - name: Focused learning checks (production build)
+        working-directory: main
+        run: node tests/simple-learning.browser.js --site "$GITHUB_WORKSPACE/_site"
       - name: Weekly labs and responsive layout (preview build)
         working-directory: develop
         run: node tests/weekly-labs.browser.js --site "$GITHUB_WORKSPACE/_preview" && node tests/layout.browser.js --site "$GITHUB_WORKSPACE/_preview"
