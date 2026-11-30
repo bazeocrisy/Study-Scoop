@@ -1406,8 +1406,8 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
   body:has(.learn-words) .top, body:has(.learn-words) .act-bar, body:has(.learn-words) .page-head { display: none !important; }
   .learn-words .print-title { display: block; margin: 0 0 .12in; font-size: 11pt; font-weight: 700; text-align: center; }
   .learn-words .study-cards { display: grid !important; grid-template-columns: 1fr 1fr; gap: .14in; margin: 0; padding: 0; }
-  .learn-words .study-card { height: 3.15in; padding: .12in; border: 2px dashed #000 !important; border-radius: 10px; display: flex; flex-direction: column;
-    align-items: center; text-align: center; break-inside: avoid; overflow: hidden; }
+  .learn-words .study-card { min-height: 3.15in; height: auto; padding: .12in; border: 2px dashed #000 !important; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; text-align: center; break-inside: avoid; overflow: visible; }
   .learn-words .study-card .pic { width: 1.42in; height: 1.42in; aspect-ratio: auto; flex: none; border: 0; }
   .learn-words .study-card h3 { font-size: 22pt; margin: .04in 0 0; }
   .learn-words .study-card .syllables { justify-content: center; font-size: 13pt; margin: 0; }
@@ -1423,4 +1423,17 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 @media (min-width: 900px) {
   .page-head.has-aside { position: relative; padding-right: calc(22rem + 40px); }
   .page-head.has-aside .head-cards { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 22rem; margin: 0; }
+}
+
+/* D42: Vocabulary Learn My Words: the meaning on each study card */
+.study-card .def { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
+.study-card .def-label { color: var(--teal); }
+@media print {
+  .learn-words .study-card .def { font-size: 10.5pt; margin: .02in 0 0; }
+  .learn-words .study-card .def-label { color: #000; }
+  .vocab-learn .study-card .pic { width: 1.05in; height: 1.05in; }
+  .vocab-learn .study-card h3 { font-size: 18pt; }
+  .vocab-learn .study-card .syllables { font-size: 11pt; }
+  .vocab-learn .study-card .def { font-size: 10pt; line-height: 1.2; }
+  .vocab-learn .study-card .sentence { font-size: 9.5pt; line-height: 1.2; }
 }

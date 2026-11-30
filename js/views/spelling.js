@@ -2,11 +2,9 @@
 // Learn My Words is the week's pattern, the words grouped by rule, and the picture study cards (DECISIONS D19).
 import { html } from '../lib/html.js';
 import { menuItems, activityInfo } from '../lib/activities.js';
-import { syllablesOf } from '../lib/syllables.js';
-import { menuPage, subBar, testsNote, wordPicture, testPrepPage } from './common.js';
+import { menuPage, subBar, testsNote, wordPicture, testPrepPage, syllableLine, PRINTER } from './common.js';
 import { activityView } from './activity.js';
 
-const PRINTER = html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>`;
 
 export function spellingView(ctx) {
   if (ctx.run) return activityView(ctx);
@@ -21,12 +19,6 @@ export function spellingView(ctx) {
     after: html`${testsNote(ctx, 'The weekly Spelling Test')}`,
   });
 }
-
-/** "re · port": the reviewed spoken syllables (js/lib/syllables.js), or nothing if a word has none yet. */
-const syllableLine = (word) => {
-  const parts = syllablesOf(word);
-  return parts && parts.length ? html`<p class="syllables" aria-label="${parts.length} syllable${parts.length > 1 ? 's' : ''}: ${parts.join(', ')}">${parts.map((p, i) => html`${i ? html`<span class="dot" aria-hidden="true">·</span>` : ''}<span class="syl">${p}</span>`)}</p>` : '';
-};
 
 function learnWords(ctx) {
   const sp = ctx.week.spelling;
