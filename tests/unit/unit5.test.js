@@ -51,8 +51,13 @@ test('Math: choose Chapters 5, 6 or 7; Chapters 5 and 6 list their lessons, Chap
   const chooser = mathView(ctxFor({})).s;
   clean(chooser, 'Choose Your Chapter');
   assert.ok(chooser.includes('href="#math?ch=5"') && chooser.includes('href="#math?ch=6"') && chooser.includes('href="games/fraction-scoop-shop.html"'), 'all three chapters (Chapter 7 is the Fraction Scoop Shop, D34)');
-  assert.ok(chooser.includes('href="games/lesson-8-1.html"') && chooser.includes('Lesson 8-1 · Understand Equivalent Fractions'), 'the Lesson 8-1 card opens its page in one click (D41)');
+  assert.ok(chooser.includes('href="games/lesson-8-1.html"') && chooser.replace(/<[^>]+>/g, '').includes('Lesson 8-1 · Understand Equivalent Fractions'), 'the Lesson 8-1 card opens its page in one click (D41; since D46 a link inside the Chapter 8 card)');
   assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-1.html"'), 'an old #math?ch=8 link points to Lesson 8-1');
+  // D46: Lesson 8-2 sits beside 8-1 inside the one Chapter 8 card, one click each; the card itself is not a link.
+  const ch8 = chooser.slice(chooser.indexOf('data-chapter="8"'), chooser.indexOf('</li>', chooser.indexOf('data-chapter="8"')));
+  assert.deepEqual([...ch8.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['games/lesson-8-1.html', 'games/lesson-8-2.html'], 'the Chapter 8 card links to Lessons 8-1 and 8-2');
+  assert.ok(ch8.includes('Chapter 8: Fraction Equivalence and Comparison') && ch8.replace(/<[^>]+>/g, '').includes('Lesson 8-2 · Represent Equivalent Fractions'), 'the Chapter 8 card names the chapter and both lessons');
+  assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-2.html"'), 'an old #math?ch=8 link offers Lesson 8-2 too');
   for (const ch of [5, 6]) assert.ok(mathView(ctxFor({ chapterMenu: ch })).s.includes(`href="#math?act=ch${ch}"`), `Chapter ${ch} > Math Lessons`);
   assert.ok(mathView(ctxFor({ chapterMenu: 7 })).s.includes('href="games/fraction-scoop-shop.html"'), 'an old Chapter 7 link points to the Fraction Scoop Shop');
   assert.ok(chooser.includes('Chapter 6: Connect Area and Multiplication'), 'chapter 6 title');

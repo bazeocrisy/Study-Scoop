@@ -26,10 +26,14 @@
     {
       "id": 8,
       "name": "Fraction Equivalence and Comparison",
-      "title": "Lesson 8-1 · Understand Equivalent Fractions",
+      "title": "Chapter 8: Fraction Equivalence and Comparison",
       "label": "Lesson 8-1 · Understand Equivalent Fractions",
-      "summary": "Same amount, same-size whole: a guided lesson, practice with step-by-step help, and a lesson check.",
-      "href": "games/lesson-8-1.html"
+      "summary": "Equivalent fractions with models, step-by-step help and a lesson check.",
+      "href": "games/lesson-8-1.html",
+      "pages": [
+        { "href": "games/lesson-8-1.html", "label": "Lesson 8-1 · Understand Equivalent Fractions" },
+        { "href": "games/lesson-8-2.html", "label": "Lesson 8-2 · Represent Equivalent Fractions" }
+      ]
     }
   ],
   "lessons": [
