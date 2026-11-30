@@ -1,4 +1,4 @@
-// Publishing workflow: production from main, preview from develop, both tested before either is published (DECISIONS D15).
+// Publishing workflow: production from main only, tested before it is published (DECISIONS D15, D45: the /preview/ site is retired).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,8 +22,8 @@ const inOrder = (text, patterns) => {
   }
 };
 
-test('pushes to main and develop publish; pull requests only check', () => {
-  assert.match(YML, /\non:\n  pull_request:\n  push:\n    branches: \[main, develop\]\n  workflow_dispatch:\n/);
+test('pushes to main publish; pull requests only check (develop no longer publishes, D45)', () => {
+  assert.match(YML, /\non:\n  pull_request:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\n/);
   assert.match(YML, /\npermissions: \{\}\n/);
   assert.match(job('check'), /if: github\.event_name == 'pull_request'/);
   assert.match(job('build'), /if: github\.event_name != 'pull_request'/);
@@ -32,18 +32,17 @@ test('pushes to main and develop publish; pull requests only check', () => {
   assert.match(job('deploy'), /name: github-pages/);
 });
 
-test('production is built from main and the preview from develop, each with its own tests and allowlist', () => {
+test('production is built from main with its tests and allowlist; no preview is built or published (D45)', () => {
   inOrder(job('build'), [
-    /ref: main\n\s+path: main\n/, /ref: develop\n\s+path: develop\n/,
-    /working-directory: main\n\s+run: npm test\n/, /working-directory: develop\n\s+run: npm test\n/,
+    /ref: main\n\s+path: main\n/,
+    /working-directory: main\n\s+run: npm test\n/,
     /run: node main\/scripts\/build-site\.js "\$GITHUB_WORKSPACE\/_site"\n/,
-    /run: node develop\/scripts\/build-site\.js "\$GITHUB_WORKSPACE\/_preview"\n/,
     /working-directory: main\n\s+run: node tests\/browser\.test\.js --site "\$GITHUB_WORKSPACE\/_site"\n/,
-    /working-directory: develop\n\s+run: node tests\/browser\.test\.js --site "\$GITHUB_WORKSPACE\/_preview"\n/,
-    /mv "\$GITHUB_WORKSPACE\/_preview" "\$GITHUB_WORKSPACE\/_site\/preview"\n/,
-    /test -f "\$GITHUB_WORKSPACE\/_site\/index\.html" && test -f "\$GITHUB_WORKSPACE\/_site\/preview\/index\.html"/,
+    /working-directory: main\n\s+run: node tests\/simple-learning\.browser\.js --site "\$GITHUB_WORKSPACE\/_site"\n/,
+    /test ! -e "\$GITHUB_WORKSPACE\/_site\/preview"\n/,
     /upload-pages-artifact@[0-9a-f]{40} .*\n\s+with:\n\s+path: _site\n/,
   ]);
+  assert.doesNotMatch(YML.replace(/^#.*$/gm, ''), /develop|_preview/);
 });
 
 test('pull requests run every test and the allowlist build', () => {
