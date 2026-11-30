@@ -4,6 +4,8 @@
 
 2026-11-30 (D45): the preview's learning improvements are live on production with the old design kept, and the public `/preview/` site is retired. Production only: https://bazeocrisy.github.io/Study-Scoop/
 
+Lesson 8-3: Represent Equivalent Fractions on a Number Line (D47, branch `feature/lesson-8-3`): `games/lesson-8-3.html`, the third link in the Chapter 8 card beside Lessons 8-1 and 8-2 (one row of three buttons on tablets and laptops, so every chapter stays on a 1366x768 first screen). Owner-specified, independently audited and re-audited (draft 2 published byte-for-byte); its own browser-only progress key `studyscoop-lesson-8-3-v1` is owner-approved. This Week's Nov 30 math note lists Lessons 8-1, 8-2 and 8-3.
+
 Lesson 8-2: Represent Equivalent Fractions (D46, branch `feature/lesson-8-2`): `games/lesson-8-2.html`, linked beside Lesson 8-1 inside the Chapter 8 card on Choose Your Chapter. Owner-specified, independently audited and re-audited; its own browser-only progress key `studyscoop-lesson-8-2-v1` is owner-approved.
 
 Lesson 8-1: Understand Equivalent Fractions (D41, branch `feature/lesson-8-1`): a stand-alone lesson page, `games/lesson-8-1.html`, opened from a "Lesson 8-1 · Understand Equivalent Fractions" card on Choose Your Chapter. Owner-specified and independently audited before release; production after the owner approves the merge into `main`.

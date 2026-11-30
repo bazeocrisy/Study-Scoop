@@ -28,11 +28,12 @@
       "name": "Fraction Equivalence and Comparison",
       "title": "Chapter 8: Fraction Equivalence and Comparison",
       "label": "Lesson 8-1 · Understand Equivalent Fractions",
-      "summary": "Equivalent fractions with models, step-by-step help and a lesson check.",
+      "summary": "Equivalent fractions with models and number lines, step-by-step help and a lesson check.",
       "href": "games/lesson-8-1.html",
       "pages": [
         { "href": "games/lesson-8-1.html", "label": "Lesson 8-1 · Understand Equivalent Fractions" },
-        { "href": "games/lesson-8-2.html", "label": "Lesson 8-2 · Represent Equivalent Fractions" }
+        { "href": "games/lesson-8-2.html", "label": "Lesson 8-2 · Represent Equivalent Fractions" },
+        { "href": "games/lesson-8-3.html", "label": "Lesson 8-3 · Represent Equivalent Fractions on a Number Line" }
       ]
     }
   ],
