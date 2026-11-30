@@ -30,7 +30,7 @@ const PUBLISHED = ['index.html', ...walk('js'), ...walk('css'), ...walk('data'),
 // D29: the only storage is Chapter 7 lesson progress: Lesson 7-1 in js/lib/journey-store.js (one key) and, extended
 // by the owner on 2026-11-12, Lessons 7-2 to 7-7 in js/lib/lesson-store.js (one key per lesson, same pattern).
 const STORE_FILE = 'js/lib/journey-store.js', LESSON_STORE = 'js/lib/lesson-store.js';
-test('the app never stores anything or tracks anyone (except Chapter 7 lesson progress, D29)', () => {
+test('only approved lesson progress and tab-scoped homework can use browser storage', () => {
   for (const f of APP_FILES) {
     const src = code(f);
     if (f === LESSON_STORE) {
@@ -43,7 +43,14 @@ test('the app never stores anything or tracks anyone (except Chapter 7 lesson pr
       assert.deepEqual([...new Set(src.match(/'studyScoop\.[^']*'/g))], ["'studyScoop.lesson7-1.progress'"], 'one storage key');
       continue;
     }
-    refute(/localStorage|sessionStorage|indexedDB|document\.cookie|serviceWorker|sendBeacon/, src, f);
+    if (f === 'js/activity-player.js') {
+      assert.deepEqual([...new Set(src.match(/`study-scoop:homework:v1:[^`]+`/g))],
+        ['`study-scoop:homework:v1:${key}`', '`study-scoop:homework:v1:${key()}`']);
+      assert.equal((src.match(/\bsessionStorage\b/g) || []).length, 2, 'only the homework read and write');
+    } else {
+      refute(/sessionStorage/, src, f);
+    }
+    refute(/localStorage|indexedDB|document\.cookie|serviceWorker|sendBeacon/, src, f);
     refute(/gtag|google-analytics|googletagmanager|analytics|plausible|matomo|fbq\(/i, src, f);
   }
 });
