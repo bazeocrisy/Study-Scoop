@@ -272,6 +272,17 @@ div.ftile{cursor:default}
 .nl-hit{position:absolute;top:0;height:80px;max-width:60px;transform:translateX(-50%);background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:10px;z-index:3;-webkit-tap-highlight-color:rgba(0,0,0,.08)}
 .nl-hit:hover{background:rgba(17,24,39,.06)}
 .nl-hit:focus-visible{outline:4px solid #111;outline-offset:-2px;box-shadow:inset 0 0 0 6px #ffd84d}
+.nl-cand{position:absolute;top:40px;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px dashed #1d4ed8;background:transparent;pointer-events:none;z-index:2}
+.nl-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;margin:2px -26px 10px;padding:8px;border:2px solid var(--line);border-radius:14px;background:#f8fafc}
+.nl-ctl .btn{min-height:48px;min-width:48px;padding:8px 10px}
+.nl-read{grid-column:1 / -1;grid-row:1;text-align:center;line-height:1.25;font-size:.95rem}
+.nl-read b,.nl-read span{display:block}
+.nl-place{grid-column:1}
+.nl-clear{grid-column:2}
+.nl-msg{font-size:.82rem;color:#7c2d12;font-weight:700}
+.nl-msg:empty{display:none}
+@media (max-width:480px){.nl-ctl{margin-left:-18px;margin-right:-18px}}
+@media print{.nl-ctl,.nl-cand{display:none}}
 .nl-guide{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed #b45309;margin-left:-1.5px;z-index:1;pointer-events:none}
 .nl-guide.end{border-left-color:#6b7280}
 .nl-gl{position:absolute;bottom:-4px;left:0;transform:translateX(-50%);background:#b45309;color:#fff;font-size:.7rem;font-weight:800;border-radius:999px;padding:0 7px;white-space:nowrap;line-height:1.5}
@@ -787,6 +798,7 @@ function describeLine(L){
   (L.marks||[]).forEach(function(m){ if(m.k!=null) s += '. Point '+m.label+' is at the tick '+m.k+' spaces after 0 ('+fracName(m.k, d)+')'; });
   return s+'.';
 }
+var NLCAND = {}; /* preview position per pickable line (not saved, never an answer) */
 function nlGroup(lines, o){
   o = o || {};
   var inner = h('div', {class:'nl-inner'}), rows = [];
@@ -810,14 +822,49 @@ function nlGroup(lines, o){
         var pressed = L.pt===k || (L.marks||[]).some(function(m){ return m.k===k; });
         var b = h('button', {type:'button', class:'nl-hit', style:'left:'+pc(k,T)+';width:'+pc(1,T), 'data-fk':(L.key||('l'+li))+'-'+k, 'aria-pressed':String(pressed),
           'aria-label':(L.name ? L.name+': ' : '')+(k===0 ? 'the 0 tick' : k % d === 0 ? 'the '+(k/d)+' tick, '+k+' spaces after 0' : 'tick '+k+' spaces after 0')});
-        b.addEventListener('click', function(){ L.pick(k); });
+        b.addEventListener('click', function(){ NLCAND[L.key||('l'+li)] = {k:k, T:T}; L.pick(k); });
         b.addEventListener('keydown', function(e){
           var dir = (e.key==='ArrowRight'||e.key==='ArrowUp') ? 1 : (e.key==='ArrowLeft'||e.key==='ArrowDown') ? -1 : 0;
           if(!dir) return; e.preventDefault(); var sib = track.querySelectorAll('.nl-hit')[k+dir]; if(sib) sib.focus(); });
         track.appendChild(b);
       })(k2);
     }
-    var row = h('div', {class:'nl-row', 'data-line':d+'x'+u}, L.name ? h('div', {class:'nl-name', 'aria-hidden':'true'}, L.name) : null, track);
+    var ctl = null;
+    if(L.pick){
+      /* Large touch controls (audit F1). Back/Next only move a dashed preview ring and the "Looking at" readout; nothing is
+         answered until "Place point here". Every tick 0..T is reachable. Tapping a tick on the line still works too. */
+      var key = L.key || ('l'+li), c0 = NLCAND[key];
+      var cand = (c0 && c0.T===T) ? c0.k : (L.pt!=null ? L.pt : 0);
+      NLCAND[key] = {k:cand, T:T};
+      var ring = h('span', {class:'nl-cand', style:'left:'+pc(cand,T), 'aria-hidden':'true'});
+      track.appendChild(ring);
+      var look = h('b', {class:'nl-look'}), mineTxt = h('span', {class:'nl-mine'}), msg = h('span', {class:'nl-msg'});
+      var who = L.name ? ' on '+L.name : '';
+      var readout = h('div', {class:'nl-read', role:'status', 'aria-live':'polite'}, look, mineTxt, msg);
+      function setCand(k){ cand = k; NLCAND[key] = {k:k, T:T}; ring.style.left = pc(k,T); paint(''); }
+      function paint(m){
+        look.textContent = 'Looking at: '+fracName(cand, d);
+        mineTxt.textContent = L.pt!=null ? 'Your point: '+fracName(L.pt, d) : 'Your point: none yet';
+        msg.textContent = m || '';
+      }
+      var step = function(dir){ return function(){
+        var k = cand + dir;
+        if(k<0 || k>T){ paint(k<0 ? 'This is 0, the first tick.' : 'This is '+u+', the last tick.'); return; }
+        setCand(k);
+      }; };
+      ctl = h('div', {class:'nl-ctl', role:'group', 'aria-label':'Point controls'+who},
+        h('button', {type:'button', class:'btn nl-step', 'data-fk':key+'-prev', 'aria-label':'Back one tick'+who, onclick:step(-1)}, '◀ Back'),
+        readout,
+        h('button', {type:'button', class:'btn nl-step', 'data-fk':key+'-next', 'aria-label':'Next tick'+who, onclick:step(1)}, 'Next ▶'),
+        h('button', {type:'button', class:'btn btn-primary nl-place', 'data-fk':key+'-place', 'aria-label':'Place point here'+who, onclick:function(){
+          if(L.pt===cand){ paint('Your point is already here.'); return; }
+          L.pick(cand); }}, 'Place point here'),
+        h('button', {type:'button', class:'btn nl-clear', 'data-fk':key+'-clear', 'aria-label':'Clear point'+who, onclick:function(){
+          if(L.pt==null){ paint('There is no point to clear.'); return; }
+          L.pick(L.pt); }}, 'Clear point'));
+      paint('');
+    }
+    var row = h('div', {class:'nl-row', 'data-line':d+'x'+u}, L.name ? h('div', {class:'nl-name', 'aria-hidden':'true'}, L.name) : null, track, ctl);
     rows.push(row); inner.appendChild(row);
   });
   (o.guides||[]).forEach(function(g){ inner.appendChild(h('span', {class:'nl-guide', style:'left:'+pc(g.n, g.d*(g.u||1)), 'aria-hidden':'true'}, g.label ? h('span', {class:'nl-gl'}, g.label) : null)); });

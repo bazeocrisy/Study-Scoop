@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LESSONS = {
-  '8-6': { sha: 'f5cfaa55a7cd08c20d11cec8cbdcad64d1eeb6c91410877af3c60e48606fa77b', title: 'Lesson 8-6: Compare Fractions with the Same Numerator', practice: 10 },
-  '8-7': { sha: '7307ee7f1ae14a4a999b0d977c0c3330bc18a996a0486016896cef3de3f75f80', title: 'Lesson 8-7: Compare Fractions', practice: 9 },
+  '8-6': { sha: 'c929365868105fe29c2e453afaa11493b91f980964d04caa31e613368500680d', title: 'Lesson 8-6: Compare Fractions with the Same Numerator', practice: 10 },
+  '8-7': { sha: '62b184aab41d4f2fcb1a393e7be684df16bd1bdf70c813bff7720c6e50a71f64', title: 'Lesson 8-7: Compare Fractions', practice: 9 },
 };
 
 for (const [n, L] of Object.entries(LESSONS)) {
@@ -20,7 +20,7 @@ for (const [n, L] of Object.entries(LESSONS)) {
   const SCRIPT = PAGE.match(/<script>([\s\S]*)<\/script>/)[1];
   const code = SCRIPT.replace(/\/\*[\s\S]*?\*\//g, '');
 
-  test(`Lesson ${n} is byte-for-byte draft 1 (D49)`, () => {
+  test(`Lesson ${n} is byte-for-byte draft 2 (D49)`, () => {
     assert.equal(crypto.createHash('sha256').update(RAW).digest('hex'), L.sha);
   });
 
