@@ -58,6 +58,10 @@ export const CODE_FILES = () => [
   ...['lib', 'views'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'js', d)).filter((f) => f.endsWith('.js')).map((f) => `js/${d}/${f}`)),
   'index.html', ...fs.readdirSync(path.join(ROOT, 'games')).map((f) => `games/${f}`), ...fs.readdirSync(path.join(ROOT, 'labs')).map((f) => `labs/${f}`),
 ];
+// Strings that are not student text and must stay byte-for-byte in an audited page (exact file + exact start of the string).
+// Lesson 8-4's Check 3 answer key is read only by the audit hook window.__lessonAudit, never shown on screen; "Whole A a square"
+// is the label A followed by the article a, not a doubled word (D48).
+const AUDIT_ONLY = [['games/lesson-8-4.html', 'Whole A a square and Whole B a bar, both showing 1/2']];
 export function proofreadCode(files = CODE_FILES()) {
   const findings = [];
   for (const file of files) {
@@ -66,6 +70,7 @@ export function proofreadCode(files = CODE_FILES()) {
       .replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[\s;{}(,])\/\/[^\n]*/g, '$1');
     for (const m of text.matchAll(/'([^'\n]{8,}?)'|"([^"\n]{8,}?)"|`([^`]{8,}?)`|>([^<>{}\n]{8,})</g)) {
       const str = (m[1] ?? m[2] ?? m[3] ?? m[4]).replace(/\$\{[^}]*\}/g, 'N');
+      if (AUDIT_ONLY.some(([f, start]) => f === file && str.startsWith(start))) continue;
       if (!/[a-z]{2,} [a-z]{2,}/i.test(str) || /^[\w.#\[\]=:"' -]*$/.test(str) && !/ (?:the|a|to|and) /.test(str)) continue;
       for (const f of proofreadText(str)) if (CODE_RULES.has(f.rule)) findings.push({ file, path: `offset ${m.index}`, ...f, text: str.slice(0, 160), source: 'study-scoop' });
     }

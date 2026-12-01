@@ -1470,13 +1470,20 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 .lesson-set .ll-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lesson-set .lesson-link .mc-go { font-size: 1.5rem; padding-left: 0; }
 @media print { .lesson-set .lesson-link .mc-go { display: none; } }
-/* Chapter 8 with four buttons (D47): on a two-column chapter grid the lesson buttons use the card's full width, so all four sit in one row and every chapter stays on a 1366x768 first screen. */
+/* Chapter 8 with six buttons (D47, D48): on a two-column chapter grid the lesson buttons use the card's full width, three to a row, and each button reads as one line of text ("Lesson 8-4 · Understand …") that wraps, so the card keeps every chapter on a 1366x768 first screen. */
 @media (min-width: 700px) {
   .chapter-grid.count-4 .lesson-set .mc-text { flex: 1; }
-  .chapter-grid.count-4 .lesson-set .lesson-links { margin-left: -56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: 6px; margin-top: 6px; }
-  .chapter-grid.count-4 .lesson-set .lesson-link { min-height: 44px; padding: 3px 6px; gap: 4px; }
-  .chapter-grid.count-4 .lesson-set .ll-text { line-height: 1.2; }
-  .chapter-grid.count-4 .lesson-set .ll-num { font-size: .8rem; }
-  .chapter-grid.count-4 .lesson-set .ll-name { font-size: .78rem; }
+  .chapter-grid.count-4 .lesson-set .lesson-links { margin-left: -56px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 3px; }
+  .chapter-grid.count-4 .lesson-set .lesson-link { min-height: 44px; padding: 1px 7px; gap: 4px; align-items: center; }
+  .chapter-grid.count-4 .menu-card.lesson-set { padding-bottom: 7px; }
+  .chapter-grid.count-4 .lesson-set .ll-text { display: block; line-height: 1.1; font-size: .72rem; }
+  .chapter-grid.count-4 .lesson-set .ll-num { font-size: inherit; }
+  .chapter-grid.count-4 .lesson-set .ll-name { font-size: inherit; font-weight: 600; }
+  .chapter-grid.count-4 .lesson-set .ll-sep { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
   .chapter-grid.count-4 .lesson-set .lesson-link .mc-go { display: none; }
+}
+/* Narrower two-column grids (tablets): two buttons to a row so the names keep a readable size. */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .chapter-grid.count-4 .lesson-set .lesson-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chapter-grid.count-4 .lesson-set .ll-text { font-size: .78rem; line-height: 1.15; }
 }
