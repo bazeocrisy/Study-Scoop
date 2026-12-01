@@ -181,7 +181,7 @@ test('the original newsletter: shown only when the week lists a privacy-reviewed
 
 test('Chapter 8 holds Lessons 8-1, 8-2 and 8-3 as stand-alone pages in one card (D46, D47)', () => {
   const c8 = chapterList(INDEX).find((c) => c.id === 8);
-  assert.deepEqual(c8.pages.map((p) => [p.href, p.label]), [['games/lesson-8-1.html', 'Lesson 8-1 · Understand Equivalent Fractions'], ['games/lesson-8-2.html', 'Lesson 8-2 · Represent Equivalent Fractions'], ['games/lesson-8-3.html', 'Lesson 8-3 · Represent Equivalent Fractions on a Number Line']]);
+  assert.deepEqual(c8.pages.map((p) => [p.href, p.label]), [['games/lesson-8-1.html', 'Lesson 8-1 · Understand Equivalent Fractions'], ['games/lesson-8-2.html', 'Lesson 8-2 · Represent Equivalent Fractions'], ['games/lesson-8-3.html', 'Lesson 8-3 · Represent Equivalent Fractions on a Number Line'], ['games/chapter-8-homework.html', 'Chapter 8 Homework Lean']]);
   for (const p of c8.pages) assert.ok(fs.existsSync(path.join(ROOT, p.href)), p.href);
   const bad = (f) => { const x = clone(INDEX); f(x.chapters.find((c) => c.id === 8)); return validateChapters(x); };
   assert.ok(bad((c) => { c.pages[1].href = 'https://example.com/x.html'; }).some((e) => /games\/ "href"/.test(e)), 'a page must be in games/');
