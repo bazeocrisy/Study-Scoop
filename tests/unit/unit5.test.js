@@ -55,7 +55,8 @@ test('Math: choose Chapters 5, 6 or 7; Chapters 5 and 6 list their lessons, Chap
   assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-1.html"'), 'an old #math?ch=8 link points to Lesson 8-1');
   // D46: Lesson 8-2 sits beside 8-1 inside the one Chapter 8 card, one click each; the card itself is not a link.
   const ch8 = chooser.slice(chooser.indexOf('data-chapter="8"'), chooser.indexOf('</li>', chooser.indexOf('data-chapter="8"')));
-  assert.deepEqual([...ch8.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/chapter-8-homework.html'], 'the Chapter 8 card links to Lessons 8-1, 8-2, 8-3 and Chapter 8 Homework Lean (D47)');
+  assert.deepEqual([...ch8.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/chapter-8-homework.html'], 'the Chapter 8 card links to Lessons 8-1 to 8-5 and Chapter 8 Homework Lean, in lesson order (D47, D48)');
+  for (const name of ['Lesson 8-4 · Understand Fractions of Different Wholes', 'Lesson 8-5 · Compare Fractions with the Same Denominator']) assert.ok(ch8.replace(/<[^>]+>/g, '').includes(name), 'the Chapter 8 card names ' + name + ' (D48)');
   assert.ok(ch8.replace(/<[^>]+>/g, '').includes('Lesson 8-3 · Represent Equivalent Fractions on a Number Line'), 'the Chapter 8 card names Lesson 8-3 (D47)');
   assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-3.html"'), 'an old #math?ch=8 link offers Lesson 8-3 too (D47)');
   assert.ok(ch8.includes('Chapter 8: Fraction Equivalence and Comparison') && ch8.replace(/<[^>]+>/g, '').includes('Lesson 8-2 · Represent Equivalent Fractions'), 'the Chapter 8 card names the chapter and both lessons');

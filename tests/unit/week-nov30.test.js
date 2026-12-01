@@ -21,12 +21,13 @@ test('This Week recommends Chapter 8 and points straight to Lesson 8-1 (D44)',()
  assert.match(box,/Start with Lesson 8-1 · Understand Equivalent Fractions/);
  assert.doesNotMatch(box,/lesson-8-1.html#/);
 });
-test('This Week says Lessons 8-1, 8-2 and 8-3 are on Study Scoop, later lessons are upcoming, Chapter 7 stays for review (D47)',()=>{
+test('This Week says Lessons 8-1 to 8-5 are on Study Scoop, later lessons are upcoming, Chapter 7 stays for review (D47, D48)',()=>{
  const out=weekView(ctx).toString().replace(/<[^>]+>/g,'');
- assert.match(out,/Lessons 8-1, 8-2 \(Represent Equivalent Fractions\) and 8-3 \(Represent Equivalent Fractions on a Number Line\) are on Study Scoop/);
- assert.match(out,/Later Chapter 8 lessons, such as comparing fractions, are not on Study Scoop yet/);
+ assert.match(out,/Lessons 8-1, 8-2 \(Represent Equivalent Fractions\), 8-3 \(Represent Equivalent Fractions on a Number Line\), 8-4 \(Understand Fractions of Different Wholes\) and 8-5 \(Compare Fractions with the Same Denominator\) are on Study Scoop/);
+ assert.match(out,/Later Chapter 8 lessons, starting with Lesson 8-6, are coming soon and are not on Study Scoop yet/);
+ assert.doesNotMatch(out,/8-6 \(/,'Lesson 8-6 is not listed as available');
  assert.match(out,/Chapter 7 stays open in the Math tab for fractions review/);
- for(const p of ['8-1','8-2','8-3']) assert.ok(fs.existsSync(new URL(`../../games/lesson-${p}.html`,import.meta.url)),p);
+ for(const p of ['8-1','8-2','8-3','8-4','8-5']) assert.ok(fs.existsSync(new URL(`../../games/lesson-${p}.html`,import.meta.url)),p);
 });
 test('provided purple vocabulary words never show the old missing-list message',()=>{
  const out=vocabView({...ctx,section:'vocab'}).toString();

@@ -4,6 +4,8 @@
 
 2026-11-30 (D45): the preview's learning improvements are live on production with the old design kept, and the public `/preview/` site is retired. Production only: https://bazeocrisy.github.io/Study-Scoop/
 
+Lessons 8-4: Understand Fractions of Different Wholes and 8-5: Compare Fractions with the Same Denominator (D48, branch `feature/lessons-8-4-8-5`): `games/lesson-8-4.html` and `games/lesson-8-5.html`, the fourth and fifth links in the Chapter 8 card after Lesson 8-3 (three buttons to a row on laptops, so every chapter stays on a 1366x768 first screen). Owner-specified and independently audited (8-4 published as draft 2, 8-5 as draft 1, byte-for-byte); their own browser-only progress keys `studyscoop-lesson-8-4-v1` and `studyscoop-lesson-8-5-v1` are owner-approved. This Week's Nov 30 math note lists Lessons 8-1 to 8-5; Lesson 8-6 is upcoming.
+
 Lesson 8-3: Represent Equivalent Fractions on a Number Line (D47, branch `feature/lesson-8-3`): `games/lesson-8-3.html`, the third link in the Chapter 8 card beside Lessons 8-1 and 8-2 (one row of three buttons on tablets and laptops, so every chapter stays on a 1366x768 first screen). Owner-specified, independently audited and re-audited (draft 2 published byte-for-byte); its own browser-only progress key `studyscoop-lesson-8-3-v1` is owner-approved. This Week's Nov 30 math note lists Lessons 8-1, 8-2 and 8-3.
 
 Lesson 8-2: Represent Equivalent Fractions (D46, branch `feature/lesson-8-2`): `games/lesson-8-2.html`, linked beside Lesson 8-1 inside the Chapter 8 card on Choose Your Chapter. Owner-specified, independently audited and re-audited; its own browser-only progress key `studyscoop-lesson-8-2-v1` is owner-approved.

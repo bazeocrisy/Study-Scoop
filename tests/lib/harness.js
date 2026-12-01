@@ -46,12 +46,17 @@ export async function startBrowser() {
   if (!exe) throw new Error('No Chrome/Edge found. Set CHROME_PATH.');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-chrome-'));
   const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+    '--no-default-browser-check', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Keep the browser's own error output, so a browser that cannot start says why instead of failing on a missing port.
+  let stderr = '', exited = null;
+  proc.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+  proc.on('exit', (code, signal) => { exited = `exit code ${code}, signal ${signal}`; });
   let port;
-  for (let i = 0; i < 150 && !port; i++) {
+  for (let i = 0; i < 150 && !port && !exited; i++) {
     await new Promise((r) => setTimeout(r, 100));
     try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { /* not ready */ }
   }
+  if (!port) { proc.kill(); throw new Error(`${exe} did not start (${exited || 'no DevTools port after 15 s'}).\n${stderr.trim()}`); }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
