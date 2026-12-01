@@ -44,23 +44,22 @@ const clean = (out, label) => {
   assert.doesNotMatch(out, /undefined|\bnull\b|NaN|\[object /, `${label}: no missing values`);
 };
 
-test('Math: choose Chapters 5, 6 or 7; Chapters 5 and 6 list their lessons, Chapter 7 opens the Fraction Scoop Shop', () => {
+test('Math: choose Chapters 5 to 8; Chapters 5 and 6 list their lessons, Chapter 7 opens the Fraction Scoop Shop, Chapter 8 opens its hub', () => {
   assert.deepEqual(INDEX.lessons.map((l) => l.id), ['5-1', '5-2', '5-3', '5-4', '5-5', '5-6', '5-7', '6-1', '6-2', '6-3', '6-4', '6-5', '6-6']);
   assert.deepEqual(INDEX.chapters.map((c) => c.id), [5, 6, 7, 8]);
   for (const l of INDEX.lessons) assert.ok(l.title && l.summary && l.strategy && l.chapter === Number(l.id[0]), l.id);
   const chooser = mathView(ctxFor({})).s;
   clean(chooser, 'Choose Your Chapter');
   assert.ok(chooser.includes('href="#math?ch=5"') && chooser.includes('href="#math?ch=6"') && chooser.includes('href="games/fraction-scoop-shop.html"'), 'all three chapters (Chapter 7 is the Fraction Scoop Shop, D34)');
-  assert.ok(chooser.includes('href="games/lesson-8-1.html"') && chooser.replace(/<[^>]+>/g, '').includes('Lesson 8-1 · Understand Equivalent Fractions'), 'the Lesson 8-1 card opens its page in one click (D41; since D46 a link inside the Chapter 8 card)');
-  assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-1.html"'), 'an old #math?ch=8 link points to Lesson 8-1');
-  // D46: Lesson 8-2 sits beside 8-1 inside the one Chapter 8 card, one click each; the card itself is not a link.
-  const ch8 = chooser.slice(chooser.indexOf('data-chapter="8"'), chooser.indexOf('</li>', chooser.indexOf('data-chapter="8"')));
-  assert.deepEqual([...ch8.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/chapter-8-homework.html'], 'the Chapter 8 card links to Lessons 8-1 to 8-5 and Chapter 8 Homework Lean, in lesson order (D47, D48)');
-  for (const name of ['Lesson 8-4 · Understand Fractions of Different Wholes', 'Lesson 8-5 · Compare Fractions with the Same Denominator']) assert.ok(ch8.replace(/<[^>]+>/g, '').includes(name), 'the Chapter 8 card names ' + name + ' (D48)');
-  assert.ok(ch8.replace(/<[^>]+>/g, '').includes('Lesson 8-3 · Represent Equivalent Fractions on a Number Line'), 'the Chapter 8 card names Lesson 8-3 (D47)');
-  assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-3.html"'), 'an old #math?ch=8 link offers Lesson 8-3 too (D47)');
-  assert.ok(ch8.includes('Chapter 8: Fraction Equivalence and Comparison') && ch8.replace(/<[^>]+>/g, '').includes('Lesson 8-2 · Represent Equivalent Fractions'), 'the Chapter 8 card names the chapter and both lessons');
-  assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/lesson-8-2.html"'), 'an old #math?ch=8 link offers Lesson 8-2 too');
+  // D49: Chapter 8 is one compact card like Chapter 7 (title, icon, description, chevron) that opens the Chapter 8 hub.
+  const cardOf = (mark) => { const at = chooser.indexOf(mark); return chooser.slice(chooser.lastIndexOf('<li>', at), chooser.indexOf('</li>', at)); };
+  const ch8 = cardOf('data-chapter="8"'), ch7 = cardOf('data-chapter="7"');
+  assert.deepEqual([...ch8.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['games/chapter-8.html'], 'the Chapter 8 card is one link to the hub; no nested lesson buttons');
+  assert.ok(ch8.includes('Chapter 8: Fraction Equivalence and Comparison') && ch8.includes('class="chapter-status') && ch8.includes('mc-go'), 'the Chapter 8 card keeps its title, its status line (“Currently studying” in a Chapter 8 week) and a chevron');
+  const shape = (s) => [...s.matchAll(/class="([^"]+)"/g)].map((m) => m[1]).filter((c) => /^mc-|menu-card/.test(c)).map((c) => c.replace(/ current/, '')).sort().join(' ');
+  assert.equal(shape(ch8), shape(ch7), 'the Chapter 8 card uses the same parts as the Chapter 7 card');
+  assert.doesNotMatch(chooser, /lesson-set|lesson-links/, 'the nested lesson list is gone');
+  assert.ok(mathView(ctxFor({ chapterMenu: 8 })).s.includes('href="games/chapter-8.html"'), 'an old #math?ch=8 link opens the Chapter 8 hub');
   for (const ch of [5, 6]) assert.ok(mathView(ctxFor({ chapterMenu: ch })).s.includes(`href="#math?act=ch${ch}"`), `Chapter ${ch} > Math Lessons`);
   assert.ok(mathView(ctxFor({ chapterMenu: 7 })).s.includes('href="games/fraction-scoop-shop.html"'), 'an old Chapter 7 link points to the Fraction Scoop Shop');
   assert.ok(chooser.includes('Chapter 6: Connect Area and Multiplication'), 'chapter 6 title');

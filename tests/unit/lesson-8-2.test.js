@@ -24,7 +24,7 @@ test('Lesson 8-2 saves only under its own key and never touches Lesson 8-1 progr
 
 test('Lesson 8-2 keeps 8-1\'s same-tab links back into Study Scoop', () => {
   const links = [...PAGE.matchAll(/<a class="([^"]+)" href="([^"]+)"([^>]*)>/g)].map((m) => [m[1], m[2], m[3]]);
-  assert.deepEqual(links, [['skip', '#main', ''], ['btn btn-home', '../#math', ''], ['ss-home', '../index.html#week', '']]);
+  assert.deepEqual(links, [['skip', '#main', ''], ['btn btn-home', 'chapter-8.html#lessons', ''], ['btn btn-home', '../#math', ''], ['ss-home', '../index.html#week', '']]);
   assert.match(SCRIPT, /var RETURN_URL = '\.\.\/#math';/);
   assert.doesNotMatch(PAGE, /target=/);
   assert.doesNotMatch(PAGE, /(?:href|src)\s*=\s*["'](?:https?:)?\/\//i, 'loads nothing from other sites');

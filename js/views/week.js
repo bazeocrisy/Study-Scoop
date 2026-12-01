@@ -69,6 +69,16 @@ function mathCard(ctx, c) {
   const SHORT = { vocab: 'Vocabulary', lessons: 'Lessons', practice: 'Practice', guide: 'Study Guide' };
   const list = chapterMenu(c.id).filter((r) => SHORT[r.role]).map((r) => [r.act.id, `Chapter ${c.id} ${SHORT[r.role]}`, r.act.icon]);
   // A stand-alone lesson with a label (Lesson 8-1, D41/D44) is one page: link straight to it.
+  // A chapter hub with a start lesson (Chapter 8, D49): start straight at that lesson, or open the hub.
+  if (c.href && c.start) {
+    return html`<section class="card math-week" aria-labelledby="h-math-week">
+    <h2 id="h-math-week">Math this week: Chapter ${c.id}: ${c.name}</h2>
+    <p class="hint">${c.summary}</p>
+    <ul class="shortcut-list"><li><a class="action shortcut" href="${c.start.href}">${ICONS.steps}<span>Start with ${c.start.label}</span></a></li>
+      <li><a class="action shortcut" href="${c.href}">${ICONS.grid}<span>All of Chapter ${c.id}</span></a></li>
+      <li><a class="action shortcut" href="${ctx.link('math')}">${ICONS.grid}<span>All Math chapters</span></a></li></ul>
+  </section>`;
+  }
   if (c.href && c.label) {
     return html`<section class="card math-week" aria-labelledby="h-math-week">
     <h2 id="h-math-week">Math this week: Chapter ${c.id}: ${c.name}</h2>

@@ -1266,13 +1266,12 @@ async function main() {
         expect(await b.js('return [...document.querySelectorAll(".menu-card")].every((c) => c.getBoundingClientRect().bottom <= innerHeight);'), subject + ': every choice on the first screen at 1366 x 768');
         await b.viewport(1366, 900, false);
         expect(!(await b.js('return !!document.querySelector(".words, .vocab-card, .property, .study-card");')), subject + ': no long content on the menu');
-        // The Chapter 8 card (D46) is not a link itself: it holds one link per stand-alone lesson.
-        if (subject === 'math') eq(await b.js('return [...document.querySelectorAll(".menu-card.lesson-set a")].map((a) => [a.textContent.replace("›", "").trim(), a.getAttribute("href")]);'),
-          [['Lesson 8-1 · Understand Equivalent Fractions', 'games/lesson-8-1.html'], ['Lesson 8-2 · Represent Equivalent Fractions', 'games/lesson-8-2.html'], ['Lesson 8-3 · Represent Equivalent Fractions on a Number Line', 'games/lesson-8-3.html'], ['Lesson 8-4 · Understand Fractions of Different Wholes', 'games/lesson-8-4.html'], ['Lesson 8-5 · Compare Fractions with the Same Denominator', 'games/lesson-8-5.html'], ['Chapter 8 Homework Lean', 'games/chapter-8-homework.html']], 'Chapter 8 card: Lessons 8-1 to 8-5 and Chapter 8 Homework Lean, one click each');
+        // The Chapter 8 card (D49) is one compact link to the Chapter 8 hub, like Chapter 7; no nested lesson buttons.
+        if (subject === 'math') eq(await b.js('return [document.querySelectorAll(".menu-card.lesson-set").length, document.querySelector(".menu-card[data-chapter=\\"8\\"]").getAttribute("href")];'), [0, 'games/chapter-8.html'], 'Chapter 8 card: one link to the Chapter 8 hub');
         const hrefs = await b.js('return [...document.querySelectorAll(".menu-card")].map((a) => a.getAttribute("href") ?? a.querySelector("a.lesson-link").getAttribute("href"));');
         for (const [k, href] of hrefs.entries()) {
-          // Chapter 7 (D34), Lessons 8-1 and 8-2 (D41, D46) and this week's Spelling Test Prep page (D40) are the only cards that leave the app.
-          if (!href.startsWith('#')) { expect(href === 'games/fraction-scoop-shop.html' || href === 'games/lesson-8-1.html' || href === 'games/lesson-8-2.html' || href === 'games/chapter-8-homework.html' || /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/.test(href), 'card leaving the app: ' + href); continue; }
+          // Chapter 7 (D34), the Chapter 8 hub (D49), Lessons 8-1 and 8-2 (D41, D46) and this week's Spelling Test Prep page (D40) are the only cards that leave the app.
+          if (!href.startsWith('#')) { expect(href === 'games/fraction-scoop-shop.html' || href === 'games/chapter-8.html' || href === 'games/lesson-8-1.html' || href === 'games/lesson-8-2.html' || href === 'games/chapter-8-homework.html' || /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/.test(href), 'card leaving the app: ' + href); continue; }
           await b.hash(href);
           eq(await b.js('return document.querySelector("#app h1").textContent;'), labels[k], href + ' title');
           eq(await b.js('return [...document.querySelectorAll(".crumbs li")].map((l) => l.textContent.trim());'), ['Home', NAME[subject], CRUMB(subject, k, labels[k])], href + ' crumbs');

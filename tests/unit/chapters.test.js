@@ -46,10 +46,11 @@ test('the chapter registry: Chapters 5 and 6 with lessons and all six activities
   assert.deepEqual(validateChapters(INDEX), []);
   assert.deepEqual(chapterList(INDEX).map((c) => [c.id, c.name, chapterLessons(INDEX, c.id).length]),
     [[5, 'Multiplication Properties and Strategies', 7], [6, 'Connect Area and Multiplication', 6], [7, 'Fractions', 0], [8, 'Fraction Equivalence and Comparison', 0]]);
-  // Lesson 8-1 is a stand-alone lesson (D41): its own page, its own card label, no six-role menu.
-  assert.equal(chapterList(INDEX).find((c) => c.id === 8).href, 'games/lesson-8-1.html');
-  assert.equal(chapterList(INDEX).find((c) => c.id === 8).label, 'Lesson 8-1 · Understand Equivalent Fractions');
-  assert.deepEqual(chapterMenu(8), [], 'Lesson 8-1 has no six-role menu');
+  // Chapter 8 is a stand-alone hub page like Chapter 7 (D49): no six-role menu; This Week starts at Lesson 8-1.
+  assert.equal(chapterList(INDEX).find((c) => c.id === 8).href, 'games/chapter-8.html');
+  assert.equal(chapterList(INDEX).find((c) => c.id === 8).label, undefined, 'the card shows the chapter title');
+  assert.deepEqual(chapterList(INDEX).find((c) => c.id === 8).start, { href: 'games/lesson-8-1.html', label: 'Lesson 8-1 · Understand Equivalent Fractions' });
+  assert.deepEqual(chapterMenu(8), [], 'Chapter 8 has no six-role menu');
   assert.equal(chapterList(INDEX).find((c) => c.id === 7).href, 'games/fraction-scoop-shop.html');
   assert.deepEqual(chapterMenu(7), [], 'Chapter 7 has no six-role menu');
   const badHref = clone(INDEX); badHref.chapters.find((c) => c.id === 7).href = 'https://example.com/x.html';
@@ -179,14 +180,20 @@ test('the original newsletter: shown only when the week lists a privacy-reviewed
   assert.ok(validateWeek(w2, w2.id).some((e) => /flyer\.pages\[0\]\.src/.test(e)));
 });
 
-test('Chapter 8 holds Lessons 8-1 to 8-5 as stand-alone pages in one card (D46, D47, D48)', () => {
+test('Chapter 8 opens a hub page that lists Lessons 8-1 to 8-7 in order (D49)', () => {
   const c8 = chapterList(INDEX).find((c) => c.id === 8);
-  assert.deepEqual(c8.pages.map((p) => [p.href, p.label]), [['games/lesson-8-1.html', 'Lesson 8-1 · Understand Equivalent Fractions'], ['games/lesson-8-2.html', 'Lesson 8-2 · Represent Equivalent Fractions'], ['games/lesson-8-3.html', 'Lesson 8-3 · Represent Equivalent Fractions on a Number Line'], ['games/lesson-8-4.html', 'Lesson 8-4 · Understand Fractions of Different Wholes'], ['games/lesson-8-5.html', 'Lesson 8-5 · Compare Fractions with the Same Denominator'], ['games/chapter-8-homework.html', 'Chapter 8 Homework Lean']]);
-  for (const p of c8.pages) assert.ok(fs.existsSync(path.join(ROOT, p.href)), p.href);
+  assert.equal(c8.pages, undefined, 'no nested lesson buttons on the chooser card');
+  const hub = fs.readFileSync(path.join(ROOT, 'games/chapter-8.html'), 'utf8');
+  const order = [...hub.matchAll(/href:'(lesson-8-[1-7]\.html)'/g)].map((m) => m[1]);
+  assert.deepEqual(order, ['lesson-8-1.html', 'lesson-8-2.html', 'lesson-8-3.html', 'lesson-8-4.html', 'lesson-8-5.html', 'lesson-8-6.html', 'lesson-8-7.html']);
+  for (const f of [...order, 'chapter-8-homework.html']) assert.ok(fs.existsSync(path.join(ROOT, 'games', f)), f);
+  for (const t of ['Understand Equivalent Fractions', 'Represent Equivalent Fractions on a Number Line', 'Understand Fractions of Different Wholes', 'Compare Fractions with the Same Denominator', 'Compare Fractions with the Same Numerator', "title:'Compare Fractions'"]) assert.ok(hub.includes(t), t);
+  for (const n of ['6', '7']) {
+    const page = fs.readFileSync(path.join(ROOT, `games/lesson-8-${n}.html`), 'utf8');
+    assert.ok(page.includes('<a class="btn btn-home" href="chapter-8.html#lessons">‹ Back to Chapter 8</a>') && page.includes('<a class="ss-home" href="../index.html#week">'), `Lesson 8-${n} links back to Chapter 8 and Study Scoop Home`);
+  }
   const bad = (f) => { const x = clone(INDEX); f(x.chapters.find((c) => c.id === 8)); return validateChapters(x); };
-  assert.ok(bad((c) => { c.pages[1].href = 'https://example.com/x.html'; }).some((e) => /games\/ "href"/.test(e)), 'a page must be in games/');
-  assert.ok(bad((c) => { c.pages.reverse(); }).some((e) => /first page/.test(e)), 'the first page is the chapter href');
-  assert.ok(bad((c) => { c.pages[1] = { ...c.pages[0] }; }).some((e) => /listed twice/.test(e)), 'no page twice');
-  assert.ok(bad((c) => { c.pages[1].label = ''; }).some((e) => /"label"/.test(e)), 'every page has a label');
-  assert.ok(bad((c) => { c.pages = []; }).length, 'an empty list is an error');
+  assert.ok(bad((c) => { c.start = { href: 'https://example.com/x.html', label: 'x' }; }).some((e) => /"start"/.test(e)), 'a start lesson must be in games/');
+  assert.ok(bad((c) => { c.start = { href: 'games/lesson-8-1.html', label: '' }; }).some((e) => /"start"/.test(e)), 'a start lesson needs a label');
+  assert.deepEqual(bad(() => {}), []);
 });

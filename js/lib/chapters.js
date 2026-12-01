@@ -71,6 +71,8 @@ export function validateChapters(lessons) {
           if (new Set(c.pages.map((pg) => pg?.href)).size !== c.pages.length) errors.push(`${at}: a page is listed twice`);
         }
       }
+      // A chapter hub page (Chapter 8, D49) may name the lesson to start with, for This Week.
+      if (c.start !== undefined && (!/^games\/[a-z0-9-]+\.html$/.test(c.start?.href || '') || typeof c.start?.label !== 'string' || !c.start.label.trim())) errors.push(`${at}: "start" needs a games/ "href" and a "label"`);
       continue;
     }
     if (!chapterLessons(lessons, c.id).length) errors.push(`${at}: has no lessons`);
