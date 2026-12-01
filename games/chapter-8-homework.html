@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Frenzy – Chapter 8 Homework | Study Scoop</title>
+<style>
+:root{
+  --blue:#1e9bff;--blue-d:#0b6fc4;--blue-l:#dff1ff;
+  --green:#2fcb6e;--green-d:#1b9a4f;--green-l:#dcf8e8;
+  --orange:#ff8a1f;--orange-d:#d96a00;--orange-l:#fff0dd;
+  --yellow:#ffd23f;--ink:#1f2a44;--bg:#f3faff;--red:#ff5a5f;--red-l:#ffe3e4;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;font-size:18px}
+button{font-family:inherit;color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px 50px}
+/* ---------- header with ice cream drip ---------- */
+.top{background:linear-gradient(180deg,#1e9bff,#4cb4ff);color:#fff;padding:10px 14px 6px;position:relative}
+.top .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.brand{font-weight:900;font-size:1.45rem;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.brand small{display:block;font-size:.75rem;font-weight:700;opacity:.95;letter-spacing:.04em}
+.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.15);font-size:1rem;white-space:nowrap}
+.ss-home{background:#0b6e63;color:#fff;border:3px solid #fff;border-radius:14px;min-height:46px;padding:8px 12px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;font-size:.9rem}
+.ibtn{background:#fff;color:var(--ink);border:none;border-radius:999px;min-width:46px;height:46px;font-size:1.3rem;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);padding:0 12px;font-weight:800}
+.ibtn:active{transform:translateY(2px)}
+.drip{height:46px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 46' preserveAspectRatio='none'><path d='M0 0H120V12Q120 20 112 20 Q104 20 104 28 V36 Q104 44 96 44 Q88 44 88 36 V28 Q88 20 80 20 H50 Q42 20 42 26 V32 Q42 38 36 38 Q30 38 30 32 V26 Q30 20 22 20 H8 Q0 20 0 12Z' fill='%234cb4ff'/></svg>") repeat-x;background-size:120px 46px;margin-top:-1px}
+.bar-out{height:14px;background:rgba(255,255,255,.55);border-radius:999px;overflow:hidden;min-width:130px;flex:1;max-width:260px;box-shadow:inset 0 2px 0 rgba(0,0,0,.12)}
+.bar-in{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:999px;transition:width .5s}
+/* ---------- buttons ---------- */
+.btn{border:none;border-radius:16px;padding:12px 22px;font-weight:900;font-size:1.15rem;cursor:pointer;min-height:54px;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .08s,box-shadow .08s;color:#fff}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn[disabled]{opacity:.5;cursor:default}
+.b-blue{background:var(--blue)}.b-green{background:var(--green)}.b-orange{background:var(--orange)}.b-gray{background:#8795ad}.b-yellow{background:var(--yellow);color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row.c{justify-content:center}
+/* ---------- map ---------- */
+.map{background:#fff;border-radius:20px;padding:10px 14px;margin:14px 0;box-shadow:0 4px 0 rgba(30,155,255,.18);border:3px solid var(--blue-l)}
+.map h4{margin:4px 0;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-d)}
+.dots{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.dot{width:40px;height:40px;border-radius:50%;border:3px solid #c9d6ea;background:#fff;font-weight:900;cursor:pointer;font-size:.95rem;position:relative}
+.dot.done{background:var(--green);border-color:var(--green-d);color:#fff}
+.dot.cur{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,138,31,.35)}
+.dot .st{position:absolute;right:-4px;bottom:-6px;font-size:.62rem;background:#fff;border-radius:8px;padding:0 2px;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+/* ---------- card ---------- */
+.card{background:#fff;border-radius:26px;padding:18px 20px 22px;border:4px solid var(--blue-l);box-shadow:0 8px 0 rgba(30,155,255,.15)}
+.card h2{margin:0;font-size:1.6rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:900;background:var(--orange-l);color:var(--orange-d);border-radius:999px;padding:4px 12px}
+.qbtn{width:50px;height:50px;border-radius:50%;border:none;background:var(--orange);color:#fff;font-weight:900;font-size:1.8rem;cursor:pointer;box-shadow:0 4px 0 var(--orange-d);line-height:1}
+.qbtn:active{transform:translateY(2px)}
+.qbtn.pulse{animation:wiggle 1s infinite}
+.hbtn{border:none;background:var(--yellow);border-radius:999px;padding:0 16px;height:46px;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 0 #d9a900}
+.dir{font-size:1.05rem;margin:8px 0 6px;color:#3a4a6b}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;margin:10px 0}
+.pcol{display:flex;justify-content:center;padding:6px;border-radius:16px}
+.pic{width:100%;max-width:270px;height:auto;overflow:visible}
+.ansrow{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
+.fin{display:inline-flex;flex-direction:column;align-items:center}
+.fin .bar{width:76px;height:5px;background:var(--ink);border-radius:3px;margin:3px 0}
+input.num{width:70px;height:54px;border:4px solid #b9cdea;border-radius:14px;text-align:center;font-size:1.8rem;font-weight:900;font-family:inherit;color:var(--ink);background:#fbfdff;outline:none}
+input.num:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(30,155,255,.25)}
+input.num.good{border-color:var(--green);background:var(--green-l)}
+input.num.bad{border-color:var(--red);background:var(--red-l);animation:shake .4s}
+input.num:disabled{opacity:1;color:var(--ink)}
+.sym{width:78px;height:78px;border-radius:50%;border:5px solid var(--ink);background:#fff;font-size:2.4rem;font-weight:900;cursor:default}
+.sym.good{border-color:var(--green);background:var(--green-l)}.sym.bad{border-color:var(--red);background:var(--red-l);animation:shake .4s}
+.signpick{display:flex;gap:10px;justify-content:center;margin-top:12px;align-items:center;flex-wrap:wrap}
+.signpick span{font-weight:800;color:#3a4a6b}
+.sbtn{width:66px;height:60px;border-radius:14px;border:none;background:var(--blue-l);font-size:2rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #a9d3f5}
+.sbtn.sel{background:var(--orange);color:#fff;box-shadow:0 4px 0 var(--orange-d)}
+.sbtn:disabled{opacity:.7;cursor:default}
+.bfly{margin:14px auto 0;background:var(--orange-l);border:3px dashed var(--orange);border-radius:18px;padding:10px 14px;text-align:center;max-width:640px}
+.bfly b{color:var(--orange-d)}
+.bfly .row{justify-content:center;margin-top:6px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-weight:900;line-height:1.05;margin:0 .15em}
+.fr .fn{border-bottom:.11em solid currentColor;padding:0 .22em .04em}
+.fr .fd{padding-top:.04em}
+.eqq{display:flex;justify-content:center;align-items:center;gap:14px;font-size:2.4rem;font-weight:900;margin:10px 0 2px;flex-wrap:wrap}
+.nl{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+.hintbox{background:var(--yellow);background:#fff8d6;border:3px solid var(--yellow);border-radius:16px;padding:10px 14px;margin-top:12px;font-size:1.02rem}
+.hintbox p{margin:4px 0}
+.hintbox small{color:#7a6200}
+.coach{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
+.mascot{width:86px;height:auto;flex:none}
+.mascot.cheer{animation:bounce .6s 3}
+.bubble{position:relative;background:var(--green-l);border:3px solid var(--green);border-radius:20px;padding:10px 14px;flex:1;font-weight:700;font-size:1.05rem}
+.bubble::before{content:"";position:absolute;left:-14px;bottom:18px;border:8px solid transparent;border-right:12px solid var(--green)}
+.bubble.oops{background:var(--orange-l);border-color:var(--orange)}.bubble.oops::before{border-right-color:var(--orange)}
+.bubble.win{background:#fff4c2;border-color:var(--yellow);font-size:1.2rem}.bubble.win::before{border-right-color:var(--yellow)}
+.actions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.navs{display:flex;justify-content:space-between;margin-top:14px;gap:10px}
+.starsrow{font-size:1.6rem;letter-spacing:2px}
+/* ---------- start / finish ---------- */
+.hero{text-align:center;padding:20px 8px}
+.hero h1{font-size:2.4rem;margin:6px 0;color:var(--blue-d)}
+.hero h1 span{color:var(--orange)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0;text-align:left}
+.how div{background:#fff;border:3px solid var(--blue-l);border-radius:18px;padding:12px;font-weight:700}
+.how div b{display:block;font-size:1.6rem}
+.big-trophy{font-size:6rem;animation:bounce 1s infinite}
+.ticket{background:#fff8d6;border:4px dashed var(--orange);border-radius:20px;padding:14px;margin:14px auto;max-width:520px;text-align:center}
+.ticket .code{font-size:2rem;font-weight:900;letter-spacing:.14em;color:var(--blue-d)}
+/* ---------- modal ---------- */
+#modalRoot:empty{display:none}
+.shade{position:fixed;inset:0;background:rgba(20,35,70,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:50}
+.modal{background:#fff;border-radius:26px;max-width:760px;width:100%;max-height:94vh;overflow:auto;padding:16px 18px 20px;border:5px solid var(--blue);box-shadow:0 12px 0 rgba(0,0,0,.2);animation:pop .35s both}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mhead h3{margin:0;font-size:1.25rem;color:var(--blue-d)}
+.x{border:none;background:#e9eef7;border-radius:50%;width:44px;height:44px;font-size:1.3rem;font-weight:900;cursor:pointer}
+.stage{background:#f7fbff;border:3px solid var(--blue-l);border-radius:20px;padding:12px;margin:10px 0;min-height:230px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.wtext{font-size:1.2rem;line-height:1.45;font-weight:600;min-height:90px}
+.wtext b{color:var(--orange-d)}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.wdots{display:flex;gap:6px}
+.wd{width:12px;height:12px;border-radius:50%;background:#cfdcf0}.wd.on{background:var(--orange);transform:scale(1.3)}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.badge{background:#fff;border:3px solid var(--blue-l);border-radius:18px;padding:10px;text-align:center;font-weight:800;font-size:.9rem}
+.badge .ic{font-size:2.4rem;display:block}
+.badge.got{border-color:var(--yellow);background:#fff8d6}
+.badge.lock{opacity:.55}
+.badge.lock .ic{filter:grayscale(1)}
+.badge small{display:block;font-weight:600;color:#566;margin-top:2px}
+.trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+table.sum{border-collapse:collapse;width:100%;font-size:.92rem}
+table.sum th,table.sum td{border-bottom:2px solid #e3ecf8;padding:5px 6px;text-align:center}
+table.sum th{background:var(--blue-l)}
+.flag{background:var(--orange-l);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ptext{width:100%;padding:8px 10px;border:3px solid #b9cdea;border-radius:12px;font:inherit;margin:3px 0 8px}
+/* ---------- walkthrough bits ---------- */
+.stage .fr-big{font-size:3rem}
+.stage .fr-big .d,.stage .fr-big .fd{animation:pop .5s both}
+.stage .eqline{font-size:2.4rem;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.pieces{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
+.pieces figure{margin:0;text-align:center;font-weight:900;font-size:1.3rem}
+.pieces svg{width:210px;height:auto;display:block;margin:0 auto 6px}
+.crown{display:inline-block;animation:pop .6s 1.2s both;color:var(--orange-d);font-size:1.05rem}
+.wall{width:100%;max-width:420px}
+.signrow{display:flex;align-items:center;gap:16px;font-size:3rem;justify-content:center}
+.signrow .circ{width:90px;height:90px;border-radius:50%;border:6px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:3rem;animation:pop .6s .5s both;background:#fff8ee}
+/* ---------- learn page ---------- */
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.pv>div{background:#fff;border:3px solid var(--blue-l);border-radius:16px;padding:10px;text-align:center;font-weight:800;font-size:1rem}
+.pv .pic{max-width:120px;margin:4px auto;display:block}
+.pv .tag{display:table;margin:0 auto 6px}
+.ansrow .fr{font-size:2.2rem}
+.pv .nl{min-width:0!important}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;text-align:left}
+.plan>div{background:#fff;border:3px solid var(--blue-l);border-radius:16px;padding:10px 14px;font-weight:700;font-size:1.02rem}
+.plan ol{margin:6px 0 0;padding-left:22px}.plan li{margin:4px 0}
+.lessonh{margin:8px 0 0;font-size:1.15rem;color:var(--blue-d)}
+.eqmid{font-size:3rem;font-weight:900;align-self:center}
+@media (max-width:600px){.pv,.plan{grid-template-columns:1fr}}
+.cap{text-align:center;font-size:1.9rem;font-weight:900;margin-top:4px}
+.stack{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.stack figure{display:flex;align-items:center;gap:16px;margin:0}
+.stack .pic{max-width:260px}
+.stack .cap{margin:0;min-width:70px;font-size:1.6rem}
+.stack .eqmid{font-size:1.6rem!important;line-height:1}
+.plan1{grid-template-columns:1fr}
+.part.tap{cursor:pointer}
+.part.tap:hover{stroke:#ff8a1f;stroke-width:4}
+.vocab>div{text-align:left;font-size:.98rem}
+.vocab b{color:var(--blue-d);font-size:1.1rem}
+/* ---------- animations ---------- */
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(12deg) scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.pop{animation:pop .5s both;transform-box:fill-box;transform-origin:center}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease forwards}
+.fade{opacity:0;animation:fade .5s forwards}
+.pnum{font-weight:900;font-size:26px;fill:#1f2a44;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+.pnum.seq{opacity:0;animation:pop .4s forwards}
+.part.shaded.pulse{animation:pulse 1s infinite}
+.conf{position:fixed;top:-20px;width:12px;height:16px;z-index:80;pointer-events:none;animation:fall linear forwards}
+.hide{display:none}
+@media (max-width:600px){
+  .nl{min-width:560px}
+  .card,.stage{overflow-x:auto}
+  .wnav .btn{padding:12px 12px;white-space:nowrap;font-size:1rem}
+  body{font-size:16px}
+  .brand{font-size:1.15rem}
+  .card{padding:14px 12px 18px}
+  .card h2{font-size:1.3rem}
+  .mascot{width:64px}
+  .dot{width:36px;height:36px}
+  .hero h1{font-size:1.8rem}
+  .eqq{font-size:1.9rem}
+  input.num{width:60px;height:50px;font-size:1.5rem}
+  .fin .bar{width:64px}
+}
+@media print{.top,.drip,.map,.actions,.navs,#modalRoot{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="confetti"></div>
+
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   DATA — read directly from the homework worksheet
+   Page 1: compare the shaded fractions.  Page 2: equivalent fractions
+   on number lines.
+   ===================================================================== */
+var COLORS=['#1e9bff','#2fcb6e','#ff8a1f','#ffc21a','#8a6cff','#14b8a6'];
+// [shape, parts, index of the shaded part]
+var CMP=[
+ [['bar',6,4],['bar',3,1]],
+ [['bar',3,0],['bar',2,1]],
+ [['bar',4,1],['bar',4,2]],
+ [['circle',2,0],['circle',8,7]],
+ [['bar',4,1],['bar',6,1]],
+ [['bar',6,1],['bar',6,2]],
+ [['circle',8,5],['circle',3,2]],
+ [['bar',2,1],['bar',4,1]],
+ [['circle',8,6],['circle',6,3]],
+ [['bar',6,0],['bar',3,1]],
+ [['circle',4,3],['circle',2,1]],
+ [['circle',8,2],['circle',3,2]]
+];
+var EQ=[[1,2,4],[1,4,8],[2,4,6],[2,3,6],[3,4,8],[3,5,10],[1,3,9],[2,3,12]]; // a/b = ?/c
+var ITEMS=[];
+CMP.forEach(function(p,i){
+  var A={shape:p[0][0],d:p[0][1],s:p[0][2],color:COLORS[(i*2)%COLORS.length]};
+  var B={shape:p[1][0],d:p[1][1],s:p[1][2],color:COLORS[(i*2+1)%COLORS.length]};
+  ITEMS.push({id:'c'+(i+1),type:'cmp',page:1,num:i+1,a:A,b:B,ans:(A.d<B.d?'>':(A.d>B.d?'<':'=')),butterfly:i===0});
+});
+EQ.forEach(function(p,i){
+  ITEMS.push({id:'e'+(i+1),type:'eq',page:2,num:i+1,a:p[0],b:p[1],c:p[2],x:p[0]*p[2]/p[1]});
+});
+var TOTAL=ITEMS.length, MAXSTARS=TOTAL*3;
+
+var BADGES=[
+ {id:'first',ic:'🍦',name:'First Scoop',desc:'Solve your first problem',test:function(){return solved()>=1}},
+ {id:'curious',ic:'🐱',name:'Curious Cat',desc:'Open a ❓ step-by-step',test:function(){return S.walked>=1}},
+ {id:'comeback',ic:'💪',name:'Comeback Kid',desc:'Miss, then fix it on your own',test:function(){return !!S.comeback}},
+ {id:'triple',ic:'🍨',name:'Triple Scoop',desc:'3 perfect problems in a row',test:function(){return S.streak>=3}},
+ {id:'butterfly',ic:'🦋',name:'Butterfly Boss',desc:'Finish Page 1 · Problem 1 with the butterfly check',test:function(){return done('c1')}},
+ {id:'half',ic:'🏃',name:'Halfway Hero',desc:'Solve 10 problems',test:function(){return solved()>=10}},
+ {id:'compare',ic:'⚖️',name:'Compare Champ',desc:'Finish all of Page 1',test:function(){return ITEMS.filter(function(i){return i.type==='cmp'}).every(function(i){return done(i.id)})}},
+ {id:'ninja',ic:'🥷',name:'Number Line Ninja',desc:'Finish all of Page 2',test:function(){return ITEMS.filter(function(i){return i.type==='eq'}).every(function(i){return done(i.id)})}},
+ {id:'nohint',ic:'🦸',name:'No-Hint Hero',desc:'5 problems with 3 stars',test:function(){return ITEMS.filter(function(i){return P(i.id).stars===3}).length>=5}},
+ {id:'hot',ic:'🔥',name:'Hot Streak',desc:'5 perfect problems in a row',test:function(){return S.streak>=5}},
+ {id:'learner',ic:'📘',name:'Super Learner',desc:'Finish all 5 Learn lessons',test:function(){return S.learn.done.every(Boolean)}},
+ {id:'collector',ic:'🌟',name:'Star Collector',desc:'Collect 40 stars',test:function(){return stars()>=40}}
+];
+var TROPHIES=[
+ {id:'bronze',ic:'🥉',name:'Bronze Scoop Trophy',desc:'Solve 7 problems',test:function(){return solved()>=7}},
+ {id:'silver',ic:'🥈',name:'Silver Scoop Trophy',desc:'Solve 14 problems',test:function(){return solved()>=14}},
+ {id:'gold',ic:'🥇',name:'Gold Scoop Trophy',desc:'Solve all 20 problems',test:function(){return solved()>=TOTAL}},
+ {id:'diamond',ic:'💎',name:'Fraction Champion',desc:'Solve all 20 AND earn 48+ stars',test:function(){return solved()>=TOTAL&&stars()>=48}}
+];
+
+/* =====================================================================
+   STATE (saved in this browser so he can pick up where he left off)
+   ===================================================================== */
+var KEY='studyScoop.ch8homework.v1';
+function defaults(){return {name:'Champ',screen:'start',cur:0,items:{},badges:{},trophies:{},sound:true,learnSeen:false,learn:{lesson:0,slide:0,done:[false,false,false,false,false],tdone:{},shade:[],q:0,msg:'',kind:'',ans:{},marks:{},mark:'',drop:false,hint:false},streak:0,walked:0,comeback:false,finished:false,
+  rewards:{bronze:'Pick dessert tonight 🍨',silver:'Extra 20 minutes of game time 🎮',gold:'Pick the family movie 🎬',diamond:'A special treat out with Dad 🏆'}}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r),d=defaults();for(var k in o)d[k]=o[k];var L=d.learn,dn=(L.done||[]).slice(0,5);while(dn.length<5)dn.push(false);L.done=dn;L.tdone=L.tdone||{};L.shade=L.shade||[];L.marks=L.marks||{};L.ans=L.ans||{};return d}}catch(e){}return defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=load();
+var UI={msg:'',mood:'happy',kind:'',marks:{},pulseQ:false,win:false};
+var queue=[];
+var W=null;
+function P(id){if(!S.items[id])S.items[id]={tries:0,hint:0,wt:false,done:false,stars:0,ans:{}};return S.items[id]}
+function done(id){return !!(S.items[id]&&S.items[id].done)}
+function solved(){return ITEMS.filter(function(i){return done(i.id)}).length}
+function stars(){return ITEMS.reduce(function(t,i){return t+(done(i.id)?S.items[i.id].stars:0)},0)}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fr(n,d,cls){return '<span class="fr '+(cls||'')+'"><span class="fn">'+n+'</span><span class="fd">'+d+'</span></span>'}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+
+/* =====================================================================
+   SOUND + CONFETTI
+   ===================================================================== */
+var AC=null;
+function tone(f,t0,dur,type,vol){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    var t=AC.currentTime+t0;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function sfx(k){
+  if(!S.sound)return;
+  if(k==='ok'){[523,659,784].forEach(function(f,i){tone(f,i*0.1,0.25,'triangle')})}
+  else if(k==='bad'){tone(247,0,0.22,'sine',0.14);tone(208,0.16,0.3,'sine',0.14)}
+  else if(k==='badge'){[523,659,784,1047,1319].forEach(function(f,i){tone(f,i*0.11,0.3,'triangle')})}
+  else if(k==='click'){tone(660,0,0.08,'sine',0.1)}
+}
+function confetti(n){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var box=$('#confetti'),cols=['#1e9bff','#2fcb6e','#ff8a1f','#ffd23f','#8a6cff','#14b8a6'];
+  for(var i=0;i<(n||60);i++){
+    var s=document.createElement('span');s.className='conf';
+    s.style.left=Math.random()*100+'vw';
+    s.style.background=pick(cols);
+    s.style.animationDuration=(2+Math.random()*2.2)+'s';
+    s.style.animationDelay=(Math.random()*0.5)+'s';
+    s.style.borderRadius=Math.random()>.5?'50%':'2px';
+    box.appendChild(s);
+    (function(x){setTimeout(function(){x.remove()},5000)})(s);
+  }
+}
+
+/* =====================================================================
+   PICTURES (SVG)
+   ===================================================================== */
+function polar(cx,cy,r,deg){var a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+function shd(sp,i){return Array.isArray(sp.s)?sp.s.indexOf(i)>=0:i===sp.s}
+function wholeSVG(sp,o){
+  o=o||{};var d=sp.d,s='';
+  var lab='A '+(sp.shape==='bar'?'bar':'circle')+' cut into '+d+' equal parts with '+(Array.isArray(sp.s)?sp.s.length:1)+' part(s) colored in';
+  var st_=sp.scale?' style="max-width:'+Math.round(270*sp.scale)+'px"':'';
+  if(sp.shape==='bar'){
+    var W_=240,H=80,ws=sp.w||null,n_=ws?ws.length:d,pw=W_/n_,x_=0;
+    s+='<svg class="pic"'+st_+' viewBox="-5 -5 '+(W_+10)+' '+(H+10)+'" role="img" aria-label="'+lab+'">';
+    for(var i=0;i<n_;i++){
+      var wi=ws?ws[i]*W_:pw,sh=shd(sp,i);
+      s+='<rect class="part'+(sh?' shaded'+(o.pulse?' pulse':''):'')+(o.click?' tap" data-act="lshade" data-i="'+i:'')+'" x="'+x_+'" y="0" width="'+wi+'" height="'+H+'" fill="'+(sh?sp.color:'#fff')+'" stroke="#1f2a44" stroke-width="2.5"/>';
+      if(o.num)s+='<text class="pnum '+(o.num==='seq'?'seq':'')+'" style="animation-delay:'+(i*0.45)+'s" x="'+(x_+wi/2)+'" y="'+(H/2+9)+'" text-anchor="middle">'+(i+1)+'</text>';
+      x_+=wi;
+    }
+    return s+'</svg>';
+  }
+  var R=70,cx=76,cy=76,st=d===2?-180:-90,step=360/d;
+  s+='<svg class="pic"'+st_+' viewBox="0 0 152 152" role="img" aria-label="'+lab+'">';
+  for(var j=0;j<d;j++){
+    var a0=st+j*step,a1=a0+step,p0=polar(cx,cy,R,a0),p1=polar(cx,cy,R,a1),sh2=shd(sp,j);
+    s+='<path class="part'+(sh2?' shaded'+(o.pulse?' pulse':''):'')+(o.click?' tap" data-act="lshade" data-i="'+j:'')+'" d="M'+cx+' '+cy+' L'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+R+' '+R+' 0 '+(step>180?1:0)+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' Z" fill="'+(sh2?sp.color:'#fff')+'" stroke="#1f2a44" stroke-width="2.5" stroke-linejoin="round"/>';
+    if(o.num){var m=polar(cx,cy,d===2?R*0.5:R*0.62,a0+step/2);
+      s+='<text class="pnum '+(o.num==='seq'?'seq':'')+'" style="animation-delay:'+(j*0.45)+'s;font-size:'+(d>=6?20:26)+'px" x="'+m[0].toFixed(1)+'" y="'+(m[1]+8).toFixed(1)+'" text-anchor="middle">'+(j+1)+'</text>'}
+  }
+  return s+'</svg>';
+}
+// one colored piece next to a dashed outline of its whole
+function pieceSVG(sp){
+  var d=sp.d;
+  if(sp.shape==='bar'){
+    return '<svg viewBox="0 0 260 110" role="img" aria-label="one piece"><rect x="10" y="20" width="240" height="70" fill="none" stroke="#9db3d3" stroke-width="3" stroke-dasharray="8 6" rx="4"/><rect class="pop" x="10" y="20" width="'+(240/d)+'" height="70" fill="'+sp.color+'" stroke="#1f2a44" stroke-width="3"/></svg>';
+  }
+  var R=62,cx=80,cy=80,st=-90,step=360/d,p0=polar(cx,cy,R,st),p1=polar(cx,cy,R,st+step);
+  return '<svg viewBox="0 0 160 160" role="img" aria-label="one piece"><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#9db3d3" stroke-width="3" stroke-dasharray="8 6"/><path class="pop" d="M'+cx+' '+cy+' L'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+' A'+R+' '+R+' 0 '+(step>180?1:0)+' 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' Z" fill="'+sp.color+'" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+function wallSVG(da,db){
+  var dens=[2,3,4,6,8],h='<svg class="wall" viewBox="0 0 420 '+(dens.length*40+6)+'" role="img" aria-label="Fraction wall">';
+  dens.forEach(function(d,r){
+    var y=r*40+4,hot=(d===da||d===db),pw=290/d;
+    for(var i=0;i<d;i++)h+='<rect x="'+(90+i*pw)+'" y="'+y+'" width="'+pw+'" height="30" fill="'+(i===0?(hot?'#ff8a1f':'#7fd0ff'):'#fff')+'" stroke="#1f2a44" stroke-width="'+(hot?2.6:1.6)+'"/>';
+    h+='<text x="78" y="'+(y+22)+'" text-anchor="end" font-weight="900" font-size="20" fill="'+(hot?'#d96a00':'#1f2a44')+'">1/'+d+'</text>';
+    if(hot)h+='<text class="fade" style="animation-delay:'+(r*0.2)+'s" x="392" y="'+(y+22)+'" font-size="20">👈</text>';
+  });
+  return h+'</svg>';
+}
+
+/* number lines -------------------------------------------------------- */
+function svgFrac(x,yn,fs,n,d,color,bold){
+  var w=Math.max(String(n).length,String(d).length)*fs*0.62+6;
+  return '<g fill="'+(color||'#1f2a44')+'" font-weight="'+(bold?900:700)+'" font-size="'+fs+'" text-anchor="middle"><text x="'+x+'" y="'+yn+'">'+n+'</text><path d="M'+(x-w/2)+' '+(yn+4)+' H'+(x+w/2)+'" stroke="'+(color||'#1f2a44')+'" stroke-width="2"/><text x="'+x+'" y="'+(yn+4+fs)+'">'+d+'</text></g>';
+}
+function numberLines(it,o){
+  o=o||{};
+  var a=it.a,b=it.b,c=it.c,x=it.x,X0=50,L=600,yT=100,yB=205;
+  function px(i,d){return X0+L*i/d}
+  var s='<svg class="nl" viewBox="0 0 700 275" role="img" aria-label="Two number lines. Top is cut into '+b+' parts, bottom into '+c+' parts.">';
+  [[yT,b,0],[yB,c,1]].forEach(function(ln){
+    var y=ln[0],d=ln[1],bot=ln[2],fs=d<=6?17:(d<=9?15:13);
+    s+='<path d="M28 '+y+' H672" stroke="#1f2a44" stroke-width="3"/><path d="M28 '+y+' l12 -7 v14 Z M672 '+y+' l-12 -7 v14 Z" fill="#1f2a44"/>';
+    for(var i=0;i<=d;i++){
+      var xx=px(i,d),end=(i===0||i===d);
+      s+='<path d="M'+xx+' '+(y-10)+' V'+(y+10)+'" stroke="#1f2a44" stroke-width="'+(end?3.5:2.5)+'"/>';
+      var hi=(!bot&&i===a&&(o.hiTop))||(bot&&i===x&&(o.hiBottom));
+      var col=hi?'#d96a00':'#1f2a44';
+      if(end){s+='<text x="'+xx+'" y="'+(bot?y+34:y-20)+'" font-size="20" font-weight="900" text-anchor="middle" fill="#1f2a44">'+(i===0?0:1)+'</text>'}
+      else{var yn=bot?y+14+fs:y-16-4-fs;s+=svgFrac(xx,yn,hi?fs+3:fs,i,d,col,hi)}
+    }
+  });
+  // highlighted dots
+  if(o.hiTop)s+='<circle class="pop" cx="'+px(a,b)+'" cy="'+yT+'" r="10" fill="#ff8a1f" stroke="#fff" stroke-width="3"/>';
+  // hops
+  function hops(n,d,y,dir,col){
+    var h='';
+    for(var i=0;i<n;i++){
+      var x0=px(i,d),x1=px(i+1,d),m=(x0+x1)/2;
+      h+='<path class="draw" pathLength="1" style="animation-delay:'+(i*0.45)+'s" d="M'+x0+' '+y+' Q'+m+' '+(y+dir*34)+' '+x1+' '+y+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>';
+      h+='<text class="fade" style="animation-delay:'+(i*0.45+0.4)+'s" x="'+m+'" y="'+(y+dir*26+(dir>0?12:-4))+'" font-size="'+(d>9?14:17)+'" font-weight="900" text-anchor="middle" fill="'+col+'">'+(i+1)+'</text>';
+    }
+    return h;
+  }
+  if(o.hopTop)s+=hops(a,b,yT,1,'#1e9bff');
+  if(o.hopBottom)s+=hops(x,c,yB,-1,'#2fcb6e');
+  if(o.drop){
+    var xd=px(a,b);
+    s+='<path class="draw" pathLength="1" style="animation-delay:'+(o.dropDelay||0)+'s" d="M'+xd+' '+(yT+12)+' V'+(yB-12)+'" stroke="#ff8a1f" stroke-width="6" stroke-linecap="round"/>';
+    s+='<path class="fade" style="animation-delay:'+((o.dropDelay||0)+.7)+'s" d="M'+(xd-10)+' '+(yB-24)+' l10 14 l10 -14" fill="none" stroke="#ff8a1f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  if(o.hiBottom)s+='<circle class="pop" style="animation-delay:'+(o.hiDelay||0)+'s" cx="'+px(x,c)+'" cy="'+yB+'" r="10" fill="#ff8a1f" stroke="#fff" stroke-width="3"/>';
+  if(o.brackets){
+    var k=c/b;
+    for(var j=0;j<a;j++){
+      var xa=px(j,b)+3,wd=px(j+1,b)-px(j,b)-6;
+      s+='<rect class="pop" style="animation-delay:'+(j*0.3)+'s" x="'+xa+'" y="'+(yB-62)+'" width="'+wd+'" height="40" rx="10" fill="'+(j%2?'#2fcb6e':'#1e9bff')+'" fill-opacity=".28" stroke="'+(j%2?'#1b9a4f':'#0b6fc4')+'" stroke-width="2.5"/>';
+      s+='<text class="fade" style="animation-delay:'+(j*0.3+0.3)+'s" x="'+(xa+wd/2)+'" y="'+(yB-36)+'" font-size="'+(wd<60?15:19)+'" font-weight="900" text-anchor="middle" fill="#1f2a44">'+(wd<60?k:k+' pieces')+'</text>';
+    }
+  }
+  return s+'</svg>';
+}
+
+/* mascot ------------------------------------------------------------- */
+function mascot(mood,cls){
+  var mouth={happy:'<path d="M48 66 Q60 78 72 66" fill="none" stroke="#1f2a44" stroke-width="3.5" stroke-linecap="round"/>',
+    cheer:'<path d="M46 63 Q60 90 74 63 Z" fill="#1f2a44"/><path d="M52 76 Q60 71 68 76 Q60 82 52 76Z" fill="#ff8a1f"/>',
+    think:'<ellipse cx="60" cy="71" rx="5" ry="4" fill="#1f2a44"/>',
+    oops:'<path d="M48 73 Q54 66 60 73 Q66 80 72 73" fill="none" stroke="#1f2a44" stroke-width="3.5" stroke-linecap="round"/>'}[mood]||'';
+  var brow=mood==='think'||mood==='oops'?'<path d="M40 41 Q47 37 54 41 M66 41 Q73 37 80 41" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linecap="round"/>':'';
+  return '<svg class="mascot '+(cls||'')+'" viewBox="0 0 120 150" aria-hidden="true">'+
+   '<path d="M30 82 L60 142 L90 82 Z" fill="#f4bd6a" stroke="#c98a2f" stroke-width="3" stroke-linejoin="round"/>'+
+   '<path d="M40 92 L72 124 M52 86 L80 112 M36 108 L62 84 M48 124 L84 90" stroke="#c98a2f" stroke-width="2.5" fill="none"/>'+
+   '<circle cx="60" cy="56" r="38" fill="#8fdcff" stroke="#1e9bff" stroke-width="3.5"/>'+
+   '<path d="M24 66 Q22 86 34 84 Q40 98 50 84 Q60 100 70 84 Q82 98 88 84 Q100 88 96 66" fill="#8fdcff" stroke="#1e9bff" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<circle cx="60" cy="16" r="7" fill="#ff5a3c" stroke="#b83a22" stroke-width="2"/><path d="M60 10 Q64 2 70 0" stroke="#2b8a3e" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+   '<ellipse cx="46" cy="52" rx="8" ry="9" fill="#fff"/><ellipse cx="74" cy="52" rx="8" ry="9" fill="#fff"/>'+
+   '<circle cx="'+(mood==='think'?49:47)+'" cy="'+(mood==='think'?49:53)+'" r="4.2" fill="#1f2a44"/><circle cx="'+(mood==='think'?77:75)+'" cy="'+(mood==='think'?49:53)+'" r="4.2" fill="#1f2a44"/>'+brow+mouth+'</svg>';
+}
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+function headerHTML(){
+  var pct=Math.round(solved()/TOTAL*100);
+  return '<div class="top"><div class="in">'+"<a class='ss-home' href='../index.html#week'>🏠 Study Scoop Home</a>"+'<div class="brand">🍦 Fraction Frenzy<small>CHAPTER 8 HOMEWORK · STUDY SCOOP</small></div>'+
+   '<div class="bar-out" title="'+solved()+' of '+TOTAL+' solved"><div class="bar-in" style="width:'+pct+'%"></div></div>'+
+   '<div class="stats"><span class="pill">⭐ '+stars()+'</span><span class="pill">'+solved()+'/'+TOTAL+'</span>'+
+   '<button class="ibtn" data-act="learn" aria-label="Learn page" style="font-size:.9rem">📘 Learn</button>'+'<button class="ibtn" data-act="prizes" aria-label="Prize room">🏆</button>'+
+   '<button class="ibtn" data-act="sound" aria-label="Sound on or off">'+(S.sound?'🔊':'🔇')+'</button>'+
+   '<button class="ibtn" data-act="parent" aria-label="Parent corner" style="font-size:.9rem">Parent</button></div></div></div><div class="drip"></div>';
+}
+function startHTML(){
+  var has=solved()>0,first=!S.learnSeen&&!has;
+  return headerHTML()+'<div class="wrap"><div class="hero">'+mascot('cheer','cheer')+
+   '<h1>Hi, '+esc(S.name)+'! Ready for <span>Fraction Frenzy</span>?</h1>'+
+   '<p style="font-size:1.2rem;margin:4px 0 0">Your Chapter 8 homework, with a hint buddy, step-by-step helpers, and prizes to win!</p>'+
+   '<div class="how"><div><b>💡</b>Stuck? Tap <b style="display:inline">Hint</b> for a little nudge. Each tap gives a bigger clue.</div>'+
+   '<div><b>❓</b>Tap the orange <b style="display:inline">?</b> to watch a step-by-step show about <i>why</i> it works.</div>'+
+   '<div><b>⭐</b>Earn up to 3 stars on every problem. Fewer hints = more stars!</div>'+
+   '<div><b>🏆</b>Win badges and trophies. Can you get the Fraction Champion trophy?</div></div>'+
+   (first?'<div class="row c"><button class="btn b-green" style="font-size:1.35rem;padding:16px 28px" data-act="learn">📘 Learn first (5 short lessons)</button><button class="btn b-orange" style="font-size:1.35rem;padding:16px 28px" data-act="start">Skip to problems ▶</button></div><p style="font-weight:700;color:#3a4a6b">Learning first helps you earn more stars!</p>'
+   :'<div class="row c"><button class="btn b-orange" style="font-size:1.5rem;padding:16px 36px" data-act="start">Keep Going! ▶</button><button class="btn b-green" style="font-size:1.2rem" data-act="learn">📘 Learn</button></div>')+'</div></div>';
+}
+function mapHTML(){
+  function grp(page,title){
+    var h='<h4>'+title+'</h4><div class="dots">';
+    ITEMS.filter(function(i){return i.page===page}).forEach(function(i){
+      var idx=ITEMS.indexOf(i),p=S.items[i.id];
+      h+='<button class="dot'+(p&&p.done?' done':'')+(idx===S.cur?' cur':'')+'" data-act="go" data-i="'+idx+'" aria-label="Page '+i.page+' problem '+i.num+'">'+i.num+(p&&p.done?'<span class="st">'+'⭐'.repeat(p.stars)+'</span>':'')+'</button>';
+    });
+    return h+'</div>';
+  }
+  return '<div class="map">'+grp(1,'Page 1 · Compare the scoops')+grp(2,'Page 2 · Number line express')+'</div>';
+}
+function fracInput(side,a,locked){
+  var n=side+'n',d=side+'d',sd=side==='a'?'left':'right';
+  function inp(k,lbl){return '<input class="num '+(UI.marks[k]||'')+'" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-k="'+k+'" value="'+esc(a[k]||'')+'" aria-label="'+lbl+'"'+(locked?' disabled':'')+'>'}
+  return '<div class="fin">'+inp(n,'top number of the '+sd+' fraction')+'<div class="bar"></div>'+inp(d,'bottom number of the '+sd+' fraction')+'</div>';
+}
+function hintsText(it,p){
+  var t=[];
+  if(it.type==='cmp'){
+    if(p.hint>=1)t.push('Count ALL the equal parts in a picture, colored and empty. That is the <b>bottom</b> number. Then count only the colored parts. That is the <b>top</b> number.');
+    if(p.hint>=2)t.push('I numbered the parts for you! The last number is how many equal parts the whole has.');
+    if(p.hint>=3)t.push(it.a.d===it.b.d?'Both wholes are cut into the <b>same number</b> of pieces and the <b>same amount</b> is colored. What does that tell you?':'The left whole is cut into <b>'+it.a.d+'</b> pieces and the right whole into <b>'+it.b.d+'</b> pieces. <b>More pieces means smaller pieces.</b> Which colored piece is bigger?');
+  }else{
+    if(p.hint>=1)t.push('Find <b>'+it.a+'/'+it.b+'</b> on the TOP number line. Start at 0 and hop '+plural(it.a,'time')+' by 1/'+it.b+'. I put an orange dot on it!');
+    if(p.hint>=2)t.push('Now slide <b>straight down</b> to the bottom number line (see the orange line). Same spot means same amount!');
+    if(p.hint>=3)t.push('The bottom line has <b>'+it.c+'</b> equal parts, so your bottom number is '+it.c+'. Count the green hops from 0 to the orange line for your top number.');
+  }
+  return t;
+}
+function cmpBody(it,p){
+  var a=p.ans||{},lock=p.done,numMode=p.hint>=2||p.done?'static':null;
+  var h='<div class="pair"><div class="pcol">'+wholeSVG(it.a,{num:numMode})+'</div><div class="pcol">'+wholeSVG(it.b,{num:numMode})+'</div></div>';
+  h+='<div class="ansrow">'+fracInput('a',a,lock)+'<button class="sym '+(UI.marks.sym||'')+'" aria-label="Your comparison sign" disabled>'+esc(a.sym||'')+'</button>'+fracInput('b',a,lock)+'</div>';
+  h+='<div class="signpick"><span>Pick the sign:</span>'+['<','=','>'].map(function(s){return '<button class="sbtn'+(a.sym===s?' sel':'')+'" data-act="sym" data-v="'+s+'"'+(lock?' disabled':'')+' aria-label="'+(s==='<'?'less than':s==='>'?'greater than':'equal to')+'">'+esc(s)+'</button>'}).join('')+'</div>';
+  if(it.butterfly){
+    h+='<div class="bfly">🦋 <b>Butterfly check!</b> Multiply across the wings:<br>(top of the LEFT) × (bottom of the RIGHT) = '+
+      '<input class="num '+(UI.marks.pl||'')+'" style="width:64px;height:46px;font-size:1.4rem" inputmode="numeric" maxlength="2" data-k="pl" value="'+esc(a.pl||'')+'"'+(lock?' disabled':'')+' aria-label="left wing product"><br>'+
+      '(top of the RIGHT) × (bottom of the LEFT) = '+
+      '<input class="num '+(UI.marks.pr||'')+'" style="width:64px;height:46px;font-size:1.4rem" inputmode="numeric" maxlength="2" data-k="pr" value="'+esc(a.pr||'')+'"'+(lock?' disabled':'')+' aria-label="right wing product"></div>';
+  }
+  return h;
+}
+function eqBody(it,p){
+  var a=p.ans||{},lock=p.done;
+  var o={hiTop:p.hint>=1||p.done,drop:p.hint>=2||p.done,hopBottom:p.hint>=3||p.done,hiBottom:p.done};
+  if(p.done){o.dropDelay=0}
+  function inp(k,l){return '<input class="num '+(UI.marks[k]||'')+'" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-k="'+k+'" value="'+esc(a[k]||'')+'" aria-label="'+l+'"'+(lock?' disabled':'')+'>'}
+  return '<div class="eqq">'+fr(it.a,it.b)+'<span>=</span><div class="fin">'+inp('n','top number of your answer')+'<div class="bar"></div>'+inp('d','bottom number of your answer')+'</div></div>'+numberLines(it,o);
+}
+function playHTML(){
+  var it=ITEMS[S.cur],p=P(it.id),last=S.cur===TOTAL-1;
+  var title='Page '+it.page+' · Problem '+it.num;
+  var dir=it.type==='cmp'?'Write the fraction for each colored picture. Then compare with <b>&lt;</b>, <b>&gt;</b> or <b>=</b>.':'Use the number lines to find the equal fraction. Find the fraction on the top line, then slide <b>straight down</b>!';
+  var h=headerHTML()+'<div class="wrap">'+mapHTML()+'<div class="card"><h2>'+title+' <button class="qbtn'+(UI.pulseQ?' pulse':'')+'" data-act="walk" aria-label="Step by step help for this problem">?</button>'+
+    '<button class="hbtn" data-act="hint"'+(p.done||p.hint>=3?' disabled style="opacity:.55"':'')+'>💡 Hint'+(p.hint?' ('+p.hint+'/3)':'')+'</button>'+
+    (p.done?'<span class="tag">Solved! '+'⭐'.repeat(p.stars)+'</span>':'')+'</h2><div class="dir">'+dir+'</div>';
+  h+=it.type==='cmp'?cmpBody(it,p):eqBody(it,p);
+  var ht=hintsText(it,p);
+  if(ht.length&&!p.done)h+='<div class="hintbox">'+ht.map(function(t,i){return '<p>💡 '+t+'</p>'}).join('')+(p.hint>=3?'<small>Still stuck? Tap the orange ❓ and I will show you step by step.</small>':'')+'</div>';
+  var msg=UI.msg||(p.done?'You already solved this one. Nice! Tap ❓ if you want to watch the show again.':pick(['Take your time, count carefully!','You can do this!','Look closely at the picture first.','Ready when you are!']));
+  h+='<div class="coach">'+mascot(p.done&&UI.win?'cheer':UI.mood,UI.win?'cheer':'')+'<div class="bubble '+(UI.kind||'')+'">'+msg+'</div></div>';
+  h+='<div class="actions">';
+  if(!p.done)h+='<button class="btn b-green" data-act="check" style="font-size:1.4rem;padding:14px 36px">Check ✓</button>';
+  else h+='<button class="btn b-orange" data-act="next" style="font-size:1.4rem;padding:14px 36px">'+(solved()>=TOTAL?'See my prizes! 🏆':(last?'Back to start ↺':'Next problem ▶'))+'</button>';
+  h+='</div></div><div class="navs"><button class="btn b-gray" data-act="prev"'+(S.cur===0?' disabled':'')+'>◀ Back</button><button class="btn b-gray" data-act="skip"'+(last?' disabled':'')+'>Skip ▶</button></div></div>';
+  return h;
+}
+function finishHTML(){
+  var tr=TROPHIES.filter(function(t){return S.trophies[t.id]}),best=tr[tr.length-1];
+  var d=new Date(),ds=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  var code=ticketCode();
+  return '<div class="wrap"><div class="hero"><div class="big-trophy">'+(best?best.ic:'🏆')+'</div><h1>You did it, '+esc(S.name)+'!</h1>'+
+   '<p style="font-size:1.3rem">You solved <b>'+solved()+' of '+TOTAL+'</b> problems and collected <b>'+stars()+' ⭐</b> out of '+MAXSTARS+'.</p>'+
+   '<p style="font-size:1.2rem">'+(best?'Top trophy: <b>'+best.name+'</b>':'')+'</p>'+
+   '<div class="ticket"><div style="font-weight:900">🎟️ SHOW DAD THIS PRIZE TICKET</div><div>'+esc(S.name)+' · '+esc(ds)+'</div><div class="code">'+code+'</div>'+
+   '<div>'+stars()+' ⭐ · '+Object.keys(S.badges).length+' badges · '+(best?best.name:'')+'</div>'+
+   (best&&S.rewards[best.id]?'<div style="margin-top:8px;font-size:1.25rem;font-weight:900;color:var(--orange-d)">Your prize: '+esc(S.rewards[best.id])+'</div>':'')+'</div>'+
+   '<div class="row c" style="margin-top:12px"><button class="btn b-yellow" data-act="prizes">🏆 Prize Room</button><button class="btn b-blue" data-act="review">Review problems</button></div></div></div>';
+}
+function ticketCode(){
+  var s=S.name+'|'+solved()+'|'+stars()+'|'+new Date().toDateString(),h=0;
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return 'SCOOP-'+h.toString(36).toUpperCase().slice(0,5).padStart(5,'0');
+}
+
+function render(){
+  var app=$('#app');
+  if(S.screen==='start')app.innerHTML=startHTML();
+  else if(S.screen==='finish')app.innerHTML=headerHTML()+finishHTML();
+  else if(S.screen==='learn')app.innerHTML=learnHTML();
+  else app.innerHTML=playHTML();
+}
+
+/* =====================================================================
+   CHECKING ANSWERS
+   ===================================================================== */
+function g(a,k){return String(a[k]==null?'':a[k]).trim()}
+function wrongNudge(p){return p.tries>=2?' Tap the orange ❓ and I will show you step by step.':''}
+function checkCmp(it,p){
+  var a=p.ans,need=['an','ad','bn','bd'];if(it.butterfly)need.push('pl','pr');
+  UI.marks={};
+  if(need.some(function(k){return g(a,k)===''})||!a.sym){UI.msg='Fill in every box and pick a sign first! 😊';UI.kind='oops';UI.mood='think';return}
+  var ok={an:g(a,'an')==='1',ad:g(a,'ad')===String(it.a.d),bn:g(a,'bn')==='1',bd:g(a,'bd')===String(it.b.d),sym:a.sym===it.ans};
+  if(it.butterfly){ok.pl=g(a,'pl')===String(it.b.d);ok.pr=g(a,'pr')===String(1*it.a.d)}
+  var all=Object.keys(ok).every(function(k){return ok[k]});
+  if(all){return solve(it,p)}
+  p.tries++;
+  ['an','ad','bn','bd','pl','pr'].forEach(function(k){if(k in ok)UI.marks[k]=ok[k]?'good':'bad'});
+  var m;
+  if(!ok.ad||!ok.bd){
+    var side=!ok.ad&&!ok.bd?'each':(!ok.ad?'LEFT':'RIGHT');
+    m='Check the <b>bottom number</b> of the '+side+' picture. Count <b>ALL</b> the equal parts, the colored part <i>and</i> the empty ones.';
+  }else if(!ok.an||!ok.bn){
+    m='Almost! The <b>top number</b> only counts the <b>colored</b> parts. How many are colored?';
+  }else if(!ok.sym){
+    UI.marks.sym='bad';
+    if(it.ans==='='&&a.sym!=='=')m='Your fractions are perfect! Now look again: are the two pieces <b>exactly</b> the same size?';
+    else if(it.ans!=='='&&a.sym==='=')m='Your fractions are right! But are the pieces really the same size? <b>More pieces means smaller pieces.</b>';
+    else m='Your fractions are right! 🎉 Now think: <b>more pieces means smaller pieces</b>. Which colored piece is bigger? The sign opens toward the BIGGER one.';
+  }else{
+    m='Great work on the signs! Now the butterfly: multiply the <b>top of one fraction</b> by the <b>bottom of the other</b>, crossing over like wings.';
+  }
+  UI.msg=m+wrongNudge(p);UI.kind='oops';UI.mood='oops';UI.pulseQ=p.tries>=2;
+  sfx('bad');save();
+}
+function checkEq(it,p){
+  var a=p.ans;UI.marks={};
+  if(g(a,'n')===''||g(a,'d')===''){UI.msg='Fill in the top and bottom numbers first! 😊';UI.kind='oops';UI.mood='think';return}
+  var n=+g(a,'n'),d=+g(a,'d');
+  if(n===it.x&&d===it.c)return solve(it,p);
+  p.tries++;
+  var m;
+  if(n*it.b===d*it.a&&d>0){UI.marks.n='bad';UI.marks.d='bad';m='That is an equal fraction too, but I want the one on the <b>bottom number line</b>. Which label is right under '+it.a+'/'+it.b+'?'}
+  else if(d===it.c){UI.marks.d='good';UI.marks.n='bad';m='Yes! The bottom line has <b>'+it.c+'</b> parts. Now count how many hops from 0 to reach the same spot as '+it.a+'/'+it.b+'.'}
+  else if(n===it.x){UI.marks.n='good';UI.marks.d='bad';m='Your top number is right! Now check the bottom line. How many equal parts is it cut into?'}
+  else{UI.marks.n='bad';UI.marks.d='bad';m=p.tries<2?'Find <b>'+it.a+'/'+it.b+'</b> on the top line, then slide <b>straight down</b>. What label is under it?':'Look at the labels on the bottom line, they all end in <b>/'+it.c+'</b>. Which one is right under '+it.a+'/'+it.b+'?'}
+  UI.msg=m+wrongNudge(p);UI.kind='oops';UI.mood='oops';UI.pulseQ=p.tries>=2;
+  sfx('bad');save();
+}
+function solve(it,p){
+  p.done=true;
+  p.stars=p.wt?1:(p.tries>=3?1:((p.hint>0||p.tries>0)?2:3));
+  if(p.tries>0&&!p.wt)S.comeback=true;
+  S.streak=p.stars===3?S.streak+1:0;
+  UI.marks={};UI.pulseQ=false;UI.win=true;UI.mood='cheer';UI.kind='win';
+  UI.msg=(p.stars===3?pick(['BOOM! Perfect scoop! ⭐⭐⭐','Nailed it! ⭐⭐⭐','Fraction master! ⭐⭐⭐']):p.stars===2?pick(['You got it! ⭐⭐ Great thinking!','Solved! ⭐⭐ Nice job fixing it!']):'Solved! ⭐ Every problem makes you stronger!');
+  sfx('ok');confetti(p.stars===3?70:35);
+  checkAwards();
+  if(solved()>=TOTAL){S.finished=true}
+  save();
+}
+function checkAwards(){
+  BADGES.forEach(function(b){if(!S.badges[b.id]&&b.test()){S.badges[b.id]=Date.now();queue.push({kind:'badge',ref:b})}});
+  TROPHIES.forEach(function(t){if(!S.trophies[t.id]&&t.test()){S.trophies[t.id]=Date.now();queue.push({kind:'trophy',ref:t})}});
+}
+
+/* =====================================================================
+   MODALS
+   ===================================================================== */
+function openModal(html){$('#modalRoot').innerHTML='<div class="shade" data-act="shade"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>'}
+function closeModal(){$('#modalRoot').innerHTML='';W=null;setTimeout(nextAward,250)}
+function nextAward(){
+  if($('#modalRoot').innerHTML||!queue.length)return;
+  var a=queue.shift(),r=a.ref;sfx('badge');confetti(90);
+  openModal('<div style="text-align:center"><div style="font-size:1.1rem;font-weight:900;color:var(--orange-d)">'+(a.kind==='trophy'?'🏆 NEW TROPHY!':'🎉 NEW BADGE!')+'</div><div style="font-size:6rem;animation:bounce 1s infinite">'+r.ic+'</div><h2 style="margin:0">'+r.name+'</h2><p style="font-size:1.15rem">'+r.desc+'</p>'+
+    (a.kind==='trophy'&&S.rewards[r.id]?'<div class="ticket"><b>Real-life prize:</b><br>'+esc(S.rewards[r.id])+'<br><small>Show Dad your trophy!</small></div>':'')+
+    '<button class="btn b-orange" data-act="close">Awesome!</button></div>');
+}
+function prizesHTML(){
+  var h='<div class="mhead"><h3>🏆 Prize Room</h3><button class="x" data-act="close" aria-label="Close">✕</button></div><h4 style="margin:12px 0 4px">Trophies</h4><div class="trophies">';
+  TROPHIES.forEach(function(t){var got=S.trophies[t.id];h+='<div class="badge '+(got?'got':'lock')+'"><span class="ic">'+t.ic+'</span>'+t.name+'<small>'+(got?(S.rewards[t.id]?esc(S.rewards[t.id]):'Earned!'):t.desc)+'</small></div>'});
+  h+='</div><h4 style="margin:14px 0 4px">Badges ('+Object.keys(S.badges).length+'/'+BADGES.length+')</h4><div class="badge-grid">';
+  BADGES.forEach(function(b){var got=S.badges[b.id];h+='<div class="badge '+(got?'got':'lock')+'"><span class="ic">'+(got?b.ic:'❔')+'</span>'+b.name+'<small>'+b.desc+'</small></div>'});
+  return h+'</div><div style="text-align:center"><button class="btn b-orange" data-act="close">Keep playing!</button></div>';
+}
+function parentGate(){
+  openModal('<div class="mhead"><h3>Parent Corner</h3><button class="x" data-act="close" aria-label="Close">✕</button></div><p>Grown-ups only! What is <b>17 × 8</b>?</p><div class="row"><input class="ptext" id="gate" inputmode="numeric" style="max-width:140px" aria-label="answer"><button class="btn b-blue" data-act="gate">Open</button></div><div id="gmsg" style="color:var(--red);font-weight:800"></div>');
+}
+function parentHTML(){
+  var h='<div class="mhead"><h3>Parent Corner</h3><button class="x" data-act="close" aria-label="Close">✕</button></div>';
+  var flags=ITEMS.filter(function(i){var p=S.items[i.id];return p&&(p.wt||p.tries>=2||(p.done&&p.stars<=1))});
+  var untouched=ITEMS.filter(function(i){return !done(i.id)});
+  h+='<p><b>'+solved()+'/'+TOTAL+'</b> solved · <b>'+stars()+'/'+MAXSTARS+'</b> stars · <b>'+Object.keys(S.badges).length+'</b> badges</p>';
+  if(flags.length)h+='<div class="flag">⚠️ Needed extra help: '+flags.map(function(i){return 'P'+i.page+'#'+i.num}).join(', ')+'. These are good ones to practice together.</div>';
+  else if(solved()>0)h+='<div class="flag" style="background:var(--green-l)">✅ No problems needed lots of extra help so far.</div>';
+  h+='<div style="overflow:auto"><table class="sum"><tr><th>Problem</th><th>Status</th><th>⭐</th><th>Wrong tries</th><th>Hints</th><th>❓ used</th></tr>';
+  ITEMS.forEach(function(i){var p=S.items[i.id]||{};h+='<tr><td>Pg '+i.page+' #'+i.num+'</td><td>'+(p.done?'✅':'—')+'</td><td>'+(p.done?p.stars:'')+'</td><td>'+(p.tries||0)+'</td><td>'+(p.hint||0)+'</td><td>'+(p.wt?'yes':'')+'</td></tr>'});
+  h+='</table></div><p style="font-size:.85rem;color:#566;margin:6px 0">Stars: 3 = solved with no hints and no wrong tries · 2 = a hint or a miss or two · 1 = used ❓ step-by-step or 3+ misses.</p>';
+  h+='<h4 style="margin:12px 0 4px">Real prizes you hand out</h4><p style="margin:0 0 6px;font-size:.9rem">Edit these. They show up when a trophy is won and on the prize ticket.</p>';
+  TROPHIES.forEach(function(t){h+='<label style="font-weight:800">'+t.ic+' '+t.name+' <small>('+t.desc+')</small><input class="ptext" data-reward="'+t.id+'" value="'+esc(S.rewards[t.id]||'')+'"></label>'});
+  h+='<label style="font-weight:800">Child’s name<input class="ptext" data-name="1" value="'+esc(S.name)+'"></label>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn b-blue" data-act="saveparent">Save</button><button class="btn b-gray" data-act="reset">Reset all progress</button></div>';
+  return h;
+}
+
+/* =====================================================================
+   STEP-BY-STEP WALKTHROUGHS
+   ===================================================================== */
+function butterflySVG(nA,dA,nB,dB,sign){
+  var pl=nA*dB,pr=nB*dA;
+  return '<svg viewBox="0 0 460 210" style="width:100%;max-width:460px" role="img" aria-label="Butterfly method">'+
+   '<ellipse cx="120" cy="120" rx="100" ry="80" fill="#dff1ff" opacity=".8"/><ellipse cx="340" cy="120" rx="100" ry="80" fill="#dcf8e8" opacity=".8"/>'+
+   svgFrac(120,120,46,nA,dA,'#1f2a44',true)+svgFrac(340,120,46,nB,dB,'#1f2a44',true)+
+   '<path class="draw" pathLength="1" d="M138 98 L322 158" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+   '<path class="draw" style="animation-delay:.9s" pathLength="1" d="M322 98 L138 158" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+   '<text class="fade" style="animation-delay:.7s" x="120" y="38" font-size="40" font-weight="900" text-anchor="middle" fill="#d96a00">'+pl+'</text>'+
+   '<text class="fade" style="animation-delay:1.6s" x="340" y="38" font-size="40" font-weight="900" text-anchor="middle" fill="#d96a00">'+pr+'</text>'+
+   '<text class="fade" style="animation-delay:2s" x="230" y="38" font-size="40" font-weight="900" text-anchor="middle" fill="#1f2a44">'+esc(sign)+'</text></svg>';
+}
+function cmpSteps(it){
+  var A=it.a,B=it.b,dA=A.d,dB=B.d,eq=dA===dB,aSmaller=dA>dB; // bigger denominator = smaller fraction
+  var pl=1*dB,pr=1*dA;
+  var steps=[];
+  steps.push({html:wholeSVG(A,{num:'seq'})+'<div class="fr-big">'+fr('?','<span class="d" style="animation-delay:'+(dA*0.45+0.2)+'s;display:inline-block">'+dA+'</span>')+'</div>',
+    text:'Look at the <b>LEFT</b> picture. Count <b>every</b> equal part, the colored one <i>and</i> the empty ones. There are <b>'+dA+'</b> equal parts, so the <b>bottom number</b> (it tells how many pieces the whole is cut into) is <b>'+dA+'</b>.'});
+  steps.push({html:wholeSVG(A,{pulse:true})+'<div class="fr-big">'+fr('<span style="color:#d96a00">1</span>',dA)+'</div>',
+    text:'Now count only the <b>colored</b> parts. Just <b>1</b> part is colored in. The <b>top number</b> counts the pieces we have. So the left fraction is <b>'+fr(1,dA)+'</b>.'});
+  steps.push({html:wholeSVG(B,{num:'seq'})+'<div class="fr-big">'+fr('<span style="color:#d96a00">1</span>','<span class="d" style="animation-delay:'+(dB*0.45+0.2)+'s;display:inline-block">'+dB+'</span>')+'</div>',
+    text:'Do the same on the <b>RIGHT</b> picture. It has <b>'+dB+'</b> equal parts and <b>1</b> is colored. So the right fraction is <b>'+fr(1,dB)+'</b>.'});
+  steps.push({html:'<div class="pieces"><figure>'+pieceSVG(A)+fr(1,dA)+(!eq&&!aSmaller?'<div class="crown">👑 bigger</div>':'')+'</figure><figure>'+pieceSVG(B)+fr(1,dB)+(!eq&&aSmaller?'<div class="crown">👑 bigger</div>':'')+'</figure></div>',
+    text:'Both wholes are the <b>same size</b> (see the dashed outlines). Let’s pull out the colored piece from each. '+(eq?'The two pieces are <b>exactly the same size</b>!':'The piece from the whole cut into <b>'+Math.min(dA,dB)+'</b> parts is <b>bigger</b>. The one cut into '+Math.max(dA,dB)+' parts is smaller.')});
+  steps.push({html:wallSVG(dA,dB),
+    text:'<b>The big idea:</b> the <b>more</b> pieces you cut a whole into, the <b>smaller</b> each piece gets. Look at the fraction wall. '+(eq?'Both of yours are cut into <b>'+dA+'</b> pieces, so the pieces match!':'<b>'+fr(1,dA)+'</b> and <b>'+fr(1,dB)+'</b> are the orange ones. '+(aSmaller?'<b>'+dA+'</b> pieces is more than '+dB+', so '+fr(1,dA)+' is the <b>smaller</b> piece.':'<b>'+dA+'</b> pieces is fewer than '+dB+', so '+fr(1,dA)+' is the <b>bigger</b> piece.')+' <i>Bigger bottom number, smaller piece!</i>')});
+  steps.push({html:'<div class="signrow">'+fr(1,dA)+'<span class="circ">'+esc(it.ans)+'</span>'+fr(1,dB)+'</div>',
+    text:eq?'The two fractions are exactly the same size, so we write <b>=</b>.':'The sign’s open mouth faces the <b>BIGGER</b> fraction, like a hungry alligator 🐊 that wants to eat the bigger number. '+fr(1,dA)+' is '+(aSmaller?'smaller':'bigger')+' than '+fr(1,dB)+', so we write <b>'+esc(it.ans)+'</b>.'});
+  var bf=butterflySVG(1,dA,1,dB,it.ans);
+  steps.push({html:bf,
+    text:'<b>🦋 The butterfly check.</b> Multiply across the wings: <b>1 × '+dB+' = '+pl+'</b> (top of the left × bottom of the right) and <b>1 × '+dA+' = '+pr+'</b> (top of the right × bottom of the left). Now compare the wing numbers: <b>'+pl+' '+esc(it.ans)+' '+pr+'</b>. '+(eq?'They match, so the fractions are equal.':'The sign matches the pictures, so the butterfly agrees with our answer!')});
+  steps.push({html:'<div class="signrow">'+fr(1,dA)+'<span class="circ">'+esc(it.ans)+'</span>'+fr(1,dB)+'</div>',
+    text:'<b>Your turn!</b> Close this and type your two fractions, then pick the sign. Remember: <b>more pieces means smaller pieces</b>.'});
+  return steps;
+}
+function eqSteps(it){
+  var a=it.a,b=it.b,c=it.c,x=it.x,k=c/b,whole=Number.isInteger(k);
+  var steps=[];
+  steps.push({html:numberLines(it,{hiTop:true,hopTop:true}),
+    text:'Find <b>'+fr(a,b)+'</b> on the <b>TOP</b> number line. It is cut into <b>'+b+'</b> equal parts. Start at 0 and hop <b>'+plural(a,'time')+'</b>, each hop is <b>1/'+b+'</b> long. Hop '+a+' lands on the orange dot.'});
+  steps.push({html:numberLines(it,{hiTop:true,drop:true}),
+    text:'Now slide <b>straight down</b> to the bottom number line. Going straight down keeps us at the <b>same spot</b>, and the same spot on a number line means the <b>same amount</b>.'});
+  steps.push({html:numberLines(it,{hiTop:true,drop:true,hiBottom:true,hiDelay:1,hopBottom:true}),
+    text:'The bottom line is cut into <b>'+c+'</b> equal parts. Count the green hops from 0 to the orange line: <b>'+x+'</b> hops. The label right under the orange dot is <b>'+fr(x,c)+'</b>. So <b>'+fr(a,b)+' = '+fr(x,c)+'</b>.'});
+  if(whole){
+    steps.push({html:numberLines(it,{hiTop:true,hiBottom:true,brackets:true}),
+      text:'<b>Why does it work?</b> The bottom line cuts <b>every</b> top piece into <b>'+k+'</b> smaller pieces. The pieces get smaller, but there are <b>'+k+' times as many</b>, so the total amount stays the same. We have '+plural(a,'top piece')+' × '+k+' = <b>'+x+'</b> bottom pieces.'});
+    steps.push({html:'<div class="eqline">'+fr(a,b)+'<span style="color:#d96a00">× '+fr(k,k)+'</span><span>=</span>'+fr(a+'×'+k,b+'×'+k)+'<span>=</span>'+fr(x,c)+'</div><div style="font-size:1.3rem;font-weight:800;text-align:center">'+fr(k,k)+' = 1 whole 🍕</div>',
+      text:'<b>Check it with math:</b> multiply the top <b>and</b> the bottom by the same number, <b>'+k+'</b>. '+fr(k,k)+' is just <b>1 whole</b>, and multiplying by 1 never changes an amount! <b>'+a+' × '+k+' = '+x+'</b> and <b>'+b+' × '+k+' = '+c+'</b>.'});
+  }else{
+    steps.push({html:numberLines(it,{hiTop:true,hiBottom:true,drop:true,brackets:false}),
+      text:'<b>Why does it work?</b> '+a+' pieces of size 1/'+b+' reach the <b>middle</b> of the number line. And '+x+' pieces of size 1/'+c+' reach the <b>middle</b> too. The cuts are different, but they land on the <b>same spot</b>, so they are equal!'});
+    steps.push({html:'<div class="eqline">'+fr(a+'÷2',b+'÷2')+'<span>=</span>'+fr(1,2)+'<span>=</span>'+fr(x+'÷3',c+'÷3')+'</div><div style="font-size:1.2rem;font-weight:800;text-align:center">Both are one half! ½</div>',
+      text:'<b>Check it with math:</b> divide the top and bottom of <b>'+fr(a,b)+'</b> by 2 and you get <b>'+fr(1,2)+'</b>. Divide the top and bottom of <b>'+fr(x,c)+'</b> by 3 and you also get <b>'+fr(1,2)+'</b>. Both are one half, so <b>'+fr(a,b)+' = '+fr(x,c)+'</b>.'});
+  }
+  steps.push({html:'<div class="eqline">'+fr(a,b)+'<span>=</span>'+fr(x,c)+'</div>'+numberLines(it,{hiTop:true,hiBottom:true,drop:true}),
+    text:'<b>Your turn!</b> Close this and type your answer. Remember: find it on top, slide <b>straight down</b>, and read the label.'});
+  return steps;
+}
+function openWalk(it){
+  var p=P(it.id);
+  if(!p.done)p.wt=true;
+  S.walked=(S.walked||0)+1;checkAwards();save();
+  W={it:it,step:0,steps:it.type==='cmp'?cmpSteps(it):eqSteps(it)};
+  renderWalk();
+}
+function renderWalk(){
+  var st=W.steps[W.step],last=W.step===W.steps.length-1,it=W.it;
+  openModal('<div class="mhead"><h3>❓ Step by step · Page '+it.page+' · Problem '+it.num+'</h3><button class="x" data-act="close" aria-label="Close">✕</button></div>'+
+   '<div class="stage">'+st.html+'</div><div class="wtext">'+st.text+'</div>'+
+   '<div class="wnav"><button class="btn b-gray" data-act="wprev"'+(W.step===0?' disabled':'')+'>◀ Back</button><div class="wdots">'+W.steps.map(function(_,i){return '<span class="wd'+(i===W.step?' on':'')+'"></span>'}).join('')+'</div>'+
+   '<button class="btn '+(last?'b-green':'b-orange')+'" data-act="'+(last?'close':'wnext')+'">'+(last?'Got it! ✔':'Next ▶')+'</button></div>');
+}
+
+
+/* =====================================================================
+   LEARN PROGRAM — five short lessons that follow Chapter 8 (Fraction
+   Equivalence and Comparison). Every lesson ends in a Try-it.
+   Examples are different from the homework problems on purpose.
+   ===================================================================== */
+function fracN(sp){return Array.isArray(sp.s)?sp.s.length:1}
+function cmpAns(A,B){var l=fracN(A)*B.d,r=fracN(B)*A.d;return l>r?'>':(l<r?'<':'=')}
+function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a}
+function sp(shape,d,s,ci,extra){var o={shape:shape,d:d,s:s,color:COLORS[ci%COLORS.length]};if(extra)for(var k in extra)o[k]=extra[k];return o}
+// stacked, aligned models with a fraction label under each
+function stackFigs(list,mid){
+  return '<div class="stack">'+list.map(function(f,i){
+    return '<figure>'+wholeSVG(f,{})+'<div class="cap">'+fr(fracN(f),f.d)+'</div></figure>'+(i<list.length-1&&mid?'<div class="eqmid" style="font-size:2.2rem">'+mid+'</div>':'');
+  }).join('')+'</div>';
+}
+// one number line with colored dots
+function lineSVG(d,marks){
+  var X0=50,L=600,y=84,fs=d<=6?19:16;
+  var s='<svg class="nl" viewBox="0 0 700 150" style="min-width:0" role="img" aria-label="A number line from 0 to 1 cut into '+d+' equal parts">';
+  s+='<path d="M28 '+y+' H672" stroke="#1f2a44" stroke-width="3"/><path d="M28 '+y+' l12 -7 v14 Z M672 '+y+' l-12 -7 v14 Z" fill="#1f2a44"/>';
+  for(var i=0;i<=d;i++){
+    var xx=X0+L*i/d,end=(i===0||i===d),mk=null;
+    marks.forEach(function(m){if(m.i===i)mk=m});
+    s+='<path d="M'+xx+' '+(y-10)+' V'+(y+10)+'" stroke="#1f2a44" stroke-width="'+(end?3.5:2.5)+'"/>';
+    if(end)s+='<text x="'+xx+'" y="'+(y+36)+'" font-size="22" font-weight="900" text-anchor="middle" fill="#1f2a44">'+(i===0?0:1)+'</text>';
+    else s+=svgFrac(xx,y+16+fs,mk?fs+3:fs,i,d,mk?mk.color:'#1f2a44',!!mk);
+  }
+  marks.forEach(function(m,k){s+='<circle class="pop" style="animation-delay:'+(k*0.6)+'s" cx="'+(X0+L*m.i/d)+'" cy="'+y+'" r="11" fill="'+m.color+'" stroke="#fff" stroke-width="3"/>'});
+  return s+'</svg>';
+}
+function lessons(){
+  var big={shape:'circle',d:2,s:[0],color:COLORS[0]},small={shape:'circle',d:2,s:[0],color:COLORS[0],scale:0.5};
+  var demo={shape:'bar',d:5,s:[1,3],color:COLORS[2]};
+  var cA=sp('circle',3,[0],0),cB=sp('circle',4,[0],1);
+  var ex={a:1,b:2,c:6,x:3};      // number-line walkthrough example
+  var ex0={a:1,b:2,c:8,x:4};     // number-line intro: 1/2 = 4/8
+  var eqs=eqSteps(ex).slice(0,5);
+  var q2=[{a:1,b:3,c:6,x:2},{a:2,b:5,c:10,x:4}];
+  var wall=wallSVG(0,0);
+
+  /* ---------- Lesson 1: Fraction Words (vocabulary, equal parts, same whole) ---------- */
+  var L1=[
+   {head:'A fraction is part of a whole',
+    html:wholeSVG(demo,{num:'seq'})+'<div class="fr-big">'+fr('<span class="d" style="animation-delay:3.1s;display:inline-block;color:#d96a00">2</span>','<span class="d" style="animation-delay:2.4s;display:inline-block">5</span>')+'</div>',
+    text:'Count <b>all</b> the equal parts: <b>5</b>. That is the <b>denominator</b> (the <b>bottom</b> number). It tells how many equal parts are in the whole. Then count the <b>colored</b> parts: <b>2</b>. That is the <b>numerator</b> (the <b>top</b> number). It tells how many parts we are counting. This bar shows '+fr(2,5)+'.'},
+   {head:'The parts must be EQUAL',
+    html:'<div class="pieces"><figure>'+wholeSVG(sp('bar',4,[1],0))+'<div class="cap" style="color:#1b9a4f">✔ 4 equal parts</div></figure><figure>'+wholeSVG(sp('bar',4,[1],0,{w:[0.1,0.4,0.2,0.3]}))+'<div class="cap" style="color:#d9363e">✘ not equal</div></figure></div>',
+    text:'Both bars are cut into 4 parts and 1 part is colored. But only the <b>left</b> bar shows '+fr(1,4)+'. The parts in the right bar are <b>different sizes</b>, so it is <b>not</b> '+fr(1,4)+'. A fraction only works when the parts are <b>equal</b>.'},
+   {head:'Compare only the SAME whole',
+    html:'<div class="pieces"><figure>'+wholeSVG(big)+'<div class="cap">'+fr(1,2)+' of a big pizza</div></figure><figure>'+wholeSVG(small)+'<div class="cap">'+fr(1,2)+' of a small pizza</div></figure></div>',
+    text:'Both pizzas have <b>1/2</b> colored, but the wholes are <b>not the same size</b>, so the amounts are not the same! To compare fractions, the wholes must be the <b>same shape and size</b>. (Good news: in your homework, every pair has the same-size whole.)'},
+   {tryit:'choice',head:'Try it!',qs:[
+     {vis:'<div class="fr-big">'+fr(3,8)+'</div>',prompt:'In the fraction <b>3/8</b>, what is the <b>8</b> called?',opts:[{k:'num',label:'Numerator'},{k:'den',label:'Denominator'}],ans:'den',
+      why:'The <b>denominator</b> is the bottom number. It tells how many equal parts are in the whole.',nudge:'The bottom number tells how many equal parts are in the whole. What is it called?'},
+     {vis:wholeSVG(sp('bar',6,[0,1,2,3,4],2)),prompt:'This bar is cut into 6 equal parts and 5 are colored. What is the <b>numerator</b>?',opts:[{k:'5',label:'5'},{k:'6',label:'6'}],ans:'5',
+      why:'The <b>numerator</b> counts the colored parts, so it is 5. The fraction is 5/6.',nudge:'The numerator is the top number. It counts only the colored parts.'},
+     {vis:wholeSVG(sp('bar',4,[1],1,{w:[0.1,0.4,0.2,0.3]})),prompt:'Can we say the colored part is <b>1/4</b>?',opts:[{k:'y',label:'Yes'},{k:'n',label:'No'}],ans:'n',
+      why:'The 4 parts are not the same size, so it is not 1/4.',nudge:'Look at the sizes of the parts. Are they all the same?'},
+     {vis:'<div class="pieces"><figure>'+wholeSVG(big)+'</figure><figure>'+wholeSVG(small)+'</figure></div>',prompt:'Is <b>1/2</b> of the big circle the same amount as <b>1/2</b> of the small circle?',opts:[{k:'y',label:'Yes'},{k:'n',label:'No'}],ans:'n',
+      why:'The wholes are not the same size, so the amounts are different.',nudge:'Are the two whole circles the same size?'}
+   ]}
+  ];
+
+  /* ---------- Lesson 2: Equivalent Fractions (8-1, 8-2) ---------- */
+  var L2=[
+   {head:'Same amount, different name',
+    html:stackFigs([sp('bar',2,[0],1),sp('bar',4,[0,1],1)],'='),
+    text:'Mr. Gill cuts one sandwich in <b>half</b> and gives 1 part. He cuts a same-size sandwich into <b>fourths</b> and gives 2 parts. It is the <b>same amount</b> of sandwich! '+fr(1,2)+' and '+fr(2,4)+' are <b>equivalent fractions</b>: they show the <b>same amount of the same whole</b>.'},
+   {head:'More pieces, same amount',
+    html:'<div class="pieces"><figure>'+wholeSVG(sp('circle',4,[0,1,2],0))+'<div class="cap">'+fr(3,4)+'</div></figure><div class="eqmid">=</div><figure>'+wholeSVG(sp('circle',8,[0,1,2,3,4,5],0))+'<div class="cap">'+fr(6,8)+'</div></figure></div>',
+    text:'Leo ate '+fr(3,4)+' of his pizza. Nora’s same-size pizza was cut into <b>8</b> pieces, and she ate the same amount. She ate <b>6</b> pieces: '+fr(6,8)+'. Cut the pieces smaller and you need <b>more</b> of them. '+fr(3,4)+' = '+fr(6,8)+'.'},
+   {head:'The multiplying pattern',
+    html:stackFigs([sp('bar',2,[0],1),sp('bar',4,[0,1],1),sp('bar',8,[0,1,2,3],1)],'=')+'<div class="eqline" style="font-size:1.6rem;margin-top:6px">'+fr(1,2)+'<span>=</span>'+fr('1×2','2×2')+'<span>=</span>'+fr(2,4)+'<span>=</span>'+fr('2×2','4×2')+'<span>=</span>'+fr(4,8)+'</div>',
+    text:'Look for the pattern! Multiply the top and the bottom by the <b>same number</b> and you get an equivalent fraction. '+fr(1,2)+' = '+fr(2,4)+' = '+fr(4,8)+'. The number of pieces goes up, and so does the number you color, so the <b>amount stays the same</b>.'},
+   {head:'Not equivalent',
+    html:stackFigs([sp('bar',3,[0],2),sp('bar',4,[0,1],2)],'≠'),
+    text:'Are '+fr(1,3)+' and '+fr(2,4)+' equivalent? Shade them in same-size wholes and compare. The colored parts <b>do not line up</b>: '+fr(2,4)+' covers more. So they are <b>not equivalent</b>. If the colored amounts match exactly, the fractions are equivalent. If not, they are not.'},
+   {tryit:'shade',head:'Try it: shade to match',qs:[
+     {ref:sp('bar',2,[0],0),tgt:sp('bar',8,[],1),need:4,prompt:'The first bar shows <b>1/2</b>. Tap parts of the second bar to show an <b>equivalent</b> fraction.',
+      hint:'Half of the whole is colored in the top bar. The bottom bar has 8 parts. How many of the 8 parts make half?',why:'1/2 = 4/8. Four of the eight parts is half of the whole.'},
+     {ref:sp('circle',3,[0],2),tgt:sp('circle',6,[],0),need:2,prompt:'The first circle shows <b>1/3</b>. Tap parts of the second circle to show an <b>equivalent</b> fraction.',
+      hint:'1/3 is one third of the circle. The second circle has twice as many parts. So how many parts should be colored?',why:'1/3 = 2/6. Two of the six parts cover the same amount as one of the three.'}
+   ]},
+   {tryit:'choice',head:'Try it: equivalent or not?',qs:[
+     {vis:stackFigs([sp('bar',2,[0],0),sp('bar',6,[0,1,2],0)],''),prompt:'Are <b>1/2</b> and <b>3/6</b> equivalent?',opts:[{k:'y',label:'Equivalent'},{k:'n',label:'Not equivalent'}],ans:'y',
+      why:'Both color exactly half of the whole. (1×3 = 3 and 2×3 = 6.)',nudge:'Do the colored parts cover the same amount of the whole?'},
+     {vis:stackFigs([sp('bar',3,[0],1),sp('bar',4,[0,1],1)],''),prompt:'Are <b>1/3</b> and <b>2/4</b> equivalent?',opts:[{k:'y',label:'Equivalent'},{k:'n',label:'Not equivalent'}],ans:'n',
+      why:'They color different amounts of the same whole, so they are not equivalent.',nudge:'Look at where the colored parts end. Do they match?'},
+     {vis:stackFigs([sp('bar',6,[0,1],2),sp('bar',3,[0],2)],''),prompt:'Are <b>2/6</b> and <b>1/3</b> equivalent?',opts:[{k:'y',label:'Equivalent'},{k:'n',label:'Not equivalent'}],ans:'y',
+      why:'They color the same amount. Divide the top and bottom of 2/6 by 2 and you get 1/3.',nudge:'Do the colored parts cover the same amount of the whole?'}
+   ]}
+  ];
+
+  /* ---------- Lesson 3: Number Lines (8-3) ---------- */
+  var L3=[
+   {head:'Meet the number line',
+    html:numberLines(ex0,{hiTop:true,drop:true,hiBottom:true,hiDelay:1}),
+    text:'A number line is a tool for showing fractions. Both lines go from <b>0</b> to <b>1</b> and are the <b>same length</b>. The top is cut into <b>2</b> equal parts and the bottom into <b>8</b>. Look: '+fr(1,2)+' and '+fr(4,8)+' land on the <b>very same point</b>! <b>Fractions at the same point on a number line are equivalent.</b>'}
+  ].concat(eqs.map(function(st,i){return {head:['Step 1: find it on top','Step 2: slide straight down','Step 3: read the label','Why does it work?','Check it with math'][i],html:st.html,text:st.text}})).concat([
+   {tryit:'eq',head:'Try it!',qs:q2}
+  ]);
+
+  /* ---------- Lesson 4: Comparing Fractions (8-5, 8-6, 8-7) ---------- */
+  var L4=[
+   {head:'Same denominator: look at the numerators',
+    html:stackFigs([sp('bar',8,[0,1,2],0),sp('bar',8,[0,1,2,3,4,5],2)],'<'),
+    text:'<b>3/8</b> and <b>6/8</b> both have the <b>same denominator</b>, so the pieces are the <b>same size</b>. 6 pieces is more than 3 pieces, so '+fr(3,8)+' &lt; '+fr(6,8)+'. <b>Same denominator: the greater numerator is the greater fraction.</b> It works just like comparing whole numbers!'},
+   {head:'On a number line',
+    html:lineSVG(8,[{i:4,color:'#1e9bff'},{i:6,color:'#ff8a1f'}]),
+    text:'On a number line, numbers get <b>greater as you move right</b>. '+fr(4,8)+' is to the <b>left</b> of '+fr(6,8)+', so '+fr(4,8)+' &lt; '+fr(6,8)+'.'},
+   {head:'Same numerator: look at the denominators',
+    html:stackFigs([sp('bar',4,[0,1,2],0),sp('bar',8,[0,1,2],2)],'>'),
+    text:'<b>3/4</b> and <b>3/8</b> both color <b>3</b> pieces, but the pieces are different sizes. Cutting the whole into fewer parts makes <b>bigger</b> pieces. So '+fr(3,4)+' &gt; '+fr(3,8)+'. <b>Same numerator: the fraction with the lesser denominator is greater.</b> As the denominator goes <b>down</b>, the size goes <b>up</b>.'},
+   {head:'Your homework’s secret',html:wall,
+    text:'Every picture on your homework has <b>1</b> colored part, so every pair has the <b>same numerator (1)</b>! Use the rule: the <b>lesser denominator</b> is the <b>greater</b> fraction. Look at the wall: '+fr(1,2)+' &gt; '+fr(1,3)+' &gt; '+fr(1,4)+' &gt; '+fr(1,6)+' &gt; '+fr(1,8)+'.'},
+   {head:'The alligator sign',
+    html:'<div class="signrow">'+fr(1,3)+'<span class="circ">&gt;</span>'+fr(1,4)+'</div>',
+    text:'The sign is a hungry alligator 🐊. Its open mouth faces the <b>greater</b> fraction, because it wants to eat the bigger one! '+fr(1,3)+' has the lesser denominator, so it is greater: <b>1/3 &gt; 1/4</b>.'},
+   {head:'The butterfly check 🦋',html:butterflySVG(1,3,1,4,'>'),
+    text:'To double-check, multiply across the wings: <b>1 × 4 = 4</b> and <b>1 × 3 = 3</b>. Compare the wing numbers: <b>4 &gt; 3</b>. It matches, so '+fr(1,3)+' &gt; '+fr(1,4)+' ✔'},
+   {head:'Different numerators AND denominators',
+    html:stackFigs([sp('bar',2,[0],1),sp('bar',8,[0,1,2,3],1)],'=')+butterflySVG(1,2,4,8,'='),
+    text:'What about <b>1/2</b> and <b>4/8</b>? Nothing matches, so use a model: the colored parts cover the <b>same amount</b>, so '+fr(1,2)+' = '+fr(4,8)+'. The butterfly agrees: <b>1 × 8 = 8</b> and <b>4 × 2 = 8</b>. Equal wing numbers mean equal fractions!'},
+   {head:'Which strategy?',
+    html:'<div class="plan plan1"><div><span class="tag">SAME DENOMINATOR</span><br>Greater <b>numerator</b> wins. '+fr(5,8)+' &gt; '+fr(3,8)+'</div><div><span class="tag">SAME NUMERATOR</span><br>Lesser <b>denominator</b> wins. '+fr(2,3)+' &gt; '+fr(2,6)+'</div><div><span class="tag">NEITHER</span><br>Use a model or number line, or make equivalent fractions. Check with the 🦋 butterfly.</div></div>',
+    text:'Before you compare, ask: <b>is the denominator the same? Is the numerator the same?</b> That tells you which tool to use.'},
+   {tryit:'cmp',head:'Try it!',qs:[
+     {A:sp('bar',8,[0,1,2],0),B:sp('bar',8,[0,1,2,3,4],1)},
+     {A:sp('bar',4,[0,1,2],2),B:sp('bar',8,[0,1,2],0)},
+     {A:sp('bar',6,[0,1],1),B:sp('bar',3,[0,1],2)},
+     {A:sp('bar',2,[0],0),B:sp('bar',8,[0,1,2,3],2)}
+   ]}
+  ];
+  L4[L4.length-1].qs.forEach(function(q){q.ans=cmpAns(q.A,q.B)});
+
+  /* ---------- Lesson 5: Ready for Chapter 8 ---------- */
+  var L5=[
+   {head:'Here is what is coming',
+    html:'<div class="pv"><div><span class="tag">PAGE 1 · 12 problems</span>'+wholeSVG(sp('bar',3,[0],0))+wholeSVG(sp('bar',5,[0],2))+'<div>Write the fraction of each colored picture, then compare with <b>&lt; &gt; =</b></div></div><div><span class="tag">PAGE 2 · 8 problems</span>'+numberLines(ex,{hiTop:true})+'<div>Use the number lines to find the <b>equivalent fraction</b></div></div></div>',
+    text:'Your homework has <b>20 problems</b> in two parts. Page 1 is <b>comparing</b> fractions (Lessons 8-5 to 8-7). Page 2 is <b>equivalent fractions on number lines</b> (Lesson 8-3). You just learned both, plus the ideas behind them!'},
+   {head:'Your game plan',
+    html:'<div class="plan"><div><span class="tag">PAGE 1</span><ol><li>Count <b>all</b> the parts → denominator</li><li>Count the <b>colored</b> parts → numerator</li><li>Same numerator? The <b>lesser denominator</b> is greater</li><li>Pick the sign 🐊 and check with the 🦋</li></ol></div><div><span class="tag">PAGE 2</span><ol><li>Find the fraction on the <b>top</b> line</li><li>Slide <b>straight down</b></li><li>Read the label you land on</li><li>Same point = <b>equivalent</b></li></ol></div></div>',
+    text:'Stuck? Tap <b>💡 Hint</b> for a little clue, or the orange <b>❓</b> for a step-by-step show. Using them is smart, not cheating!'},
+   {head:'Words to know',
+    html:'<div class="pv vocab"><div><b>fraction</b><br>a number for part of a whole</div><div><b>numerator</b><br>top number: parts we are counting</div><div><b>denominator</b><br>bottom number: equal parts in the whole</div><div><b>equivalent</b><br>same amount of the same whole</div><div><b>number line</b><br>a tool that shows fractions in order</div><div><b>same whole</b><br>same shape and size, so we can compare</div></div>',
+    text:'These are the words your teacher will use all through Chapter 8. Say them out loud once!'},
+   {head:'Win prizes!',
+    html:'<div class="pv"><div style="font-size:1.1rem">⭐ Earn up to <b>3 stars</b> on every problem.<br>Fewer hints = more stars!</div><div style="font-size:1.1rem">🥉 🥈 🥇 💎<br>Win trophies and <b>'+BADGES.length+' badges</b>, including <b>📘 Super Learner</b> for finishing all 5 lessons!</div></div>',
+    text:'You are ready. Tap the button to start your homework. You can come back to the <b>📘 Learn</b> button at the top any time.',final:true}
+  ];
+  return [
+   {title:'Fraction Words',icon:'🔤',tag:'Lesson 8-4 · vocabulary',slides:L1},
+   {title:'Equivalent Fractions',icon:'🟰',tag:'Lessons 8-1 · 8-2',slides:L2},
+   {title:'Number Lines',icon:'📏',tag:'Lesson 8-3',slides:L3},
+   {title:'Comparing Fractions',icon:'⚖️',tag:'Lessons 8-5 · 8-6 · 8-7',slides:L4},
+   {title:'Ready for Homework',icon:'🎯',tag:'Your 2 homework pages',slides:L5}
+  ];
+}
+function tryKey(L){return L.lesson+'-'+L.slide}
+function learnGo(lesson,slide){
+  var L=S.learn;L.lesson=lesson;L.slide=slide;L.q=0;L.msg='';L.kind='';L.ans={};L.marks={};L.mark='';L.drop=false;L.hint=false;L.shade=[];
+  save();render();window.scrollTo({top:0,behavior:'smooth'});
+}
+function learnHTML(){
+  var L=S.learn,les=lessons(),cur=les[L.lesson],n=cur.slides.length,sl=cur.slides[L.slide],lastSlide=L.slide===n-1,lastLesson=L.lesson===les.length-1;
+  var h=headerHTML()+'<div class="wrap"><div class="map"><h4>📘 Learn first</h4><div class="row">'+les.map(function(l,i){return '<button class="btn '+(i===L.lesson?'b-orange':'b-blue')+'" data-act="ltab" data-i="'+i+'" style="font-size:.92rem;padding:8px 12px;min-height:46px">'+(L.done[i]?'✅ ':'')+(i+1)+'. '+l.title+'</button>'}).join('')+'</div></div>';
+  h+='<div class="card"><h2>'+cur.icon+' '+cur.title+' <span class="tag">'+(L.slide+1)+' of '+n+'</span><span class="tag" style="background:var(--blue-l);color:var(--blue-d)">Chapter 8 · '+cur.tag+'</span></h2><h3 class="lessonh">'+sl.head+'</h3>';
+  var tryBlocked=false;
+  if(sl.tryit){
+    var q=L.q,qs=sl.qs,key=tryKey(L);
+    if(q>=qs.length){
+      h+='<div class="stage"><div style="font-size:4rem">🎉</div><b style="font-size:1.4rem">Try-it complete! You nailed it.</b></div><div class="coach">'+mascot('cheer','cheer')+'<div class="bubble win">'+(L.msg||'Great job!')+'</div></div>';
+    }else{
+      var Q=qs[q],a=L.ans||{};
+      var dirs={cmp:'Which fraction is greater? Pick the sign.',eq:'Find the equivalent fraction. Tap <b>Slide down ⬇</b> if you want help.',choice:'Pick the best answer.',shade:'Tap the parts to color them.'};
+      h+='<div class="dir">Try it '+(q+1)+' of '+qs.length+': '+dirs[sl.tryit]+'</div>';
+      if(sl.tryit==='cmp'){
+        var nA=fracN(Q.A),nB=fracN(Q.B);
+        h+='<div class="pair"><div class="pcol">'+wholeSVG(Q.A,{})+'</div><div class="pcol">'+wholeSVG(Q.B,{})+'</div></div>';
+        h+='<div class="ansrow">'+fr(nA,Q.A.d)+'<button class="sym '+(L.mark||'')+'" disabled aria-label="Your sign">'+esc(a.sym||'')+'</button>'+fr(nB,Q.B.d)+'</div>';
+        h+='<div class="signpick"><span>Pick the sign:</span>'+['<','=','>'].map(function(sg){return '<button class="sbtn'+(a.sym===sg?' sel':'')+'" data-act="lsym" data-v="'+sg+'" aria-label="'+(sg==='<'?'less than':sg==='>'?'greater than':'equal to')+'">'+esc(sg)+'</button>'}).join('')+'</div>';
+        if(L.hint)h+='<div class="hintbox"><p>💡 '+ruleFor(Q)+'</p></div>';
+      }else if(sl.tryit==='choice'){
+        if(Q.vis)h+='<div class="stage" style="min-height:0">'+Q.vis+'</div>';
+        h+='<div class="dir" style="font-size:1.25rem;font-weight:700;text-align:center">'+Q.prompt+'</div><div class="signpick">'+Q.opts.map(function(o){return '<button class="btn '+(a.pick===o.k?'b-orange':'b-blue')+'" data-act="lpick" data-v="'+o.k+'">'+o.label+'</button>'}).join('')+'</div>';
+        if(L.hint)h+='<div class="hintbox"><p>💡 '+(Q.nudge||'Look again carefully.')+'</p></div>';
+      }else if(sl.tryit==='shade'){
+        var tgt={shape:Q.tgt.shape,d:Q.tgt.d,color:Q.tgt.color,s:L.shade.slice()};
+        h+='<div class="dir" style="font-size:1.15rem">'+Q.prompt+'</div><div class="pair"><div class="pcol"><div style="width:100%">'+wholeSVG(Q.ref,{})+'<div class="cap">'+fr(fracN(Q.ref),Q.ref.d)+'</div></div></div><div class="pcol"><div style="width:100%">'+wholeSVG(tgt,{click:true})+'<div class="cap">'+fr('?',Q.tgt.d)+'</div></div></div></div><div class="ansrow"><b>You colored '+L.shade.length+' of '+Q.tgt.d+' parts</b></div>';
+        if(L.hint)h+='<div class="hintbox"><p>💡 '+Q.hint+'</p></div>';
+      }else{
+        function inp(k,l){return '<input class="num '+((L.marks||{})[k]||'')+'" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-k="'+k+'" value="'+esc(a[k]||'')+'" aria-label="'+l+'">'}
+        h+='<div class="eqq">'+fr(Q.a,Q.b)+'<span>=</span><div class="fin">'+inp('n','top number of your answer')+'<div class="bar"></div>'+inp('d','bottom number of your answer')+'</div></div>'+numberLines(Q,{hiTop:true,drop:L.drop});
+        if(L.hint)h+='<div class="hintbox"><p>💡 The bottom line has <b>'+Q.c+'</b> equal parts, so the bottom number is '+Q.c+'. Slide down from <b>'+Q.a+'/'+Q.b+'</b> and read the label you land on.</p></div>';
+      }
+      h+='<div class="coach">'+mascot(L.kind==='oops'?'oops':'happy','')+'<div class="bubble '+(L.kind||'')+'">'+(L.msg||'You can do it! Try one on your own.')+'</div></div>';
+      h+='<div class="actions">'+(sl.tryit==='eq'?'<button class="btn b-blue" data-act="lslide">Slide down ⬇</button>':'')+'<button class="hbtn" data-act="lhint">💡 Hint</button><button class="btn b-green" data-act="lcheck" style="font-size:1.3rem;padding:14px 32px">Check ✓</button></div>';
+    }
+    tryBlocked=!(L.q>=qs.length||L.tdone[key]);
+  }else{
+    h+='<div class="stage">'+sl.html+'</div><div class="wtext">'+sl.text+'</div>';
+  }
+  var nextLabel=lastSlide?(lastLesson?"I’m ready! 🍦":'Next lesson ▶'):'Next ▶';
+  var nextAct=lastSlide&&lastLesson?'lready':'lnext';
+  h+='<div class="wnav"><button class="btn b-gray" data-act="lprev"'+(L.lesson===0&&L.slide===0?' disabled':'')+'>◀ Back</button><div class="wdots">'+cur.slides.map(function(_,i){return '<span class="wd'+(i===L.slide?' on':'')+'"></span>'}).join('')+'</div>'+
+    '<button class="btn '+(tryBlocked?'b-gray':'b-orange')+'" data-act="'+nextAct+'"'+(tryBlocked?' disabled':'')+'>'+(tryBlocked?'Finish the Try-it':nextLabel)+'</button></div></div>'+
+    '<div class="row c" style="margin-top:14px"><button class="btn b-yellow" data-act="start">Skip to problems ▶</button></div></div>';
+  return h;
+}
+function ruleFor(Q){
+  var nA=fracN(Q.A),nB=fracN(Q.B);
+  if(Q.A.d===Q.B.d)return 'Same denominator, so the pieces are the same size. The fraction with the <b>greater numerator</b> is greater.';
+  if(nA===nB)return 'Same numerator. The fraction with the <b>lesser denominator</b> is greater (bigger pieces). Which whole is cut into fewer parts?';
+  return 'Different numerators and denominators. Do the colored parts cover the <b>same amount</b>? Try the 🦋 butterfly: multiply across the wings and compare.';
+}
+function learnCurrent(){var les=lessons(),L=S.learn;return les[L.lesson].slides[L.slide]}
+function learnCheck(){
+  var L=S.learn,sl=learnCurrent(),Q=sl.qs[L.q],a=L.ans||{},ok=false,why='';
+  L.marks={};L.mark='';
+  if(sl.tryit==='cmp'){
+    if(!a.sym){L.msg='Pick a sign first! 😊';L.kind='oops';return}
+    ok=a.sym===Q.ans;
+    if(!ok){L.mark='bad';L.msg='Not yet! '+ruleFor(Q);L.kind='oops';sfx('bad');return}
+    why=fracN(Q.A)+'/'+Q.A.d+' '+Q.ans+' '+fracN(Q.B)+'/'+Q.B.d+'.';
+  }else if(sl.tryit==='choice'){
+    if(!a.pick){L.msg='Tap an answer first! 😊';L.kind='oops';return}
+    ok=a.pick===Q.ans;
+    if(!ok){L.msg='Not yet! '+(Q.nudge||'Look again.');L.kind='oops';sfx('bad');return}
+    why=Q.why||'';
+  }else if(sl.tryit==='shade'){
+    if(L.shade.length===0){L.msg='Tap parts of the second picture to color them! 😊';L.kind='oops';return}
+    ok=L.shade.length===Q.need;
+    if(!ok){L.msg=(L.shade.length<Q.need?'Almost! You need to color more parts. ':'That is too many parts. ')+Q.hint;L.kind='oops';sfx('bad');return}
+    why=Q.why;
+  }else{
+    if(g(a,'n')===''||g(a,'d')===''){L.msg='Fill in the top and bottom numbers first! 😊';L.kind='oops';return}
+    var n=+g(a,'n'),d=+g(a,'d');ok=(n===Q.x&&d===Q.c);
+    if(!ok){
+      L.marks=d===Q.c?{d:'good',n:'bad'}:{n:'bad',d:'bad'};
+      L.msg=d===Q.c?'Yes, the bottom line has <b>'+Q.c+'</b> parts! Now count the hops from 0 to the same spot as '+Q.a+'/'+Q.b+'.':'Find <b>'+Q.a+'/'+Q.b+'</b> on the top line, slide <b>straight down</b>, and read the label.';
+      L.kind='oops';sfx('bad');return;
+    }
+    why=Q.a+'/'+Q.b+' = '+Q.x+'/'+Q.c+'.';
+  }
+  L.q++;L.ans={};L.marks={};L.mark='';L.drop=false;L.hint=false;L.shade=[];sfx('ok');confetti(40);
+  if(L.q>=sl.qs.length){
+    L.tdone[tryKey(L)]=true;
+    var cur=lessons()[L.lesson];
+    var allTry=cur.slides.every(function(s,i){return !s.tryit||L.tdone[L.lesson+'-'+i]});
+    if(allTry){L.done[L.lesson]=true;L.msg='🎉 Perfect! Lesson complete! '+why;checkAwards();setTimeout(nextAward,900)}
+    else{L.msg='🎉 Try-it complete! '+why}
+    L.kind='win';
+  }else{L.msg='✅ Yes! '+why+' One more!';L.kind='win'}
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+function resetUI(){UI={msg:'',mood:'happy',kind:'',marks:{},pulseQ:false,win:false}}
+function goto(i){S.cur=Math.max(0,Math.min(TOTAL-1,i));resetUI();save();render();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;
+  var act=t.getAttribute('data-act');
+  if(act==='shade'){if(e.target===t&&!$('#gate')&&!$('.walkmark')){/* ignore stray shade taps on purpose */}return}
+  sfx('click');
+  var it=ITEMS[S.cur];
+  switch(act){
+    case 'start':S.screen=S.finished&&solved()>=TOTAL?'finish':'play';resetUI();save();render();break;
+    case 'sound':S.sound=!S.sound;save();render();break;
+    case 'learn':S.screen='learn';S.learnSeen=true;save();render();window.scrollTo(0,0);break;
+    case 'ltab':learnGo(+t.getAttribute('data-i'),0);break;
+    case 'lnext':var Ln=S.learn,lsAll=lessons(),lsn=lsAll[Ln.lesson].slides.length;if(Ln.slide<lsn-1)learnGo(Ln.lesson,Ln.slide+1);else if(Ln.lesson<lsAll.length-1)learnGo(Ln.lesson+1,0);break;
+    case 'lprev':var Lp=S.learn;if(Lp.slide>0)learnGo(Lp.lesson,Lp.slide-1);else if(Lp.lesson>0)learnGo(Lp.lesson-1,lessons()[Lp.lesson-1].slides.length-1);break;
+    case 'lsym':S.learn.ans.sym=t.getAttribute('data-v');S.learn.mark='';save();render();break;
+    case 'lshade':var si=+t.getAttribute('data-i'),shl=S.learn.shade,sx=shl.indexOf(si);if(sx>=0)shl.splice(sx,1);else shl.push(si);S.learn.mark='';save();render();break;
+    case 'lpick':S.learn.ans.pick=t.getAttribute('data-v');save();render();break;
+    case 'lslide':S.learn.drop=true;save();render();break;
+    case 'lhint':S.learn.hint=true;save();render();break;
+    case 'lcheck':learnCheck();save();render();break;
+    case 'lready':S.learn.done[S.learn.done.length-1]=true;checkAwards();S.screen='play';resetUI();save();render();window.scrollTo(0,0);confetti(60);setTimeout(nextAward,700);break;
+    case 'go':goto(+t.getAttribute('data-i'));break;
+    case 'prev':goto(S.cur-1);break;
+    case 'skip':goto(S.cur+1);break;
+    case 'sym':var p=P(it.id);p.ans.sym=t.getAttribute('data-v');UI.marks.sym='';save();render();break;
+    case 'hint':var p2=P(it.id);if(p2.hint<3){p2.hint++;UI.msg='Here comes a clue! 💡';UI.kind='';UI.mood='think';save();render()}break;
+    case 'check':var p3=P(it.id);(it.type==='cmp'?checkCmp:checkEq)(it,p3);save();render();if(p3.done)setTimeout(nextAward,900);break;
+    case 'next':
+      if(solved()>=TOTAL){S.screen='finish';save();render();window.scrollTo(0,0)}
+      else if(S.cur===TOTAL-1){var f=ITEMS.findIndex(function(x){return !done(x.id)});goto(f<0?0:f)}
+      else goto(S.cur+1);
+      break;
+    case 'review':S.screen='play';S.cur=0;resetUI();save();render();break;
+    case 'walk':openWalk(it);UI.pulseQ=false;render();break;
+    case 'wnext':if(W&&W.step<W.steps.length-1){W.step++;renderWalk()}break;
+    case 'wprev':if(W&&W.step>0){W.step--;renderWalk()}break;
+    case 'close':closeModal();break;
+    case 'prizes':openModal(prizesHTML());break;
+    case 'parent':parentGate();break;
+    case 'gate':if(($('#gate').value||'').trim()==='136'){openModal(parentHTML())}else{$('#gmsg').textContent='Not quite, try again!'}break;
+    case 'saveparent':
+      $$('[data-reward]').forEach(function(i){S.rewards[i.getAttribute('data-reward')]=i.value});
+      var nm=$('[data-name]');if(nm&&nm.value.trim())S.name=nm.value.trim().slice(0,20);
+      save();closeModal();render();break;
+    case 'reset':if(confirm('Erase ALL of '+S.name+'’s progress, stars, badges and trophies on this device?')){var rw=S.rewards,nm2=S.name,sd=S.sound;S=defaults();S.rewards=rw;S.name=nm2;S.sound=sd;resetUI();save();closeModal();render()}break;
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;if(!t.classList.contains('num'))return;
+  t.value=t.value.replace(/[^0-9]/g,'').slice(0,2);
+  var k=t.getAttribute('data-k');if(!k)return;
+  var learn=S.screen==='learn';
+  var tgt=learn?S.learn.ans:P(ITEMS[S.cur].id).ans;tgt[k]=t.value;t.classList.remove('bad','good');if(learn){S.learn.marks[k]=''}else{UI.marks[k]=''}save();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&$('#modalRoot').innerHTML){closeModal();return}
+  if(e.key==='Enter'){
+    if(e.target&&e.target.id==='gate'){var b=$('[data-act="gate"]');if(b)b.click();return}
+    if(e.target&&e.target.classList&&e.target.classList.contains('num')){var c=$('[data-act="check"],[data-act="lcheck"]');if(c)c.click()}
+  }
+  if($('#modalRoot .walkmark'))return;
+  if(W&&$('#modalRoot').innerHTML){if(e.key==='ArrowRight'){var n=$('[data-act="wnext"]');if(n)n.click()}if(e.key==='ArrowLeft'){var pv=$('[data-act="wprev"]');if(pv&&!pv.disabled)pv.click()}}
+});
+render();
+})();
+</script>
+</body>
+</html>
