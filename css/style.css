@@ -647,6 +647,10 @@ section > .hint, .stage > .hint { margin-top: 8px; }
 .mc-about { color: var(--muted); font-size: 1rem; }
 .mc-go { margin-left: auto; padding-left: 4px; font-size: 2rem; line-height: 1; color: var(--tone); font-weight: 700; }
 .menu-foot { margin-top: 14px; }
+/* Math > Choose Your Chapter ends with a labelled group of the two fact games (D50). */
+.math-games { margin-top: 28px; }
+.math-games .intro { margin: 4px 0 0; color: var(--muted); }
+.math-games .menu-foot { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .menu-card { transition: none; } .menu-card:hover { transform: none; } }
 @media (max-width: 420px) { .menu-card { min-height: 88px; padding: 12px 14px; gap: 12px; } .mc-icon { width: 46px; height: 46px; } .mc-icon svg { width: 26px; height: 26px; } .mc-title { font-size: 1.15rem; } .ask { font-size: 1.35rem; } }
 
