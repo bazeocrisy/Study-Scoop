@@ -58,7 +58,7 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     // Original newsletter flyers (D26): only the pages a listed week names in its privacy-reviewed "flyer".
     ...weeks.flatMap((f) => { const w = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8')); return [...Object.values(w.labs || {}), ...[w.flyer, w.homeworkPapers].flatMap((papers) => papers?.reviewed ? papers.pages.map((pg) => pg.src) : [])]; }),
     // Stand-alone games (D28, D32).
-    'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html',
+    'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html',
     // Lessons 8-1 to 8-7, stand-alone (D41, D46, D47, D48, D49), and the Chapter 8 hub (D49).
     'games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/lesson-8-6.html', 'games/lesson-8-7.html', 'games/chapter-8.html', 'games/chapter-8-homework.html',
     'flashcards/2026-11-30/index.html'];
@@ -209,5 +209,5 @@ test('the verifier rejects pictures with scripts or outside links, and personal 
 
 test('only the owner-approved game and flash cards are exempt from the personal-name check (D28)', async () => {
   const { OWNER_APPROVED_NAMES } = await import('../../scripts/build-site.js');
-  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html']);
+  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html']);
 });
