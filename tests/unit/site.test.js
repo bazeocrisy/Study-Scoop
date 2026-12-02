@@ -59,8 +59,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     'data/homework/index.json', ...JSON.parse(fs.readFileSync(path.join(REPO, 'data/homework/index.json'), 'utf8')).weeks.flatMap((id) => { const packet = JSON.parse(fs.readFileSync(path.join(REPO, `data/homework/${id}.json`), 'utf8')); return [`data/homework/${id}.json`, ...(packet.download ? [packet.download] : [])]; }),
     // Original newsletter flyers (D26): only the pages a listed week names in its privacy-reviewed "flyer".
     ...weeks.flatMap((f) => { const w = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8')); return [...Object.values(w.labs || {}), ...[w.flyer, w.homeworkPapers].flatMap((papers) => papers?.reviewed ? papers.pages.map((pg) => pg.src) : [])]; }),
-    // Stand-alone games (D28, D32).
-    'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html',
+    // Stand-alone games (D28, D32, D38, D45).
+    'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html',
     // Lesson 8-1, stand-alone (D41).
     'games/lesson-8-1.html',
     'flashcards/2026-11-30/index.html'];
@@ -209,7 +209,7 @@ test('the verifier rejects pictures with scripts or outside links, and personal 
   }), /contains the personal name "Ms\. Lee"/);
 });
 
-test('only the owner-approved game and flash cards are exempt from the personal-name check (D28)', async () => {
+test('only the owner-approved games and flash cards are exempt from the personal-name check (D28, D38, D45)', async () => {
   const { OWNER_APPROVED_NAMES } = await import('../../scripts/build-site.js');
-  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html']);
+  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html']);
 });

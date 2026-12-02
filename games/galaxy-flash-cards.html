@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christopher Bazemore's Galaxy Flash Cards</title>
+<style>
+@font-face{font-family:"Fredoka";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/fredoka-500.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/fredoka-700.woff2") format("woff2")}
+:root{
+  --sun:#FFD23F; --coral:#FF5C8A; --sky:#4CC9F0; --grass:#3DDC97; --grape:#B266FF;
+  --ink:#F3F0FF; --paper:#070B1F; --card:#1B1F4B; --shadow:rgba(0,0,0,.55); --glow:rgba(178,102,255,.55);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font-family:"Fredoka","Baloo 2","Nunito","Segoe UI Rounded",system-ui,sans-serif;font-weight:500;background:var(--paper);color:var(--ink);min-height:100%;position:relative;overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 20% 15%,rgba(178,102,255,.45) 0,transparent 45%),radial-gradient(ellipse at 85% 30%,rgba(76,201,240,.35) 0,transparent 40%),radial-gradient(ellipse at 60% 90%,rgba(255,92,138,.3) 0,transparent 45%),linear-gradient(180deg,#070B1F 0%,#12163A 60%,#070B1F 100%);}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-repeat:repeat;}
+body::before{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90px 120px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 160px 60px,#cfe8ff 50%,transparent 51%),radial-gradient(1px 1px at 230px 170px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 300px 40px,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 350px 140px,#fff 50%,transparent 51%);background-size:380px 200px;opacity:.9;animation:twinkle 4s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(1px 1px at 50px 90px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 140px 20px,#b8f0ff 50%,transparent 51%),radial-gradient(1px 1px at 260px 110px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 330px 180px,#ffd6f0 50%,transparent 51%);background-size:420px 230px;opacity:.6;animation:twinkle 6s ease-in-out infinite alternate-reverse}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:10px 16px 24px;text-align:center}
+body.session h1{font-size:1rem;opacity:.7;margin:0}body.session h1 span{display:none}body.session .wrap{padding-top:6px}
+h1{font-size:clamp(1.3rem,5vw,2rem);margin:4px 0 0;line-height:1.1;text-shadow:0 0 18px var(--glow),0 0 40px rgba(76,201,240,.4)}
+h1 span{display:block;font-size:.55em;color:var(--sun)}
+.sub{margin:0 0 18px;opacity:.8}
+.screen{display:none}.screen.on{display:block}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:18px;color:var(--ink);transition:transform .12s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:4px solid var(--grape);outline-offset:3px}
+.big{font-size:1.5rem;padding:18px 28px;width:100%;margin:8px 0;box-shadow:0 6px 0 var(--shadow)}
+.study{background:linear-gradient(135deg,#4CC9F0,#B266FF);color:#fff} .test{background:linear-gradient(135deg,#FFD23F,#FF5C8A);color:#1B1F4B} .home{background:linear-gradient(135deg,#3DDC97,#4CC9F0);color:#1B1F4B}
+.big{box-shadow:0 6px 0 var(--shadow),0 0 24px var(--glow)}
+.small{background:var(--card);padding:10px 16px;font-size:1rem;box-shadow:0 4px 0 var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 20px}
+.chip{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:1.3rem;box-shadow:0 4px 0 var(--shadow)}
+.chip.sel{background:var(--grape);color:#fff;box-shadow:0 4px 0 var(--shadow),0 0 16px var(--glow)}
+.chip.all{width:auto;padding:0 18px;border-radius:26px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.row .small{flex:1;max-width:200px}
+fieldset{border:0;padding:0;margin:8px 0}
+legend{font-size:1rem;margin-bottom:4px}
+.opt{display:inline-block;background:var(--card);padding:8px 16px;border-radius:14px;margin:3px;font-size:1rem;box-shadow:0 4px 0 var(--shadow);cursor:pointer}
+.opt.sel{background:var(--grape);color:#fff;box-shadow:0 4px 0 var(--shadow),0 0 16px var(--glow)}
+/* card */
+.stage{perspective:1000px;margin:8px auto}
+.card{position:relative;width:100%;max-width:min(560px,52vh);aspect-ratio:5/4;margin:0 auto;transform-style:preserve-3d;transition:transform .25s;cursor:pointer;background:none;border-radius:28px;padding:0;box-shadow:none}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;display:grid;place-items:center;backface-visibility:hidden;font-size:clamp(3rem,15vw,7rem);font-weight:700;box-shadow:0 8px 0 var(--shadow),0 0 30px var(--glow);border:6px solid rgba(255,255,255,.12);-webkit-backface-visibility:hidden}
+.front{background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.18) 0,transparent 30%),linear-gradient(135deg,#2B1B6B 0%,#5B2ABF 45%,#1B4FBF 100%);color:#7FF4FF;text-shadow:0 0 18px rgba(127,244,255,.7);font-size:clamp(2.6rem,12vw,5.5rem)}
+.back{background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.2) 0,transparent 30%),linear-gradient(135deg,#0E7C86 0%,#B266FF 55%,#FF5C8A 100%);color:#FFE66D;text-shadow:0 0 18px rgba(255,230,109,.7);transform:rotateY(180deg)}
+.vert{display:inline-block;text-align:right;line-height:1.05}
+.vert .op{border-bottom:6px solid currentColor;padding-bottom:4px;padding-right:2px}
+.vert .op b{font-weight:700;margin-right:.35em}
+.hint{margin:4px 0 0;opacity:.7;font-size:.95rem}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#3DDC97,#4CC9F0,#B266FF);border-radius:8px;transition:width 1s linear}
+/* equation screen */
+.eqProd{font-size:clamp(3rem,16vw,6.5rem);line-height:1}
+.eqRow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(1.8rem,8vw,3rem);font-weight:700;margin-top:6px}
+.slot{min-width:2.2em;padding:0 .2em;border-bottom:6px solid rgba(255,255,255,.5);border-radius:10px 10px 0 0;background:rgba(255,255,255,.15);color:#7FF4FF;cursor:pointer;text-align:center;line-height:1.3}
+.slot.active{background:rgba(255,255,255,.3);border-bottom-color:#FFE66D}
+.eqAns{font-size:clamp(1.8rem,8vw,3rem)}
+.act{display:block;width:100%;max-width:460px;margin:12px auto;padding:18px 20px;border-radius:24px;text-align:left;color:#fff;box-shadow:0 8px 0 var(--shadow),0 0 30px var(--glow);border:4px solid rgba(255,255,255,.15)}
+#pickMult{background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.18) 0,transparent 30%),linear-gradient(135deg,#2B1B6B 0%,#5B2ABF 45%,#1B4FBF 100%)}
+#pickEq{background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.2) 0,transparent 30%),linear-gradient(135deg,#0E7C86 0%,#B266FF 55%,#FF5C8A 100%)}
+#pickTree{background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.2) 0,transparent 30%),linear-gradient(135deg,#124E36 0%,#3DDC97 55%,#4CC9F0 100%)}
+#pickChris,#dPickChris{background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.22) 0,transparent 30%),linear-gradient(135deg,#FFD23F 0%,#FF5C8A 55%,#B266FF 100%)}
+#pickOpMul{background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.18) 0,transparent 30%),linear-gradient(135deg,#2B1B6B 0%,#5B2ABF 45%,#1B4FBF 100%)}
+#pickOpDiv{background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.2) 0,transparent 30%),linear-gradient(135deg,#1B4F6B 0%,#0E7C86 45%,#3DDC97 100%)}
+#dPickFacts{background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.18) 0,transparent 30%),linear-gradient(135deg,#1B4F6B 0%,#0E7C86 55%,#3DDC97 100%)}
+#dPickTree{background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.2) 0,transparent 30%),linear-gradient(135deg,#124E36 0%,#3DDC97 55%,#4CC9F0 100%)}
+.actIcon{display:block;font-size:2.6rem;font-weight:700;text-shadow:0 0 16px rgba(255,255,255,.5);line-height:1}
+#pickMult .actIcon{color:#7FF4FF}#pickEq .actIcon{color:#FFE66D}#pickTree .actIcon{color:#FFE66D}#pickChris .actIcon,#dPickChris .actIcon{color:#fff}
+#pickOpMul .actIcon,#pickOpDiv .actIcon{color:#fff;font-size:2.2rem}
+#dPickFacts .actIcon{color:#7FF4FF}#dPickTree .actIcon{color:#FFE66D}
+.ctList{text-align:left;max-width:420px;margin:0 auto 18px;line-height:1.9;font-size:1.05rem}
+.ctList li{margin-bottom:4px}
+.ctList b{color:var(--sun)}
+.actName{display:block;font-size:1.4rem;margin-top:6px}
+.actDesc{display:block;font-size:.95rem;opacity:.8;font-weight:500}
+.actTag{margin:6px 0 0;font-size:1.2rem;font-weight:700;color:var(--sun)}
+.eqAnsBig{font-size:clamp(2.4rem,11vw,5rem)}
+.more{margin-top:14px;opacity:.75}.more summary{cursor:pointer;font-size:1rem;padding:8px}
+.doneTitle{font-size:clamp(2rem,9vw,3.4rem);margin:4px 0;text-shadow:0 0 24px var(--glow)}
+.report{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;font-size:1.35rem;line-height:1.8}
+.report b{color:var(--sun)}
+.paused .card{opacity:.4}
+.inline legend{display:inline;margin-right:6px}.inline{margin:6px 0 0}
+.small.go{background:var(--grass);color:#1B1F4B}
+.count{font-size:1rem;margin:4px 0}
+/* timer ring */
+.ring{position:absolute;top:16px;right:16px;width:72px;height:72px}
+.ring circle{fill:none;stroke-width:8;stroke:rgba(255,255,255,.35)}
+.ring .arc{stroke:#fff;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .95s linear}
+.ring text{fill:#fff;font-size:22px;font-weight:700;font-family:inherit}
+.ans{display:block;width:3.2em;margin:6px auto 0;font:inherit;font-size:.75em;font-weight:700;text-align:right;background:rgba(255,255,255,.2);color:#7FF4FF;border:0;border-bottom:6px solid #7FF4FF;border-radius:10px 10px 0 0;padding:0 .15em;outline:none}
+.ans:focus{background:rgba(255,255,255,.4)}
+.back.ok{background:var(--grass);color:#fff}.back.bad{background:var(--coral);color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:8px auto 0}
+.pad button{font-size:1.4rem;padding:9px 0;background:var(--card);box-shadow:0 5px 0 var(--shadow);border-radius:16px}
+.pad .del{background:var(--coral);color:#fff}.pad .go{background:var(--grass);color:#1B1F4B}
+.pad.off{opacity:.35;pointer-events:none}
+.grade{display:none;gap:12px;justify-content:center;margin-top:8px}
+.grade.on{display:flex}
+.got{background:var(--grass);color:#1B1F4B;font-size:1.2rem;padding:12px 22px;flex:1;max-width:200px;box-shadow:0 6px 0 var(--shadow)}
+.miss{background:var(--coral);color:#fff;font-size:1.3rem;padding:16px 22px;flex:1;max-width:200px;box-shadow:0 6px 0 var(--shadow)}
+.score{font-size:clamp(3rem,18vw,5.5rem);font-weight:700;color:var(--sun);text-shadow:0 0 24px rgba(255,210,63,.6);margin:10px 0 0;line-height:1}
+.stars{font-size:2.4rem;letter-spacing:4px}
+.missed{background:var(--card);border-radius:18px;padding:14px;margin:16px 0;font-size:1.2rem;line-height:1.7}
+/* fact tree layout: product (or dividend) in a box up top, two lines down to the factor boxes */
+.treeLines{display:none;width:min(260px,70%);height:46px;margin:4px auto 0}
+#eq.tree .treeLines{display:block}
+#eq.tree .treeLines line{stroke:rgba(255,255,255,.55);stroke-width:4;stroke-linecap:round}
+#eq.tree .eqProd{display:inline-block;background:linear-gradient(135deg,#124E36 0%,#1B4FBF 100%);border:4px solid #3DDC97;border-radius:20px;padding:6px 24px;box-shadow:0 0 22px var(--glow);font-size:clamp(2.4rem,11vw,4.5rem)}
+#eq.tree .eqRow{margin-top:-2px}
+/* division shown two ways: the obelus form, and the long-division bracket, same answer either way */
+.divboth{display:flex;flex-direction:column;align-items:center;gap:22px;font-size:clamp(1.5rem,7vw,2.6rem);line-height:1.2}
+.div-obelus{font-weight:700;letter-spacing:.04em}
+.div-bracket{display:inline-flex;align-items:flex-end;gap:7px;font-weight:700}
+.div-divisor{line-height:1;padding-bottom:.05em}
+.div-svg{height:1.3em;width:auto;display:block;overflow:visible}
+.div-svg text{font-family:inherit}
+#tFront .divboth{font-size:clamp(1rem,5vw,1.6rem);gap:14px}
+#tFront .div-bracket{gap:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">🚀 Galaxy Flash Cards <span>Christopher Bazemore</span></h1>
+
+  <!-- HOME / HUB: Multiplication or Division -->
+  <section class="screen on" id="home">
+    <p class="sub">What do you want to practice?</p>
+    <button class="act" id="pickOpMul"><span class="actIcon">✖</span><span class="actName">Multiplication</span><span class="actDesc">Facts, Equation of Product, Fact Tree, Chris's Tasks</span></button>
+    <button class="act" id="pickOpDiv"><span class="actIcon">➗</span><span class="actName">Division</span><span class="actDesc">Facts shown two ways, Fact Tree, Chris's Tasks</span></button>
+    <p class="sub" style="margin-top:10px"><a href="#" id="parentLink" style="color:#8fd9ff;text-decoration:underline">👪 Parent report</a>
+      &nbsp;·&nbsp;
+      <a href="../index.html#math" style="color:#8fd9ff;text-decoration:underline">🏠 Back to Study Scoop</a></p>
+  </section>
+
+  <!-- MULTIPLICATION MENU -->
+  <section class="screen" id="menuMul">
+    <p class="sub">What do you want to do?</p>
+    <button class="act" id="pickMult"><span class="actIcon">3 × 4</span><span class="actName">Multiplication facts</span><span class="actDesc">See the fact, say the answer</span></button>
+    <button class="act" id="pickEq"><span class="actIcon">12 = ?</span><span class="actName">Equation of product</span><span class="actDesc">See the answer, find the two numbers</span></button>
+    <button class="act" id="pickTree"><span class="actIcon">🔺</span><span class="actName">Fact Tree</span><span class="actDesc">See the answer, fill in the fact tree</span></button>
+    <button class="act" id="pickChris"><span class="actIcon">⭐</span><span class="actName">Chris's Tasks</span><span class="actDesc">Review, Fact Tree, then a test — facts 1 to 6, in order</span></button>
+    <div class="row"><button class="small" id="menuMulBack">← Back</button></div>
+  </section>
+
+  <!-- DIVISION MENU -->
+  <section class="screen" id="menuDiv">
+    <p class="sub">What do you want to do?</p>
+    <button class="act" id="dPickFacts"><span class="actIcon">12÷4</span><span class="actName">Division facts</span><span class="actDesc">See the problem two ways, say the answer</span></button>
+    <button class="act" id="dPickTree"><span class="actIcon">🔻</span><span class="actName">Division Fact Tree</span><span class="actDesc">See the dividend, fill in the fact tree</span></button>
+    <button class="act" id="dPickChris"><span class="actIcon">⭐</span><span class="actName">Chris's Division Tasks</span><span class="actDesc">Review, Fact Tree, then a test — dividing by 2 to 6, in order</span></button>
+    <div class="row"><button class="small" id="menuDivBack">← Back</button></div>
+  </section>
+
+  <!-- PARENT REPORT: completion history for Chris's Tasks, read from this device's storage -->
+  <section class="screen" id="parent">
+    <p class="actTag">👪 Parent Report</p>
+    <p class="sub">Chris's Tasks completions on this device, most recent first.</p>
+    <div class="missed" id="parentLog"></div>
+    <div class="row"><button class="small" id="parentBack">← Back</button></div>
+  </section>
+
+  <!-- CHRIS'S TASKS: a locked 3-step wizard (review, Fact Tree, test), for either operation -->
+  <section class="screen" id="ctIntro">
+    <p class="actTag" id="ctIntroTag">⭐ Chris's Tasks</p>
+    <p class="sub">Do these three, in order. You'll move to the next one automatically.</p>
+    <ol class="ctList">
+      <li id="ctStep1Txt">Go over facts <b>1–6</b> (flash cards)</li>
+      <li id="ctStep2Txt">Fill in the <b>Fact Tree</b> for facts 1–6</li>
+      <li id="ctStep3Txt">Take the <b>test</b> on facts 1–6</li>
+    </ol>
+    <button class="big test" id="ctStartBtn">▶ Start</button>
+    <div class="row"><button class="small" id="ctIntroBack">← Back</button></div>
+  </section>
+
+  <section class="screen" id="ctDone">
+    <p class="stars" id="ctStars"></p>
+    <h2 class="doneTitle">Chris's Tasks complete!</h2>
+    <p class="score" id="ctScore"></p>
+    <p class="sub" id="ctMsg"></p>
+    <button class="big home" id="ctHome">Home</button>
+  </section>
+
+  <!-- SETUP -->
+  <section class="screen" id="setup">
+    <p class="actTag" id="actTag"></p>
+    <p class="sub" id="setupSub">Pick a table and how long. Then press Start.</p>
+    <div class="chips" id="chips"></div>
+    <fieldset id="minSet">
+      <legend>How long</legend>
+      <span class="opt" data-m="0">No timer</span>
+      <span class="opt" data-m="3">3 min</span>
+      <span class="opt sel" data-m="5">5 min</span>
+      <span class="opt" data-m="10">10 min</span>
+    </fieldset>
+    <button class="big study" id="goStudy">▶ Start practice</button>
+    <details class="more" id="moreTestOnly"><summary>Test only (no practice)</summary>
+      <fieldset id="timerSet">
+        <legend>Test timer</legend>
+        <span class="opt" data-t="2">2 seconds</span>
+        <span class="opt" data-t="3">3 seconds</span>
+        <span class="opt sel" data-t="5">5 seconds</span>
+        <span class="opt" data-t="10">10 seconds</span>
+      </fieldset>
+      <button class="big test" id="goTest">Test mode</button>
+    </details>
+    <div class="row"><button class="small" id="setupBack">← Back</button></div>
+  </section>
+
+  <!-- STUDY -->
+  <section class="screen" id="study">
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <p class="count" id="studyCount"></p>
+    <div class="stage">
+      <button class="card" id="studyCard" aria-label="Flash card, tap to flip">
+        <div class="face front" id="sFront"></div>
+        <div class="face back" id="sBack"></div>
+      </button>
+    </div>
+    <p class="hint" id="sHint"></p>
+    <div class="row" id="manualRow">
+      <button class="small" id="prev">Back</button>
+      <button class="small" id="next">Next</button>
+    </div>
+    <fieldset id="liveSpeed" class="inline"><legend>Speed</legend><span class="opt" data-s="0">Tap</span><span class="opt" data-s="2">2 sec</span><span class="opt" data-s="3">3 sec</span><span class="opt" data-s="5">5 sec</span></fieldset>
+    <div class="row"><button class="small" id="pause">⏸ Pause</button><button class="small go" id="finishStudy">✓ Done</button><button class="small" id="studyHome">🏠 Home</button></div>
+  </section>
+
+  <!-- TEST -->
+  <section class="screen" id="test">
+    <p class="count" id="testCount"></p>
+    <div class="stage">
+      <div class="card" id="testCard">
+        <div class="face front" id="tFront">
+          <svg class="ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22"/><circle class="arc" id="arc" cx="28" cy="28" r="22"/><text x="28" y="36" text-anchor="middle" id="tick"></text></svg>
+          <div><span id="tQ"></span><input id="ans" class="ans" type="text" readonly aria-label="Your answer"></div>
+        </div>
+        <div class="face back" id="tBack"></div>
+      </div>
+    </div>
+    <p class="hint" id="tHint">Say the answer before time runs out!</p>
+    <div class="pad" id="pad"></div>
+    <div class="grade" id="grade">
+      <button class="got" id="nextQ">Next card</button>
+    </div>
+    <div class="row"><button class="small" id="testQuit">🏠 Home</button></div>
+  </section>
+
+  <!-- EQUATION ROUND (also used for Fact Tree, with a .tree layout) -->
+  <section class="screen" id="eq">
+    <p class="count" id="eqCount"></p>
+    <div class="stage">
+      <div class="card" id="eqCard">
+        <div class="face front">
+          <div><div class="eqProd" id="eqProd"></div>
+            <svg class="treeLines" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="50" y1="2" x2="20" y2="38"></line><line x1="50" y1="2" x2="80" y2="38"></line></svg>
+            <div class="eqRow"><span class="slot active" id="slotA"></span><span>×</span><span class="slot" id="slotB"></span></div></div>
+        </div>
+        <div class="face back"><div class="eqAns" id="eqBack"></div></div>
+      </div>
+    </div>
+    <p class="hint" id="eqHint">What two numbers make this? Tap a box, then the numbers.</p>
+    <div class="pad" id="eqPad"></div>
+    <div class="grade" id="eqGrade"><button class="got" id="eqNext">Next card</button></div>
+    <div class="row"><button class="small" id="eqSkip">Skip this one</button><button class="small" id="eqQuit">🏠 Home</button></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="results">
+    <p class="stars" id="stars"></p>
+    <p class="score" id="scoreNum"></p>
+    <p class="sub" id="scoreMsg"></p>
+    <div class="missed" id="missedBox"></div>
+    <button class="big test" id="retryMissed">Practice the ones I missed</button>
+    <button class="big study" id="testAgain">Test again</button>
+    <button class="big home" id="resHome">Home</button>
+  </section>
+
+  <!-- DONE (after practice + check) -->
+  <section class="screen" id="done">
+    <p class="stars">🚀⭐🚀</p>
+    <h2 class="doneTitle">All done!</h2>
+    <div class="report" id="report"></div>
+    <p class="sub">Show this to a grown-up.</p>
+    <button class="big home" id="doneHome">Home</button>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const screens=['home','menuMul','menuDiv','setup','study','test','eq','results','done','ctIntro','ctDone','parent'];
+function show(s){screens.forEach(x=>$(x).classList.toggle('on',x===s));document.body.classList.toggle('session',s==='study'||s==='test'||s==='eq');window.scrollTo(0,0);}
+
+/* ---- activity ---- */
+let mode='mult';  // 'mult' (flashcard facts), 'eq' (equation of product, mul only), 'tree' (fact tree)
+let op='mul';     // 'mul' or 'div' — which operation this session is practicing
+// 'eq' and 'tree' both see the answer and type the unknown number(s); 'tree' draws it as a fact-family triangle.
+const isEqLike=()=>mode==='eq'||mode==='tree';
+function menuHome(){show(op==='div'?'menuDiv':'menuMul');}
+
+function pick(m, operation){
+  op=operation;mode=m;
+  buildChips();
+  const label=op==='div'
+    ? (m==='tree'?'Division Fact Tree':'Division facts')
+    : (m==='eq'?'Equation of product':(m==='tree'?'Fact Tree':'Multiplication facts'));
+  $('actTag').textContent=label;
+  const isTree=m==='tree';
+  $('setupSub').textContent=isTree
+    ? (op==='div'?'Pick which numbers to divide by, then press Start. You’ll go straight into the tree.':'Pick your fact families, then press Start. You’ll go straight into the tree.')
+    : (op==='div'?'Pick which numbers to divide by, and how long. Then press Start.':'Pick a table and how long. Then press Start.');
+  $('minSet').style.display=isTree?'none':'';
+  $('moreTestOnly').style.display=isTree?'none':'';
+  $('goStudy').textContent=isTree?('▶ Start '+(op==='div'?'Division Fact Tree':'Fact Tree')):'▶ Start practice';
+  show('setup');
+}
+$('pickMult').onclick=()=>pick('mult','mul');
+$('pickEq').onclick=()=>pick('eq','mul');
+$('pickTree').onclick=()=>pick('tree','mul');
+$('dPickFacts').onclick=()=>pick('mult','div');
+$('dPickTree').onclick=()=>pick('tree','div');
+$('setupBack').onclick=menuHome;
+$('pickOpMul').onclick=()=>show('menuMul');
+$('pickOpDiv').onclick=()=>show('menuDiv');
+$('menuMulBack').onclick=()=>show('home');
+$('menuDivBack').onclick=()=>show('home');
+
+function ctIntroShow(operation){
+  op=operation;
+  $('ctIntroTag').textContent=operation==='div'?'⭐ Chris’s Division Tasks':'⭐ Chris’s Tasks';
+  if(operation==='div'){
+    $('ctStep1Txt').innerHTML='Go over dividing by <b>2–6</b> (flash cards, shown two ways)';
+    $('ctStep2Txt').innerHTML='Fill in the <b>Fact Tree</b> for dividing by 2–6';
+    $('ctStep3Txt').innerHTML='Take the <b>test</b> on dividing by 2–6';
+  }else{
+    $('ctStep1Txt').innerHTML='Go over facts <b>1–6</b> (flash cards)';
+    $('ctStep2Txt').innerHTML='Fill in the <b>Fact Tree</b> for facts 1–6';
+    $('ctStep3Txt').innerHTML='Take the <b>test</b> on facts 1–6';
+  }
+  $('ctStartBtn').dataset.op=operation;
+  show('ctIntro');
+}
+$('pickChris').onclick=()=>ctIntroShow('mul');
+$('dPickChris').onclick=()=>ctIntroShow('div');
+$('ctIntroBack').onclick=menuHome;
+$('ctHome').onclick=menuHome;
+const CT_LOG_KEY='fc-ct-log';
+function ctSaveRecord(right,total,operation){try{const log=JSON.parse(localStorage.getItem(CT_LOG_KEY)||'[]');log.unshift({date:new Date().toISOString(),right,total,op:operation});localStorage.setItem(CT_LOG_KEY,JSON.stringify(log.slice(0,20)));}catch(e){}}
+function renderParentReport(){let log=[];try{log=JSON.parse(localStorage.getItem(CT_LOG_KEY)||'[]');}catch(e){}
+  const box=$('parentLog');
+  if(!log.length){box.innerHTML='<p>Chris hasn’t finished Chris’s Tasks on this device yet.</p>';return;}
+  box.innerHTML=log.map(r=>{const d=new Date(r.date);const when=d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+    const pct=r.total?r.right/r.total:0;const stars=pct===1?'⭐⭐⭐':pct>=.8?'⭐⭐':pct>=.5?'⭐':'💪';
+    const opLabel=r.op==='div'?'➗ Division':'✖ Multiplication';
+    return `<p>${opLabel} — ${when} — <b>${r.right} / ${r.total}</b> on the test &nbsp;${stars}</p>`;}).join('');}
+$('parentLink').onclick=(e)=>{e.preventDefault();renderParentReport();show('parent');};
+$('parentBack').onclick=()=>show('home');
+
+/* ---- table / divisor selection (rebuilt per operation each time Setup is entered) ---- */
+let selected=new Set();
+const chips=$('chips');
+let allBtn=null;
+function rangeFor(o){return o==='div'?[2,3,4,5,6,7,8,9,10,11,12]:[1,2,3,4,5,6,7,8,9,10,11,12];}
+function loadSel(o){try{const s=localStorage.getItem('fc-tables-'+o);if(s){const r=rangeFor(o);const picked=JSON.parse(s).filter((n)=>r.includes(n));if(picked.length)return new Set(picked);}}catch(e){}return new Set(rangeFor(o));}
+function saveSel(){try{localStorage.setItem('fc-tables-'+op,JSON.stringify([...selected]));}catch(e){}}
+function renderChips(){const range=rangeFor(op);const isAll=selected.size===range.length;[...chips.children].forEach((c)=>{if(c.dataset.n)c.classList.toggle('sel',!isAll&&selected.has(+c.dataset.n));});if(allBtn)allBtn.classList.toggle('sel',isAll);}
+function buildChips(){
+  chips.innerHTML='';
+  const range=rangeFor(op);
+  selected=loadSel(op);
+  range.forEach((n)=>{
+    const b=document.createElement('button');b.className='chip';b.textContent=n;b.dataset.n=n;
+    b.onclick=()=>{if(selected.size===range.length){selected=new Set([n]);}else{selected.has(n)?selected.delete(n):selected.add(n);if(!selected.size)selected=new Set(range);}renderChips();};
+    chips.appendChild(b);
+  });
+  allBtn=document.createElement('button');allBtn.className='chip all';allBtn.textContent='All';
+  allBtn.onclick=()=>{selected=new Set(range);renderChips();};
+  chips.appendChild(allBtn);
+  renderChips();
+}
+
+/* ---- timer choice ---- */
+let secs=5;
+$('timerSet').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{secs=+o.dataset.t;$('timerSet').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===o));});
+
+function vert(a,b){return `<div class="vert"><div>${a}</div><div class="op"><b>×</b>${b}</div></div>`;}
+/** Division problem shown two ways: the obelus form and the long-division bracket, same fact. */
+/** Draws the long-division bracket as one continuous SVG path (curve + bar), so they always meet at a single point.
+ *  The dividend sits well below the bar (its own text, in the same coordinate space) so digits never touch the line. */
+function vertDiv(divisor,quotient){const dividend=divisor*quotient;
+  const dividendStr=String(dividend);
+  const fontSize=36,digitW=24,barPad=22,curveW=20,H=50,y0=10,gapBelowBar=12;
+  const barLen=dividendStr.length*digitW+barPad;
+  const x0=curveW;
+  const totalW=x0+barLen+8;
+  const baseline=y0+gapBelowBar+fontSize*0.78;
+  const vbH=baseline+fontSize*0.3+6;
+  const path=`M ${(x0-curveW*0.1).toFixed(1)} ${y0+H} C ${(x0-curveW).toFixed(1)} ${(y0+H*0.55).toFixed(1)}, ${(x0-curveW).toFixed(1)} ${(y0+H*0.15).toFixed(1)}, ${x0} ${y0} L ${x0+barLen} ${y0}`;
+  const textX=(x0+barLen/2).toFixed(1);
+  return `<div class="divboth"><div class="div-obelus">${dividend} ÷ ${divisor}</div><div class="div-bracket"><span class="div-divisor">${divisor}</span><svg class="div-svg" viewBox="0 0 ${totalW} ${vbH.toFixed(1)}" aria-hidden="true" focusable="false"><path d="${path}" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${textX}" y="${baseline.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="currentColor">${dividend}</text></svg></div></div>`;}
+function buildDeck(){
+  const d=[];
+  if(op==='div'){selected.forEach((divisor)=>{for(let q=1;q<=12;q++)d.push([divisor,q]);});return d;}
+  selected.forEach(a=>{if(isEqLike()&&a===1)return;for(let b=(isEqLike()?2:1);b<=12;b++)d.push([a,b]);});
+  return d;
+}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---- Chris's Tasks: a locked 3-step wizard (review, Fact Tree, test), for either operation ---- */
+const CT_FAMILIES_MUL=[1,2,3,4,5,6];
+const CT_FAMILIES_DIV=[2,3,4,5,6];
+function ctPairs(families){const seen=new Set();const out=[];families.forEach(a=>{for(let b=1;b<=12;b++){const key=[Math.min(a,b),Math.max(a,b)].join('x');if(seen.has(key))return;seen.add(key);out.push([a,b]);}});return out;}
+function ctPairsDiv(families){const out=[];families.forEach((d)=>{for(let q=1;q<=12;q++)out.push([d,q]);});return out;}
+let ctMode=false,ctDeckFull=[],ctSaved={};
+function ctStart(operation){
+  ctMode=true;op=operation;
+  ctSaved={selected:new Set(selected),mode,speed,secs,op:operation};
+  const fams=operation==='div'?CT_FAMILIES_DIV:CT_FAMILIES_MUL;
+  selected=new Set(fams);
+  ctDeckFull=operation==='div'?ctPairsDiv(fams):ctPairs(fams);
+  ctStep1();
+}
+function ctStep1(){
+  mode='mult';
+  deck=shuffleArr([...ctDeckFull]);idx=0;cards=0;speed=0;paused=false;
+  $('bar').style.display='none';
+  $('manualRow').style.display='flex';
+  $('liveSpeed').style.display='none';
+  $('pause').style.display='none';
+  $('studyHome').style.display='none';
+  $('finishStudy').style.display='inline-block';$('finishStudy').disabled=true;$('finishStudy').textContent='Keep going…';
+  $('sHint').textContent='Tap the card to flip it, then Next. Go through every card at least once.';
+  showStudy();show('study');
+}
+function ctStep2(){
+  mode='tree';
+  eqDeck=shuffleArr([...ctDeckFull]);eqIdx=0;eqRight=0;eqMissed=[];afterPractice=false;
+  $('eqQuit').style.display='none';$('eqSkip').style.display='none';
+  show('eq');eqAsk();
+}
+function ctStep3(){
+  mode='mult';
+  $('eq').classList.remove('tree');
+  tDeck=shuffleArr([...ctDeckFull]);tIdx=0;right=0;missed=[];afterPractice=false;
+  secs=6;
+  $('testQuit').style.display='none';
+  $('tHint').textContent='Say the answer before time runs out!';
+  show('test');askCard();
+}
+function ctFinish(){
+  ctMode=false;
+  $('finishStudy').disabled=false;$('finishStudy').textContent='✓ Done';
+  $('liveSpeed').style.display='';$('pause').style.display='';$('studyHome').style.display='';
+  $('eqQuit').style.display='';$('eqSkip').style.display='';$('testQuit').style.display='';
+  const finishedOp=op;
+  selected=ctSaved.selected;mode=ctSaved.mode;speed=ctSaved.speed;secs=ctSaved.secs;op=ctSaved.op;
+  const n=tDeck.length,pct=n?right/n:0;
+  ctSaveRecord(right,n,finishedOp);
+  $('ctScore').textContent=`${right} / ${n}`;
+  $('ctStars').textContent=pct===1?'⭐⭐⭐':pct>=.8?'⭐⭐':pct>=.5?'⭐':'💪';
+  const subject=finishedOp==='div'?'dividing by 2 through 6':'facts 1 through 6';
+  $('ctMsg').textContent=pct===1?`Perfect! You really know ${subject}!`:pct>=.8?'Great job! Just a little more practice.':pct>=.5?'Good effort — keep practicing these facts.':'Keep practicing — you’ll get there!';
+  show('ctDone');
+}
+$('ctStartBtn').onclick=()=>ctStart($('ctStartBtn').dataset.op||'mul');
+
+/* ---- practice session ---- */
+let speed=3,minutes=5;
+function setSpeed(v){speed=v;['liveSpeed'].forEach(id=>$(id).querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',+x.dataset.s===speed)));
+  try{localStorage.setItem('fc-speed',speed);}catch(e){}}
+$('liveSpeed').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{setSpeed(+o.dataset.s);
+  if($('study').classList.contains('on')){$('manualRow').style.display=speed?'none':'flex';$('sHint').textContent=speed?'Watch the card. It flips by itself.':'Tap the card to flip it, then Next.';$('studyCard').classList.remove('flip');autoStep();}});
+$('minSet').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{minutes=+o.dataset.m;$('minSet').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===o));});
+try{const sp=localStorage.getItem('fc-speed');if(sp!==null){setSpeed(+sp);}
+    const mn=localStorage.getItem('fc-min');if(mn){minutes=+mn;$('minSet').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',+x.dataset.m===minutes));}}catch(e){}
+
+let deck=[],idx=0,autoT=null,clock=null,secsLeft=0,total=0,cards=0,paused=false,afterPractice=false;
+$('goStudy').onclick=()=>{saveSel();try{localStorage.setItem('fc-speed',speed);localStorage.setItem('fc-min',minutes);}catch(e){}
+  if(mode==='tree'){afterPractice=false;cards=0;startEq();return;}
+  deck=shuffleArr(buildDeck());idx=0;cards=0;paused=false;total=secsLeft=minutes*60;
+  $('bar').style.display=minutes?'block':'none';$('finishStudy').style.display=minutes?'none':'inline-block';
+  $('fill').style.transition='none';$('fill').style.width='100%';$('study').classList.remove('paused');$('pause').textContent='⏸ Pause';
+  $('manualRow').style.display=speed?'none':'flex';
+  $('sHint').textContent=speed?'Watch the card. It flips by itself.':'Tap the card to flip it, then Next.';
+  showStudy();show('study');
+  requestAnimationFrame(()=>{$('fill').style.transition='width 1s linear';});
+  clearInterval(clock);if(minutes)clock=setInterval(tickClock,1000);autoStep();};
+function fmt(n){return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;}
+function tickClock(){if(paused)return;secsLeft--;$('fill').style.width=(secsLeft/total*100)+'%';$('studyCount').textContent=`${fmt(secsLeft)} left · ${cards} cards`;
+  if(secsLeft<=0){endPractice();}}
+function endPractice(){clearInterval(clock);stopAuto();
+  // quick check: 10 cards from the same tables, test timer = practice speed (min 3s)
+  afterPractice=true;secs=Math.max(3,speed||5);if(isEqLike()){startEq();}else{startTest(shuffleArr(buildDeck()).slice(0,10));}}
+function showStudy(){const [a,b]=deck[idx];$('studyCard').classList.remove('flip');
+  if(isEqLike()){$('sFront').innerHTML=`<div class="eqProd">${a*b}</div>`;$('sBack').innerHTML=`<div class="eqAnsBig">${a} × ${b}</div>`;}
+  else if(op==='div'){$('sFront').innerHTML=vertDiv(a,b);$('sBack').textContent=b;}
+  else{$('sFront').innerHTML=vert(a,b);$('sBack').textContent=a*b;}
+  $('studyCount').textContent=minutes?`${fmt(secsLeft)} left · ${cards} cards`:`${cards} cards · tap ✓ Done when ready`;}
+function nextCard(){cards++;idx++;if(idx>=deck.length){idx=0;shuffleArr(deck);}showStudy();
+  if(ctMode&&cards>=deck.length){$('finishStudy').disabled=false;$('finishStudy').textContent='Continue to Fact Tree ›';}}
+$('studyCard').onclick=()=>{if(!speed)$('studyCard').classList.toggle('flip');};
+$('next').onclick=()=>{nextCard();};
+$('prev').onclick=()=>{idx=(idx-1+deck.length)%deck.length;showStudy();};
+$('studyHome').onclick=()=>{clearInterval(clock);stopAuto();menuHome();};
+$('finishStudy').onclick=()=>{if(ctMode){if(!$('finishStudy').disabled)ctStep2();return;}endPractice();};
+$('pause').onclick=()=>{paused=!paused;$('study').classList.toggle('paused',paused);$('pause').textContent=paused?'▶ Resume':'⏸ Pause';
+  if(paused)stopAuto();else autoStep();};
+function stopAuto(){clearTimeout(autoT);autoT=null;}
+function autoStep(){stopAuto();if(!speed||paused)return;
+  autoT=setTimeout(()=>{$('studyCard').classList.add('flip');
+    autoT=setTimeout(()=>{nextCard();autoStep();},Math.max(1000,speed*500));},speed*1000);}
+
+/* ---- test mode ---- */
+let tDeck=[],tIdx=0,right=0,missed=[],timer=null,left=0;
+const CIRC=2*Math.PI*22;$('arc').style.strokeDasharray=CIRC;
+$('goTest').onclick=()=>{saveSel();if(isEqLike()){afterPractice=false;cards=0;startEq();}else{startTest(shuffleArr(buildDeck()));}};
+function startTest(d){tDeck=d;tIdx=0;right=0;missed=[];show('test');askCard();}
+function askCard(){clearInterval(timer);const [a,b]=tDeck[tIdx];const card=$('testCard');card.classList.remove('flip');
+  $('tQ').innerHTML=op==='div'?vertDiv(a,b):vert(a,b);
+  const inp=$('ans');inp.value='';inp.disabled=false;$('tBack').className='face back';pad.classList.remove('off');
+  $('tBack').textContent=op==='div'?b:a*b;
+  $('testCount').textContent=(afterPractice?'Quick check · ':'')+`Card ${tIdx+1} of ${tDeck.length}`;$('grade').classList.remove('on');$('tHint').textContent='Tap the numbers, then tap ✓.';
+  left=secs;$('tick').textContent=left;$('arc').style.transition='none';$('arc').style.strokeDashoffset=0;
+  requestAnimationFrame(()=>{$('arc').style.transition='stroke-dashoffset .95s linear';});
+  timer=setInterval(tickDown,1000);}
+function tickDown(){if($('ans').disabled||!$('test').classList.contains('on'))return;left--;$('arc').style.strokeDashoffset=CIRC*(1-left/secs);if(left<=0){clearInterval(timer);$('tick').textContent='';reveal();}else{$('tick').textContent=left;}}
+function reveal(){clearInterval(timer);const inp=$('ans');if(inp.disabled)return;inp.disabled=true;pad.classList.add('off');const [a,b]=tDeck[tIdx];
+  const answer=op==='div'?b:a*b;
+  const ok=parseInt(inp.value,10)===answer;
+  $('tBack').classList.add(ok?'ok':'bad');$('tBack').textContent=answer;
+  const factText=op==='div'?`${a*b} ÷ ${a} = ${b}`:`${a} × ${b} = ${a*b}`;
+  $('tHint').textContent=ok?'Correct!':(inp.value===''?`Time's up! ${factText}`:`Not quite. ${factText}`);
+  if(ok)right++;else missed.push(tDeck[tIdx]);
+  $('testCard').classList.add('flip');$('grade').classList.add('on');setTimeout(()=>$('nextQ').focus(),50);}
+function advance(){tIdx++;if(ctMode){if(tIdx<tDeck.length)askCard();else ctFinish();return;}if(tIdx<tDeck.length)askCard();else finish();}
+
+const pad=$('pad');
+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
+  if(k==='⌫'){b.className='del';b.setAttribute('aria-label','Delete');b.onclick=()=>typeKey('Backspace');}
+  else if(k==='✓'){b.className='go';b.setAttribute('aria-label','Check answer');b.onclick=()=>typeKey('Enter');}
+  else b.onclick=()=>typeKey(String(k));
+  pad.appendChild(b);});
+function typeKey(k){const inp=$('ans');if(inp.disabled)return;
+  if(k==='Backspace')inp.value=inp.value.slice(0,-1);
+  else if(k==='Enter'){if(inp.value!=='')reveal();}
+  else if(/^[0-9]$/.test(k)&&inp.value.length<3)inp.value+=k;}
+document.addEventListener('keydown',e=>{if(!$('test').classList.contains('on')||$('grade').classList.contains('on'))return;
+  if(e.key==='Backspace'||e.key==='Enter'||/^[0-9]$/.test(e.key)){e.preventDefault();e.stopPropagation();typeKey(e.key);}},true);
+$('nextQ').onclick=advance;
+document.addEventListener('keydown',e=>{if($('test').classList.contains('on')&&e.key==='Enter'&&$('grade').classList.contains('on')){e.preventDefault();advance();}});
+$('testQuit').onclick=()=>{clearInterval(timer);menuHome();};
+function finish(){const n=tDeck.length,pct=right/n;
+  if(afterPractice){afterPractice=false;qcRight=right;qcN=n;qcMissed=[...missed];finishAll();return;}
+  show('results');
+  $('scoreNum').textContent=`${right} / ${n}`;
+  $('stars').textContent=pct===1?'⭐⭐⭐':pct>=.8?'⭐⭐':pct>=.5?'⭐':'💪';
+  $('scoreMsg').textContent=pct===1?'Perfect score! You know these!':pct>=.8?'Great job! Almost there.':pct>=.5?'Good work. Keep practicing!':'Keep going — every try makes you stronger.';
+  const box=$('missedBox');
+  if(missed.length){box.style.display='block';box.innerHTML='<strong>Ones to practice:</strong><br>'+missed.map(([a,b])=>op==='div'?`${a*b} ÷ ${a} = ${b}`:`${a} × ${b} = ${a*b}`).join('<br>');$('retryMissed').style.display='block';}
+  else{box.style.display='none';$('retryMissed').style.display='none';}}
+$('retryMissed').onclick=()=>{if(isEqLike()){eqDeck=shuffleArr([...missed]);eqIdx=0;eqRight=0;eqMissed=[];show('eq');eqAsk();}else startTest(shuffleArr([...missed]));};
+$('testAgain').onclick=()=>{if(isEqLike()){afterPractice=false;startEq();}else startTest(shuffleArr(buildDeck()));};
+$('resHome').onclick=menuHome;
+$('doneHome').onclick=menuHome;
+
+/* ---- equation round: see the answer, write the unknown number(s) (Equation of product, and Fact Tree for both ops) ---- */
+let eqDeck=[],eqIdx=0,eqRight=0,eqMissed=[],eqSlot='A',eqVals={A:'',B:''},eqDone=false;
+function eqBuild(){const d=shuffleArr(buildDeck());return afterPractice?d.slice(0,10):d;}
+function startEq(){$('eq').classList.toggle('tree',mode==='tree');eqDeck=eqBuild();if(!eqDeck.length){finishAll();return;}eqIdx=0;eqRight=0;eqMissed=[];show('eq');eqAsk();}
+function eqAsk(){$('eq').classList.toggle('tree',mode==='tree');const [a,b]=eqDeck[eqIdx];eqVals={A:'',B:''};eqSlot='A';eqDone=false;
+  $('eqCard').classList.remove('flip');$('eqCard').querySelector('.back').className='face back';
+  $('eqProd').textContent=a*b;eqPaint();$('eqCount').textContent=(afterPractice?'Quick check · ':'')+`Card ${eqIdx+1} of ${eqDeck.length}`;
+  $('eqHint').textContent=op==='div'
+    ?'What two numbers make this? Divisor first, then the quotient.'
+    :(mode==='tree'?'What two numbers make this fact? Fill in the tree.':'What two numbers make this? Tap a box, then the numbers.');
+  $('eqGrade').classList.remove('on');$('eqPad').classList.remove('off');}
+function eqPaint(){$('slotA').textContent=eqVals.A||' ';$('slotB').textContent=eqVals.B||' ';$('slotA').classList.toggle('active',eqSlot==='A');$('slotB').classList.toggle('active',eqSlot==='B');}
+$('slotA').onclick=()=>{if(!eqDone){eqSlot='A';eqPaint();}};$('slotB').onclick=()=>{if(!eqDone){eqSlot='B';eqPaint();}};
+function eqKey(k){if(eqDone)return;
+  if(k==='Backspace'){if(eqVals[eqSlot]==='' && eqSlot==='B')eqSlot='A';eqVals[eqSlot]=eqVals[eqSlot].slice(0,-1);}
+  else if(k==='Enter'){if(eqVals.A!==''&&eqVals.B!=='')eqCheck();}
+  else if(/^[0-9]$/.test(k)){if(eqVals[eqSlot].length<2)eqVals[eqSlot]+=k;if(eqVals[eqSlot].length===2&&eqSlot==='A')eqSlot='B';}
+  eqPaint();}
+function eqCheck(){eqDone=true;$('eqPad').classList.add('off');const [a,b]=eqDeck[eqIdx];const x=+eqVals.A,y=+eqVals.B;
+  const back=$('eqCard').querySelector('.back');
+  if(op==='div'){
+    // a=divisor,b=quotient (the correct ones); dividend=a*b. Typed x=divisor,y=quotient, in that order — division isn't commutative.
+    const dividend=a*b;
+    const ok=x>1&&x<=12&&y>=1&&y<=12&&x*y===dividend&&selected.has(x);
+    back.classList.add(ok?'ok':'bad');$('eqBack').textContent=`${dividend} ÷ ${a} = ${b}`;
+    $('eqHint').textContent=ok?'Correct!':`Not quite. ${dividend} ÷ ${a} = ${b}.`;
+    if(ok)eqRight++;else eqMissed.push([a,b]);
+  }else{
+    // accept either order; neither factor may be 1; one factor must be a table they chose
+    const ok=x*y===a*b&&x>1&&y>1&&x<=12&&y<=12&&(selected.has(x)||selected.has(y));
+    back.classList.add(ok?'ok':'bad');$('eqBack').textContent=`${a} × ${b} = ${a*b}`;
+    $('eqHint').textContent=ok?'Correct!':`Not quite. ${a} × ${b} = ${a*b}`;
+    if(ok)eqRight++;else eqMissed.push([a,b]);
+  }
+  $('eqCard').classList.add('flip');$('eqGrade').classList.add('on');}
+function eqAdvance(){eqIdx++;if(ctMode){if(eqIdx<eqDeck.length)eqAsk();else ctStep3();return;}if(eqIdx<eqDeck.length)eqAsk();else{if(afterPractice){afterPractice=false;finishAll();}else{eqResults();}}}
+function eqResults(){right=eqRight;missed=[...eqMissed];show('results');const n=eqDeck.length,pct=right/n;$('scoreNum').textContent=`${right} / ${n}`;$('stars').textContent=pct===1?'⭐⭐⭐':pct>=.8?'⭐⭐':pct>=.5?'⭐':'💪';$('scoreMsg').textContent=pct===1?'Perfect score!':pct>=.8?'Great job!':pct>=.5?'Good work. Keep practicing!':'Keep going.';const box=$('missedBox');if(missed.length){box.style.display='block';box.innerHTML='<strong>Ones to practice:</strong><br>'+missed.map(([a,b])=>op==='div'?`${a*b} ÷ ${a} = ${b}`:`${a*b} = ${a} × ${b}`).join('<br>');$('retryMissed').style.display='block';}else{box.style.display='none';$('retryMissed').style.display='none';}}
+$('eqNext').onclick=eqAdvance;
+$('eqQuit').onclick=menuHome;
+$('eqSkip').onclick=()=>{if(!eqDone){eqMissed.push(eqDeck[eqIdx]);}eqAdvance();};
+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
+  if(k==='⌫'){b.className='del';b.onclick=()=>eqKey('Backspace');}else if(k==='✓'){b.className='go';b.onclick=()=>eqKey('Enter');}else b.onclick=()=>eqKey(String(k));
+  $('eqPad').appendChild(b);});
+document.addEventListener('keydown',e=>{if(!$('eq').classList.contains('on'))return;
+  if(eqDone){if(e.key==='Enter'){e.preventDefault();eqAdvance();}return;}
+  if(e.key==='Backspace'||e.key==='Enter'||/^[0-9]$/.test(e.key)){e.preventDefault();eqKey(e.key);}
+  if(e.key==='Tab'){e.preventDefault();eqSlot=eqSlot==='A'?'B':'A';eqPaint();}},true);
+let qcRight=0,qcN=0,qcMissed=[];
+function finishAll(){const range=rangeFor(op);
+  const tbl=selected.size===range.length?'all tables':[...selected].sort((a,b)=>a-b).map(x=>x+'s').join(', ');
+  const actName=op==='div'?(mode==='tree'?'Division Fact Tree':'Division facts'):(mode==='tree'?'Fact Tree':(mode==='eq'?'Equation of product':'Multiplication facts'));
+  const r=isEqLike()?eqRight:qcRight,n=isEqLike()?eqDeck.length:qcN,m=isEqLike()?eqMissed:qcMissed;
+  let html=`<b>${actName}</b><br>Practiced <b>${tbl}</b> ${minutes?`for <b>${minutes} minutes</b>`:'<b>(no timer)</b>'}<br>Saw <b>${cards}</b> cards<br>Quick check: <b>${r} / ${n}</b> ${r===n?'⭐⭐⭐':r/n>=.8?'⭐⭐':'⭐'}`;
+  if(m.length)html+=`<br><small>Missed: ${m.map(([a,b])=>op==='div'?`${a*b}÷${a}=${b}`:`${a}×${b}`).join(', ')}</small>`;
+  $('report').innerHTML=html;show('done');}
+
+/* keyboard: space flips in study, arrows move */
+document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))return;
+  if(e.key===' '&&!speed){e.preventDefault();$('studyCard').classList.toggle('flip');}
+  if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();});
+</script>
+</body>
+</html>
