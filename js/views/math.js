@@ -77,7 +77,7 @@ function chooseChapter(ctx) {
         })}
       </ul>` : html`<p class="card">The chapters could not be loaded. Please try again later.</p>`}
     </section>
-    <p class="menu-foot"><a class="btn btn-primary" href="games/multiplication-mastery-8.html">⚾ Play Multiplication Mastery</a></p>
+    <p class="menu-foot"><a class="btn btn-primary" href="games/multiplication-mastery-8.html">⚾ Play Multiplication Mastery</a> <a class="btn btn-primary" href="games/galaxy-flash-cards.html">🌌 Math Galaxy</a></p>
     ${testsNote(ctx, 'Every weekly practice test')}`;
 }
 

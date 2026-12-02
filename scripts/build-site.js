@@ -20,9 +20,10 @@ export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const ALLOW = [
   /^index\.html$/,
   /^labs\/\d{4}-\d{2}-\d{2}-(?:spelling|vocab)\.html$/,
-  // Stand-alone games (D28, D32).
+  // Stand-alone games (D28, D32, D38).
   /^games\/multiplication-mastery-8\.html$/,
   /^games\/fraction-scoop-shop\.html$/,
+  /^games\/galaxy-flash-cards\.html$/,
   /^css\/[a-z0-9-]+\.css$/,
   /^js\/(?:(?:lib|views)\/)?[a-z0-9-]+\.js$/,
   /^data\/(?:weeks|pictures|\d{4}-\d{2}-\d{2})\.json$/,
@@ -58,8 +59,9 @@ export const FORBIDDEN = [
 ];
 // Personal names from the original materials (DECISIONS D2). None may be published.
 const NAMES = /\bChris\b|Chris's|Christopher|Bazemore|Ms\. Lee|\bMaya\b|\bJordan\b|\bSam\b/;
-/** The Product Owner chose to publish their own child's name and photos in this one game (D28). No other file is exempt. */
-export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html']);
+/** The Product Owner chose to publish their own child's name (and, in Multiplication Mastery, photos too) in these
+ *  two games (D28, D38). No other file is exempt. */
+export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html', 'games/galaxy-flash-cards.html']);
 
 const isAllowed = (rel) => ALLOW.some((re) => re.test(rel));
 
