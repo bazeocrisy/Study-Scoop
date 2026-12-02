@@ -9,15 +9,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const GAME = 'games/galaxy-flash-cards.html';
 
-test('the Math page ends with the Math Galaxy button (D50)', () => {
+test('the Math page ends with a Math Fact Games heading over both game buttons (D50)', () => {
   const src = read('js/views/math.js');
   const body = src.slice(src.indexOf('function chooseChapter('), src.indexOf('function chapterPage('));
-  const tail = body.slice(body.lastIndexOf('</section>'));
-  const galaxy = tail.indexOf('href="games/galaxy-flash-cards.html"');
-  assert.ok(galaxy > 0, 'Choose Your Chapter links Math Galaxy');
-  assert.ok(galaxy > tail.indexOf('testsNote('), 'below the Tests note');
-  assert.ok(galaxy > tail.indexOf('multiplication-mastery-8.html'), 'below Multiplication Mastery');
-  assert.match(tail.slice(galaxy), /🌌 Math Galaxy<\/a><\/p>`;\s*\}/, 'and it is the last thing on the page');
+  const tail = body.slice(body.lastIndexOf('testsNote('));
+  assert.match(tail, /^testsNote\(ctx, 'Every weekly practice test'\)\}\s*<section class="math-games" aria-labelledby="h-games">\s*<h2 id="h-games">Math Fact Games<\/h2>/, 'the games section comes after the Tests note, under its own heading');
+  const mm = tail.indexOf('href="games/multiplication-mastery-8.html"'), galaxy = tail.indexOf('href="games/galaxy-flash-cards.html"');
+  assert.ok(mm > 0 && galaxy > mm, 'Multiplication Mastery, then Math Galaxy');
+  assert.match(tail.slice(galaxy), /🌌 Math Galaxy<\/a><\/p>\s*<\/section>`;\s*\}/, 'and Math Galaxy is the last thing on the page');
+  assert.equal(body.match(/multiplication-mastery-8\.html/g).length, 1, 'Multiplication Mastery is linked once');
 });
 
 test('Math Galaxy loads nothing from other sites and links back to Study Scoop (D39, D50)', () => {
