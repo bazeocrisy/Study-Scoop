@@ -14,8 +14,11 @@ const PAGE = RAW.toString('utf8');
 const L82 = fs.readFileSync(path.join(ROOT, 'games/lesson-8-2.html'), 'utf8');
 const SCRIPT = PAGE.match(/<script>([\s\S]*)<\/script>/)[1];
 
-test('Lesson 8-3 is byte-for-byte the independently re-audited draft 2 (D47)', () => {
-  assert.equal(crypto.createHash('sha256').update(RAW).digest('hex'), '247a777b308c74c7a9f7f00b95e74fb4b086b0856e5e45880223a0fca8aec9af');
+test('Lesson 8-3 is byte-for-byte (apart from the Chapter 8 link, D49) the independently re-audited draft 2 (D47)', () => {
+  // D49: the only change since the audit is one added header link back to the Chapter 8 hub.
+  const LINK = '<a class="btn btn-home" href="chapter-8.html#lessons">‹ Back to Chapter 8</a>';
+  assert.equal(PAGE.split(LINK).length - 1, 1, 'the Chapter 8 link is added once');
+  assert.equal(crypto.createHash('sha256').update(Buffer.from(PAGE.replace(LINK, ''), 'utf8')).digest('hex'), '247a777b308c74c7a9f7f00b95e74fb4b086b0856e5e45880223a0fca8aec9af');
 });
 
 test('Lesson 8-3 saves only under its own key and never touches other lessons (D47)', () => {
@@ -28,7 +31,7 @@ test('Lesson 8-3 saves only under its own key and never touches other lessons (D
 
 test('Lesson 8-3 keeps the same-tab links back into Study Scoop and loads nothing from other sites', () => {
   const links = [...PAGE.matchAll(/<a class="([^"]+)" href="([^"]+)"([^>]*)>/g)].map((m) => [m[1], m[2], m[3]]);
-  assert.deepEqual(links, [['skip', '#main', ''], ['btn btn-home', '../#math', ''], ['ss-home', '../index.html#week', '']]);
+  assert.deepEqual(links, [['skip', '#main', ''], ['btn btn-home', 'chapter-8.html#lessons', ''], ['btn btn-home', '../#math', ''], ['ss-home', '../index.html#week', '']]);
   assert.match(SCRIPT, /var RETURN_URL = '\.\.\/#math';/);
   assert.doesNotMatch(PAGE, /target=/);
   assert.doesNotMatch(PAGE, /(?:href|src)\s*=\s*["'](?:https?:)?\/\//i);

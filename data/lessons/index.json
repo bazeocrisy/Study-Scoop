@@ -27,17 +27,9 @@
       "id": 8,
       "name": "Fraction Equivalence and Comparison",
       "title": "Chapter 8: Fraction Equivalence and Comparison",
-      "label": "Lesson 8-1 · Understand Equivalent Fractions",
-      "summary": "Equivalent fractions with models and number lines, step-by-step help and a lesson check.",
-      "href": "games/lesson-8-1.html",
-      "pages": [
-        { "href": "games/lesson-8-1.html", "label": "Lesson 8-1 · Understand Equivalent Fractions" },
-        { "href": "games/lesson-8-2.html", "label": "Lesson 8-2 · Represent Equivalent Fractions" },
-        { "href": "games/lesson-8-3.html", "label": "Lesson 8-3 · Represent Equivalent Fractions on a Number Line" },
-        { "href": "games/lesson-8-4.html", "label": "Lesson 8-4 · Understand Fractions of Different Wholes" },
-        { "href": "games/lesson-8-5.html", "label": "Lesson 8-5 · Compare Fractions with the Same Denominator" },
-        { "href": "games/chapter-8-homework.html", "label": "Chapter 8 Homework Lean" }
-      ]
+      "summary": "Lessons 8-1 to 8-7 and homework. Vocabulary, test tricks, practice and a chapter test are coming soon.",
+      "href": "games/chapter-8.html",
+      "start": { "href": "games/lesson-8-1.html", "label": "Lesson 8-1 · Understand Equivalent Fractions" }
     }
   ],
   "lessons": [

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 8: Fraction Equivalence and Comparison · Study Scoop</title>
+<meta name="description" content="Study Scoop Chapter 8 hub: lessons 8-1 to 8-7 and homework for fraction equivalence and comparison.">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url("../fonts/atkinson-hyperlegible-400.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("../fonts/atkinson-hyperlegible-700.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:600 800;font-display:swap;src:url("../fonts/baloo-2.woff2") format("woff2")}
+:root{--ink:#1d2a44;--shade:#ff8a1f;--shade2:#ffe6cc;--good:#0fae84;--bad:#e5484d;--accent:#4b6bff;--accent2:#e2e8ff;--muted:#5c6b85;--purple:#14b8c4;--pink:#1f7aff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);font-size:20px;line-height:1.45;background-color:#fffaf2;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.45'%3E%3Crect x='20' y='30' width='18' height='6' rx='3' fill='%231f9bff' transform='rotate(30 29 33)'/%3E%3Crect x='120' y='20' width='18' height='6' rx='3' fill='%2319c79a' transform='rotate(-25 129 23)'/%3E%3Crect x='210' y='60' width='18' height='6' rx='3' fill='%234b6bff' transform='rotate(60 219 63)'/%3E%3Crect x='70' y='110' width='18' height='6' rx='3' fill='%23ffc61a' transform='rotate(-50 79 113)'/%3E%3Crect x='170' y='140' width='18' height='6' rx='3' fill='%236cc81a' transform='rotate(15 179 143)'/%3E%3Crect x='30' y='200' width='18' height='6' rx='3' fill='%23ff8a1f' transform='rotate(-15 39 203)'/%3E%3Crect x='130' y='220' width='18' height='6' rx='3' fill='%2314b8c4' transform='rotate(45 139 223)'/%3E%3Crect x='225' y='200' width='18' height='6' rx='3' fill='%2319c79a' transform='rotate(-70 234 203)'/%3E%3C/g%3E%3C/svg%3E")}
+.wrap{max-width:960px;margin:0 auto;padding:14px 18px 90px}
+h1,h2,h3,.fun{font-family:"Baloo 2",system-ui,sans-serif}
+h1{font-size:40px;margin:4px 0;line-height:1.1;font-weight:700}
+h2{font-size:30px;margin:2px 0 10px;line-height:1.2;font-weight:700}
+h3{font-size:23px;margin:8px 0 6px;font-weight:600}
+p{margin:8px 0}
+button{font:inherit;cursor:pointer;border:none;border-radius:16px;padding:10px 20px;min-height:52px;font-weight:900;touch-action:manipulation;transition:transform .06s}
+button:active:not(:disabled){transform:translateY(3px)}
+button:disabled{opacity:.45;cursor:default}
+.btn{background:var(--pink);color:#fff;box-shadow:0 5px 0 #0b4fc2}
+.btn:active:not(:disabled){box-shadow:0 2px 0 #0b4fc2}
+.btn.alt{background:#fff;color:#0b5fd6;border:3px solid var(--pink);box-shadow:0 4px 0 #a9cdff}
+.btn.good{background:var(--good);color:#fff;box-shadow:0 5px 0 #0a7a5c}
+.btn.small{min-height:44px;padding:6px 14px;font-size:17px}
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.banner{position:relative;margin:4px 0 46px;color:#fff}
+.banner .top{border-radius:26px 26px 0 0;padding:20px 24px 6px;background-image:radial-gradient(circle at 12% 30%,rgba(255,255,255,.55) 0 3px,transparent 4px),radial-gradient(circle at 70% 20%,rgba(255,255,255,.55) 0 3px,transparent 4px),radial-gradient(circle at 40% 75%,rgba(255,255,255,.45) 0 3px,transparent 4px),radial-gradient(circle at 88% 65%,rgba(255,255,255,.5) 0 3px,transparent 4px);background-size:120px 90px}
+.banner h1{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.banner .sub{font-weight:900;font-size:20px;opacity:.95;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.banner.dark{color:var(--ink)} .banner.dark h1{color:var(--ink);text-shadow:0 3px 0 rgba(255,255,255,.6)}
+.banner svg.drip{position:absolute;left:0;right:0;width:100%;height:56px;top:100%;margin-top:-1px}
+.banner .cone{position:absolute;right:20px;top:8px;font-size:64px;transform:rotate(12deg);filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+.card{background:#fff;border-radius:24px;padding:20px 22px;border:4px solid #cfe6ff;box-shadow:0 6px 0 #cfe6ff;margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:10px}
+.tile{position:relative;text-align:left;border-radius:20px;padding:12px 16px 12px 16px;color:var(--ink);font-weight:700;min-height:104px;display:flex;flex-direction:column;gap:2px;border:4px solid var(--fc);background:var(--fl);box-shadow:0 6px 0 var(--fc)}
+.tile:hover{transform:translateY(-2px)}
+.tile .ico{position:absolute;right:10px;top:8px;font-size:34px}
+.tile .tag{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fd)}
+.tile .t{font-family:"Baloo 2",sans-serif;font-size:23px;font-weight:700;line-height:1.15;padding-right:36px}
+.tile .s{font-size:16px;color:#4d5b74;font-weight:800}
+.tile .badge{font-size:15px;font-weight:900;color:#fff;background:var(--good);border-radius:999px;padding:1px 10px;align-self:flex-start;margin-top:4px}
+.step-label{font-size:15px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--pink)}
+.ask{background:#fff6cc;border:3px solid #ffc61a;border-radius:18px;padding:10px 14px;margin:14px 0;font-size:18px}
+.ask b.lbl{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:#a06f00}
+.key{background:#e2e8ff;border:3px solid #9fb0ff;border-radius:18px;padding:10px 14px;margin:14px 0}
+.trap{background:#ffe6cc;border:3px solid #ffb066;border-radius:18px;padding:10px 14px;margin:14px 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:900;margin:0 3px}
+.frac>span:first-child{border-bottom:3px solid currentColor;padding:0 5px 1px}
+.frac>span:last-child{padding:1px 5px 0}
+.frac.lg{font-size:40px}
+.fin{display:inline-flex;flex-direction:column;align-items:center;gap:5px;vertical-align:middle}
+.fin input,.numin{width:78px;height:60px;font:inherit;font-size:30px;font-weight:900;text-align:center;border:4px solid #a9cdff;border-radius:16px;color:var(--ink);background:#fff}
+.fin input:focus,.numin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px #c7d2ff}
+.fin .bar{width:90px;height:5px;background:var(--ink);border-radius:3px}
+.fin.ok input,.numin.ok{border-color:var(--good);background:#d9fbef}
+.fin.bad input,.numin.bad{border-color:var(--bad);background:#ffe3e4}
+.answer-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fb{margin-top:12px;padding:10px 14px;border-radius:16px;font-weight:800;display:none}
+.fb.ok{display:block;background:#d9fbef;color:#07684f;border:3px solid #7fe3c2}
+.fb.bad{display:block;background:#ffe3e4;color:#a3242a;border:3px solid #ffb0b3}
+.fb.info{display:block;background:#eef4fb;color:var(--ink)}
+.hintbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hintbar button{background:#dff7fa;color:#0b7f8a;border:3px solid #8fe3ea;min-height:44px;padding:6px 14px;font-size:17px;box-shadow:0 3px 0 #8fe3ea}
+.hint{background:#effcfd;border-radius:16px;padding:10px 14px;margin-top:8px;border:3px solid #b5eef3;font-size:19px}
+.hint b.lbl{color:#0b7f8a}
+.mc{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.mc button{background:#fff;border:4px solid #c8dcf5;color:var(--ink);min-width:80px;box-shadow:0 4px 0 #c8dcf5}
+.mc button.sel{border-color:var(--accent);background:var(--accent2)}
+.mc button.right{border-color:var(--good);background:#d9fbef;box-shadow:0 4px 0 #7fe3c2}
+.mc button.wrong{border-color:var(--bad);background:#ffe3e4;box-shadow:0 4px 0 #ffb0b3}
+.mc button svg{display:block;margin:0 auto}
+svg{max-width:100%;height:auto;display:block}
+.vis{margin:12px 0;display:flex;justify-content:flex-start}
+.click .part,.click .hit{cursor:pointer}
+.dots{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
+.dot{width:22px;height:9px;border-radius:5px;background:#d9e6f5;transform:rotate(-20deg)}
+.dot:nth-child(3n){transform:rotate(25deg)}
+.dot.on{background:var(--pink)}
+.dot.done{background:var(--good)}
+.dot.done:nth-child(4n){background:var(--accent)} .dot.done:nth-child(4n+1){background:#ffb400} .dot.done:nth-child(4n+2){background:var(--purple)}
+.stepdots{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.stepdots button{min-height:40px;padding:4px 14px;font-size:16px;background:#fff;color:var(--ink);border:3px solid #a9cdff;border-radius:999px}
+.stepdots button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.toolbar b{font-size:18px;margin-right:4px}
+.toolbar button{min-height:48px;min-width:54px;padding:4px 14px;background:#fff;border:4px solid #c9f2e4;color:var(--ink);box-shadow:0 4px 0 #c9f2e4}
+.toolbar button.sel{border-color:var(--good);background:#d9fbef;box-shadow:0 4px 0 #7fe3c2}
+.readout{font-size:21px;font-weight:700;margin-top:10px;min-height:60px}
+.readout .win{color:var(--good);font-weight:900;margin-top:6px;font-size:23px}
+.widget{background:#f2fffa;border:4px dashed #7fe3c2;border-radius:22px;padding:14px 18px;margin:14px 0}
+.setitems{font-size:46px;line-height:1.25;display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.setitems span{display:inline-block;border-radius:14px;padding:2px 6px;border:3px solid transparent;position:relative}
+.setitems.click span{cursor:pointer}
+.setitems span.on{background:var(--shade2);border-color:var(--shade)}
+.setitems span .n{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;font-size:15px;font-weight:900;border-radius:999px;min-width:24px;height:24px;line-height:24px;text-align:center;padding:0 4px}
+.setitems span .n.other{background:#97a6bd}
+.hwhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.hwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px;margin-top:10px}
+.hwitem{border:4px solid #d3e6fb;border-radius:22px;padding:12px 14px;background:#fff;box-shadow:0 5px 0 #d3e6fb}
+.hwitem.ok{border-color:#7fe3c2;box-shadow:0 5px 0 #7fe3c2;background:#fbfffd}
+.hwitem .num{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:22px;color:#0b5fd6}
+.hwitem .q .big{font-size:20px}
+.example{background:#f4f9ff;border-style:dashed;border-color:#a9cdff;box-shadow:none}
+.pill{display:inline-block;background:#fff;border:3px solid #a9cdff;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:900}
+.pill.green{background:#d9fbef;border-color:#7fe3c2;color:#07684f}
+.big{font-size:24px;font-weight:800}
+.small{font-size:17px}
+.muted{color:var(--muted)}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px;margin:10px 0}
+.vcard{border:4px solid #8fe3ea;border-radius:20px;padding:12px 16px;background:#eef6ff;text-align:left;color:var(--ink);font-weight:700;min-height:120px}
+.vcard .w{font-family:"Baloo 2",sans-serif;font-size:28px;font-weight:700;color:#0b7f8a}
+.vcard .d{font-size:19px;margin-top:4px}
+.score{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:700;background:#fff;border:4px solid #7fe3c2;border-radius:18px;padding:6px 14px;color:var(--ink)}
+.namecut{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:20px;margin:8px 0}
+.side{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.side>div{text-align:center;font-weight:800}
+.good-t{color:var(--good)} .bad-t{color:var(--bad)}
+.summary{text-align:center}
+.summary .stars{font-size:56px}
+.summary .score{display:inline-block}
+.hwgrid{align-items:start}
+.how{background:#fff;border:4px solid #7fd0ff;border-radius:22px;padding:10px 16px;margin:12px 0;box-shadow:0 5px 0 #7fd0ff}
+.how .ht{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:22px;color:#0b5fb8;margin-bottom:4px}
+.how ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.how li{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:800}
+.how li .n{flex:none;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:19px}
+.adult{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.adult .lbl{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#8592a8}
+.adult button{background:#eef3f9;color:#4d5b74;border:2px solid #d3deea;box-shadow:none;min-height:38px;font-size:15px;padding:4px 12px;border-radius:12px}
+.finwrap{display:inline-flex;align-items:stretch;gap:8px}
+.flabels{display:flex;flex-direction:column;justify-content:space-between;font-size:16px;font-weight:900;color:#5c6b85}
+.flabels span{height:60px;display:flex;align-items:center;white-space:nowrap}
+.exsteps{margin-top:8px;font-size:18px;font-weight:800;background:#fff;border-radius:14px;padding:6px 10px;border:2px solid #cfe6ff}
+
+/* ---- compact desktop sizing ---- */
+body{font-size:18px}
+.wrap{max-width:1140px;padding:10px 18px 70px}
+h1{font-size:30px} h2{font-size:24px;margin:0 0 6px} h3{font-size:19px;margin:6px 0 4px}
+p{margin:5px 0}
+button{min-height:44px;padding:7px 16px;border-radius:14px}
+.btn.small{min-height:38px;padding:4px 12px;font-size:16px}
+.topbar{margin-bottom:6px}
+.banner{margin:2px 0 30px}
+.banner .top{padding:10px 20px 2px}
+.banner .sub{font-size:16px}
+.banner svg.drip{height:36px}
+.banner .cone{font-size:42px;top:6px}
+.banner .pill{font-size:13px;padding:1px 10px}
+.card{padding:14px 18px;margin:10px 0;border-radius:20px}
+.ask,.key,.trap{margin:8px 0;padding:7px 12px;font-size:17px;border-radius:14px}
+.tiles{gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.tile{min-height:84px;padding:9px 14px}
+.tile .t{font-size:20px} .tile .ico{font-size:28px} .tile .s{font-size:15px}
+.frac.lg{font-size:32px}
+.fin input,.numin{width:66px;height:50px;font-size:26px;border-radius:12px}
+.fin .bar{width:78px}
+.flabels span{height:50px;font-size:15px}
+.answer-row{margin-top:8px;gap:12px}
+.fb{margin-top:8px;padding:7px 12px}
+.hintbar{margin-top:8px} .hintbar button{min-height:36px;font-size:15px;padding:4px 12px}
+.hint{font-size:17px;padding:7px 12px;margin-top:6px}
+.mc{gap:8px;margin-top:8px} .mc button{min-width:70px}
+.vis{margin:8px 0}
+.big{font-size:21px}
+.readout{font-size:18px;margin-top:6px;min-height:44px} .readout .win{font-size:20px}
+.widget{padding:10px 14px;margin:10px 0}
+.toolbar{margin:5px 0} .toolbar button{min-height:40px;min-width:46px} .toolbar b{font-size:16px}
+.stepdots button{min-height:34px;font-size:15px;padding:2px 12px}
+.hwgrid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.hwitem{padding:10px 12px;border-radius:18px}
+.hwitem .num{font-size:19px}
+.how{padding:8px 14px;margin:8px 0} .how .ht{font-size:19px} .how li{font-size:18px} .how li .n{width:28px;height:28px;font-size:16px}
+.score{font-size:19px;padding:4px 12px}
+.vcard{min-height:0;padding:10px 14px} .vcard .w{font-size:23px} .vcard .d{font-size:17px}
+.setitems{font-size:40px}
+.summary .stars{font-size:44px}
+.namecut{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:#e0e7ff;border:3px solid #9fb0ff;border-radius:999px;padding:3px 14px;font-weight:800;font-size:18px}
+.lessonbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 4px}
+.hwitem .vis svg{max-height:140px;width:auto}
+.hwitem .mc svg{max-height:110px;width:auto}
+.nav{position:sticky;bottom:0;z-index:5;background:rgba(255,250,242,.94);padding:8px 0;margin-top:6px;border-top:2px solid #d9e6f5}
+.pqdots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.pqdots button{min-height:32px;min-width:34px;padding:0 4px;font-size:14px;border-radius:9px;background:#fff;border:2px solid #cfe0f5;color:#4d5b74;box-shadow:none}
+.pqdots button.done{background:var(--good);border-color:var(--good);color:#fff}
+.pqdots button.done1{background:#7fe3c2;border-color:#0fae84;color:#07684f}
+.pqdots button.cur{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.how.mini{padding:6px 12px;box-shadow:0 3px 0 #7fd0ff;border-width:3px}
+.how.mini ol{flex-direction:row;flex-wrap:wrap;gap:4px 18px}
+.how.mini li{font-size:16px} .how.mini .ht{font-size:16px} .how.mini li .n{width:24px;height:24px;font-size:14px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:10px}
+.menu .tile{min-height:120px;padding:14px 16px 14px 70px}
+.menu .tile .big-ico{position:absolute;left:14px;top:16px;font-size:40px}
+.menu .tile .stepn{position:absolute;left:14px;top:66px;width:40px;text-align:center;font-weight:900;font-size:14px;color:var(--fd)}
+.menu .tile .t{font-size:23px}
+.flipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:10px 0}
+.flip{position:relative;text-align:left;background:#fff;border:4px solid #c8dcf5;border-radius:20px;padding:12px 14px;min-height:230px;box-shadow:0 5px 0 #c8dcf5;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.flip .w{font-family:"Baloo 2",sans-serif;font-size:26px;font-weight:800;color:#0b5fd6;line-height:1.1}
+.flip .star{font-size:13px;font-weight:900;background:#fff6cc;border:2px solid #ffc61a;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.flip .book{font-size:13px;font-weight:900;background:#eef4fb;border:2px solid #c8dcf5;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.flip .d{font-size:18px;font-weight:700}
+.flip .tap{font-size:14px;color:var(--muted);font-weight:800;margin-top:auto}
+.flip.back{background:#f2fbff;border-color:#7fd0ff;box-shadow:0 5px 0 #7fd0ff}
+.flip .pic{display:flex;align-items:center;gap:12px;min-height:90px}
+.results td,.results th{padding:6px 10px;border-bottom:2px solid #e6eef8;text-align:left;font-size:18px}
+.results{border-collapse:collapse;margin:8px 0;width:100%}
+.review{border:3px solid #ffd0d3;background:#fff8f8;border-radius:16px;padding:8px 12px;margin:8px 0;font-size:17px}
+.review .ca{font-weight:900;color:var(--good)}
+@media (max-width:520px){body{font-size:18px}.hwgrid,.vocab{grid-template-columns:1fr}h1{font-size:32px}.banner .cone{font-size:44px}}
+a.btn{border-radius:14px;font-weight:900}
+
+/* D39: way back to Study Scoop Home */
+.ss-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0 0 14px}.ss-home,.ss-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;font:700 16px/1.2 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;border:2px solid}.ss-home{background:#0b6e63!important;border-color:#0b6e63!important;color:#fff!important}.ss-home:hover{background:#08584f!important;border-color:#08584f!important}.ss-back{background:#f5eaf8!important;border-color:#c9a3d6!important;color:#5f1f71!important}.ss-back:hover{background:#ecd8f2!important}.ss-home:focus-visible,.ss-back:focus-visible{outline:3px solid #f4b41a;outline-offset:2px}
+</style>
+<style>
+/* Chapter 8 hub additions (the rest of the styles above are Chapter 7's, unchanged, so both chapters look alike) */
+a.tile{text-decoration:none;cursor:pointer}
+.tile:focus-visible,a.tile:focus-visible,.btn:focus-visible{outline:4px solid #1d2a44;outline-offset:3px;box-shadow:0 0 0 7px #ffd84d}
+.tile.soon{cursor:default;border-style:dashed;box-shadow:none;background:#fbfbfd}
+.tile.soon:hover{transform:none}
+.tile.soon .t,.tile.soon .s{color:#5c6b85}
+.tile .soon-tag{font-size:14px;font-weight:900;color:#4d5b74;background:#eef1f6;border:2px solid #c9d1de;border-radius:999px;padding:1px 10px;align-self:flex-start;margin-top:4px}
+.tile .go{position:absolute;right:14px;bottom:10px;font-size:26px;font-weight:900;color:var(--fd)}
+.menu .tile .go{right:16px}
+.lesson-list{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lesson-list li{display:flex}
+.lesson-list .tile{width:100%;padding-right:44px}
+.lesson-list .tile .t{padding-right:0}
+.gaps{font-size:16px}
+.topbar .btn.small{min-height:44px}
+h1[tabindex="-1"]:focus{outline:none}
+.gaps ul{margin:4px 0 0;padding-left:1.2em}
+@media (max-width:520px){.menu,.lesson-list{grid-template-columns:1fr}.menu .tile .t{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+/* Chapter 8 hub. Built from the Chapter 7 Fraction Scoop Shop menu (same banner, tiles, colors and order), adapted to Chapter 8.
+   It only links to pages that exist. Categories with no Chapter 8 content yet say "Coming soon" and are not links. No saved data. */
+function el(tag, attrs, ...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v===false||v==null) continue;
+    if(k==='class') e.className=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+const NS='http://www.w3.org/2000/svg';
+function sv(tag, attrs, ...kids){ const e=document.createElementNS(NS,tag); for(const [k,v] of Object.entries(attrs||{})){ if(v!=null) e.setAttribute(k,v); } for(const c of kids.flat()){ if(c!=null) e.append(c); } return e; }
+
+/* ============ ice cream theme (same as Chapter 7) ============ */
+const INK='#1d2a44';
+const FLAV={sky:['#1f9bff','#ddf0ff','#0b5fb8'],mint:['#12bf8e','#d6f9ec','#07684f'],blue:['#3d63ff','#e0e7ff','#2238b8'],orange:['#ff8a1f','#ffe9d2','#a34d00'],lime:['#5cbf12','#e6f8d4','#3a7a08'],teal:['#0fb3c0','#d7f6f8','#0a6f78'],lemon:['#ffc61a','#fff6cc','#946800']};
+function dripPath(){ const drops=[[1140,40],[1050,22],[960,56],[850,26],[740,44],[640,20],[540,60],[430,30],[330,46],[220,22],[120,52],[40,28]]; let d='M0 0H1200V14';
+  for(const [cx,len] of drops){ const r=13; d+=`L${cx+r+12} 14Q${cx+r} 14 ${cx+r} ${14+len-r}A${r} ${r} 0 0 1 ${cx-r} ${14+len-r}Q${cx-r} 14 ${cx-r-12} 14`; } return d+'L0 14Z'; }
+function banner(flav,tag,title,sub,cone){ const [c]=FLAV[flav];
+  const b=el('div',{class:'banner'});
+  const top=el('div',{class:'top',style:`background-color:${c}`},tag?el('span',{class:'pill',style:'border-color:#fff;color:'+INK},tag):null,el('h1',{tabindex:'-1'},title),sub?el('div',{class:'sub'},sub):null,el('div',{class:'cone','aria-hidden':'true'},cone||'🍦'));
+  const svg=sv('svg',{class:'drip',viewBox:'0 0 1200 76',preserveAspectRatio:'none','aria-hidden':'true'},sv('path',{d:dripPath(),fill:c}));
+  b.append(top,svg); return b; }
+const flavStyle=f=>{const [c,l,d]=FLAV[f]; return `--fc:${c};--fl:${l};--fd:${d}`;};
+
+/* ============ Chapter 8 content inventory (checked 2026-12-01) ============ */
+const LESSONS=[
+ {num:'8-1',href:'lesson-8-1.html',title:'Understand Equivalent Fractions',sub:'Same amount, different names.',flav:'sky',ico:'🍦'},
+ {num:'8-2',href:'lesson-8-2.html',title:'Represent Equivalent Fractions',sub:'Show equal fractions with models.',flav:'mint',ico:'🍨'},
+ {num:'8-3',href:'lesson-8-3.html',title:'Represent Equivalent Fractions on a Number Line',sub:'Equal fractions land on the same point.',flav:'blue',ico:'🫐'},
+ {num:'8-4',href:'lesson-8-4.html',title:'Understand Fractions of Different Wholes',sub:'The size of the whole matters.',flav:'orange',ico:'🍊'},
+ {num:'8-5',href:'lesson-8-5.html',title:'Compare Fractions with the Same Denominator',sub:'Same-size pieces: count them.',flav:'teal',ico:'🍧'},
+ {num:'8-6',href:'lesson-8-6.html',title:'Compare Fractions with the Same Numerator',sub:'Same number of pieces: bigger pieces make more.',flav:'lime',ico:'🍏'},
+ {num:'8-7',href:'lesson-8-7.html',title:'Compare Fractions',sub:'Pick a way: models, number lines or equal fractions.',flav:'lemon',ico:'🍋'}];
+/* Categories: href = a real Chapter 8 page; view = a page inside this hub; neither = Coming soon (not a link). */
+const MENU=[
+ {id:'vocab',n:1,icon:'📖',flav:'blue',title:'Vocabulary',sub:'Chapter 8 word cards and a vocabulary test.',soon:'Each lesson starts with its own word review for now.'},
+ {id:'lessons',n:2,icon:'🍨',flav:'mint',title:'Lessons 8-1 to 8-7',sub:'Start with Lesson 8-1, then go in order.',view:'lessons'},
+ {id:'homework',n:3,icon:'📝',flav:'orange',title:'Homework',sub:'Chapter 8 Homework Lean: learn it, then practice it.',href:'chapter-8-homework.html'},
+ {id:'tricks',n:4,icon:'🎯',flav:'teal',title:'Test Tricks',sub:'Question styles from the book’s Unit Review.',soon:'Not built for Chapter 8 yet.'},
+ {id:'practice',n:5,icon:'🍧',flav:'lime',title:'Practice Questions',sub:'Mixed Chapter 8 problems with hints.',soon:'Not built for Chapter 8 yet.'},
+ {id:'test',n:6,icon:'✅',flav:'sky',title:'Chapter Test',sub:'Questions like the real Chapter 8 test.',soon:'Not built for Chapter 8 yet.'}];
+
+/* ============ views ============ */
+const app=document.getElementById('app');
+const BACK='../index.html#math';
+function go(hash){ if(location.hash==='#'+hash) route(); else location.hash=hash; }
+function homeLinks(){ return [el('a',{class:'btn alt small',href:BACK,style:'text-decoration:none;display:inline-flex;align-items:center'},'‹ Back to Study Scoop'),el('a',{class:'ss-home',href:'../index.html#week'},'🏠 Study Scoop Home')]; }
+function topbar(){ return el('div',{class:'topbar'},el('a',{class:'btn alt small',href:'#home',style:'text-decoration:none;display:inline-flex;align-items:center'},'‹ Back to Chapter 8'),...homeLinks()); }
+function menuTile(m){
+  const kids=[el('span',{class:'big-ico','aria-hidden':'true'},m.icon),el('span',{class:'stepn'},'Step '+m.n),el('span',{class:'t'},m.title),el('span',{class:'s'},m.sub)];
+  if(m.soon) return el('div',{class:'tile soon',style:flavStyle(m.flav),'data-menu':m.id,role:'group','aria-label':`Step ${m.n}: ${m.title}. Coming soon. ${m.soon}`},...kids,el('span',{class:'soon-tag','aria-hidden':'true'},'Coming soon · '+m.soon));
+  const href=m.href||('#'+m.view);
+  return el('a',{class:'tile',style:flavStyle(m.flav),href,'data-menu':m.id},...kids,el('span',{class:'go','aria-hidden':'true'},'›'));
+}
+function home(){
+  document.title='Chapter 8: Fraction Equivalence and Comparison · Study Scoop';
+  app.replaceChildren(
+    el('div',{class:'topbar'},...homeLinks()),
+    banner('sky','Fraction Compare Shop','Chapter 8: Fraction Equivalence and Comparison','Pick a card. Go in order if you’re not sure where to start.','🍨'),
+    el('nav',{class:'menu','aria-label':'Chapter 8 activities'},...MENU.map(menuTile)),
+    el('div',{class:'ask gaps'},el('b',{class:'lbl'},'For grown-ups — what is ready'),
+      'Ready now: Lessons 8-1 to 8-7 and Chapter 8 Homework Lean. Coming soon (not built yet): Chapter 8 vocabulary cards, Test Tricks, Practice Questions and a Chapter Test. Chapter 7 is still open in Math for fractions review.'));
+}
+function lessonsPage(){
+  document.title='Chapter 8 Lessons · Study Scoop';
+  const list=el('ol',{class:'lesson-list','aria-label':'Chapter 8 lessons in order'},...LESSONS.map(L=>el('li',{},el('a',{class:'tile',style:flavStyle(L.flav),href:L.href,'data-lesson':L.num},
+    el('span',{class:'ico','aria-hidden':'true'},L.ico),el('span',{class:'tag'},'Lesson '+L.num),el('span',{class:'t'},L.title),el('span',{class:'s'},L.sub),el('span',{class:'go','aria-hidden':'true'},'›')))));
+  app.replaceChildren(topbar(),banner('mint','Step 2','Lessons 8-1 to 8-7','Go in order. Each lesson opens on its own page and has a way back here.','🍨'),list);
+}
+function route(){
+  const h=(location.hash||'#home').slice(1);
+  if(h==='lessons') lessonsPage(); else home();
+  window.scrollTo(0,0);
+  if(route.ran){ const t=app.querySelector('h1'); if(t) t.focus({preventScroll:true}); }
+  route.ran=true;
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
