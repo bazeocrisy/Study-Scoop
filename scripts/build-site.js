@@ -25,6 +25,8 @@ export const ALLOW = [
   /^games\/fraction-scoop-shop\.html$/,
   // Learning Club, a stand-alone page linked from Skill Builders (D38).
   /^games\/learning-club\.html$/,
+  // Math Galaxy (Galaxy Flash Cards), a stand-alone fact game linked at the bottom of the Math page (D50).
+  /^games\/galaxy-flash-cards\.html$/,
   // Lesson 8-1, a stand-alone lesson on the Math chapter picker (D41).
   /^games\/lesson-8-1\.html$/,
   // Lesson 8-2, beside 8-1 inside the Chapter 8 card (D46).
@@ -79,7 +81,7 @@ export const FORBIDDEN = [
 // Personal names from the original materials (DECISIONS D2). None may be published.
 const NAMES = /\bChris\b|Chris's|Christopher|Bazemore|Ms\. Lee|\bMaya\b|\bJordan\b|\bSam\b/;
 /** The Product Owner chose to publish their own child's name and photos in this one game (D28). No other file is exempt. */
-export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html']);
+export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html']);
 
 const isAllowed = (rel) => ALLOW.some((re) => re.test(rel));
 
