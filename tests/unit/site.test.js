@@ -59,8 +59,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     ...weeks.flatMap((f) => { const w = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8')); return [...Object.values(w.labs || {}), ...[w.flyer, w.homeworkPapers].flatMap((papers) => papers?.reviewed ? papers.pages.map((pg) => pg.src) : [])]; }),
     // Stand-alone games (D28, D32).
     'games/multiplication-mastery-8.html', 'games/fraction-scoop-shop.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html',
-    // Lessons 8-1 to 8-7, stand-alone (D41, D46, D47, D48, D49), and the Chapter 8 hub (D49).
-    'games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/lesson-8-6.html', 'games/lesson-8-7.html', 'games/chapter-8.html', 'games/chapter-8-homework.html',
+    // Lessons 8-1 to 8-7, stand-alone (D41, D46, D47, D48, D49), the Chapter 8 hub (D49) and the Chapter 8 Review (D51).
+    'games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/lesson-8-6.html', 'games/lesson-8-7.html', 'games/chapter-8.html', 'games/chapter-8-homework.html', 'games/chapter-8-review.html',
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
   for (const rel of REQUIRED) assert.ok(PUBLISHED.includes(rel), `${rel} is published`);
@@ -194,6 +194,11 @@ test('a draft practice test (not listed) is left out, and a wrong answer key fai
   caught(broken((t) => { const it = t.math.items.find((i) => i.id === 'm10'); it.model.cut.at = 4; }), /does not match the picture|also matches the picture/);
   caught(broken((t) => { const it = t.vocab.items.find((i) => i.kind === 'meaning'); it.options.find((o) => o.correct).text = 'Something else'; }), /teacher's definition/);
   caught(broken((t) => { t.math.items[0].hints = ['a hint']; }), /cannot have hints/);
+});
+
+test('a link built from a template must match a published file (D51)', () => {
+  assert.deepEqual(verifySite(SITE).filter((p) => /lesson-\$\{/.test(p)), [], 'the Chapter 8 Review lesson links match the published lessons');
+  caught(brokenSite((d) => put(d, 'games/chapter-8-review.html', fs.readFileSync(path.join(d, 'games/chapter-8-review.html'), 'utf8').replace('lesson-${v.lesson}.html', 'missing-${v.lesson}.html'))), /refers to games\/missing-\$\{v\.lesson\}\.html, which matches no published file/);
 });
 
 test('the verifier rejects pictures with scripts or outside links, and personal names', () => {

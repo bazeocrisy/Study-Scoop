@@ -1,6 +1,6 @@
 // D49: the Chapter 8 hub (games/chapter-8.html) and its links, in a real browser.
 // Math > Choose Your Chapter shows one compact Chapter 8 card; the hub matches Chapter 7's layout; Lessons lists 8-1 to 8-7;
-// "Coming soon" cards are not links; every lesson links back to Chapter 8 and Study Scoop Home; old direct links still work.
+// the six cards link to real content (Chapter 8 Review, D51); every lesson links back to Chapter 8 and Study Scoop Home; old direct links still work.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {ROOT,BASE,startServer,startBrowser} from './lib/harness.js';
@@ -35,9 +35,21 @@ try{
   const tiles=await b.js('return [...document.querySelectorAll(".menu > .tile")].map(t=>[t.querySelector(".stepn").textContent,t.querySelector(".t").textContent,t.tagName,t.getAttribute("href"),t.classList.contains("soon")]);');
   eq(tiles.map(t=>t[1]),['Vocabulary','Lessons 8-1 to 8-7','Homework','Test Tricks','Practice Questions','Chapter Test'],'six numbered category cards in Chapter 7’s order');
   eq(tiles.map(t=>t[0]),['Step 1','Step 2','Step 3','Step 4','Step 5','Step 6'],'cards are numbered');
-  eq(tiles.filter(t=>t[2]==='A').map(t=>[t[1],t[3]]),[['Lessons 8-1 to 8-7','#lessons'],['Homework','chapter-8-homework.html']],'only real content is a link');
-  expect(tiles.filter(t=>t[4]).every(t=>t[2]==='DIV'&&t[3]===null),'“Coming soon” cards are not links');
-  expect(await b.js('return [...document.querySelectorAll(".tile.soon")].every(t=>/Coming soon/.test(t.getAttribute("aria-label"))&&/Coming soon/i.test(t.textContent));'),'“Coming soon” is said in words, not only by color');
+  eq(tiles.map(t=>[t[1],t[2],t[3]]),[['Vocabulary','A','chapter-8-review.html#vocab'],['Lessons 8-1 to 8-7','A','#lessons'],['Homework','A','chapter-8-homework.html'],['Test Tricks','A','chapter-8-review.html#tricks'],['Practice Questions','A','chapter-8-review.html#practice'],['Chapter Test','A','chapter-8-review.html#test']],'all six cards are links to real content (D51)');
+  expect(tiles.every(t=>!t[4])&&!/Coming soon/i.test(await b.js('return document.body.innerText;')),'no “Coming soon” card or text is left (D51)');
+  // Chapter 8 Review (D51): each of the four cards opens its section; the page links back to Chapter 8 and Study Scoop Home.
+  for(const [card,title] of [['vocab','Vocabulary'],['tricks','Test Tricks'],['practice','Practice Questions'],['test','Chapter Test']]){
+    await open(site+'games/chapter-8.html');
+    await b.js(`document.querySelector('.menu > .tile[data-menu="${card}"]').click();`);
+    await b.waitFor(`location.pathname.endsWith("chapter-8-review.html") && location.hash==="#${card}" && !!document.querySelector("h1")`);
+    eq(await b.js('return document.querySelector("h1").textContent;'),title,`${title} card opens the Chapter 8 Review ${card} section`);
+    const rl=await b.js('return [...document.querySelectorAll(".topbar a")].map(a=>[a.textContent.trim(),a.getAttribute("href")]);');
+    expect(rl.some(l=>l[0]==='‹ Back to Chapter 8'&&l[1]==='chapter-8.html')&&rl.some(l=>/Study Scoop Home/.test(l[0])&&l[1]==='../index.html#week'),`${title}: Back to Chapter 8 and Study Scoop Home`);
+  }
+  await b.js('document.querySelector(".topbar a[href=\\"chapter-8.html\\"]").click();');
+  await b.waitFor('location.pathname.endsWith("chapter-8.html") && !!document.querySelector(".menu")');
+  expect(true,'Back to Chapter 8 from the review returns to the hub');
+  await open(site+'games/chapter-8.html');
   const nav=await b.js('return [...document.querySelectorAll(".topbar a")].map(a=>[a.textContent.trim(),a.getAttribute("href")]);');
   eq(nav,[['‹ Back to Study Scoop','../index.html#math'],['🏠 Study Scoop Home','../index.html#week']],'hub has Back and Home');
   // Lessons list.
