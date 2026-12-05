@@ -1,0 +1,77 @@
+PASS 1 week loads dated week
+PASS 2 spelling loads dated week
+PASS 3 vocab loads dated week
+PASS 4 reading loads dated week
+PASS 5 math loads dated week
+PASS 6 skills loads dated week
+PASS 7 homework loads dated week
+PASS 8 newsletter loads dated week
+PASS 9 tests loads dated week
+PASS 10 Home retains both school test dates
+PASS 11 Home Math Practice test opens usable Chapter 8 test
+PASS 12 Tests Math Practice opens usable Chapter 8 test
+PASS 13 Homework pending; prior packet not reused
+PASS 14 both newsletter pages registered
+PASS 15 spelling Test Prep link
+PASS 16 spelling words match source order
+PASS 17 spelling Learn picture 1
+PASS 18 spelling Learn picture 2
+PASS 19 spelling Learn picture 3
+PASS 20 spelling Learn picture 4
+PASS 21 spelling Learn picture 5
+PASS 22 spelling Learn picture 6
+PASS 23 spelling Learn picture 7
+PASS 24 spelling Learn picture 8
+PASS 25 spelling Learn picture 9
+PASS 26 spelling Learn picture 10
+PASS 27 spelling Learn picture 11
+PASS 28 spelling Learn picture 12
+PASS 29 spelling flashcard results after recycled card
+PASS 30 spelling initial wrong records history
+PASS 31 spelling corrected miss never earns first-try credit
+PASS 32 spelling answer reveal permanently removes test credit
+PASS 33 typed markup remains literal in results
+PASS 34 spelling labs do not persist student data
+PASS 35 vocab Test Prep link
+PASS 36 vocab words match source order
+PASS 37 vocabulary exact definitions retained
+PASS 38 vocab Learn picture 1
+PASS 39 vocab Learn picture 2
+PASS 40 vocab Learn picture 3
+PASS 41 vocab Learn picture 4
+PASS 42 vocab Learn picture 5
+PASS 43 vocab Learn picture 6
+PASS 44 vocab flashcard results after recycled card
+PASS 45 mc question 1 hides picture
+PASS 46 mc question 2 hides picture
+PASS 47 mc question 3 hides picture
+PASS 48 mc question 4 hides picture
+PASS 49 mc question 5 hides picture
+PASS 50 mc question 6 hides picture
+PASS 51 mc correct result after deliberate miss
+PASS 52 mc retry contains exactly missed word
+PASS 53 mc missed-word retry completes
+PASS 54 fill question 1 hides picture
+PASS 55 fill question 2 hides picture
+PASS 56 fill question 3 hides picture
+PASS 57 fill question 4 hides picture
+PASS 58 fill question 5 hides picture
+PASS 59 fill question 6 hides picture
+PASS 60 fill correct result after deliberate miss
+PASS 61 fill retry contains exactly missed word
+PASS 62 fill missed-word retry completes
+PASS 63 tf question 1 hides picture
+PASS 64 tf question 2 hides picture
+PASS 65 tf question 3 hides picture
+PASS 66 tf question 4 hides picture
+PASS 67 tf question 5 hides picture
+PASS 68 tf question 6 hides picture
+PASS 69 tf correct result after deliberate miss
+PASS 70 tf retry contains exactly missed word
+PASS 71 tf missed-word retry completes
+PASS 72 matching wrong/correct flow and missed retry
+PASS 73 matching retry starts
+PASS 74 vocab labs do not persist student data
+PASS 75 no missing resources 
+PASS 76 no page errors 
+76 targeted December 7 journey checks passed (root=/workspace/scratch/51c8f3905781/Study-Scoop)

@@ -20,7 +20,7 @@ test('every array in the dictionary joins back to its word, with no empty piece'
 });
 
 test('every spelling and ELA vocabulary word of every published week has reviewed syllables', () => {
-  assert.equal(weeks.length, 7);
+  assert.equal(weeks.length, 8);
   for (const w of weeks) {
     for (const x of [...w.spelling.words, ...w.vocab.words]) {
       const parts = syllablesOf(x.word);

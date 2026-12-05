@@ -1407,6 +1407,8 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 .study-card .syllables .dot { color: var(--muted); }
 
 @media print {
+  /* Screen-only bottom spacing can otherwise create a blank final sheet after the cards. */
+  body:has(.learn-words) .wrap { padding-bottom: 0; }
   .learn-words > :not(.study-print), .learn-words .study-head, .learn-words .intro, .learn-words .print-note { display: none !important; }
   body:has(.learn-words) .top, body:has(.learn-words) .act-bar, body:has(.learn-words) .page-head { display: none !important; }
   .learn-words .print-title { display: block; margin: 0 0 .12in; font-size: 11pt; font-weight: 700; text-align: center; }

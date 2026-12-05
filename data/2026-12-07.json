@@ -1,0 +1,275 @@
+{
+  "id": "2026-12-07",
+  "label": "Week of December 7–11",
+  "learning": [
+    [
+      "Math",
+      "Equivalent/Comparing Fractions"
+    ],
+    [
+      "Reading",
+      "Reading Comprehension"
+    ],
+    [
+      "Writing",
+      "Narrative"
+    ],
+    [
+      "Spelling",
+      "-est"
+    ],
+    [
+      "ELA",
+      "Spiral Review/Dialogue"
+    ],
+    [
+      "Science",
+      "Fossil/Rock Review"
+    ]
+  ],
+  "tests": [
+    {
+      "date": "2026-12-11",
+      "kind": "spelling",
+      "title": "-est Spelling Test",
+      "detail": "Study all 12 spelling words on the newsletter. The school question format is not stated."
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "vocab",
+      "title": "Vocabulary Quiz",
+      "detail": "Study the six words on the back: apprehensive, block, spacious, cherished, satisfied, essential. The school question count and format are not stated."
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "math",
+      "title": "Topic 8 Math Test",
+      "detail": "Equivalent fractions and comparing fractions. Use Chapter 8 to review. Study Scoop’s 25-question chapter test is original practice; the school test length and format are not stated."
+    }
+  ],
+  "events": [
+    {
+      "date": "Dec 7",
+      "text": "Wesley Woods Field Trip: Odyssey black polo shirt & Khaki bottoms OR candy cane themed attire"
+    },
+    {
+      "date": "Dec 9",
+      "text": "HABITAT PROJECT DUE: 12/9"
+    },
+    {
+      "date": "Dec 18, noon",
+      "text": "EARLY RELEASE DAY; 12/18 at noon"
+    }
+  ],
+  "homework": [
+    {
+      "title": "Weekly homework packet",
+      "subject": "Weekly homework",
+      "due": "Friday, Dec 11",
+      "source": "newsletter",
+      "status": "The newsletter says the packet is sent home Monday. The December 7 packet has not been supplied yet."
+    },
+    {
+      "title": "Reading Log",
+      "subject": "Reading",
+      "due": "Every Monday",
+      "source": "newsletter",
+      "status": "Listed in the newsletter. No reading log sheet has been supplied."
+    },
+    {
+      "title": "3 spelling activities",
+      "subject": "Spelling",
+      "due": "With the homework packet, Friday, Dec 11",
+      "source": "newsletter",
+      "description": "Complete three spelling activities along with the packet.",
+      "practice": {
+        "section": "spelling",
+        "label": "Practice this week’s spelling"
+      }
+    }
+  ],
+  "mathChapter": 8,
+  "mathStudyNote": "Review Chapter 8 for the Monday, December 14 math test: equivalent fractions and comparing fractions. All seven lessons, vocabulary, test tricks, practice questions and the chapter test are available. The newsletter also shows the butterfly method: 4 × 7 = 28 and 3 × 6 = 18, so 4/6 > 3/7. Chapter 8 teaches comparison with models, number lines and equivalent fractions.",
+  "spelling": {
+    "pattern": "-est",
+    "rules": {
+      "addest": "Add -est",
+      "ytoiest": "Change y to i, then add -est"
+    },
+    "ruleHelp": {
+      "addest": "Use -est to compare three or more. Add -est to long, smooth, cold, clear, tall, old, small, fast, bold and loud. Example: long + est = longest.",
+      "ytoiest": "For these base words ending in a consonant and y, change y to i before adding -est: happy → happiest; shiny → shiniest. The base of shiniest is shiny, not shine."
+    },
+    "words": [
+      {
+        "word": "longest",
+        "base": "long",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The orange rope is the longest of the three ropes."
+      },
+      {
+        "word": "smoothest",
+        "base": "smooth",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The polished stone is the smoothest of the three stones."
+      },
+      {
+        "word": "coldest",
+        "base": "cold",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The frosty cup is the coldest of the three cups."
+      },
+      {
+        "word": "clearest",
+        "base": "clear",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The clean window gives the clearest view of the garden."
+      },
+      {
+        "word": "tallest",
+        "base": "tall",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The sunflower by the fence is the tallest of the three flowers."
+      },
+      {
+        "word": "happiest",
+        "base": "happy",
+        "suffix": "est",
+        "rule": "ytoiest",
+        "sentence": "I felt happiest when my whole family came to my birthday party."
+      },
+      {
+        "word": "oldest",
+        "base": "old",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "Grandpa is the oldest person in our family."
+      },
+      {
+        "word": "smallest",
+        "base": "small",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The little orange boat is the smallest of the three toy boats."
+      },
+      {
+        "word": "fastest",
+        "base": "fast",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "My sister was the fastest runner in the race."
+      },
+      {
+        "word": "shiniest",
+        "base": "shiny",
+        "suffix": "est",
+        "rule": "ytoiest",
+        "sentence": "The polished silver spoon is the shiniest of the three spoons."
+      },
+      {
+        "word": "boldest",
+        "base": "bold",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "My boldest moment was volunteering to speak in front of the class."
+      },
+      {
+        "word": "loudest",
+        "base": "loud",
+        "suffix": "est",
+        "rule": "addest",
+        "sentence": "The big drum made the loudest sound of the three drums."
+      }
+    ]
+  },
+  "vocab": {
+    "title": "Weekly Vocabulary",
+    "quiz": "Friday, Dec 11 — six words on the back",
+    "groupsNote": "Study all six words for Friday’s quiz. The newsletter does not specify the number or format of school questions. Teacher definitions are kept exactly. A separate Study Scoop note explains the past-tense word cherished.",
+    "quizWords": [
+      "apprehensive",
+      "block",
+      "spacious",
+      "cherished",
+      "satisfied",
+      "essential"
+    ],
+    "words": [
+      {
+        "word": "apprehensive",
+        "def": "anxious or fearful that something bad will happen",
+        "sentence": "I felt apprehensive before walking into my new classroom.",
+        "fill": "Feeling anxious that something bad might happen means feeling ___.",
+        "group": "purple"
+      },
+      {
+        "word": "block",
+        "def": "a section of a community with streets on all of its sides",
+        "sentence": "Our block has houses and a playground, with streets on all four sides.",
+        "fill": "The section of our neighborhood with streets on all four sides is our ___.",
+        "group": "purple"
+      },
+      {
+        "word": "spacious",
+        "def": "having plenty of space",
+        "sentence": "The spacious room has plenty of space for us to move around.",
+        "fill": "A room with plenty of space is ___.",
+        "group": "purple"
+      },
+      {
+        "word": "cherished",
+        "def": "protect and care for lovingly",
+        "sentence": "I cherished my old teddy bear and took loving care of it.",
+        "fill": "I ___ my old teddy bear, which means I loved it and took good care of it.",
+        "group": "purple",
+        "kid": "Loved and cared for very much.",
+        "learningDef": "Loved and cared for lovingly",
+        "note": "The teacher’s exact definition is “protect and care for lovingly.” Study Scoop explanation: cherished can mean loved and cared for in the past, or describes something that is dearly loved."
+      },
+      {
+        "word": "satisfied",
+        "def": "happy; pleased",
+        "sentence": "I felt satisfied after I finished the puzzle.",
+        "fill": "After eating enough dinner, I felt ___, or pleased and content.",
+        "group": "purple"
+      },
+      {
+        "word": "essential",
+        "def": "absolutely necessary; extremely important",
+        "sentence": "Water is essential for a plant to stay alive.",
+        "fill": "Water is ___ for living plants; they cannot survive without it.",
+        "group": "purple"
+      }
+    ]
+  },
+  "flyer": {
+    "reviewed": "2026-12-05",
+    "recreated": true,
+    "note": "Recreated newsletter supplied by the owner, rendered to page images. This is a recreation, not an original classroom scan. Teacher wording is preserved; the definition for cherished uses a present-tense phrase. See its separate Study Scoop clarification.",
+    "pages": [
+      {
+        "src": "images/flyers/2026-12-07-front.webp",
+        "label": "Front: recreated newsletter",
+        "alt": "December 7–11 topics, twelve spelling words, test dates, announcements and homework reminders.",
+        "width": 1237,
+        "height": 1600
+      },
+      {
+        "src": "images/flyers/2026-12-07-back.webp",
+        "label": "Back: recreated newsletter",
+        "alt": "Six vocabulary words and exact teacher definitions, with a butterfly-method fraction example and December 14 math-test reminder.",
+        "width": 1237,
+        "height": 1600
+      }
+    ]
+  },
+  "labs": {
+    "spelling": "labs/2026-12-07-spelling.html",
+    "vocab": "labs/2026-12-07-vocab.html"
+  }
+}

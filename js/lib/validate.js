@@ -102,6 +102,7 @@ function validateFlyer(f, id, report, field = 'flyer', folder = 'flyers') {
   if (!isObj(f)) return err('"flyer" must be an object');
   if (!parseISODate(f.reviewed)) err('flyer.reviewed must be the date of its privacy review, like 2026-10-23');
   if (!Array.isArray(f.pages) || !f.pages.length) return err('flyer.pages must list the flyer images');
+  if (f.recreated !== undefined && typeof f.recreated !== 'boolean') err('flyer.recreated must be a boolean');
   f.pages.forEach((pg, i) => {
     const at = `flyer.pages[${i}]`;
     if (!isObj(pg)) return err(`${at} must be an object`);

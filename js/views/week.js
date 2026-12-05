@@ -10,7 +10,7 @@ export function weekView(ctx) {
   // The week recommends its Math chapter; the Math library keeps every chapter open (D26).
   const now = recommendedChapter(week, ctx.lessons);
   return html`
-    ${pageHead('This Week', ctx, null, week.flyer?.reviewed ? html`<a class="btn" href="${ctx.link('newsletter')}" data-flyer>View Original Newsletter</a>` : '')}
+    ${pageHead('This Week', ctx, null, week.flyer?.reviewed ? html`<a class="btn" href="${ctx.link('newsletter')}" data-flyer>${week.flyer?.recreated ? 'View Newsletter' : 'View Original Newsletter'}</a>` : '')}
     ${now ? mathCard(ctx, now) : ''}
     ${week.mathStudyNote ? html`<p class="card" role="note">${week.mathStudyNote}</p>` : ''}
 
@@ -25,7 +25,7 @@ export function weekView(ctx) {
             const study = t.kind === 'math' && now ? (now.href || ctx.chapterLink(now.id)) : section ? ctx.link(section) : null;
             const chapterTest = t.kind === 'math' && now?.id === 7 && chapterMenu(now.id).find((entry) => entry.role === 'test');
             // A stand-alone chapter (D34) has its own Chapter Test page.
-            const practice = t.kind === 'math' && now?.href ? (now.label ? now.href : `${now.href}#test`) : chapterTest ? ctx.actLink('math', chapterTest.act.id) : ctx.link('tests');
+            const practice = t.kind === 'math' && now?.href ? (now.label ? now.href : (now.testHref || `${now.href}#test`)) : chapterTest ? ctx.actLink('math', chapterTest.act.id) : ctx.link('tests');
             return html`
               <li class="card test test-${t.kind}">
                 <p class="count${days !== null && days < 0 ? ' past' : ''}">${countdownLabel(days)}</p>

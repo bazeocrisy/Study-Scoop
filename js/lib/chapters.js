@@ -60,6 +60,7 @@ export function validateChapters(lessons) {
     for (const k of ['title', 'name', 'summary']) if (typeof c[k] !== 'string' || !c[k].trim()) errors.push(`${at}: "${k}" is missing`);
     if (c.week !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(c.week)) errors.push(`${at}: "week" must be a week id`);
     // A stand-alone chapter (D34) opens its own page instead of the six-role menu.
+    if (c.testHref !== undefined && (!c.href || !/^games\/[a-z0-9-]+\.html#test$/.test(c.testHref))) errors.push(`${at}: testHref must be a games/ page with #test on a stand-alone chapter`);
     if (c.href !== undefined) {
       if (!/^games\/[a-z0-9-]+\.html$/.test(c.href)) errors.push(`${at}: "href" must be a page in games/`);
       // Stand-alone lessons in one chapter card (D46): each page has its own link and label; the first is the chapter's href.

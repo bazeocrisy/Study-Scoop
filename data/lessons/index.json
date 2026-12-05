@@ -29,7 +29,11 @@
       "title": "Chapter 8: Fraction Equivalence and Comparison",
       "summary": "Vocabulary, Lessons 8-1 to 8-7, homework, test tricks, practice and a chapter test.",
       "href": "games/chapter-8.html",
-      "start": { "href": "games/lesson-8-1.html", "label": "Lesson 8-1 · Understand Equivalent Fractions" }
+      "start": {
+        "href": "games/lesson-8-1.html",
+        "label": "Lesson 8-1 · Understand Equivalent Fractions"
+      },
+      "testHref": "games/chapter-8-review.html#test"
     }
   ],
   "lessons": [
