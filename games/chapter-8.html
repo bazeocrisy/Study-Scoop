@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 8: Fraction Equivalence and Comparison · Study Scoop</title>
-<meta name="description" content="Study Scoop Chapter 8 hub: lessons 8-1 to 8-7 and homework for fraction equivalence and comparison.">
+<meta name="description" content="Study Scoop Chapter 8 hub: vocabulary, lessons 8-1 to 8-7, homework, test tricks, practice and a chapter test for fraction equivalence and comparison.">
 <style>
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url("../fonts/atkinson-hyperlegible-400.woff2") format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("../fonts/atkinson-hyperlegible-700.woff2") format("woff2")}
@@ -284,12 +284,12 @@ const LESSONS=[
  {num:'8-7',href:'lesson-8-7.html',title:'Compare Fractions',sub:'Pick a way: models, number lines or equal fractions.',flav:'lemon',ico:'🍋'}];
 /* Categories: href = a real Chapter 8 page; view = a page inside this hub; neither = Coming soon (not a link). */
 const MENU=[
- {id:'vocab',n:1,icon:'📖',flav:'blue',title:'Vocabulary',sub:'Chapter 8 word cards and a vocabulary test.',soon:'Each lesson starts with its own word review for now.'},
+ {id:'vocab',n:1,icon:'📖',flav:'blue',title:'Vocabulary',sub:'Chapter 8 word cards and a vocabulary test.',href:'chapter-8-review.html#vocab'},
  {id:'lessons',n:2,icon:'🍨',flav:'mint',title:'Lessons 8-1 to 8-7',sub:'Start with Lesson 8-1, then go in order.',view:'lessons'},
  {id:'homework',n:3,icon:'📝',flav:'orange',title:'Homework',sub:'Chapter 8 Homework Lean: learn it, then practice it.',href:'chapter-8-homework.html'},
- {id:'tricks',n:4,icon:'🎯',flav:'teal',title:'Test Tricks',sub:'Question styles from the book’s Unit Review.',soon:'Not built for Chapter 8 yet.'},
- {id:'practice',n:5,icon:'🍧',flav:'lime',title:'Practice Questions',sub:'Mixed Chapter 8 problems with hints.',soon:'Not built for Chapter 8 yet.'},
- {id:'test',n:6,icon:'✅',flav:'sky',title:'Chapter Test',sub:'Questions like the real Chapter 8 test.',soon:'Not built for Chapter 8 yet.'}];
+ {id:'tricks',n:4,icon:'🎯',flav:'teal',title:'Test Tricks',sub:'Question styles from the book’s Unit Review.',href:'chapter-8-review.html#tricks'},
+ {id:'practice',n:5,icon:'🍧',flav:'lime',title:'Practice Questions',sub:'50 mixed Chapter 8 problems with hints.',href:'chapter-8-review.html#practice'},
+ {id:'test',n:6,icon:'✅',flav:'sky',title:'Chapter Test',sub:'25 questions like the real Chapter 8 test.',href:'chapter-8-review.html#test'}];
 
 /* ============ views ============ */
 const app=document.getElementById('app');
@@ -310,7 +310,7 @@ function home(){
     banner('sky','Fraction Compare Shop','Chapter 8: Fraction Equivalence and Comparison','Pick a card. Go in order if you’re not sure where to start.','🍨'),
     el('nav',{class:'menu','aria-label':'Chapter 8 activities'},...MENU.map(menuTile)),
     el('div',{class:'ask gaps'},el('b',{class:'lbl'},'For grown-ups — what is ready'),
-      'Ready now: Lessons 8-1 to 8-7 and Chapter 8 Homework Lean. Coming soon (not built yet): Chapter 8 vocabulary cards, Test Tricks, Practice Questions and a Chapter Test. Chapter 7 is still open in Math for fractions review.'));
+      'Everything for Chapter 8 is ready: vocabulary, Lessons 8-1 to 8-7, Homework Lean, Test Tricks, Practice Questions and a Chapter Test. Chapter 7 is still open in Math for fractions review.'));
 }
 function lessonsPage(){
   document.title='Chapter 8 Lessons · Study Scoop';

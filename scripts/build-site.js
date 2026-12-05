@@ -43,6 +43,8 @@ export const ALLOW = [
   /^games\/chapter-8\.html$/,
   // Chapter 8 Homework Lean, a stand-alone learn-then-practice page beside the lessons in the Chapter 8 card.
   /^games\/chapter-8-homework\.html$/,
+  // Chapter 8 Review: Vocabulary, Test Tricks, Practice Questions and Chapter Test, linked from the four hub cards (D51).
+  /^games\/chapter-8-review\.html$/,
   // Stand-alone weekly spelling flash cards, one self-contained page per week (owner-approved child's name, like D28).
   /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/,
   /^css\/[a-z0-9-]+\.css$/,
@@ -170,6 +172,12 @@ export function verifySite(dir) {
       if (from.endsWith('.js') && !ref.startsWith('.')) { problems.push(`${from} imports ${ref}; use a relative path`); continue; }
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(from), ref.split(/[?#]/)[0]));
       if (target.startsWith('..')) { problems.push(`${from} refers to ${ref}, outside the site`); continue; }
+      // A link built in a script from a template (for example lesson-${n}.html): it must match at least one published file (D51).
+      if (target.includes('${')) {
+        const re = new RegExp('^' + target.split(/\$\{[^}]*\}/).map((x) => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')).join('[^/]+') + '$');
+        if (!files.some((f) => re.test(f))) problems.push(`${from} refers to ${target}, which matches no published file`);
+        continue;
+      }
       if (!has(target)) { problems.push(`${from} refers to ${target}, which is missing`); continue; }
       if (!used.has(target)) { used.add(target); if (/\.(css|js)$/.test(target)) queue.push(target); }
     }

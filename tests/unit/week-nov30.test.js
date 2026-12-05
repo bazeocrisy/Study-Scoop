@@ -21,11 +21,12 @@ test('This Week recommends Chapter 8 and points straight to Lesson 8-1 (D44)',()
  assert.match(box,/Start with Lesson 8-1 · Understand Equivalent Fractions/);
  assert.doesNotMatch(box,/lesson-8-1.html#/);
 });
-test('This Week says Lessons 8-1 to 8-7 are on Study Scoop, chapter-wide extras are coming soon, Chapter 7 stays for review (D47, D48, D49)',()=>{
+test('This Week says Lessons 8-1 to 8-7 and the chapter-wide review are on Study Scoop, Chapter 7 stays for review (D47, D48, D49, D51)',()=>{
  const out=weekView(ctx).toString().replace(/<[^>]+>/g,'');
  assert.match(out,/Lessons 8-1 through 8-7 are on Study Scoop: 8-1, 8-2 \(Represent Equivalent Fractions\), 8-3 \(Represent Equivalent Fractions on a Number Line\), 8-4 \(Understand Fractions of Different Wholes\), 8-5 \(Compare Fractions with the Same Denominator\), 8-6 \(Compare Fractions with the Same Numerator\) and 8-7 \(Compare Fractions\)/);
  assert.match(out,/Open them from the Chapter 8 page in the Math tab/);
- assert.match(out,/Chapter 8 vocabulary, test tricks, practice questions and a chapter test are coming soon/);
+ assert.match(out,/Chapter 8 vocabulary, test tricks, practice questions and a chapter test are on the Chapter 8 page too/);
+ assert.doesNotMatch(out,/coming soon/i,'nothing for Chapter 8 is still called coming soon');
  assert.doesNotMatch(out,/Lesson 8-6, are coming soon|not on Study Scoop yet/,'no lesson is still called upcoming');
  assert.doesNotMatch(out,/8-8 \(/,'no unbuilt lesson is listed as available');
  assert.match(out,/Chapter 7 stays open in the Math tab for fractions review/);
