@@ -1,0 +1,210 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test:browser
+> node tests/browser.test.js && node tests/homework-nov02.browser.js && node tests/homework-nov09.browser.js && node tests/weekly-labs.browser.js && node tests/layout.browser.js && node tests/simple-learning.browser.js && node tests/homework-nov30.browser.js && node tests/chapter-8-hub.browser.js
+
+Routing and sections
+  ok   home page opens on This Week with no errors
+  ok   navigation lists the nine sections in order
+  ok   Oct 19–23 This Week counts down to each test from Friday, Oct 16
+  ok   Oct 26–30 (this week) This Week counts down from Monday, Oct 26: green-word quiz, spelling test, Topic 6 vocabulary test
+  ok   #week shows This Week with the right tab marked
+  ok   #spelling shows Spelling with the right tab marked
+  ok   #vocab shows Vocabulary with the right tab marked
+  ok   #reading shows Reading with the right tab marked
+  ok   #math shows Math with the right tab marked
+  ok   #skills shows Skill Builders with the right tab marked
+  ok   #homework shows Homework with the right tab marked
+  ok   #newsletter shows Newsletter with the right tab marked
+  ok   #tests shows Tests with the right tab marked
+  ok   deep link to an earlier week opens that week
+  ok   unknown section or week falls back safely and fixes the address
+  ok   week picker switches the section to the chosen week and back
+  ok   the Back button returns to the previous section
+Content accuracy
+  ok   2026-11-02: every vocabulary definition on screen matches the data exactly
+  ok   2026-11-02: every spelling word is shown once
+  ok   2026-11-02: the Unit 5 Study Guide shows the teacher's property words exactly
+  ok   2026-11-02: Topic 6 Area words and examples match the data
+  ok   2026-10-26: every vocabulary definition on screen matches the data exactly
+  ok   2026-10-26: every spelling word is shown once
+  ok   2026-10-26: the Unit 5 Study Guide shows the teacher's property words exactly
+  ok   2026-10-26: Topic 6 Area words and examples match the data
+  ok   2026-10-19: every vocabulary definition on screen matches the data exactly
+  ok   2026-10-19: every spelling word is shown once
+  ok   2026-10-19: the Unit 5 Study Guide shows the teacher's property words exactly
+  ok   2026-10-12: every vocabulary definition on screen matches the data exactly
+  ok   2026-10-12: every spelling word is shown once
+  ok   2026-10-12: the Unit 5 Study Guide shows the teacher's property words exactly
+  ok   all 15 spelling study pictures load in Learn My Words, even on a phone (for printing)
+Keyboard and accessibility
+  ok   Tab order: skip link, logo, week picker, then the nine sections
+  ok   keyboard focus is clearly visible
+  ok   Enter on a section link opens it and moves focus to the content
+  ok   skip link moves focus to the content without changing the section
+  ok   homework checkboxes work with the keyboard and are not saved
+  ok   #week: headings, labels, alt text and touch targets
+  ok   #spelling: headings, labels, alt text and touch targets
+  ok   #vocab: headings, labels, alt text and touch targets
+  ok   #reading: headings, labels, alt text and touch targets
+  ok   #math: headings, labels, alt text and touch targets
+  ok   #skills: headings, labels, alt text and touch targets
+  ok   #homework: headings, labels, alt text and touch targets
+  ok   #newsletter: headings, labels, alt text and touch targets
+  ok   #tests: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-1&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-1&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-1&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-1&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-1&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-1&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-2&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-2&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-2&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-2&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-2&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-2&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-3&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-3&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-3&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-3&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-3&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-3&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-4&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-4&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-4&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-4&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-4&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-4&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-5&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-5&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-5&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-5&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-5&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-5&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-6&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-6&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-6&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-6&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-6&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-6&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-7&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-7&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-7&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-7&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-7&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=5-7&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-1&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-1&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-1&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-1&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-1&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-1&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-2&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-2&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-2&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-2&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-2&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-2&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-3&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-3&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-3&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-3&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-3&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-3&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-4&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-4&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-4&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-4&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-4&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-4&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-5&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-5&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-5&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-5&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-5&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-5&stage=parent: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-6&stage=learn: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-6&stage=watch: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-6&stage=together: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-6&stage=try: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-6&stage=test: headings, labels, alt text and touch targets
+  ok   #math?lesson=6-6&stage=parent: headings, labels, alt text and touch targets
+  ok   #vocab?act=learn: headings, labels, alt text and touch targets
+  ok   #spelling?act=learn: headings, labels, alt text and touch targets
+  ok   #math?act=learn: headings, labels, alt text and touch targets
+  ok   #math?act=practice: headings, labels, alt text and touch targets
+  ok   #math?act=split: headings, labels, alt text and touch targets
+  ok   #math?act=props: headings, labels, alt text and touch targets
+  ok   #math?act=breakapart: headings, labels, alt text and touch targets
+  ok   #math?act=mixed: headings, labels, alt text and touch targets
+  ok   #math?act=lessons: headings, labels, alt text and touch targets
+  ok   #math?act=guide: headings, labels, alt text and touch targets
+  ok   #vocab?act=choice: headings, labels, alt text and touch targets
+  ok   #vocab?act=truefalse: headings, labels, alt text and touch targets
+  ok   #vocab?act=fill: headings, labels, alt text and touch targets
+  ok   #vocab?act=misses: headings, labels, alt text and touch targets
+  ok   #spelling?act=flash: headings, labels, alt text and touch targets
+  ok   #spelling?act=letters: headings, labels, alt text and touch targets
+  ok   #spelling?act=listen: headings, labels, alt text and touch targets
+  ok   #spelling?act=misses: headings, labels, alt text and touch targets
+  ok   #tests?test=math: headings, labels, alt text and touch targets
+  ok   #tests?test=spelling: headings, labels, alt text and touch targets
+  ok   #tests?test=vocab: headings, labels, alt text and touch targets
+  ok   #tests?week=2026-10-12: headings, labels, alt text and touch targets
+  ok   #homework?week=2026-10-12: headings, labels, alt text and touch targets
+  ok   #math?act=words: headings, labels, alt text and touch targets
+  ok   #math?act=wreview: headings, labels, alt text and touch targets
+  ok   #math?act=wchoice: headings, labels, alt text and touch targets
+  ok   #math?act=wtf: headings, labels, alt text and touch targets
+  ok   #math?act=wfill: headings, labels, alt text and touch targets
+  ok   #math?act=wmisses: headings, labels, alt text and touch targets
+  ok   #tests?test=mathwords: headings, labels, alt text and touch targets
+  ok   #tests: headings, labels, alt text and touch targets
+  ok   #skills?act=add: headings, labels, alt text and touch targets
+  ok   #skills?act=addlearn: headings, labels, alt text and touch targets
+  ok   #skills?act=addfacts: headings, labels, alt text and touch targets
+  ok   #skills?act=addsplit: headings, labels, alt text and touch targets
+  ok   #skills?act=addtest: headings, labels, alt text and touch targets
+  ok   #skills?act=round: headings, labels, alt text and touch targets
+  ok   #skills?act=roundlearn: headings, labels, alt text and touch targets
+  ok   #skills?act=roundten: headings, labels, alt text and touch targets
+  ok   #skills?act=roundhun: headings, labels, alt text and touch targets
+  ok   #skills?act=roundtest: headings, labels, alt text and touch targets
+  ok   #skills?act=times: headings, labels, alt text and touch targets
+  ok   #skills?act=timeslearn: headings, labels, alt text and touch targets
+  ok   #skills?act=timesall: headings, labels, alt text and touch targets
+  ok   #skills?act=timestricky: headings, labels, alt text and touch targets
+  ok   #skills?act=timestest: headings, labels, alt text and touch targets
+  ok   #homework?week=2026-10-19&act=packet: headings, labels, alt text and touch targets
+  ok   #math?act=area: headings, labels, alt text and touch targets
+  ok   #math?act=arealearn: headings, labels, alt text and touch targets
+  ok   #math?act=areafind: headings, labels, alt text and touch targets
+  ok   #math?act=areawords: headings, labels, alt text and touch targets
+  ok   #math?act=areamisses: headings, labels, alt text and touch targets
+  ok   #math: headings, labels, alt text and touch targets
+  ok   #math?ch=5: headings, labels, alt text and touch targets
+  ok   #math?ch=6: headings, labels, alt text and touch targets
+  ok   #math?act=areapractice: headings, labels, alt text and touch targets
+  ok   #math?act=ch6guide: headings, labels, alt text and touch targets
+  ok   #math?act=ch5test: headings, labels, alt text and touch targets
+  ok   #math?act=ch6test: headings, labels, alt text and touch targets
+  ok   #newsletter: headings, labels, alt text and touch targets
+  ok   #newsletter?week=2026-10-19: headings, labels, alt text and touch targets
+  ok   #math?act=ch5: headings, labels, alt text and touch targets
+  ok   #math?act=ch6: headings, labels, alt text and touch targets
+  ok   #math?act=ch6review: headings, labels, alt text and touch targets
+  ok   #math?act=avreview: headings, labels, alt text and touch targets
+  ok   #math?act=avflash: headings, labels, alt text and touch targets
+  ok   #math?act=avchoice: headings, labels, alt text and touch targets
+  ok   #math?act=avtf: headings, labels, alt text and touch targets
+  ok   #math?act=avfill: headings, labels, alt text and touch targets
+  ok   #math?act=avmisses: headings, labels, alt text and touch targets
+  ok   #tests?test=mathwords: headings, labels, alt text and touch targets
+  ok   #spelling?week=2026-10-19&act=letters: headings, labels, alt text and touch targets
+  ok   #tests?week=2026-10-19: headings, labels, alt text and touch targets
+  ok   #tests?week=2026-10-19&test=math: headings, labels, alt text and touch targets
+  ok   text contrast meets WCAG AA in the light theme on every section
+  ok   text contrast meets WCAG AA in the dark palette (opt-in) on every section
+  ok   a device set to dark mode still gets the light theme
+Responsive layout

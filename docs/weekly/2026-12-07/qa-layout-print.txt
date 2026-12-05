@@ -1,0 +1,58 @@
+PASS 1 360px week no overflow
+PASS 2 360px spelling no overflow
+PASS 3 360px vocab no overflow
+PASS 4 360px newsletter no overflow
+PASS 5 360px tests no overflow
+PASS 6 360px spelling lab Learn no overflow
+PASS 7 360px vocab lab Learn no overflow
+PASS 8 390px week no overflow
+PASS 9 390px spelling no overflow
+PASS 10 390px vocab no overflow
+PASS 11 390px newsletter no overflow
+PASS 12 390px tests no overflow
+PASS 13 390px spelling lab Learn no overflow
+PASS 14 390px vocab lab Learn no overflow
+PASS 15 768px week no overflow
+PASS 16 768px spelling no overflow
+PASS 17 768px vocab no overflow
+PASS 18 768px newsletter no overflow
+PASS 19 768px tests no overflow
+PASS 20 768px spelling lab Learn no overflow
+PASS 21 768px vocab lab Learn no overflow
+PASS 22 1024px week no overflow
+PASS 23 1024px spelling no overflow
+PASS 24 1024px vocab no overflow
+PASS 25 1024px newsletter no overflow
+PASS 26 1024px tests no overflow
+PASS 27 1024px spelling lab Learn no overflow
+PASS 28 1024px vocab lab Learn no overflow
+PASS 29 1366px week no overflow
+PASS 30 1366px spelling no overflow
+PASS 31 1366px vocab no overflow
+PASS 32 1366px newsletter no overflow
+PASS 33 1366px tests no overflow
+PASS 34 1366px spelling lab Learn no overflow
+PASS 35 1366px vocab lab Learn no overflow
+PASS 36 1920px week no overflow
+PASS 37 1920px spelling no overflow
+PASS 38 1920px vocab no overflow
+PASS 39 1920px newsletter no overflow
+PASS 40 1920px tests no overflow
+PASS 41 1920px spelling lab Learn no overflow
+PASS 42 1920px vocab lab Learn no overflow
+PASS 43 spelling native card count
+PASS 44 spelling native source-order labels
+PASS 45 spelling all native picture cards contain actual SVG image elements
+PASS 46 spelling native print button calls window.print
+PASS 47 spelling dashed cutting lines
+PDF /workspace/scratch/51c8f3905781/tmp/chrome-qa/renders/2026-12-07-spelling-native-cards.pdf
+PASS 48 vocab native card count
+PASS 49 vocab native source-order labels
+PASS 50 vocab all native picture cards contain actual SVG image elements
+PASS 51 native vocabulary exact definitions
+PASS 52 vocab native print button calls window.print
+PASS 53 vocab dashed cutting lines
+PDF /workspace/scratch/51c8f3905781/tmp/chrome-qa/renders/2026-12-07-vocab-native-cards.pdf
+PASS 54 no missing resources 
+PASS 55 no browser errors 
+55 layout/print browser checks passed; PDFs require pixel/text inspection

@@ -46,6 +46,26 @@ export const SYLLABLES = {
   demolition: S('dem·o·li·tion'), projects: S('proj·ects'), precious: S('pre·cious'), assigned: S('as·signed'),
   mosaics: S('mo·sa·ics'), retains: S('re·tains'),
 
+  // Dec 7–11: reviewed spelling and ELA vocabulary
+  longest: S('long·est'),
+  smoothest: S('smooth·est'),
+  coldest: S('cold·est'),
+  clearest: S('clear·est'),
+  tallest: S('tall·est'),
+  happiest: S('hap·pi·est'),
+  oldest: S('old·est'),
+  smallest: S('small·est'),
+  fastest: S('fast·est'),
+  shiniest: S('shin·i·est'),
+  boldest: S('bold·est'),
+  loudest: S('loud·est'),
+  apprehensive: S('ap·pre·hen·sive'),
+  block: S('block'),
+  spacious: S('spa·cious'),
+  cherished: S('cher·ished'),
+  satisfied: S('sat·is·fied'),
+  essential: S('es·sen·tial'),
+
   // Math vocabulary (Chapter 5 properties, Chapter 6 area words), split word by word
   identity: S('i·den·ti·ty'), zero: S('ze·ro'), commutative: S('com·mu·ta·tive'), associative: S('as·so·ci·a·tive'),
   distributive: S('dis·trib·u·tive'), property: S('prop·er·ty'), area: S('ar·e·a'), square: S('square'), unit: S('u·nit'),

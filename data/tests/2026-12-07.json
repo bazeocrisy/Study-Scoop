@@ -1,0 +1,174 @@
+{
+  "id": "2026-12-07",
+  "vocab": {
+    "topic": "Weekly Vocabulary — six quiz words",
+    "coverage": "Six original Study Scoop practice questions, one per listed word. The school quiz length and format are not stated.",
+    "instructions": "Choose the word paired with each exact teacher definition. Finish the test to review your answers.",
+    "note": "Study Scoop practice for the December 11 vocabulary quiz. A score of 5 out of 6 is a Study Scoop practice goal, not a school grading rule.",
+    "pass": 5,
+    "items": [
+      {
+        "id": "v1",
+        "type": "choice",
+        "kind": "word",
+        "word": "apprehensive",
+        "definitionSource": "teacher",
+        "prompt": "Which word matches this exact class-sheet definition? \"anxious or fearful that something bad will happen\"",
+        "options": [
+          {
+            "text": "apprehensive",
+            "correct": true
+          },
+          {
+            "text": "block",
+            "why": "Block: a section of a community with streets on all of its sides."
+          },
+          {
+            "text": "spacious",
+            "why": "Spacious: having plenty of space."
+          },
+          {
+            "text": "cherished",
+            "why": "Cherished: protect and care for lovingly."
+          }
+        ],
+        "explain": "The class sheet pairs apprehensive with “anxious or fearful that something bad will happen”."
+      },
+      {
+        "id": "v2",
+        "type": "choice",
+        "kind": "word",
+        "word": "block",
+        "definitionSource": "teacher",
+        "prompt": "Which word matches this exact class-sheet definition? \"a section of a community with streets on all of its sides\"",
+        "options": [
+          {
+            "text": "spacious",
+            "why": "Spacious: having plenty of space."
+          },
+          {
+            "text": "block",
+            "correct": true
+          },
+          {
+            "text": "cherished",
+            "why": "Cherished: protect and care for lovingly."
+          },
+          {
+            "text": "satisfied",
+            "why": "Satisfied: happy; pleased."
+          }
+        ],
+        "explain": "The class sheet pairs block with “a section of a community with streets on all of its sides”."
+      },
+      {
+        "id": "v3",
+        "type": "choice",
+        "kind": "word",
+        "word": "spacious",
+        "definitionSource": "teacher",
+        "prompt": "Which word matches this exact class-sheet definition? \"having plenty of space\"",
+        "options": [
+          {
+            "text": "cherished",
+            "why": "Cherished: protect and care for lovingly."
+          },
+          {
+            "text": "satisfied",
+            "why": "Satisfied: happy; pleased."
+          },
+          {
+            "text": "spacious",
+            "correct": true
+          },
+          {
+            "text": "essential",
+            "why": "Essential: absolutely necessary; extremely important."
+          }
+        ],
+        "explain": "The class sheet pairs spacious with “having plenty of space”."
+      },
+      {
+        "id": "v4",
+        "type": "choice",
+        "kind": "word",
+        "word": "cherished",
+        "definitionSource": "teacher",
+        "prompt": "Which word matches this exact class-sheet definition? \"protect and care for lovingly\"",
+        "options": [
+          {
+            "text": "satisfied",
+            "why": "Satisfied: happy; pleased."
+          },
+          {
+            "text": "essential",
+            "why": "Essential: absolutely necessary; extremely important."
+          },
+          {
+            "text": "apprehensive",
+            "why": "Apprehensive: anxious or fearful that something bad will happen."
+          },
+          {
+            "text": "cherished",
+            "correct": true
+          }
+        ],
+        "explain": "The class sheet pairs cherished with “protect and care for lovingly”. Study Scoop explanation: cherished means loved and cared for in the past, or describes something dearly loved."
+      },
+      {
+        "id": "v5",
+        "type": "choice",
+        "kind": "word",
+        "word": "satisfied",
+        "definitionSource": "teacher",
+        "prompt": "Which word matches this exact class-sheet definition? \"happy; pleased\"",
+        "options": [
+          {
+            "text": "satisfied",
+            "correct": true
+          },
+          {
+            "text": "essential",
+            "why": "Essential: absolutely necessary; extremely important."
+          },
+          {
+            "text": "apprehensive",
+            "why": "Apprehensive: anxious or fearful that something bad will happen."
+          },
+          {
+            "text": "block",
+            "why": "Block: a section of a community with streets on all of its sides."
+          }
+        ],
+        "explain": "The class sheet pairs satisfied with “happy; pleased”."
+      },
+      {
+        "id": "v6",
+        "type": "choice",
+        "kind": "word",
+        "word": "essential",
+        "definitionSource": "teacher",
+        "prompt": "Which word matches this exact class-sheet definition? \"absolutely necessary; extremely important\"",
+        "options": [
+          {
+            "text": "apprehensive",
+            "why": "Apprehensive: anxious or fearful that something bad will happen."
+          },
+          {
+            "text": "essential",
+            "correct": true
+          },
+          {
+            "text": "block",
+            "why": "Block: a section of a community with streets on all of its sides."
+          },
+          {
+            "text": "spacious",
+            "why": "Spacious: having plenty of space."
+          }
+        ],
+        "explain": "The class sheet pairs essential with “absolutely necessary; extremely important”."
+      }
+    ]
+  }
+}

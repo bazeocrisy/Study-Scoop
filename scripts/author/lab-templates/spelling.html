@@ -127,6 +127,7 @@ function learn(i){
   <div class="card">
     <div class="word">${lettersHTML(o.w)}</div>
     ${sylHTML(o)}
+    ${o.ruleHelp?`<p class="hint">${esc(o.ruleHelp)}</p>`:''}
     ${pictureHTML(WORDS.indexOf(o))}
     <div class="sent">${sentHTML(o)}</div>
     <div class="row">
@@ -173,9 +174,9 @@ function awardFlash(){
 }
 
 /* ---------- 3 & 4. LISTEN & SPELL / FRIDAY TEST ---------- */
-let sq=[],sTest=false,sTotal=12,sStars=0,sTries=0,sMissed=[],sAttempt=0,sFirstTry=Object.create(null),sResults=[];
+let sq=[],sTest=false,sTotal=12,sStars=0,sTries=0,sMissed=[],sAttempt=0,sFirstTry=Object.create(null),sHelped=Object.create(null),sResults=[];
 function spell(test){
-  sTest=test;sq=shuffle(WORDS);sTotal=sq.length;sStars=0;sMissed=[];sAttempt=0;sFirstTry=Object.create(null);sResults=[];
+  sTest=test;sq=shuffle(WORDS);sTotal=sq.length;sStars=0;sMissed=[];sAttempt=0;sFirstTry=Object.create(null);sHelped=Object.create(null);sResults=[];
   spellShow('');
 }
 function spellShow(msgHTML,hintHTML){
@@ -201,18 +202,27 @@ function helpNoSound(o){
   const blank=esc(o.t).replace(new RegExp('\\b'+o.w+'\\b','ig'),'_____');
   const inner=`<p class="nosound-sent">${blank}</p>
     <button type="button" class="btn grown" onpointerdown="peek(true)" onpointerup="peek(false)" onpointerleave="peek(false)" onpointercancel="peek(false)" oncontextmenu="return false" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();peek(true)}" onkeyup="peek(false)">👀 Grown-up: press and hold to see the word</button>
-    <div class="peek" id="peek" aria-live="polite" hidden>${esc(o.w)}</div>`;
+    <div class="peek" id="peek" aria-live="polite" hidden>${esc(o.w)}</div><p style="font-size:14px">Revealing the word records help for this word.</p>`;
   return NO_SPEECH?`<div class="nosound">${inner}</div>`:`<details class="nosound"><summary>Can't hear it?</summary>${inner}</details>`;
 }
-function peek(on){const el=document.getElementById('peek');if(el)el.hidden=!on}
+function peek(on){
+  const el=document.getElementById('peek');
+  if(!el)return;
+  if(on&&sq.length){
+    const w=sq[0].w;sHelped[w]=true;sFirstTry[w]=false;
+    if(!sMissed.includes(w))sMissed.push(w);
+  }
+  el.hidden=!on;
+}
 function spellCheck(){
   const o=sq[0];
   const val=(document.getElementById('ans').value||'').trim().toLowerCase();
   if(!val){return}
   const ok=val===o.w;
   if(sTest){
-    sResults.push({w:o.w,ok,typed:val});
-    if(ok)sStars++;else sMissed.push(o.w);
+    const helped=!!sHelped[o.w];
+    sResults.push({w:o.w,ok,helped,typed:val});
+    if(ok&&!helped)sStars++;else if(!sMissed.includes(o.w))sMissed.push(o.w);
     sq.shift();spellShow('');return;
   }
   if(ok){
@@ -242,7 +252,7 @@ function awardSpell(){
   let body;
   if(sTest){
     body=`<div class="big">Practice Test: ${sStars} out of ${sTotal}</div>`+
-      (sMissed.length?`<p class="sent">Practice these:</p><div class="miss">${sResults.filter(r=>!r.ok).map(r=>`<span>${r.w}<br><small style="color:#ffb0b0">you typed: ${esc(r.typed)}</small></span>`).join('')}</div>`:'');
+      (sMissed.length?`<p class="sent">Practice these:</p><div class="miss">${sResults.filter(r=>!r.ok||r.helped).map(r=>`<span>${r.w}<br><small style="color:#ffb0b0">${r.helped?'with help; ':''}you typed: ${esc(r.typed)}</small></span>`).join('')}</div>`:'');
   }else{
     body=`<div class="big">${sStars} out of ${sTotal} on the first try</div>`+
       (sMissed.length?`<p class="sent">Words that need more practice:</p><div class="miss">${sMissed.map(w=>`<span>${w}</span>`).join('')}</div>`:'<p class="sent">You spelled every word right on the first try!</p>');

@@ -6,7 +6,7 @@ import { homeworkList, learningList } from './week.js';
 export function newsletterView(ctx) {
   const { week, index } = ctx;
   return html`
-    ${pageHead('Newsletter', ctx, 'The original flyer from school (for grown-ups), then the same week in short.')}
+    ${pageHead('Newsletter', ctx, week.flyer?.recreated ? 'A recreated copy of the school newsletter, then the same week in short.' : 'The original flyer from school (for grown-ups), then the same week in short.')}
     ${flyerSection(ctx, week)}
     <h2 class="guide-part">This week in short</h2>
 
@@ -67,10 +67,11 @@ export function flyerSection(ctx, week) {
     </section>`;
   }
   return html`<section class="card flyer" id="flyer" aria-labelledby="h-flyer">
-    <div class="instruct-head"><h2 id="h-flyer">Original newsletter</h2>
+    <div class="instruct-head"><h2 id="h-flyer">${f.recreated ? 'Recreated newsletter' : 'Original newsletter'}</h2>
       <span class="btn-row no-print"><button type="button" class="btn" data-act="zoom" aria-pressed="false">Zoom in</button>
       <button type="button" class="btn" data-act="print">Print the newsletter</button></span></div>
-    <p class="hint no-print">The flyer sent home from school, ${f.pages.length === 1 ? 'one page' : `${f.pages.length} pages`}. Open a page to see it full size.</p>
+    <p class="hint no-print">${f.recreated ? 'A recreated copy of the school flyer' : 'The flyer sent home from school'}, ${f.pages.length === 1 ? 'one page' : `${f.pages.length} pages`}. Open a page to see it full size.</p>
+    ${f.note ? html`<p class="hint" role="note">${f.note}</p>` : ''}
     <div class="flyer-pages">
       ${f.pages.map((pg) => html`<figure class="flyer-page">
         <div class="flyer-scroll" tabindex="0" role="region" aria-label="${pg.label}"><img src="${pg.src}" alt="${pg.alt}" width="${pg.width}" height="${pg.height}" loading="lazy" decoding="async"></div>

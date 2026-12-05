@@ -516,7 +516,12 @@ function vocabTestProblems(t, week) {
     if (it.kind === 'meaning' || it.kind === 'tf') {
       for (const x of week.vocab.words) if (x !== w && it.prompt.includes(`"${x.word}"`)) out.push(`${it.id}: the question also names ${x.word}`);
     }
-    if (it.kind === 'word' && !it.prompt.includes(`"${vocabDefinition(w)}"`)) out.push(`${it.id}: the question must quote the definition of ${w.word}`);
+    if (it.definitionSource !== undefined && !['teacher', 'learning'].includes(it.definitionSource)) out.push(`${it.id}: unknown definitionSource`);
+    if (it.kind === 'word') {
+      const defs = it.definitionSource === 'teacher' ? [w.def] : it.definitionSource === 'learning' ? [w.learningDef] : [w.def, vocabDefinition(w)];
+      if (!defs.some(d => typeof d === 'string' && it.prompt.includes(`"${d}"`))) out.push(`${it.id}: the question must quote the definition of ${w.word}`);
+      if (it.definitionSource === 'learning' && (!w.learningDef || !w.note || /class-sheet|teacher/i.test(it.prompt))) out.push(`${it.id}: learning definition must be reviewed and not attributed to the teacher`);
+    }
     if (it.kind === 'context' && !normWord(it.prompt).includes(normWord(w.word))) out.push(`${it.id}: the sentence must use ${w.word}`);
     if (it.kind === 'word' && normWord(correct) !== normWord(w.word)) out.push(`${it.id}: the correct answer must be ${w.word}`);
     if (it.kind === 'tf') {
