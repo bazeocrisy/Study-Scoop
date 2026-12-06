@@ -45,6 +45,9 @@ export const ALLOW = [
   /^games\/chapter-8-homework\.html$/,
   // Chapter 8 Review: Vocabulary, Test Tricks, Practice Questions and Chapter Test, linked from the four hub cards (D51).
   /^games\/chapter-8-review\.html$/,
+  // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
+  // Its private teacher packet and guide pictures are not in the repository and are never published without owner approval.
+  /^games\/project-georgia-habitat\.html$/,
   // Stand-alone weekly spelling flash cards, one self-contained page per week (owner-approved child's name, like D28).
   /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/,
   /^css\/[a-z0-9-]+\.css$/,
