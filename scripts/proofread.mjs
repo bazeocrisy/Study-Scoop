@@ -56,7 +56,7 @@ const CODE_RULES = new Set(['one-plural', 'one-verb', 'doubled', 'british', 'mis
 export const CODE_FILES = () => [
   ...fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`),
   ...['lib', 'views'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'js', d)).filter((f) => f.endsWith('.js')).map((f) => `js/${d}/${f}`)),
-  'index.html', ...fs.readdirSync(path.join(ROOT, 'games')).map((f) => `games/${f}`), ...fs.readdirSync(path.join(ROOT, 'labs')).map((f) => `labs/${f}`),
+  'index.html', ...fs.readdirSync(path.join(ROOT, 'games')).filter((f) => f.endsWith('.html')).map((f) => `games/${f}`), ...fs.readdirSync(path.join(ROOT, 'labs')).map((f) => `labs/${f}`),
 ];
 // Strings that are not student text and must stay byte-for-byte in an audited page (exact file + exact start of the string).
 // Lesson 8-4's Check 3 answer key is read only by the audit hook window.__lessonAudit, never shown on screen; "Whole A a square"

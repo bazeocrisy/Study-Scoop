@@ -78,8 +78,8 @@ p { margin: 0; }
 .weekpick select { font: inherit; font-weight: 700; color: var(--ink); min-height: 44px; padding: 6px 12px; border-radius: var(--r-sm);
   border: 2px solid var(--line-strong); background: var(--paper); max-width: 100%; }
 
-/* navigation: nine sections, one row on wide screens, a tidy grid of tiles on phones (no sideways scrolling) */
-.tabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; padding: 6px;
+/* navigation: ten sections, one row on wide screens, a tidy grid of tiles on phones (no sideways scrolling) */
+.tabs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; padding: 6px;
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .tabs a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; min-width: 44px; padding: 6px 8px;
   border-radius: var(--r); color: var(--ink); font-weight: 700; text-decoration: none; text-align: center; line-height: 1.15; font-size: 1rem; }
@@ -392,7 +392,7 @@ body.in-lesson .tabs a { min-height: 44px; }
 .box { height: 52px; }
 .instruct { margin: 0; font-weight: 700; }
 @media (max-width: 640px) {
-  body.in-lesson .tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  body.in-lesson .tabs { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   body.in-lesson .tabs a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   body.in-lesson .tabs a { min-height: 44px; padding: 4px 0; }
   .lesson-bar .goal { display: none; }
@@ -1492,4 +1492,34 @@ ol.rd-key { list-style: decimal; padding-left: 1.4em; }
 @media (min-width: 700px) and (max-width: 1199px) {
   .chapter-grid.count-4 .lesson-set .lesson-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chapter-grid.count-4 .lesson-set .ll-text { font-size: .78rem; line-height: 1.15; }
+}
+
+/* Projects (D52): the tenth section. On phones and small tablets (three tiles a row) the Projects tab is a full-width last row. */
+@media (max-width: 767px) {
+  .tabs a[data-tab="projects"] { grid-column: 1 / -1; flex-direction: row; gap: 8px; }
+  body.in-lesson .tabs a[data-tab="projects"] { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  body.in-lesson .tabs a[data-tab="projects"] { grid-column: 1 / -1; }
+}
+/* Ten tabs still share one desktop row: a little less padding and gap than with nine. */
+@media (min-width: 1201px) { .tabs { gap: 4px; } .tabs a { padding: 6px 4px; } }
+[data-section="projects"] .page-head { background: var(--green-card); border-left-color: var(--green); }
+.project-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.project-card { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto; gap: 16px 22px; align-items: center; text-decoration: none; color: var(--ink);
+  border-left: 8px solid var(--green); }
+.project-card:hover { border-color: var(--green); }
+.project-card:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+.pj-art { width: 100%; height: auto; display: block; border-radius: 14px; }
+.pj-text { display: grid; gap: 4px; }
+.pj-subject { font-weight: 700; color: var(--green); font-size: .95rem; }
+.pj-title { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
+.pj-sub { font-weight: 700; color: var(--berry); font-size: 1.15rem; }
+.pj-about { color: var(--muted); }
+.pj-due { font-weight: 700; }
+.pj-open { white-space: nowrap; }
+@media (max-width: 800px) {
+  .project-card { grid-template-columns: minmax(0, 1fr); }
+  .pj-art { max-width: 280px; }
+  .pj-open { justify-self: start; }
 }

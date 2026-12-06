@@ -45,6 +45,10 @@ export const ALLOW = [
   /^games\/chapter-8-homework\.html$/,
   // Chapter 8 Review: Vocabulary, Test Tricks, Practice Questions and Chapter Test, linked from the four hub cards (D51).
   /^games\/chapter-8-review\.html$/,
+  // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
+  // The owner approved publishing the team's first names, the teacher packet, the easy-read copy and both guides (full name cropped out).
+  /^games\/project-georgia-habitat\.html$/,
+  /^games\/projects\/georgia-habitat\/[a-z0-9-]+\.(?:webp|pdf)$/,
   // Stand-alone weekly spelling flash cards, one self-contained page per week (owner-approved child's name, like D28).
   /^flashcards\/\d{4}-\d{2}-\d{2}\/index\.html$/,
   /^css\/[a-z0-9-]+\.css$/,
@@ -83,7 +87,7 @@ export const FORBIDDEN = [
 // Personal names from the original materials (DECISIONS D2). None may be published.
 const NAMES = /\bChris\b|Chris's|Christopher|Bazemore|Ms\. Lee|\bMaya\b|\bJordan\b|\bSam\b/;
 /** The Product Owner chose to publish their own child's name and photos in this one game (D28). No other file is exempt. */
-export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html']);
+export const OWNER_APPROVED_NAMES = new Set(['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html', 'games/project-georgia-habitat.html']);
 
 const isAllowed = (rel) => ALLOW.some((re) => re.test(rel));
 

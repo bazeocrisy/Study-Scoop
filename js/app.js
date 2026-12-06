@@ -1,4 +1,4 @@
-// Study Scoop: one-page app. Reads data/weeks.json and data/<week>.json and shows one of eight sections.
+// Study Scoop: one-page app. Reads data/weeks.json and data/<week>.json and shows one of ten sections.
 // Nothing is stored: no cookies, accounts or analytics. The chosen week lives in the address.
 // The one exception is Lesson 7-1 progress, kept in this browser only (DECISIONS D29, js/lib/journey-store.js).
 
@@ -27,12 +27,13 @@ import { skillsView } from './views/skills.js';
 import { homeworkView } from './views/homework.js';
 import { newsletterView } from './views/newsletter.js';
 import { readingView } from './views/reading.js';
+import { projectsView } from './views/projects.js';
 import { mountReading } from './reading-player.js';
 import { validateReadingIndex, validateStory } from './lib/reading.js';
 
 const VIEWS = {
   week: weekView, spelling: spellingView, vocab: vocabView, reading: readingView, math: mathView,
-  skills: skillsView, homework: homeworkView, newsletter: newsletterView, tests: testsView,
+  skills: skillsView, homework: homeworkView, newsletter: newsletterView, tests: testsView, projects: projectsView,
 };
 
 const app = document.getElementById('app');

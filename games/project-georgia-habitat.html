@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Georgia Habitat Project · Projects · Study Scoop</title>
+<meta name="description" content="Study Scoop Projects: build a Blue Ridge Mountains habitat diorama together, one step at a time, on a big screen.">
+<style>
+/* VOICE: a friendly team coach on a big TV; calm, clear, never rushed.
+   IDEA: a trail map up a mountain: 15 numbered trail markers, one step on screen at a time.
+   PICTURE: layered Blue Ridge mountains with a blue haze, drawn in SVG.
+   COLOUR and TYPE: deep ridge blue, forest green for done, sunshine yellow focus; Baloo 2 titles, Atkinson Hyperlegible text.
+   LAYOUT: TV-first 16:9 (instructions left, guide right); stacks to one column on tablets and phones. */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url("../fonts/atkinson-hyperlegible-400.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("../fonts/atkinson-hyperlegible-700.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:600 800;font-display:swap;src:url("../fonts/baloo-2.woff2") format("woff2")}
+:root{--ridge:#17306b;--ridge2:#2b4c9b;--sky:#dfeaff;--haze:#8fb0ea;--forest:#1b6b3a;--forest-t:#e3f5e8;--sun:#ffc83d;--berry:#5b2a91;--berry-t:#f1e9fb;
+ --ink:#14213d;--muted:#46556f;--line:#c9d3e6;--paper:#fff;--warn:#8a4b00;--warn-t:#fff1d6;--stop:#a3262a;--stop-t:#fde8e8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:#eef3fb;font-size:clamp(18px,.95vw + 9px,30px);line-height:1.4;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,2.6vw + 10px,64px)}
+h2{font-size:clamp(23px,1.5vw + 8px,42px)}
+h3{font-size:clamp(20px,1vw + 8px,32px)}
+p{margin:.35em 0}
+a{color:var(--ridge2)}
+button,.btn{font:inherit;font-weight:700;border:3px solid var(--ridge2);background:var(--paper);color:var(--ridge);border-radius:14px;padding:.35em .9em;min-height:48px;min-width:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.35em;line-height:1.15;text-align:center}
+button:hover:not(:disabled),.btn:hover{background:var(--sky)}
+button.go{background:var(--forest);border-color:var(--forest);color:#fff}
+button.go:hover:not(:disabled){background:#145530}
+button.big{font-size:1.2em;padding:.45em 1.3em;min-height:64px}
+button.danger{background:var(--stop);border-color:var(--stop);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:6px solid var(--sun);outline-offset:4px;box-shadow:0 0 0 10px var(--ridge)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar */
+.top{background:var(--ridge);color:#fff;padding:.4em max(2.5vw,12px);display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em}
+.top a.home{color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 .3em;border-radius:10px}
+.top a.home:hover{text-decoration:underline}
+.ss-home{background:#0b6e63!important;border-color:#0b6e63!important;color:#fff!important}
+.top a.ss-home{display:inline-flex;align-items:center;min-height:48px;padding:0 .7em;border-radius:12px;border:3px solid #fff;font-weight:700;text-decoration:none;font-size:.9em}
+.top .name{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:1.05em}
+.top .spacer{flex:1}
+.team{display:flex;flex-wrap:wrap;gap:.35em}
+.chip{display:inline-flex;align-items:center;gap:.35em;border-radius:999px;padding:.1em .7em;font-weight:700;font-size:.85em;background:#fff;color:var(--ridge)}
+.chip.o{background:var(--sun)}
+.chip .r{font-weight:400}
+.top button{border-color:#fff;background:transparent;color:#fff;min-height:48px;font-size:.9em}
+.top button:hover{background:var(--ridge2)}
+
+.wrap{max-width:1880px;margin:0 auto;padding:clamp(10px,1.3vw,28px) max(2.5vw,12px) 40px}
+.card{background:var(--paper);border-radius:22px;padding:clamp(14px,1.4vw,30px);box-shadow:0 4px 0 var(--line)}
+
+/* progress and trail rail */
+.prog{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin-bottom:.5em}
+.bar{flex:1 1 220px;height:18px;border-radius:999px;background:#d8e1f1;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--forest);border-radius:999px}
+.prog b{white-space:nowrap}
+.rail{display:flex;gap:6px;list-style:none;margin:0 0 .6em;padding:0;flex-wrap:wrap}
+.rail button{flex:1 1 0;min-width:44px;min-height:48px;padding:0;border-radius:12px;font-size:.85em;border-width:3px;background:#fff}
+.rail button.done{background:var(--forest);border-color:var(--forest);color:#fff}
+.rail button.now{background:var(--sun);border-color:var(--ridge);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ridge)}
+.rail button.locked{background:#e6ebf4;border-color:#c3cde0;color:#5c6b85;opacity:1}
+.rail button.locked:disabled{cursor:not-allowed}
+
+/* landing */
+.hero{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(#bcd3ff,#e8f0ff 70%);color:var(--ridge);padding:clamp(16px,2vw,40px);min-height:clamp(220px,30vw,440px);display:grid;align-content:start;gap:.3em}
+.hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:68%}
+.hero>*:not(svg){position:relative}
+.hero .kicker{font-weight:700;color:var(--berry);font-size:.95em}
+.hero h1{color:var(--ridge)}
+.hero .sub{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(22px,1.6vw + 8px,44px);font-weight:700;color:var(--berry)}
+.hero .start{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;margin-top:.5em}
+.grid{display:grid;gap:clamp(10px,1.2vw,24px);margin-top:clamp(10px,1.2vw,24px)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.due{font-size:1.25em;font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:.05em .7em;font-weight:700;background:var(--warn-t);color:var(--warn);border:2px solid var(--warn)}
+.badge.ok{background:var(--forest-t);color:var(--forest);border-color:var(--forest)}
+.badge.late{background:var(--stop-t);color:var(--stop);border-color:var(--stop)}
+table.rub{width:100%;border-collapse:collapse;margin-top:.3em}
+.rub th,.rub td{text-align:left;vertical-align:top;padding:.3em .3em;border-top:2px solid var(--line)}
+.rub td.pts{text-align:right;white-space:nowrap;font-weight:700;color:var(--berry)}
+.rub tfoot td{font-weight:700;border-top:3px solid var(--ink)}
+.rub ul{margin:.1em 0 0;padding-left:1.1em;font-size:.9em}
+.role{display:grid;gap:.15em;padding:.4em 0;border-top:2px solid var(--line)}
+.role:first-of-type{border-top:0}
+.role b{font-size:1.1em}
+.res{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.4em}
+.res button{font-size:.9em}
+.note{font-size:.88em;color:var(--muted)}
+
+/* step */
+.step{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(10px,1.2vw,24px);align-items:start}
+.step-h{display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap}
+.step-h .num{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;background:var(--ridge);color:#fff;border-radius:14px;padding:0 .4em;font-size:clamp(22px,1.6vw + 8px,46px)}
+.goal{font-size:1.05em;color:var(--berry);font-weight:700;margin:.2em 0 .3em}
+.mats{display:flex;flex-wrap:wrap;gap:.3em;margin:.2em 0 .4em;padding:0;list-style:none}
+.mats li{background:var(--sky);border-radius:999px;padding:.05em .65em;font-size:.86em}
+.banner{border-radius:14px;padding:.4em .7em;margin:.4em 0;font-weight:700;border-left:8px solid}
+.banner.adult{background:var(--stop-t);border-color:var(--stop);color:#6e1519}
+.banner.dry{background:var(--warn-t);border-color:var(--warn);color:#5c3200}
+.who{display:inline-block;font-size:.8em;font-weight:700;border-radius:999px;padding:0 .6em;margin-bottom:.2em}
+.who.o{background:var(--sun);color:var(--ink)}
+.who.r{background:var(--berry);color:#fff}
+.tasks{list-style:none;margin:.2em 0;padding:0;display:grid;gap:.35em}
+.tasks label,.review label{display:flex;min-height:48px;gap:.6em;align-items:flex-start;padding:.35em .55em;border-radius:14px;border:3px solid var(--line);cursor:pointer;background:#fff}
+.tasks label:hover,.review label:hover{border-color:var(--ridge2)}
+.tasks input,.review input{appearance:none;-webkit-appearance:none;font-size:inherit;width:1.4em;height:1.4em;flex:none;margin:0;border:4px solid var(--ridge2);border-radius:8px;background:#fff;cursor:pointer;display:grid;place-items:center}
+.tasks input:checked,.review input:checked{background:var(--forest);border-color:var(--forest)}
+.tasks input:checked::after,.review input:checked::after{content:"";width:.35em;height:.7em;border:solid #fff;border-width:0 .16em .16em 0;transform:translateY(-.08em) rotate(45deg)}
+.review input:disabled{border-color:#9aa6bd;background:#eef1f6;cursor:not-allowed}
+.tasks label:has(input:checked){background:var(--forest-t);border-color:var(--forest)}
+.side{display:grid;gap:clamp(10px,1.2vw,24px)}
+.card.review{background:var(--berry-t);box-shadow:0 4px 0 #d9c6ef}
+.review p{margin:.1em 0 .4em}
+.review label:has(input:checked){background:#fff;border-color:var(--berry)}
+.review label:has(input:disabled){cursor:not-allowed;opacity:.7}
+.status{font-weight:700;margin:.5em 0 .2em}
+.status.ok{color:var(--forest)}
+.actions{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin-top:.5em}
+.guide figure{margin:0}
+.guide .pic{position:relative;display:block;width:100%;padding:0;border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#f2f5fb;min-height:0}
+.guide .pic img{display:block;width:100%;height:auto;max-height:40vh;object-fit:contain}
+.guide .pic .zoom{position:absolute;right:8px;bottom:8px;background:var(--ridge);color:#fff;border-radius:10px;padding:.1em .6em;font-size:.85em}
+.guide figcaption{font-size:.85em;color:var(--muted);margin-top:.3em}
+.pages{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.4em}
+.foot{display:flex;flex-wrap:wrap;gap:.5em;justify-content:space-between;margin-top:clamp(10px,1.2vw,24px)}
+.foot .grp{display:flex;flex-wrap:wrap;gap:.5em}
+
+
+/* picture-first step (owner feedback 2026-12-06: more pictures, less writing) */
+.step-h .emoji{font-size:clamp(30px,2.4vw + 8px,60px);line-height:1}
+.hero-pic{margin:.4em 0 0}
+.hero-pic .pic{position:relative;display:block;width:100%;padding:0;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#f2f5fb}
+.hero-pic img{display:block;width:100%;height:clamp(150px,30vh,420px);object-fit:cover}
+.hero-pic .zoom{position:absolute;right:8px;bottom:8px;background:var(--ridge);color:#fff;border-radius:10px;padding:.1em .45em}
+.hero-pic figcaption{font-weight:700;color:var(--berry);margin-top:.2em}
+h2.need{font-size:1em;margin:.5em 0 .2em}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));gap:.35em;list-style:none;margin:0;padding:0}
+.mats li{display:grid;justify-items:center;align-content:start;gap:.1em;text-align:center;background:var(--sky);border-radius:14px;padding:.3em .2em;font-size:.72em;font-weight:700;line-height:1.15}
+.mats .ic{width:2.6em;height:2.6em}
+.ic{object-fit:contain;flex:none}
+.ic.emo{display:inline-grid;place-items:center;font-size:2.1em;line-height:1;width:1.25em;height:1.25em}
+.mats .ic.emo{font-size:2em;width:1.3em;height:1.3em}
+.tasks .ic.big{width:2.2em;height:2.2em;border-radius:8px}
+.tasks .ic.big.emo{font-size:1.7em;width:1.3em;height:1.3em}
+.tasks label{align-items:center;font-weight:700}
+h2.who{font-family:inherit;font-size:.85em;display:inline-block;margin:0 0 .3em}
+.ask{font-weight:700;font-size:1.05em}
+.side .card .tasks{margin-top:.2em}
+
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.6em}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.4em;min-height:44px}
+.thumb img{width:100%;height:clamp(90px,16vh,220px);object-fit:cover;object-position:top;border-radius:10px}
+details.card summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em;margin:1em 0}
+.tiles span{display:flex;flex-direction:column;align-items:center;gap:.3em;font-size:clamp(2rem,4vw,4rem);background:#f7f9fd;border:2px solid var(--line);border-radius:18px;padding:.4em .6em;min-width:5em}
+.tiles b{font-size:clamp(1rem,1.4vw,1.6rem);text-align:center}
+.finish-row{display:flex;flex-wrap:wrap-reverse;align-items:center;gap:.4em .8em;flex-direction:row-reverse;justify-content:flex-end}
+.finish-row .status{margin:0}
+@media (min-width:1000px) and (max-height:820px){.side{gap:10px}.card{padding:12px 16px}.rail{margin-bottom:.4em}.prog{margin-bottom:.3em}.hero-pic img{height:clamp(140px,26vh,300px)}}
+/* timer */
+.timer{display:grid;gap:.3em;margin-top:.6em;padding:.5em .7em;border-radius:16px;background:var(--sky)}
+.timer .t{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.4em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.timer .z{font-weight:700}
+
+/* break and finish */
+.center{text-align:center;display:grid;justify-items:center;gap:.5em;padding:clamp(18px,3vw,60px)}
+.center .icon{font-size:3em;line-height:1}
+.list{text-align:left;margin:.2em auto;max-width:40em}
+
+/* dialogs */
+dialog{border:0;padding:0;border-radius:22px;max-width:min(96vw,1800px);width:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,45,.78)}
+dialog.viewer{width:96vw;height:94vh;max-height:94vh;display:none;flex-direction:column;overflow:hidden}
+dialog.viewer[open]{display:flex}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;padding:.4em .6em;background:var(--ridge);color:#fff}
+.vbar h2{font-size:1.05em;margin-right:auto;color:#fff}
+.vbar button{border-color:#fff;background:transparent;color:#fff;font-size:.85em}
+.vbar button:hover:not(:disabled),.vbar a.btn:hover{background:var(--ridge2)}
+.vbar a.btn{border-color:#fff;background:transparent;color:#fff;font-size:.85em}
+.vbody{flex:1;overflow:auto;background:#1f2a40;display:grid;place-items:center;padding:8px}
+.vbody img{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.vbody.zoomed{place-items:start}
+.vbody.zoomed img{max-width:none;max-height:none;width:200%}
+.vmsg{background:var(--warn-t);color:#5c3200;padding:.3em .7em;font-weight:700}
+dialog.confirm .in{padding:clamp(16px,2vw,36px);display:grid;gap:.6em;max-width:36em}
+
+@media (max-width:1500px){.top .name{display:none}}
+@media (max-width:1100px){.rail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.step{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}.g3>.wide{grid-column:1/-1}.guide .pic img{max-height:46vh}}
+@media (max-width:700px){.g3{grid-template-columns:1fr}.rail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.top{gap:.2em .6em}.top .name{flex-basis:100%;order:3}
+ .hero{min-height:0;padding-bottom:42vw}.hero svg{height:40vw}.foot,.foot .grp{width:100%}.foot .grp>*{flex:1 1 auto}}
+@media print{
+ body{background:#fff;font-size:12pt}
+ body.print-viewer>*:not(dialog.viewer){display:none!important}
+ body.print-viewer dialog.viewer{position:static;width:auto;height:auto;max-height:none;box-shadow:none;display:block}
+ body.print-viewer .vbar,body.print-viewer .vmsg{display:none}
+ body.print-viewer .vbody{background:#fff;padding:0;display:block}
+ body.print-viewer .vbody img{width:100%;max-width:100%;max-height:none}
+ body:not(.print-viewer) .top button,body:not(.print-viewer) .rail,body:not(.print-viewer) .foot,body:not(.print-viewer) .actions{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="ss-home" href="../index.html#week">🏠 Study Scoop Home</a>
+  <a class="home" href="../index.html#projects">‹ Projects</a>
+  <span class="name">Georgia Habitat Project</span>
+  <span class="spacer"></span>
+  <span class="team" id="team"></span>
+  <button type="button" id="openRes" aria-haspopup="dialog">📄 Resources</button>
+</header>
+<main class="wrap" id="app" tabindex="-1"><p>Loading the project…</p></main>
+
+<dialog class="viewer" id="viewer" aria-labelledby="vTitle">
+  <div class="vbar">
+    <h2 id="vTitle">Resource</h2>
+    <button type="button" id="vPrev">‹ Page</button>
+    <span id="vPage" aria-live="polite"></span>
+    <button type="button" id="vNext">Page ›</button>
+    <button type="button" id="vZoom" aria-pressed="false">Zoom in</button>
+    <button type="button" id="vPrint">Print</button>
+    <a class="btn" id="vPdf" hidden>Open PDF</a>
+    <button type="button" id="vClose">✕ Close</button>
+  </div>
+  <div class="vmsg" id="vMsg" hidden></div>
+  <div class="vbody" id="vBody" tabindex="0"></div>
+</dialog>
+
+<dialog class="confirm" id="confirm" aria-labelledby="cTitle">
+  <div class="in">
+    <h2 id="cTitle">Start the whole project over?</h2>
+    <p>This erases every checkmark and every finished step on this device. It cannot be undone.</p>
+    <div class="actions">
+      <button type="button" id="cNo" class="go big">Keep my progress</button>
+      <button type="button" id="cYes" class="danger">Yes, erase everything</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="confirm" id="resList" aria-labelledby="rTitle">
+  <div class="in">
+    <h2 id="rTitle">Project resources</h2>
+    <p class="note">The original teacher packet is the rule book. The guides are pictures to help you, not a report to copy.</p>
+    <div class="res" id="resButtons"></div>
+    <div class="actions"><button type="button" id="rClose">Close</button></div>
+  </div>
+</dialog>
+
+<script>
+{
+/* PROJECT-CONFIG (D52): the Product Owner approved publishing the team's first names, the teacher packet,
+   the typed copy and both guides (2026-12-06). The guides show first names only: the full name was removed. */
+const TEAM={owner:'Chris II',reviewer:'Gabriella'};
+const P='projects/georgia-habitat/';
+const pages=(k)=>Array.from({length:10},(_,i)=>`${P}${k}-${String(i+1).padStart(2,'0')}.webp`);
+const ASSETS={packet:pages('packet'),reference:pages('reference'),front:P+'front.webp',back:P+'back.webp',packetPdf:P+'teacher-packet.pdf',referencePdf:P+'teacher-recreated.pdf'};
+// Pictures cut from the approved guides: small icons for materials and jobs, and one big picture per step.
+const ICON=Object.fromEntries(['oak','laurel','bear','deer','eagle','rock','clouds','mtn','stream','moss'].map((k)=>[k,`${P}icon-${k}.webp`]));
+const PIC={habitat:P+'pic-habitat.webp',diorama:P+'pic-diorama.webp',paint:P+'pic-step-paint.webp',mountains:P+'pic-step-mountains.webp',paintMountains:P+'pic-step-paint-mountains.webp',stream:P+'pic-step-stream.webp',plantsAnimals:P+'pic-step-plants-animals.webp',cloudsLabels:P+'pic-step-clouds-labels.webp',front:ASSETS.front,back:ASSETS.back};
+
+const STORE='studyscoop-project-georgia-habitat-v1';
+const DUE=new Date(2026,11,9,8,30);
+const O='{O}',R='{R}';
+// Each step: big picture, materials as picture tiles, short jobs with a picture each. Icon = a guide picture key or an emoji.
+const STEPS=[
+ {t:'Understand the job',e:'🎯',pic:'habitat',cap:'The Blue Ridge Mountains',pages:[2,4,7],guide:'front',
+  mats:[['📄','Teacher packet'],['🖼️','Front guide'],['🖼️','Back guide']],
+  tasks:[['👂','Listen: {R} reads the rubric (page 2)'],['🗺️','Find Blue Ridge on the map (page 4)'],['🗣️','Say it: due Dec 9 · 5 labels · 2 plants + 3 animals']],
+  review:'Can {O} say it without looking?'},
+ {t:'Gather materials',e:'🧺',pic:'diorama',cap:'What we will build',pages:[2],guide:'front',
+  mats:[['📦','Shoebox'],['🎨','Paint'],['🖌️','Brushes'],['✨','Foil'],['🩹','Tape'],['🧻','Plaster cloth'],['💧','Water'],['moss','Moss'],['rock','Gray rocks'],['stream','Blue stones'],['🧴','Glue'],['clouds','Cotton'],['🏷️','Paper + markers'],['oak','Oak tree'],['laurel','Mountain laurel'],['bear','Black bear'],['deer','Deer'],['eagle','Bald eagle']],
+  tasks:[['🧹','Cover the table'],['📦','Lay out everything'],['🔍','Find the 5 models (or plan to make them)'],['📝','Tell a grown-up what is missing']],
+  review:'Point to each thing on the list.'},
+ {t:'Set up the box',e:'📦',pic:'front',cap:'The finished box',pages:[3],guide:'front',adult:'Grown-ups do all cutting.',
+  mats:[['📦','Shoebox'],['🩹','Tape']],
+  tasks:[['📦','Box flat on the table, open side to you'],['⬆️','Back stands up straight (sky goes here)'],['✋','Box looks different? A grown-up fixes it. No second box needed.'],['👉','Gentle push: it does not tip']],
+  review:'Is the box steady?'},
+ {t:'Paint sky and ground',e:'🎨',pic:'paint',cap:'Blue sky, green ground',pages:[2],guide:'front',dry:'Let the paint dry.',
+  mats:[['🟦','Blue paint'],['🟩','Green paint'],['🟫','Brown paint'],['🖌️','Brushes']],
+  tasks:[['🟦','Back and sides blue (sky)'],['🟩','Floor green or brown (ground)'],['🎨','Paint the outside too (leave the back plain for facts)']],
+  review:'Is all the cardboard painted?'},
+ {t:'Build the mountains',e:'⛰️',pic:'mountains',cap:'Foil mountains',pages:[7],guide:'front',
+  mats:[['✨','Foil'],['🩹','Tape']],
+  tasks:[['✊','Crumple foil into 2 or 3 round mountains'],['📌','Tape them to the back'],['↔️','Leave room in front']],
+  review:'Round tops? Room in front?'},
+ {t:'Cover the mountains',e:'🧻',pic:'mountains',cap:'Cover the foil',pages:[],guide:'front',adult:'A grown-up helps with plaster cloth.',dry:'Plaster must be dry and hard.',
+  mats:[['🧻','Plaster cloth'],['💧','Bowl of water']],
+  tasks:[['💧','Dip the plaster strips'],['🧻','Cover all the foil'],['👆','Smooth it out']],
+  review:'Is all the foil covered?'},
+ {t:'Paint the mountains',e:'🖌️',pic:'paintMountains',cap:'Green, gray and brown',pages:[7],guide:'front',dry:'Let the paint dry.',
+  mats:[['🟩','Green'],['⬜','Gray'],['🟫','Brown'],['🖌️','Brushes']],
+  tasks:[['mtn','Green, gray and brown'],['⛰️','Keep the tops round'],['🌫️','Extra: light blue haze on top (page 7)']],
+  review:'No white plaster showing?'},
+ {t:'Ground and stream',e:'🏞️',pic:'stream',cap:'Moss, stream and rocks',pages:[],guide:'front',dry:'Let the glue dry.',
+  mats:[['moss','Moss'],['stream','Blue stones'],['rock','Gray rocks'],['🧴','Glue']],
+  tasks:[['moss','Moss on the ground'],['stream','Blue stone stream, back to front'],['rock','Rocks on the banks'],['🧴','Glue it all down']],
+  review:'Tilt a little: nothing slides?'},
+ {t:'Add the plants',e:'🌳',pic:'plantsAnimals',cap:'Trees and flowers',pages:[7],guide:'front',adult:'Only grown-ups use hot glue.',
+  mats:[['oak','Oak tree'],['laurel','Mountain laurel'],['🧴','Glue']],
+  tasks:[['oak','Oak tree'],['laurel','Mountain laurel (pink or white)'],['👀','Easy to see? Glue them down']],
+  review:'Both plants easy to see?'},
+ {t:'Add the animals',e:'🐻',pic:'plantsAnimals',cap:'Bear, deer and eagle',pages:[7],guide:'front',adult:'Only grown-ups use hot glue.',
+  mats:[['bear','Black bear'],['deer','Deer'],['eagle','Bald eagle'],['🧴','Glue']],
+  tasks:[['bear','Bear near the plants'],['deer','Deer in the open'],['eagle','Eagle on a rock by the water'],['🧴','Glue all 3']],
+  review:'All 3 animals steady?'},
+ {t:'Cotton clouds',e:'☁️',pic:'cloudsLabels',cap:'Fluffy clouds',pages:[],guide:'front',dry:'Let the glue dry.',
+  mats:[['clouds','Cotton'],['🧴','Glue']],
+  tasks:[['clouds','Pull cotton into clouds'],['🧴','Glue them on the sky'],['👀','Do not cover the mountains']],
+  review:'Can you still see the mountains?'},
+ {t:'Labels',e:'🏷️',pic:'cloudsLabels',cap:'Clear labels',pages:[2],guide:'front',
+  mats:[['🏷️','Paper'],['🖍️','Markers'],['🥢','Sticks'],['🧴','Glue']],
+  tasks:[['🏷️','Title: your name + Blue Ridge Mountains'],['5️⃣','Label 5: oak, laurel, bear, deer, eagle'],['➕','Extra: stream, mountains, moss, rocks, clouds'],['🔠','Big, neat letters']],
+  review:'Count: at least 5 labels? Spelled right?'},
+ {t:'Facts for the back',e:'✍️',pic:'back',cap:'Use it to check facts',pages:[7],guide:'back',
+  mats:[['📄','Page 7'],['🖼️','Back guide'],['📝','Paper'],['✏️','Pencil']],
+  tasks:[['mtn','Habitat: where, land, weather'],['oak','2 plants: oak tree + mountain laurel'],['bear','3 animals: bear, deer, eagle'],['📎','Tape the facts to the back']],
+  note:'🚫 No copying. {O} writes in his own sentences.',
+  review:'Full sentences? His own words? Facts match page 7?'},
+ {t:'Practice the talk',e:'🎤',pic:'diorama',cap:'Talk about your habitat',pages:[2],guide:'back',timer:true,
+  mats:[['⛰️','Your diorama'],['⏱️','Timer']],
+  tasks:[['🗣️','Talk in full sentences'],['oak','Tell about plants, animals and mountains'],['👀','Look at the audience'],['⏱️','1 to 2 minutes']],
+  review:'Time it. Say one thing that went well.'},
+ {t:'Final check',e:'✅',pic:'diorama',cap:'Ready for school',pages:[2],guide:'front',
+  mats:[['📋','Rubric'],['⛰️','Your diorama']],
+  tasks:[['🔬','Science 20: name, 5 labels, facts on back'],['🎨','Presentation 15: neat, whole box decorated'],['🎤','Talk 10: 1 to 2 minutes'],['⏰','On time 5: class by 8:30 AM, Wed Dec 9'],['🔒','Dry and secure for the trip']],
+  review:'Go down the rubric together.'}
+];
+const N=STEPS.length;
+const RUBRIC=[
+ ['Science content',20,['Student name and the name of the habitat','At least 5 items modeled from the habitat, labeled','Facts about at least 2 plants and 3 animals, and facts about the habitat, attached to the back of the box in complete sentences']],
+ ['Presentation',15,['Science facts on the back are legibly written or typed','Models and labels are neatly displayed','A clear and complete picture of the habitat','The entire box is decorated as part of the habitat (sky, ground and more)']],
+ ['Oral presentation',10,['Speaks for 1 to 2 minutes','Speaks in complete sentences to describe the habitat']],
+ ['Turned in on time',5,['In the classroom by 8:30 AM on Wednesday, December 9. No points in this category after the 9th.']]
+];
+const RES=[
+ {id:'packet',label:'Teacher packet (original, 10 pages)'},
+ {id:'reference',label:'Easy-read packet (typed copy)'},
+ {id:'front',label:'Front of box guide'},
+ {id:'back',label:'Back of box guide'}
+];
+
+const app=document.getElementById('app');
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const who=(s)=>s.split(O).join(TEAM.owner).split(R).join(TEAM.reviewer);
+const roleChip=(name,role)=>name===role?esc(role):`${esc(name)} <span class="r">· ${esc(role)}</span>`;
+
+// ---------- saved progress (this browser only) ----------
+const fresh=()=>({v:1,view:'home',i:0,checks:{},reviewed:{},done:{}});
+let canSave=true;
+let s=fresh();
+try{const raw=localStorage.getItem(STORE);if(raw){const p=JSON.parse(raw);if(p&&p.v===1&&typeof p.checks==='object'&&typeof p.done==='object')s=Object.assign(fresh(),p);}}catch(e){canSave=false}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(s))}catch(e){canSave=false}}
+const doneCount=()=>STEPS.filter((_,i)=>s.done[i]).length;
+const unlocked=(i)=>STEPS.slice(0,i).every((_,j)=>s.done[j]);
+const firstOpen=()=>{for(let i=0;i<N;i++)if(!s.done[i])return i;return N};
+const checksOf=(i)=>(s.checks[i]||[]).filter((k)=>k<STEPS[i].tasks.length);
+const allTasks=(i)=>checksOf(i).length===STEPS[i].tasks.length;
+// Keep the saved view valid: a locked step or a finish screen that is not earned falls back to the first open step.
+function settle(){
+ if(!Number.isInteger(s.i)||s.i<0||s.i>=N)s.i=0;
+ if(!['home','step','break','finish'].includes(s.view))s.view='home';
+ if((s.view==='step'||s.view==='break')&&!unlocked(s.i)){s.view='step';s.i=Math.min(firstOpen(),N-1)}
+ if(s.view==='break'&&!s.done[s.i])s.view='step';
+ if(s.view==='finish'&&firstOpen()<N){s.view='step';s.i=firstOpen()}
+}
+
+// ---------- pieces ----------
+function progress(){
+ const d=doneCount();
+ return `<div class="prog"><b>${d} of ${N} steps finished</b><div class="bar" role="progressbar" aria-label="Project progress" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${d}"><i style="width:${(d/N*100).toFixed(1)}%"></i></div></div>`;
+}
+function rail(cur){
+ return `<ol class="rail" aria-label="Project steps">${STEPS.map((st,i)=>{
+  const open=unlocked(i),done=s.done[i],now=i===cur;
+  const cls=now?'now':done?'done':open?'':'locked';
+  const state=done?'finished':open?'open':'locked until earlier steps are finished';
+  return `<li style="display:contents"><button type="button" class="${cls}" data-go="${i}" ${open?'':'disabled'} ${now?'aria-current="step"':''} aria-label="Step ${i+1}: ${esc(st.t)} (${state})">${done&&!now?'✓':open?i+1:'🔒'}</button></li>`}).join('')}</ol>`;
+}
+function dueBadge(){
+ const today=new Date();today.setHours(0,0,0,0);
+ const dueDay=new Date(DUE);dueDay.setHours(0,0,0,0);
+ const days=Math.round((dueDay-today)/864e5);
+ if(days>1)return `<span class="badge">${days} days left</span>`;
+ if(days===1)return `<span class="badge">Due tomorrow</span>`;
+ if(days===0)return new Date()<DUE?`<span class="badge">Due today by 8:30 AM</span>`:`<span class="badge late">Due time has passed</span>`;
+ return `<span class="badge late">Due date has passed</span>`;
+}
+function rubricTable(){
+ return `<table class="rub"><thead><tr><th scope="col">What the teacher looks for</th><th scope="col" class="pts" style="text-align:right">Points</th></tr></thead><tbody>${RUBRIC.map(([n,p,items])=>`<tr><td><b>${n}</b><ul>${items.map((x)=>`<li>${esc(x)}</li>`).join('')}</ul></td><td class="pts">${p}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total (a test grade)</td><td class="pts">50</td></tr></tfoot></table>`;
+}
+function resButtons(){return RES.map((r)=>`<button type="button" data-res="${r.id}">${esc(r.label)}</button>`).join('')}
+const MOUNTAINS=`<svg viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+ <path d="M0 170 C120 90 210 80 320 140 S520 60 640 120 S860 50 980 110 S1140 90 1200 120 V300 H0Z" fill="#9db8ec"/>
+ <path d="M0 210 C140 130 260 140 380 190 S600 110 760 170 S1000 120 1200 180 V300 H0Z" fill="#5c7fcf"/>
+ <path d="M0 250 C160 190 300 200 440 240 S700 180 860 230 S1080 200 1200 235 V300 H0Z" fill="#2b4c9b"/>
+ <path d="M0 280 C200 250 400 262 600 275 S1000 255 1200 272 V300 H0Z" fill="#1b6b3a"/>
+ <g fill="#14532d">${Array.from({length:22},(_,k)=>{const x=20+k*55,h=26+((k*37)%22);return `<path d="M${x} 292 l12 -${h} l12 ${h}z"/>`}).join('')}</g>
+</svg>`;
+
+// ---------- views ----------
+function home(){
+ const d=doneCount(),started=d>0||Object.keys(s.checks).some((k)=>(s.checks[k]||[]).length);
+ const next=firstOpen();
+ return `<section class="hero" aria-labelledby="pt">
+   ${MOUNTAINS}
+   <span class="kicker">Study Scoop Projects · 3rd grade science</span>
+   <h1 id="pt" tabindex="-1">Georgia Habitat Project</h1>
+   <span class="sub">Blue Ridge Mountains Diorama</span>
+   <div class="start">
+     <button type="button" class="go big" id="startBtn">${next>=N?'See the finished checklist':started?`Resume at Step ${next+1} ›`:'Start the project ›'}</button>
+     <span><b>${d} of ${N}</b> steps finished</span>
+   </div>
+ </section>
+ <div class="grid g3">
+   <section class="card" aria-labelledby="hDue"><h2 id="hDue">⏰ Due</h2>
+     <p class="due">Wed, Dec 9 · 8:30 AM</p>
+     <p>${dueBadge()}</p>
+     <p class="note">🏆 50 points · 🎨 drying breaks built in</p>
+   </section>
+   <section class="card" aria-labelledby="hTeam"><h2 id="hTeam">👥 Our team</h2>
+     <div class="role"><span class="who o">🛠️ ${roleChip(TEAM.owner,'Project Owner')}</span><span>Builds it and writes the facts.</span></div>
+     <div class="role"><span class="who r">🔎 ${roleChip(TEAM.reviewer,'Project Reviewer & Team Leader')}</span><span>Reads aloud and checks each step.</span></div>
+     <div class="role"><b>✂️ Grown-up</b><span>Cutting and hot glue.</span></div>
+   </section>
+   <section class="card wide" aria-labelledby="hRes"><h2 id="hRes">📚 Pictures and packet</h2>
+     <div class="thumbs">
+       <button type="button" class="thumb" data-res="front"><img src="${esc(ASSETS.front)}" alt=""><span>Front guide</span></button>
+       <button type="button" class="thumb" data-res="back"><img src="${esc(ASSETS.back)}" alt=""><span>Back guide</span></button>
+       <button type="button" class="thumb" data-res="packet"><img src="${esc(ASSETS.packet[0])}" alt=""><span>Teacher packet</span></button>
+       <button type="button" class="thumb" data-res="reference"><img src="${esc(ASSETS.reference[0])}" alt=""><span>Easy-read copy</span></button>
+     </div>
+   </section>
+ </div>
+ <details class="card" style="margin-top:clamp(10px,1.2vw,24px)"><summary><h2 id="hRub" style="display:inline">⭐ How it is graded</h2></summary>${rubricTable()}</details>
+ <div class="foot"><span class="grp"><a class="btn" href="../index.html#projects">‹ All projects</a></span><span class="grp"><button type="button" data-reset>Start over…</button></span></div>
+ ${canSave?'':'<p class="note">This browser cannot save progress. Keep this page open while you work.</p>'}`;
+}
+
+const ic=(k,cls='ic')=>ICON[k]?`<img class="${cls}" src="${esc(ICON[k])}" alt="">`:`<span class="${cls} emo" aria-hidden="true">${esc(k)}</span>`;
+function step(i){
+ const st=STEPS[i],ch=checksOf(i),all=allTasks(i),rev=!!s.reviewed[i]&&all,done=!!s.done[i];
+ const tasks=st.tasks.map(([k,t],j)=>`<li><label><input type="checkbox" data-task="${j}" ${ch.includes(j)?'checked':''}>${ic(k,'ic big')}<span>${esc(who(t))}</span></label></li>`).join('');
+ const guide=st.guide;
+ const pages=st.pages.map((p)=>`<button type="button" data-res="packet" data-page="${p}">📄 Page ${p}</button>`).join('');
+ return `${progress()}${rail(i)}
+ <div class="step">
+  <section class="card look" aria-labelledby="stepH">
+    <div class="step-h"><span class="emoji" aria-hidden="true">${st.e}</span><span class="num">Step ${i+1}</span><h1 id="stepH" tabindex="-1">${esc(st.t)}</h1></div>
+    <figure class="hero-pic"><button type="button" class="pic" data-res="${guide}" aria-label="Open the ${guide==='back'?'back':'front'} of box guide full screen"><img src="${esc(PIC[st.pic])}" alt="${esc(st.cap)}"><span class="zoom">🔍</span></button><figcaption>${esc(st.cap)}</figcaption></figure>
+    <h2 class="need">You need</h2>
+    <ul class="mats">${st.mats.map(([k,m])=>`<li>${ic(k)}<span>${esc(m)}</span></li>`).join('')}</ul>
+    <div class="pages"><button type="button" data-res="${guide}">🔍 ${guide==='back'?'Back':'Front'} guide</button>${pages}</div>
+  </section>
+  <div class="side">
+  <section class="card" aria-labelledby="jobsH">
+    <h2 class="who o" id="jobsH">${roleChip(TEAM.owner,'Project Owner')} does</h2>
+    ${st.adult?`<p class="banner adult">✋ ${esc(st.adult)}</p>`:''}
+    ${st.note?`<p class="banner dry">${esc(who(st.note))}</p>`:''}
+    <ul class="tasks">${tasks}</ul>
+    ${st.timer?timerBox():''}
+  </section>
+  <section class="card review" aria-label="Review">
+      <h2 class="who r">${roleChip(TEAM.reviewer,'Reviewer')} checks</h2>
+      <p class="ask">🔎 ${esc(who(st.review))}</p>
+      <label><input type="checkbox" id="rev" ${rev?'checked':''} ${all?'':'disabled'}><span>✅ ${esc(TEAM.reviewer)}: checked with ${esc(TEAM.owner)}</span></label>
+    ${st.dry?`<p class="banner dry">⏳ Then a drying break. ${esc(st.dry)}</p>`:''}
+    <div class="actions finish-row">
+      <p class="status${done?' ok':''}" id="status" aria-live="polite">${statusText(i)}</p>
+      ${done?`<button type="button" class="go big" data-next>${i===N-1?'See the finish ›':`Go to Step ${i+2} ›`}</button>`
+        :`<button type="button" class="go big" id="complete" ${all&&rev?'':'disabled'}>✓ Complete Step ${i+1}</button>`}
+    </div>
+  </section>
+  </div>
+ </div>
+ <div class="foot"><span class="grp">${i>0?`<button type="button" data-go="${i-1}">‹ Back to Step ${i}</button>`:''}<button type="button" data-home>⌂ Project home</button></span><span class="grp"><button type="button" data-reset>Start over…</button></span></div>`;
+}
+function statusText(i){
+ const st=STEPS[i],ch=checksOf(i).length,all=allTasks(i);
+ if(s.done[i])return `✓ Step ${i+1} is finished.`;
+ if(!all)return `${ch} of ${st.tasks.length} jobs ✓`;
+ if(!s.reviewed[i])return `All jobs ✓. Now ${who(R)} checks.`;
+ return `Checked! Press Complete.`;
+}
+function timerBox(){
+ return `<div class="timer" aria-labelledby="tH"><h3 id="tH">Practice timer</h3><span class="t" id="tShow" aria-live="off">0:00</span><span class="z" id="tZone">Goal: 1 to 2 minutes</span>
+  <div class="actions"><button type="button" id="tStart">▶ Start</button><button type="button" id="tStop" disabled>■ Stop</button><button type="button" id="tReset">Reset</button></div></div>`;
+}
+function brk(i){
+ const st=STEPS[i];
+ return `${progress()}${rail(i)}
+ <section class="card center" aria-labelledby="bH">
+  <span class="icon" aria-hidden="true">⏳</span>
+  <h1 id="bH" tabindex="-1">Drying break</h1>
+  <p class="goal">Step ${i+1} is finished. ${esc(st.dry)}</p>
+  <div class="tiles"><span>🖌️<b>Wash brushes</b></span><span>📦<b>Box flat and safe</b></span><span>⏰<b>Come back when dry</b></span></div>
+  <div class="actions">${i<N-1?`<button type="button" class="go big" data-go="${i+1}">It is dry. Go to Step ${i+2} ›</button>`:''}<button type="button" data-go="${i}">‹ Look at Step ${i+1} again</button><button type="button" data-home>⌂ Project home</button></div>
+ </section>`;
+}
+function finish(){
+ return `${progress()}${rail(-1)}
+ <section class="card center" aria-labelledby="fH">
+  <span class="icon" aria-hidden="true">🏔️</span>
+  <h1 id="fH" tabindex="-1">Project checklist complete!</h1>
+  <p class="goal">${esc(TEAM.owner)} and ${esc(TEAM.reviewer)}: great teamwork.</p>
+  <div class="tiles"><span>📦<b>Bring it to class</b></span><span>⏰<b>Wed, Dec 9 · 8:30 AM</b></span><span>⭐<b>Your teacher gives the grade</b></span></div>
+ </section>
+ <details class="card" style="margin-top:clamp(10px,1.2vw,24px)"><summary><h2 id="fr" style="display:inline">⭐ How it is graded</h2></summary>${rubricTable()}</details>
+ <div class="foot"><span class="grp"><button type="button" data-go="${N-1}">‹ Review the final inspection</button><button type="button" data-home>⌂ Project home</button></span><span class="grp"><button type="button" data-reset>Start over…</button></span></div>`;
+}
+
+// ---------- render and navigation ----------
+let timer=null,renders=0;
+function render(focus){
+ settle();
+ if(timer){clearInterval(timer.h);timer=null}
+ document.getElementById('team').innerHTML=`<span class="chip o">${roleChip(TEAM.owner,'Project Owner')}</span><span class="chip">${roleChip(TEAM.reviewer,'Reviewer & Team Leader')}</span>`;
+ app.innerHTML=s.view==='home'?home():s.view==='finish'?finish():s.view==='break'?brk(s.i):step(s.i);
+ document.title=(s.view==='step'?`Step ${s.i+1}: ${STEPS[s.i].t} · `:s.view==='break'?'Drying break · ':s.view==='finish'?'Finished · ':'')+'Georgia Habitat Project · Study Scoop';
+ if(focus){const h=app.querySelector('h1[tabindex]');window.scrollTo(0,0);if(h)h.focus({preventScroll:true})}
+ app.dataset.ready=String(++renders);
+}
+function goStep(i){if(i<0||i>=N||!unlocked(i))return;s.view='step';s.i=i;save();render(true)}
+function goHome(){s.view='home';save();render(true)}
+function setTask(k,on){
+ const i=s.i,set=new Set(checksOf(i));
+ on?set.add(k):set.delete(k);
+ s.checks[i]=[...set].sort((a,b)=>a-b);
+ // Any change to the jobs needs a fresh review; unchecking a job reopens a finished step (later steps lock again, their checks stay).
+ s.reviewed[i]=false;
+ if(!on&&s.done[i])s.done[i]=false;
+ save();refreshStep();
+}
+function refreshStep(){
+ const i=s.i,all=allTasks(i),rev=!!s.reviewed[i]&&all;
+ const st=app.querySelector('#status');
+ const r=app.querySelector('#rev');
+ const wasDoneBtn=app.querySelector('[data-next]');
+ if(wasDoneBtn&&!s.done[i]){const a=document.activeElement,k=a&&a.dataset?a.dataset.task:null,wasRev=a&&a.id==='rev';render(false);(k!=null?app.querySelector(`[data-task="${k}"]`):wasRev?app.querySelector('#rev'):null)?.focus();return}
+ if(r){r.disabled=!all;r.checked=rev}
+ const c=app.querySelector('#complete');if(c)c.disabled=!(all&&rev);
+ if(st){st.textContent=statusText(i);st.classList.toggle('ok',!!s.done[i])}
+ const railEl=app.querySelector('.rail');if(railEl)railEl.outerHTML=rail(i);
+ const pg=app.querySelector('.prog');if(pg)pg.outerHTML=progress();
+}
+function complete(){
+ const i=s.i;if(!allTasks(i)||!s.reviewed[i])return;
+ s.done[i]=true;
+ if(STEPS[i].dry){s.view='break'}else if(i===N-1){s.view=firstOpen()>=N?'finish':'step';if(s.view==='step')s.i=firstOpen()}else{s.view='step';s.i=i+1}
+ save();render(true);
+}
+
+app.addEventListener('click',(e)=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.go!=null){goStep(+t.dataset.go);return}
+ if(t.hasAttribute('data-home')){goHome();return}
+ if(t.hasAttribute('data-reset')){openConfirm(t);return}
+ if(t.hasAttribute('data-next')){if(s.i===N-1){s.view=firstOpen()>=N?'finish':'step';save();render(true)}else goStep(s.i+1);return}
+ if(t.id==='complete'){complete();return}
+ if(t.id==='startBtn'){const n=firstOpen();if(n>=N){s.view='finish';save();render(true)}else goStep(n);return}
+ if(t.dataset.res){openViewer(t.dataset.res,+(t.dataset.page||1),t);return}
+ if(t.id==='tStart'||t.id==='tStop'||t.id==='tReset')timerCmd(t.id);
+});
+app.addEventListener('change',(e)=>{
+ const t=e.target;
+ if(t.dataset.task!=null){setTask(+t.dataset.task,t.checked);return}
+ if(t.id==='rev'){if(!allTasks(s.i)){t.checked=false;return}s.reviewed[s.i]=t.checked;if(!t.checked)s.done[s.i]=false;save();refreshStep()}
+});
+// TV remotes send Enter (not Space) on a focused checkbox; arrow keys move along the step rail.
+app.addEventListener('keydown',(e)=>{
+ const t=e.target;
+ if(e.key==='Enter'&&t.matches('input[type=checkbox]')&&!t.disabled){e.preventDefault();t.click();return}
+ if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&t.closest('.rail')){
+  const bs=[...app.querySelectorAll('.rail button:not(:disabled)')];const k=bs.indexOf(t);
+  const n=bs[k+(e.key==='ArrowRight'?1:-1)];if(n){e.preventDefault();n.focus()}
+ }
+});
+
+// ---------- practice timer (not saved) ----------
+function timerCmd(id){
+ const show=app.querySelector('#tShow'),zone=app.querySelector('#tZone');
+ if(!timer)timer={h:null,ms:0,at:0};
+ const paint=()=>{const sec=Math.floor(timer.ms/1000);show.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+  zone.textContent=sec<60?'Keep going: aim for at least 1 minute':sec<=120?'Great: between 1 and 2 minutes':'Over 2 minutes: time to finish';};
+ if(id==='tStart'&&!timer.h){timer.at=Date.now()-timer.ms;timer.h=setInterval(()=>{timer.ms=Date.now()-timer.at;paint()},250);app.querySelector('#tStart').disabled=true;app.querySelector('#tStop').disabled=false}
+ if(id==='tStop'&&timer.h){clearInterval(timer.h);timer.h=null;timer.ms=Date.now()-timer.at;paint();app.querySelector('#tStart').disabled=false;app.querySelector('#tStop').disabled=true;zone.textContent=`Stopped at ${show.textContent}. `+zone.textContent}
+ if(id==='tReset'){if(timer.h)clearInterval(timer.h);timer={h:null,ms:0,at:0};paint();zone.textContent='Goal: 1 to 2 minutes';app.querySelector('#tStart').disabled=false;app.querySelector('#tStop').disabled=true}
+}
+
+// ---------- resource viewer (full screen, zoom, print) ----------
+const viewer=document.getElementById('viewer'),vBody=document.getElementById('vBody'),vMsg=document.getElementById('vMsg');
+let vw={id:null,page:1,from:null};
+const pagesOf=(id)=>Array.isArray(ASSETS[id])?ASSETS[id]:[ASSETS[id]];
+function paintViewer(){
+ const r=RES.find((x)=>x.id===vw.id),list=pagesOf(vw.id),multi=list.length>1;
+ document.getElementById('vTitle').textContent=r.label;
+ document.getElementById('vPrev').hidden=document.getElementById('vNext').hidden=document.getElementById('vPage').hidden=!multi;
+ document.getElementById('vPrev').disabled=vw.page<=1;document.getElementById('vNext').disabled=vw.page>=list.length;
+ document.getElementById('vPage').textContent=multi?`Page ${vw.page} of ${list.length}`:'';
+ document.getElementById('vZoom').hidden=document.getElementById('vPrint').hidden=!list.length;
+ vMsg.hidden=true;
+ const pdf=ASSETS[vw.id+'Pdf'],pl=document.getElementById('vPdf');
+ pl.hidden=!pdf;if(pdf){pl.href=pdf;pl.target='_blank';pl.rel='noopener';pl.textContent=vw.id==='packet'?'Open original PDF':'Open PDF'}
+ const alt=vw.id==='packet'?`Original teacher packet, page ${vw.page} of ${list.length}`:vw.id==='reference'?`Easy-read typed copy of the teacher packet, page ${vw.page} of ${list.length}`:vw.id==='back'?'Back of box guide: habitat, plant and animal facts':'Front of box guide: the finished diorama with labels and build steps';
+ vBody.innerHTML=`<img src="${esc(list[vw.page-1])}" alt="${esc(alt)}">`;
+}
+function openViewer(id,page,from){
+ vw={id,page:Math.max(1,Math.min(page||1,pagesOf(id).length||1)),from};
+ setZoom(false);paintViewer();
+ if(resList.open)resList.close();
+ viewer.showModal();document.getElementById('vClose').focus();
+}
+function setZoom(on){const z=document.getElementById('vZoom');z.setAttribute('aria-pressed',String(on));z.textContent=on?'Zoom out':'Zoom in';vBody.classList.toggle('zoomed',on)}
+document.getElementById('vPrev').onclick=()=>{if(vw.page>1){vw.page--;paintViewer()}};
+document.getElementById('vNext').onclick=()=>{if(vw.page<pagesOf(vw.id).length){vw.page++;paintViewer()}};
+document.getElementById('vZoom').onclick=(e)=>setZoom(e.currentTarget.getAttribute('aria-pressed')!=='true');
+document.getElementById('vClose').onclick=()=>viewer.close();
+document.getElementById('vPrint').onclick=async()=>{
+ const img=vBody.querySelector('img');if(img){try{await img.decode()}catch(e){}}
+ document.body.classList.add('print-viewer');
+ try{window.print()}catch(e){vMsg.textContent='Printing is not available here. Try the Print command of your browser.';vMsg.hidden=false}
+ setTimeout(()=>document.body.classList.remove('print-viewer'),500);
+};
+viewer.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'&&!document.getElementById('vNext').hidden){e.preventDefault();document.getElementById('vNext').click()}if(e.key==='ArrowLeft'&&!document.getElementById('vPrev').hidden){e.preventDefault();document.getElementById('vPrev').click()}});
+viewer.addEventListener('close',()=>{const f=vw.from;setTimeout(()=>f?.focus?.(),0)});
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-viewer'));
+
+// ---------- resources list and reset confirmation ----------
+const resList=document.getElementById('resList');
+document.getElementById('resButtons').innerHTML=resButtons();
+document.getElementById('resButtons').addEventListener('click',(e)=>{const b=e.target.closest('[data-res]');if(b)openViewer(b.dataset.res,1,document.getElementById('openRes'))});
+document.getElementById('openRes').onclick=()=>{resList.showModal();resList.querySelector('[data-res]').focus()};
+document.getElementById('rClose').onclick=()=>resList.close();
+const confirmD=document.getElementById('confirm');let confirmFrom=null;
+function openConfirm(from){confirmFrom=from;confirmD.showModal();document.getElementById('cNo').focus()}
+document.getElementById('cNo').onclick=()=>{confirmD.close();confirmFrom?.focus()};
+document.getElementById('cYes').onclick=()=>{s=fresh();save();confirmD.close();render(true)};
+
+render(false);
+}
+</script>
+</body>
+</html>
