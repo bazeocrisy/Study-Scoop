@@ -62,7 +62,7 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     // Lessons 8-1 to 8-7, stand-alone (D41, D46, D47, D48, D49), the Chapter 8 hub (D49) and the Chapter 8 Review (D51).
     'games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/lesson-8-6.html', 'games/lesson-8-7.html', 'games/chapter-8.html', 'games/chapter-8-homework.html', 'games/chapter-8-review.html',
     // Projects (D52).
-    'games/project-georgia-habitat.html',
+    'games/project-georgia-habitat.html', ...repoFiles('games/projects/georgia-habitat').filter((f) => /\.(webp|pdf)$/.test(f)),
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
   for (const rel of REQUIRED) assert.ok(PUBLISHED.includes(rel), `${rel} is published`);
@@ -114,8 +114,9 @@ test('development files are absent from the built site, not merely unlinked', ()
   for (const rel of ['reference/vocabulary-prototype.html', 'tests/browser.test.js', 'docs/STUDY-SCOOP-AUDIT-REPORT.md']) {
     assert.ok(fs.existsSync(path.join(REPO, rel)), `${rel} exists in the repository`);
   }
-  // The only PDFs are homework packets Study Scoop printed from its own page (checked by the verifier); never a scan.
-  for (const rel of PUBLISHED.filter((f) => !/^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$/.test(f))) assert.doesNotMatch(rel, /\.(md|jpe?g|png|heic|pdf|txt|mjs|cjs|ts|map|yml)$|^\.|\/\./, rel);
+  // The only PDFs are homework packets Study Scoop printed from its own page (checked by the verifier), and the
+  // Georgia Habitat teacher packet and easy-read copy the Product Owner approved for publishing (D52).
+  for (const rel of PUBLISHED.filter((f) => !/^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$|^games\/projects\/georgia-habitat\/teacher-(?:packet|recreated)\.pdf$/.test(f))) assert.doesNotMatch(rel, /\.(md|jpe?g|png|heic|pdf|txt|mjs|cjs|ts|map|yml)$|^\.|\/\./, rel);
 });
 
 test('the build leaves out anything not on the allowlist, even inside approved folders', () => {
@@ -216,5 +217,5 @@ test('the verifier rejects pictures with scripts or outside links, and personal 
 
 test('only the owner-approved game and flash cards are exempt from the personal-name check (D28)', async () => {
   const { OWNER_APPROVED_NAMES } = await import('../../scripts/build-site.js');
-  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html']);
+  assert.deepEqual([...OWNER_APPROVED_NAMES], ['games/multiplication-mastery-8.html', 'flashcards/2026-11-30/index.html', 'games/learning-club.html', 'games/galaxy-flash-cards.html', 'games/project-georgia-habitat.html']);
 });

@@ -126,11 +126,42 @@ table.rub{width:100%;border-collapse:collapse;margin-top:.3em}
 .guide .pic img{display:block;width:100%;height:auto;max-height:40vh;object-fit:contain}
 .guide .pic .zoom{position:absolute;right:8px;bottom:8px;background:var(--ridge);color:#fff;border-radius:10px;padding:.1em .6em;font-size:.85em}
 .guide figcaption{font-size:.85em;color:var(--muted);margin-top:.3em}
-.private{border:3px dashed var(--line);border-radius:16px;padding:.7em;color:var(--muted);background:#f7f9fd}
 .pages{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.4em}
 .foot{display:flex;flex-wrap:wrap;gap:.5em;justify-content:space-between;margin-top:clamp(10px,1.2vw,24px)}
 .foot .grp{display:flex;flex-wrap:wrap;gap:.5em}
 
+
+/* picture-first step (owner feedback 2026-12-06: more pictures, less writing) */
+.step-h .emoji{font-size:clamp(30px,2.4vw + 8px,60px);line-height:1}
+.hero-pic{margin:.4em 0 0}
+.hero-pic .pic{position:relative;display:block;width:100%;padding:0;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#f2f5fb}
+.hero-pic img{display:block;width:100%;height:clamp(150px,30vh,420px);object-fit:cover}
+.hero-pic .zoom{position:absolute;right:8px;bottom:8px;background:var(--ridge);color:#fff;border-radius:10px;padding:.1em .45em}
+.hero-pic figcaption{font-weight:700;color:var(--berry);margin-top:.2em}
+h2.need{font-size:1em;margin:.5em 0 .2em}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));gap:.35em;list-style:none;margin:0;padding:0}
+.mats li{display:grid;justify-items:center;align-content:start;gap:.1em;text-align:center;background:var(--sky);border-radius:14px;padding:.3em .2em;font-size:.72em;font-weight:700;line-height:1.15}
+.mats .ic{width:2.6em;height:2.6em}
+.ic{object-fit:contain;flex:none}
+.ic.emo{display:inline-grid;place-items:center;font-size:2.1em;line-height:1;width:1.25em;height:1.25em}
+.mats .ic.emo{font-size:2em;width:1.3em;height:1.3em}
+.tasks .ic.big{width:2.2em;height:2.2em;border-radius:8px}
+.tasks .ic.big.emo{font-size:1.7em;width:1.3em;height:1.3em}
+.tasks label{align-items:center;font-weight:700}
+h2.who{font-family:inherit;font-size:.85em;display:inline-block;margin:0 0 .3em}
+.ask{font-weight:700;font-size:1.05em}
+.side .card .tasks{margin-top:.2em}
+
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.6em}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.4em;min-height:44px}
+.thumb img{width:100%;height:clamp(90px,16vh,220px);object-fit:cover;object-position:top;border-radius:10px}
+details.card summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em;margin:1em 0}
+.tiles span{display:flex;flex-direction:column;align-items:center;gap:.3em;font-size:clamp(2rem,4vw,4rem);background:#f7f9fd;border:2px solid var(--line);border-radius:18px;padding:.4em .6em;min-width:5em}
+.tiles b{font-size:clamp(1rem,1.4vw,1.6rem);text-align:center}
+.finish-row{display:flex;flex-wrap:wrap-reverse;align-items:center;gap:.4em .8em;flex-direction:row-reverse;justify-content:flex-end}
+.finish-row .status{margin:0}
+@media (min-width:1000px) and (max-height:820px){.side{gap:10px}.card{padding:12px 16px}.rail{margin-bottom:.4em}.prog{margin-bottom:.3em}.hero-pic img{height:clamp(140px,26vh,300px)}}
 /* timer */
 .timer{display:grid;gap:.3em;margin-top:.6em;padding:.5em .7em;border-radius:16px;background:var(--sky)}
 .timer .t{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.4em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -155,7 +186,6 @@ dialog.viewer[open]{display:flex}
 .vbody img{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#fff}
 .vbody.zoomed{place-items:start}
 .vbody.zoomed img{max-width:none;max-height:none;width:200%}
-.vbody .private{background:#fff;max-width:40em}
 .vmsg{background:var(--warn-t);color:#5c3200;padding:.3em .7em;font-weight:700}
 dialog.confirm .in{padding:clamp(16px,2vw,36px);display:grid;gap:.6em;max-width:36em}
 
@@ -223,62 +253,82 @@ dialog.confirm .in{padding:clamp(16px,2vw,36px);display:grid;gap:.6em;max-width:
 
 <script>
 {
-/* PROJECT-CONFIG:start (D52). The public file names only roles and loads no private files.
-   The private preview fills TEAM with the team's first names and ASSETS with the teacher packet and guides. */
-const TEAM={owner:'Project Owner',reviewer:'Team Leader'};
-const ASSETS=null;
-/* PROJECT-CONFIG:end */
+/* PROJECT-CONFIG (D52): the Product Owner approved publishing the team's first names, the teacher packet,
+   the typed copy and both guides (2026-12-06). The guides show first names only: the full name was removed. */
+const TEAM={owner:'Chris II',reviewer:'Gabriella'};
+const P='projects/georgia-habitat/';
+const pages=(k)=>Array.from({length:10},(_,i)=>`${P}${k}-${String(i+1).padStart(2,'0')}.webp`);
+const ASSETS={packet:pages('packet'),reference:pages('reference'),front:P+'front.webp',back:P+'back.webp',packetPdf:P+'teacher-packet.pdf',referencePdf:P+'teacher-recreated.pdf'};
+// Pictures cut from the approved guides: small icons for materials and jobs, and one big picture per step.
+const ICON=Object.fromEntries(['oak','laurel','bear','deer','eagle','rock','clouds','mtn','stream','moss'].map((k)=>[k,`${P}icon-${k}.webp`]));
+const PIC={habitat:P+'pic-habitat.webp',diorama:P+'pic-diorama.webp',paint:P+'pic-step-paint.webp',mountains:P+'pic-step-mountains.webp',paintMountains:P+'pic-step-paint-mountains.webp',stream:P+'pic-step-stream.webp',plantsAnimals:P+'pic-step-plants-animals.webp',cloudsLabels:P+'pic-step-clouds-labels.webp',front:ASSETS.front,back:ASSETS.back};
 
 const STORE='studyscoop-project-georgia-habitat-v1';
 const DUE=new Date(2026,11,9,8,30);
 const O='{O}',R='{R}';
+// Each step: big picture, materials as picture tiles, short jobs with a picture each. Icon = a guide picture key or an emoji.
 const STEPS=[
- {t:'Understand the assignment',goal:'Know what the teacher is looking for before building anything.',mats:['Teacher packet','Front guide','Back guide'],pages:[2,4,7],guide:'front',
-  tasks:['{O} follows along while {R} reads the shoe box diorama rubric (packet page 2) out loud.','{O} finds the Blue Ridge Mountains on the Georgia map (packet page 4) and on the Blue Ridge Mountains page (packet page 7).','{O} explains in his own words: due Wednesday, December 9 by 8:30 AM; at least 5 labeled models; facts about 2 plants, 3 animals and the habitat on the back of the box.'],
-  review:'{R} checks that {O} can say the due date and the three must-haves without looking.'},
- {t:'Gather materials',goal:'Have everything ready so building is smooth.',mats:['Shoebox','Paint: blue, green, brown, gray','Brushes','Aluminum foil','Tape','Plaster cloth and water','Moss','Gray rocks','Blue decorative stones','Craft glue','Cotton','Paper, markers, toothpicks or craft sticks for labels','Oak tree, mountain laurel, black bear, white-tailed deer, bald eagle'],pages:[2],guide:'front',
-  tasks:['Cover the table and lay out every material.','Find the oak tree, mountain laurel, black bear, white-tailed deer and bald eagle models, or plan how to make them.','Make a list of anything missing and give it to a grown-up.'],
-  review:'{R} reads the materials list out loud while {O} points to each one.'},
- {t:'Set up the box',goal:'Make a strong, steady box that will not tip.',mats:['Shoebox','Tape'],pages:[3],guide:'front',adult:'A grown-up does all cutting and secures any change to the box.',
-  tasks:['Set the box on a flat table with the open side facing you.','Check that the back of the box stands up straight. This is where the sky goes.','If your box is different from the guide, ask a grown-up to make a stable base and an upright back. You do not need a second box, and nothing has to be forced to fold.','Give the box a gentle push. It should not tip over.'],
-  review:'{R} checks that the box stands steady and nothing was cut without a grown-up.'},
- {t:'Paint the sky and ground',goal:'Turn the box into the outdoors.',mats:['Blue, green and brown paint','Brushes','Paper towels'],pages:[2],guide:'front',dry:'Paint needs to dry before the mountains go in.',
-  tasks:['Paint the inside back and sides blue for the sky.','Paint the bottom green or brown for the ground.','Paint the outside of the box in habitat colors too. The rubric says the entire box is decorated. Leave the back plain enough to attach the facts later.'],
-  review:'{R} checks that no plain cardboard shows inside the box.'},
- {t:'Build the mountains',goal:'Shape the rounded Blue Ridge Mountains.',mats:['Aluminum foil','Tape or glue'],pages:[7],guide:'front',
-  tasks:['Crumple aluminum foil into 2 or 3 rounded mountain shapes.','Tape or glue them toward the back of the box.','Leave open space in front for trees, animals and the stream.'],
-  review:'{R} checks that the mountains are rounded, firmly attached and leave room in front.'},
- {t:'Cover the mountains',goal:'Make the mountains look like real rock and soil.',mats:['Plaster cloth','Bowl of water','Covered table'],pages:[],guide:'front',adult:'A grown-up stays with you and reads the plaster cloth package directions.',dry:'Plaster cloth must be completely dry and hard before painting. Follow the package directions for drying time.',
-  tasks:['Follow the plaster cloth package directions with a grown-up.','Dip strips and lay them over the foil mountains until no foil shows.','Smooth the strips with your fingers.'],
-  review:'{R} checks that all the foil is covered.'},
- {t:'Paint the mountains',goal:'Give the mountains their colors.',mats:['Green, gray and brown paint','Brushes'],pages:[7],guide:'front',dry:'Let the mountain paint dry completely.',
-  tasks:['Paint the mountains green, gray and brown.','Keep the tops rounded, like the Blue Ridge Mountains.','Optional: brush a little light blue near the tops. The name Blue Ridge comes from the blue haze around the peaks (packet page 7).'],
-  review:'{R} checks that no white plaster shows.'},
- {t:'Add the ground and stream',goal:'Build the forest floor and a mountain stream.',mats:['Moss','Blue decorative stones','Gray rocks','Craft glue'],pages:[],guide:'front',dry:'Let the glue dry so stones and rocks stay put.',
-  tasks:['Glue moss onto the ground.','Make a winding stream of blue stones from the mountains toward the front.','Place gray rocks along the stream banks and near the mountains.','Glue everything down.'],
-  review:'{R} gently tilts the box a little to check that nothing slides.'},
- {t:'Add the plants',goal:'Show the two plants from the habitat.',mats:['Moss','Oak tree model','Mountain laurel model (pink or white flowers)','Craft glue'],pages:[7],guide:'front',adult:'Only a grown-up uses a hot glue gun.',
-  tasks:['Place the oak tree.','Place the mountain laurel with its pink or white flowers.','Make sure both plants can be seen from the front, then glue them down.'],
-  review:'{R} checks that both plants are easy to see and firmly attached.'},
- {t:'Add the animals',goal:'Show the three animals from the habitat.',mats:['Black bear','White-tailed deer','Bald eagle','Craft glue'],pages:[7],guide:'front',adult:'Only a grown-up uses a hot glue gun.',
-  tasks:['Place the black bear near the forest plants.','Place the white-tailed deer in an open area.','Place the bald eagle on a rock or perch near the water.','Glue all three animals firmly.'],
-  review:'{R} checks that all three animals can be seen and do not wobble.'},
- {t:'Add cotton clouds',goal:'Finish the sky.',mats:['Cotton','Craft glue'],pages:[],guide:'front',dry:'Let the cloud glue dry before adding labels.',
-  tasks:['Pull cotton into fluffy cloud shapes.','Glue the clouds onto the blue sky.','Keep the mountains and the space for the title easy to see.'],
-  review:'{R} checks that the clouds do not cover the mountains.'},
- {t:'Label the habitat',goal:'Name everything so the teacher can find it.',mats:['Paper','Markers','Toothpicks or craft sticks','Glue'],pages:[2],guide:'front',
-  tasks:['Make a title with your name and the habitat name: Blue Ridge Mountains.','Label at least five models: oak tree, mountain laurel, black bear, white-tailed deer and bald eagle.','Add more labels where they fit: stream, mountains, moss, rocks and clouds.','Write neatly and big enough to read from across the room.'],
-  review:'{R} counts the labeled models (at least five) and checks the spelling.'},
- {t:'Write the back-of-box facts',goal:'Write the science facts in your own words.',mats:['Teacher packet page 7','Back guide','Paper','Pencil'],pages:[7],guide:'back',
-  tasks:['{O} tells where the Blue Ridge Mountains are and what the land and weather are like, then writes it in his own complete sentences.','{O} writes his own complete sentences about the oak tree and the mountain laurel.','{O} writes his own complete sentences about the black bear, the white-tailed deer and the bald eagle.','Attach the finished writing to the back of the box.'],
-  note:'The back guide and the packet help you check facts. Do not copy or paste them. The teacher asks for no copying and pasting.',
-  review:'{R} checks that every sentence is complete, readable and in {O}\'s own words, and that the facts match packet page 7.'},
- {t:'Practice the talk',goal:'Get ready to speak for 1 to 2 minutes.',mats:['Finished diorama','Timer (below)'],pages:[2],guide:'back',timer:true,
-  tasks:['{O} describes the habitat in complete sentences.','{O} explains the plants, the animals and the mountain features in his own words.','Practice facing the audience, not the box.','Time a practice talk that lasts 1 to 2 minutes.'],
-  review:'{R} times the practice and says one thing that went well.'},
- {t:'Final inspection',goal:'Check the project against the teacher\'s rubric.',mats:['Teacher rubric (packet page 2)','Finished project'],pages:[2],guide:'front',
-  tasks:['Science (20): name and habitat name, at least five labeled models, facts about two plants, three animals and the habitat on the back.','Presentation (15): facts are easy to read, models and labels are neat, the entire box is decorated.','Oral presentation (10): practice talk lasted 1 to 2 minutes in complete sentences.','On time (5): a grown-up plans to bring the project to the classroom by 8:30 AM on Wednesday, December 9.','Everything is dry and secure for the trip to school.'],
-  review:'{R} goes through the rubric with {O} one line at a time.'}
+ {t:'Understand the job',e:'🎯',pic:'habitat',cap:'The Blue Ridge Mountains',pages:[2,4,7],guide:'front',
+  mats:[['📄','Teacher packet'],['🖼️','Front guide'],['🖼️','Back guide']],
+  tasks:[['👂','Listen: {R} reads the rubric (page 2)'],['🗺️','Find Blue Ridge on the map (page 4)'],['🗣️','Say it: due Dec 9 · 5 labels · 2 plants + 3 animals']],
+  review:'Can {O} say it without looking?'},
+ {t:'Gather materials',e:'🧺',pic:'diorama',cap:'What we will build',pages:[2],guide:'front',
+  mats:[['📦','Shoebox'],['🎨','Paint'],['🖌️','Brushes'],['✨','Foil'],['🩹','Tape'],['🧻','Plaster cloth'],['💧','Water'],['moss','Moss'],['rock','Gray rocks'],['stream','Blue stones'],['🧴','Glue'],['clouds','Cotton'],['🏷️','Paper + markers'],['oak','Oak tree'],['laurel','Mountain laurel'],['bear','Black bear'],['deer','Deer'],['eagle','Bald eagle']],
+  tasks:[['🧹','Cover the table'],['📦','Lay out everything'],['🔍','Find the 5 models (or plan to make them)'],['📝','Tell a grown-up what is missing']],
+  review:'Point to each thing on the list.'},
+ {t:'Set up the box',e:'📦',pic:'front',cap:'The finished box',pages:[3],guide:'front',adult:'Grown-ups do all cutting.',
+  mats:[['📦','Shoebox'],['🩹','Tape']],
+  tasks:[['📦','Box flat on the table, open side to you'],['⬆️','Back stands up straight (sky goes here)'],['✋','Box looks different? A grown-up fixes it. No second box needed.'],['👉','Gentle push: it does not tip']],
+  review:'Is the box steady?'},
+ {t:'Paint sky and ground',e:'🎨',pic:'paint',cap:'Blue sky, green ground',pages:[2],guide:'front',dry:'Let the paint dry.',
+  mats:[['🟦','Blue paint'],['🟩','Green paint'],['🟫','Brown paint'],['🖌️','Brushes']],
+  tasks:[['🟦','Back and sides blue (sky)'],['🟩','Floor green or brown (ground)'],['🎨','Paint the outside too (leave the back plain for facts)']],
+  review:'Is all the cardboard painted?'},
+ {t:'Build the mountains',e:'⛰️',pic:'mountains',cap:'Foil mountains',pages:[7],guide:'front',
+  mats:[['✨','Foil'],['🩹','Tape']],
+  tasks:[['✊','Crumple foil into 2 or 3 round mountains'],['📌','Tape them to the back'],['↔️','Leave room in front']],
+  review:'Round tops? Room in front?'},
+ {t:'Cover the mountains',e:'🧻',pic:'mountains',cap:'Cover the foil',pages:[],guide:'front',adult:'A grown-up helps with plaster cloth.',dry:'Plaster must be dry and hard.',
+  mats:[['🧻','Plaster cloth'],['💧','Bowl of water']],
+  tasks:[['💧','Dip the plaster strips'],['🧻','Cover all the foil'],['👆','Smooth it out']],
+  review:'Is all the foil covered?'},
+ {t:'Paint the mountains',e:'🖌️',pic:'paintMountains',cap:'Green, gray and brown',pages:[7],guide:'front',dry:'Let the paint dry.',
+  mats:[['🟩','Green'],['⬜','Gray'],['🟫','Brown'],['🖌️','Brushes']],
+  tasks:[['mtn','Green, gray and brown'],['⛰️','Keep the tops round'],['🌫️','Extra: light blue haze on top (page 7)']],
+  review:'No white plaster showing?'},
+ {t:'Ground and stream',e:'🏞️',pic:'stream',cap:'Moss, stream and rocks',pages:[],guide:'front',dry:'Let the glue dry.',
+  mats:[['moss','Moss'],['stream','Blue stones'],['rock','Gray rocks'],['🧴','Glue']],
+  tasks:[['moss','Moss on the ground'],['stream','Blue stone stream, back to front'],['rock','Rocks on the banks'],['🧴','Glue it all down']],
+  review:'Tilt a little: nothing slides?'},
+ {t:'Add the plants',e:'🌳',pic:'plantsAnimals',cap:'Trees and flowers',pages:[7],guide:'front',adult:'Only grown-ups use hot glue.',
+  mats:[['oak','Oak tree'],['laurel','Mountain laurel'],['🧴','Glue']],
+  tasks:[['oak','Oak tree'],['laurel','Mountain laurel (pink or white)'],['👀','Easy to see? Glue them down']],
+  review:'Both plants easy to see?'},
+ {t:'Add the animals',e:'🐻',pic:'plantsAnimals',cap:'Bear, deer and eagle',pages:[7],guide:'front',adult:'Only grown-ups use hot glue.',
+  mats:[['bear','Black bear'],['deer','Deer'],['eagle','Bald eagle'],['🧴','Glue']],
+  tasks:[['bear','Bear near the plants'],['deer','Deer in the open'],['eagle','Eagle on a rock by the water'],['🧴','Glue all 3']],
+  review:'All 3 animals steady?'},
+ {t:'Cotton clouds',e:'☁️',pic:'cloudsLabels',cap:'Fluffy clouds',pages:[],guide:'front',dry:'Let the glue dry.',
+  mats:[['clouds','Cotton'],['🧴','Glue']],
+  tasks:[['clouds','Pull cotton into clouds'],['🧴','Glue them on the sky'],['👀','Do not cover the mountains']],
+  review:'Can you still see the mountains?'},
+ {t:'Labels',e:'🏷️',pic:'cloudsLabels',cap:'Clear labels',pages:[2],guide:'front',
+  mats:[['🏷️','Paper'],['🖍️','Markers'],['🥢','Sticks'],['🧴','Glue']],
+  tasks:[['🏷️','Title: your name + Blue Ridge Mountains'],['5️⃣','Label 5: oak, laurel, bear, deer, eagle'],['➕','Extra: stream, mountains, moss, rocks, clouds'],['🔠','Big, neat letters']],
+  review:'Count: at least 5 labels? Spelled right?'},
+ {t:'Facts for the back',e:'✍️',pic:'back',cap:'Use it to check facts',pages:[7],guide:'back',
+  mats:[['📄','Page 7'],['🖼️','Back guide'],['📝','Paper'],['✏️','Pencil']],
+  tasks:[['mtn','Habitat: where, land, weather'],['oak','2 plants: oak tree + mountain laurel'],['bear','3 animals: bear, deer, eagle'],['📎','Tape the facts to the back']],
+  note:'🚫 No copying. {O} writes in his own sentences.',
+  review:'Full sentences? His own words? Facts match page 7?'},
+ {t:'Practice the talk',e:'🎤',pic:'diorama',cap:'Talk about your habitat',pages:[2],guide:'back',timer:true,
+  mats:[['⛰️','Your diorama'],['⏱️','Timer']],
+  tasks:[['🗣️','Talk in full sentences'],['oak','Tell about plants, animals and mountains'],['👀','Look at the audience'],['⏱️','1 to 2 minutes']],
+  review:'Time it. Say one thing that went well.'},
+ {t:'Final check',e:'✅',pic:'diorama',cap:'Ready for school',pages:[2],guide:'front',
+  mats:[['📋','Rubric'],['⛰️','Your diorama']],
+  tasks:[['🔬','Science 20: name, 5 labels, facts on back'],['🎨','Presentation 15: neat, whole box decorated'],['🎤','Talk 10: 1 to 2 minutes'],['⏰','On time 5: class by 8:30 AM, Wed Dec 9'],['🔒','Dry and secure for the trip']],
+  review:'Go down the rubric together.'}
 ];
 const N=STEPS.length;
 const RUBRIC=[
@@ -367,61 +417,64 @@ function home(){
    </div>
  </section>
  <div class="grid g3">
-   <section class="card" aria-labelledby="hDue"><h2 id="hDue">When it is due</h2>
-     <p class="due">Wednesday, December 9, 2026 by 8:30 AM, in the classroom</p>
+   <section class="card" aria-labelledby="hDue"><h2 id="hDue">⏰ Due</h2>
+     <p class="due">Wed, Dec 9 · 8:30 AM</p>
      <p>${dueBadge()}</p>
-     <p class="note">It is a test grade: 50 points. The 5 on-time points are lost if it comes in after the 9th.</p>
-     <p class="note">One step at a time, no rushing. Paint and glue get drying breaks.</p>
+     <p class="note">🏆 50 points · 🎨 drying breaks built in</p>
    </section>
-   <section class="card" aria-labelledby="hTeam"><h2 id="hTeam">Our team</h2>
-     <div class="role"><span class="who o">${roleChip(TEAM.owner,'Project Owner')}</span><span>Builds the diorama, explains the science and writes his own facts.</span></div>
-     <div class="role"><span class="who r">${roleChip(TEAM.reviewer,'Project Reviewer & Team Leader')}</span><span>Reads the directions out loud, checks each step and confirms it is done. She helps, but does not do the work for him.</span></div>
-     <div class="role"><b>Grown-up</b><span>Does all cutting and hot glue, and secures any change to the box.</span></div>
+   <section class="card" aria-labelledby="hTeam"><h2 id="hTeam">👥 Our team</h2>
+     <div class="role"><span class="who o">🛠️ ${roleChip(TEAM.owner,'Project Owner')}</span><span>Builds it and writes the facts.</span></div>
+     <div class="role"><span class="who r">🔎 ${roleChip(TEAM.reviewer,'Project Reviewer & Team Leader')}</span><span>Reads aloud and checks each step.</span></div>
+     <div class="role"><b>✂️ Grown-up</b><span>Cutting and hot glue.</span></div>
    </section>
-   <section class="card wide" aria-labelledby="hRes"><h2 id="hRes">Resources</h2>
-     <p class="note">The original teacher packet is the rule book. The two guides are pictures to help, not a report to copy.</p>
-     <div class="res">${resButtons()}</div>
+   <section class="card wide" aria-labelledby="hRes"><h2 id="hRes">📚 Pictures and packet</h2>
+     <div class="thumbs">
+       <button type="button" class="thumb" data-res="front"><img src="${esc(ASSETS.front)}" alt=""><span>Front guide</span></button>
+       <button type="button" class="thumb" data-res="back"><img src="${esc(ASSETS.back)}" alt=""><span>Back guide</span></button>
+       <button type="button" class="thumb" data-res="packet"><img src="${esc(ASSETS.packet[0])}" alt=""><span>Teacher packet</span></button>
+       <button type="button" class="thumb" data-res="reference"><img src="${esc(ASSETS.reference[0])}" alt=""><span>Easy-read copy</span></button>
+     </div>
    </section>
  </div>
- <section class="card" style="margin-top:clamp(10px,1.2vw,24px)" aria-labelledby="hRub"><h2 id="hRub">The teacher's rubric (shoe box diorama)</h2>${rubricTable()}
-   <p class="note">The rubric does not ask for a separate report. The facts go on the back of the box.</p>
- </section>
+ <details class="card" style="margin-top:clamp(10px,1.2vw,24px)"><summary><h2 id="hRub" style="display:inline">⭐ How it is graded</h2></summary>${rubricTable()}</details>
  <div class="foot"><span class="grp"><a class="btn" href="../index.html#projects">‹ All projects</a></span><span class="grp"><button type="button" data-reset>Start over…</button></span></div>
  ${canSave?'':'<p class="note">This browser cannot save progress. Keep this page open while you work.</p>'}`;
 }
 
+const ic=(k,cls='ic')=>ICON[k]?`<img class="${cls}" src="${esc(ICON[k])}" alt="">`:`<span class="${cls} emo" aria-hidden="true">${esc(k)}</span>`;
 function step(i){
  const st=STEPS[i],ch=checksOf(i),all=allTasks(i),rev=!!s.reviewed[i]&&all,done=!!s.done[i];
- const tasks=st.tasks.map((t,k)=>`<li><label><input type="checkbox" data-task="${k}" ${ch.includes(k)?'checked':''}><span>${esc(who(t))}</span></label></li>`).join('');
+ const tasks=st.tasks.map(([k,t],j)=>`<li><label><input type="checkbox" data-task="${j}" ${ch.includes(j)?'checked':''}>${ic(k,'ic big')}<span>${esc(who(t))}</span></label></li>`).join('');
  const guide=st.guide;
- const pic=ASSETS?`<figure><button type="button" class="pic" data-res="${guide}" aria-label="Open the ${guide==='back'?'back':'front'} of box guide full screen"><img src="${esc(ASSETS[guide])}" alt="${guide==='back'?'Back of box guide: facts about the habitat, two plants and three animals':'Front of box guide: the finished Blue Ridge Mountains diorama with labels and the six build steps'}"><span class="zoom">🔍 Tap to zoom</span></button><figcaption>${guide==='back'?'Back of box guide. Use it to check facts, not to copy.':'Front of box guide.'} Grown-ups handle hot glue and cutting.</figcaption></figure>`
-  :`<div class="private"><b>${guide==='back'?'Back':'Front'} of box guide</b><p>The guide pictures are kept off the public website for privacy. Use the paper copy.</p></div>`;
- const pages=st.pages.length?`<h3 style="margin-top:.6em">Teacher packet ${st.pages.length>1?'pages':'page'}</h3><div class="pages">${st.pages.map((p)=>`<button type="button" data-res="packet" data-page="${p}">Page ${p}</button>`).join('')}</div>`:'';
+ const pages=st.pages.map((p)=>`<button type="button" data-res="packet" data-page="${p}">📄 Page ${p}</button>`).join('');
  return `${progress()}${rail(i)}
  <div class="step">
-  <section class="card" aria-labelledby="stepH">
-    <div class="step-h"><span class="num">Step ${i+1}</span><h1 id="stepH" tabindex="-1">${esc(st.t)}</h1></div>
-    <p class="goal">${esc(st.goal)}</p>
-    <h2 class="sr">Materials</h2><ul class="mats" aria-label="Materials">${st.mats.map((m)=>`<li>${esc(m)}</li>`).join('')}</ul>
-    ${st.adult?`<p class="banner adult">✋ Grown-up needed: ${esc(st.adult)}</p>`:''}
-    ${st.note?`<p class="banner dry">${esc(st.note)}</p>`:''}
-    <span class="who o">${roleChip(TEAM.owner,'Project Owner')} does</span>
+  <section class="card look" aria-labelledby="stepH">
+    <div class="step-h"><span class="emoji" aria-hidden="true">${st.e}</span><span class="num">Step ${i+1}</span><h1 id="stepH" tabindex="-1">${esc(st.t)}</h1></div>
+    <figure class="hero-pic"><button type="button" class="pic" data-res="${guide}" aria-label="Open the ${guide==='back'?'back':'front'} of box guide full screen"><img src="${esc(PIC[st.pic])}" alt="${esc(st.cap)}"><span class="zoom">🔍</span></button><figcaption>${esc(st.cap)}</figcaption></figure>
+    <h2 class="need">You need</h2>
+    <ul class="mats">${st.mats.map(([k,m])=>`<li>${ic(k)}<span>${esc(m)}</span></li>`).join('')}</ul>
+    <div class="pages"><button type="button" data-res="${guide}">🔍 ${guide==='back'?'Back':'Front'} guide</button>${pages}</div>
+  </section>
+  <div class="side">
+  <section class="card" aria-labelledby="jobsH">
+    <h2 class="who o" id="jobsH">${roleChip(TEAM.owner,'Project Owner')} does</h2>
+    ${st.adult?`<p class="banner adult">✋ ${esc(st.adult)}</p>`:''}
+    ${st.note?`<p class="banner dry">${esc(who(st.note))}</p>`:''}
     <ul class="tasks">${tasks}</ul>
     ${st.timer?timerBox():''}
   </section>
-  <div class="side">
   <section class="card review" aria-label="Review">
-      <span class="who r">${roleChip(TEAM.reviewer,'Reviewer')} checks</span>
-      <p>${esc(who(st.review))}</p>
-      <label><input type="checkbox" id="rev" ${rev?'checked':''} ${all?'':'disabled'}><span>${esc(TEAM.reviewer)}: I checked this step with ${esc(TEAM.owner)}.</span></label>
-    ${st.dry?`<p class="banner dry">⏳ Drying break after this step: ${esc(st.dry)}</p>`:''}
-    <p class="status${done?' ok':''}" id="status" aria-live="polite">${statusText(i)}</p>
-    <div class="actions">
+      <h2 class="who r">${roleChip(TEAM.reviewer,'Reviewer')} checks</h2>
+      <p class="ask">🔎 ${esc(who(st.review))}</p>
+      <label><input type="checkbox" id="rev" ${rev?'checked':''} ${all?'':'disabled'}><span>✅ ${esc(TEAM.reviewer)}: checked with ${esc(TEAM.owner)}</span></label>
+    ${st.dry?`<p class="banner dry">⏳ Then a drying break. ${esc(st.dry)}</p>`:''}
+    <div class="actions finish-row">
+      <p class="status${done?' ok':''}" id="status" aria-live="polite">${statusText(i)}</p>
       ${done?`<button type="button" class="go big" data-next>${i===N-1?'See the finish ›':`Go to Step ${i+2} ›`}</button>`
         :`<button type="button" class="go big" id="complete" ${all&&rev?'':'disabled'}>✓ Complete Step ${i+1}</button>`}
     </div>
   </section>
-  <section class="card guide" aria-label="Guide and packet pages">${pic}${pages}</section>
   </div>
  </div>
  <div class="foot"><span class="grp">${i>0?`<button type="button" data-go="${i-1}">‹ Back to Step ${i}</button>`:''}<button type="button" data-home>⌂ Project home</button></span><span class="grp"><button type="button" data-reset>Start over…</button></span></div>`;
@@ -429,9 +482,9 @@ function step(i){
 function statusText(i){
  const st=STEPS[i],ch=checksOf(i).length,all=allTasks(i);
  if(s.done[i])return `✓ Step ${i+1} is finished.`;
- if(!all)return `${ch} of ${st.tasks.length} jobs checked. Check every job to continue.`;
- if(!s.reviewed[i])return `All jobs checked. Now ${who(R)} reviews and confirms.`;
- return `Reviewed. Press Complete Step ${i+1}.`;
+ if(!all)return `${ch} of ${st.tasks.length} jobs ✓`;
+ if(!s.reviewed[i])return `All jobs ✓. Now ${who(R)} checks.`;
+ return `Checked! Press Complete.`;
 }
 function timerBox(){
  return `<div class="timer" aria-labelledby="tH"><h3 id="tH">Practice timer</h3><span class="t" id="tShow" aria-live="off">0:00</span><span class="z" id="tZone">Goal: 1 to 2 minutes</span>
@@ -444,7 +497,7 @@ function brk(i){
   <span class="icon" aria-hidden="true">⏳</span>
   <h1 id="bH" tabindex="-1">Drying break</h1>
   <p class="goal">Step ${i+1} is finished. ${esc(st.dry)}</p>
-  <ul class="list"><li>Wash brushes and hands.</li><li>Leave the box somewhere flat and safe.</li><li>Come back when it is dry. Nothing moves on by itself.</li></ul>
+  <div class="tiles"><span>🖌️<b>Wash brushes</b></span><span>📦<b>Box flat and safe</b></span><span>⏰<b>Come back when dry</b></span></div>
   <div class="actions">${i<N-1?`<button type="button" class="go big" data-go="${i+1}">It is dry. Go to Step ${i+2} ›</button>`:''}<button type="button" data-go="${i}">‹ Look at Step ${i+1} again</button><button type="button" data-home>⌂ Project home</button></div>
  </section>`;
 }
@@ -454,10 +507,9 @@ function finish(){
   <span class="icon" aria-hidden="true">🏔️</span>
   <h1 id="fH" tabindex="-1">Project checklist complete!</h1>
   <p class="goal">${esc(TEAM.owner)} and ${esc(TEAM.reviewer)}: great teamwork.</p>
-  <p>Bring the diorama to the classroom by <b>8:30 AM on Wednesday, December 9</b>.</p>
+  <div class="tiles"><span>📦<b>Bring it to class</b></span><span>⏰<b>Wed, Dec 9 · 8:30 AM</b></span><span>⭐<b>Your teacher gives the grade</b></span></div>
  </section>
- <section class="card" style="margin-top:clamp(10px,1.2vw,24px)" aria-labelledby="fr"><h2 id="fr">The 50-point rubric</h2>${rubricTable()}
-  <p class="note">This checklist does not give a grade. Your teacher gives the grade.</p></section>
+ <details class="card" style="margin-top:clamp(10px,1.2vw,24px)"><summary><h2 id="fr" style="display:inline">⭐ How it is graded</h2></summary>${rubricTable()}</details>
  <div class="foot"><span class="grp"><button type="button" data-go="${N-1}">‹ Review the final inspection</button><button type="button" data-home>⌂ Project home</button></span><span class="grp"><button type="button" data-reset>Start over…</button></span></div>`;
 }
 
@@ -542,7 +594,7 @@ function timerCmd(id){
 // ---------- resource viewer (full screen, zoom, print) ----------
 const viewer=document.getElementById('viewer'),vBody=document.getElementById('vBody'),vMsg=document.getElementById('vMsg');
 let vw={id:null,page:1,from:null};
-const pagesOf=(id)=>ASSETS?(Array.isArray(ASSETS[id])?ASSETS[id]:[ASSETS[id]]):[];
+const pagesOf=(id)=>Array.isArray(ASSETS[id])?ASSETS[id]:[ASSETS[id]];
 function paintViewer(){
  const r=RES.find((x)=>x.id===vw.id),list=pagesOf(vw.id),multi=list.length>1;
  document.getElementById('vTitle').textContent=r.label;
@@ -551,9 +603,8 @@ function paintViewer(){
  document.getElementById('vPage').textContent=multi?`Page ${vw.page} of ${list.length}`:'';
  document.getElementById('vZoom').hidden=document.getElementById('vPrint').hidden=!list.length;
  vMsg.hidden=true;
- const pdf=ASSETS&&ASSETS[vw.id+'Pdf'],pl=document.getElementById('vPdf');
+ const pdf=ASSETS[vw.id+'Pdf'],pl=document.getElementById('vPdf');
  pl.hidden=!pdf;if(pdf){pl.href=pdf;pl.target='_blank';pl.rel='noopener';pl.textContent=vw.id==='packet'?'Open original PDF':'Open PDF'}
- if(!list.length){vBody.innerHTML=`<div class="private"><b>${esc(r.label)}</b><p>This resource is kept off the public website for privacy until a grown-up approves it. Use the paper copy.</p></div>`;return}
  const alt=vw.id==='packet'?`Original teacher packet, page ${vw.page} of ${list.length}`:vw.id==='reference'?`Easy-read typed copy of the teacher packet, page ${vw.page} of ${list.length}`:vw.id==='back'?'Back of box guide: habitat, plant and animal facts':'Front of box guide: the finished diorama with labels and build steps';
  vBody.innerHTML=`<img src="${esc(list[vw.page-1])}" alt="${esc(alt)}">`;
 }

@@ -59,10 +59,12 @@ try {
   await b.load(PAGE);
   eq(await heading(), 'Georgia Habitat Project', 'project title');
   const land = await b.js('return document.body.innerText;');
-  for (const t of ['Blue Ridge Mountains Diorama', 'Wednesday, December 9, 2026 by 8:30 AM', 'Science content', 'Presentation', 'Oral presentation', 'Turned in on time', 'Project Owner', 'Project Reviewer & Team Leader', 'Start the project'])
+  for (const t of ['Blue Ridge Mountains Diorama', 'Wed, Dec 9 · 8:30 AM', 'Chris II', 'Gabriella', 'Project Owner', 'Project Reviewer & Team Leader', 'How it is graded', 'Start the project'])
     ok(land.includes(t), `landing shows "${t}"`);
+  const rub = await b.js('return document.querySelector(".rub").textContent;');
+  for (const t of ['Science content', 'Presentation', 'Oral presentation', 'Turned in on time']) ok(rub.includes(t), `rubric has "${t}"`);
   eq(await b.js('return [...document.querySelectorAll(".rub tbody .pts")].map((c) => +c.textContent).concat(+document.querySelector(".rub tfoot .pts").textContent);'), [20, 15, 10, 5, 50], 'rubric points add to 50');
-  eq(await b.js('return [...document.querySelectorAll("#app .res [data-res]")].map((x) => x.dataset.res);'), ['packet', 'reference', 'front', 'back'], 'four resources on the landing');
+  eq(await b.js('return [...document.querySelectorAll("#app .thumbs [data-res]")].map((x) => x.dataset.res);'), ['front', 'back', 'packet', 'reference'], 'four picture resources on the landing');
   ok(await b.js('return document.querySelector(".ss-home").getAttribute("href") === "../index.html#week" && document.querySelector("a.home").getAttribute("href") === "../index.html#projects";'), 'Home and Projects links');
 
   // ---------- one step at a time, checklist and reviewer gate ----------
@@ -73,7 +75,7 @@ try {
   eq(await b.js('return [...document.querySelectorAll(".rail button")].map((x) => x.disabled);'), [false, ...Array(14).fill(true)], 'later steps are locked');
   await b.js('document.querySelector("[data-task=\\"0\\"]").click(); document.querySelector("[data-task=\\"1\\"]").click();');
   ok(await b.js('return document.getElementById("rev").disabled && document.getElementById("complete").disabled;'), 'an incomplete checklist keeps the review and Complete locked');
-  ok((await b.js('return document.getElementById("status").textContent;')).includes('2 of 3 jobs checked'), 'status counts the jobs');
+  ok((await b.js('return document.getElementById("status").textContent;')).includes('2 of 3 jobs ✓'), 'status counts the jobs');
   await b.js('document.querySelector("[data-task=\\"2\\"]").click();');
   ok(await b.js('return !document.getElementById("rev").disabled && document.getElementById("complete").disabled;'), 'all jobs checked: review opens, Complete still waits for the reviewer');
   await b.js('document.getElementById("complete").click();');
@@ -90,7 +92,7 @@ try {
   // ---------- refresh restores ----------
   await b.js('document.querySelector("[data-task=\\"1\\"]").click();');
   await b.load(PAGE);
-  eq(await b.js('return [document.querySelector(".step-h .num")?.textContent, [...document.querySelectorAll("[data-task]")].map((c) => c.checked)];'), ['Step 2', [false, true, false]], 'refresh restores the step and its checks');
+  eq(await b.js('return [document.querySelector(".step-h .num")?.textContent, [...document.querySelectorAll("[data-task]")].map((c) => c.checked)];'), ['Step 2', [false, true, false, false]], 'refresh restores the step and its checks');
 
   // ---------- back navigation and reopening ----------
   await after(() => click('[data-go="0"]'));
@@ -125,7 +127,7 @@ try {
   eq(breaks, [4, 6, 7, 8, 11], 'drying breaks after painting, plaster, glue and clouds');
   eq(await heading(), 'Project checklist complete!', 'finish screen');
   const fin = await b.js('return document.body.innerText;');
-  ok(fin.includes('Your teacher gives the grade') && fin.includes('Total (a test grade)') && /15 of 15 steps finished/.test(fin), 'finish shows the 50-point rubric without claiming a grade');
+  ok(fin.includes('Your teacher gives the grade') && (await b.js('return document.querySelector(".rub").textContent;')).includes('Total (a test grade)') && /15 of 15 steps finished/.test(fin), 'finish shows the 50-point rubric without claiming a grade');
   ok(!/\b\d+\s*\/\s*50\b|you (got|earned|scored)/i.test(fin), 'no score is claimed');
   await b.load(PAGE);
   eq(await heading(), 'Project checklist complete!', 'refresh keeps the finish screen');
@@ -158,7 +160,7 @@ try {
   await b.load(PAGE);
   await b.js('document.querySelector("#app [data-res=packet]").click();');
   ok(await b.js('return document.getElementById("viewer").open;'), 'the packet opens full screen');
-  if (PRIVATE) {
+  {
     await b.waitFor('document.querySelector("#vBody img")?.complete');
     eq(await b.js('return document.getElementById("vPage").textContent;'), 'Page 1 of 10', 'the original packet has 10 pages');
     await b.js('document.getElementById("vNext").click();');
@@ -177,17 +179,14 @@ try {
     const all = await b.js(`const list = [...Array(10)].flatMap((_, k) => ['packet', 'reference'].map((x) => 'projects/georgia-habitat/' + x + '-' + String(k + 1).padStart(2, '0') + '.webp')).concat(['projects/georgia-habitat/front.webp', 'projects/georgia-habitat/back.webp']);
       const res = await Promise.all(list.map((u) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 500); i.onerror = () => r(false); i.src = u; })));
       return res.filter(Boolean).length;`);
-    eq(all, 22, 'all 22 private pictures load');
+    eq(all, 22, 'all 22 packet and guide pictures load');
     await b.js('document.getElementById("vClose").click();');
     ok(await b.waitFor('document.activeElement?.dataset?.res === "packet"'), 'closing returns focus to the button');
     await after(() => click('#startBtn'));
-    ok(await b.js('return document.querySelector(".guide img").naturalWidth > 0;'), 'each step shows its guide picture');
+    ok(await b.waitFor('document.querySelector(".hero-pic img")?.complete && document.querySelector(".hero-pic img").naturalWidth > 0'), 'each step shows its picture');
     const team = await b.js('return document.getElementById("team").textContent;');
-    ok(/Project Owner/.test(team) && /Reviewer & Team Leader/.test(team), 'team roles in the header');
-  } else {
-    ok(await b.js('return document.querySelector("#vBody .private") !== null && !document.querySelector("#vBody img");'), 'public build: private resources show a privacy notice, not files');
-    await b.js('document.getElementById("vClose").click();');
-    ok(!server.missing.some((u) => u.includes('/projects/')), 'public build never asks for private files');
+    const body = await b.js('return document.body.innerText;');
+    ok(/Chris II/.test(team) && /Gabriella/.test(team) && !/Christopher|Bazemore/.test(body), 'team first names in the header, no full name');
   }
 
   // ---------- layouts at TV, desktop, tablet and phone sizes ----------
@@ -206,7 +205,7 @@ try {
       if (v === 'step-01') fit[name] = await b.js('const r = document.getElementById("complete").getBoundingClientRect(); return r.bottom <= innerHeight;');
       if (SHOTS) await b.shot(path.join(SHOTS, `${name}-${v}.png`));
     }
-    if (SHOTS && PRIVATE) {
+    if (SHOTS) {
       await b.js(`localStorage.removeItem(${JSON.stringify(STORE)});`);
       await b.load(PAGE);
       await b.js('document.querySelector("#app [data-res=front]").click();');
