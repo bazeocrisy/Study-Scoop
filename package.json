@@ -5,7 +5,7 @@
   "description": "Study Scoop: free third-grade learning hub (static site, no build step, no dependencies)",
   "scripts": {
     "test": "node --test \"tests/unit/*.test.js\"",
-    "test:browser": "node tests/browser.test.js && node tests/homework-nov02.browser.js && node tests/homework-nov09.browser.js && node tests/weekly-labs.browser.js && node tests/layout.browser.js && node tests/simple-learning.browser.js && node tests/homework-nov30.browser.js && node tests/chapter-8-hub.browser.js && node tests/projects.browser.js && node tests/homework-dec07.browser.js",
+    "test:browser": "node tests/homework-dec07.browser.js && node tests/browser.test.js && node tests/homework-nov02.browser.js && node tests/homework-nov09.browser.js && node tests/weekly-labs.browser.js && node tests/layout.browser.js && node tests/simple-learning.browser.js && node tests/homework-nov30.browser.js && node tests/chapter-8-hub.browser.js && node tests/projects.browser.js",
     "build": "node scripts/build-site.js",
     "homework-pdf": "node scripts/make-homework-pdf.mjs",
     "test:site": "node scripts/build-site.js && node tests/browser.test.js --site _site && node tests/homework-nov02.browser.js --site _site && node tests/homework-nov09.browser.js --site _site && node tests/weekly-labs.browser.js --site _site && node tests/layout.browser.js --site _site && node tests/simple-learning.browser.js --site _site && node tests/homework-nov30.browser.js --site _site && node tests/chapter-8-hub.browser.js --site _site && node tests/projects.browser.js --site _site && node tests/homework-dec07.browser.js --site _site",

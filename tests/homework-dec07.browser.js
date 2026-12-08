@@ -42,7 +42,7 @@ try{
    const it=problem.items[0],form=`form[data-item="${it.id}"]`;
    if(i===0){
     await fill(form+' [name=answer]',99);await click(form+' button[type=submit]');
-    expect((await text()).includes('Use multiplication to check your answer'),'wrong answer has specific feedback');
+    expect((await text()).includes(it.hints[0]),'wrong answer has specific equal-group feedback');
     await click(form+' [data-act=help]');expect((await text()).includes('Help: step 1'),'progressive hint');
    }
    await fill(form+' [name=answer]',it.answer);await click(form+' button[type=submit]');

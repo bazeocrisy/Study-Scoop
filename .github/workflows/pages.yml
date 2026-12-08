@@ -42,6 +42,8 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Browser tests (repository)
+        env:
+          SS_SHOTS: ${{ runner.temp }}/dec07-homework-review
         run: npm run test:browser
       - name: Build and verify the publishable site (allowlist only)
         run: node scripts/build-site.js _site
