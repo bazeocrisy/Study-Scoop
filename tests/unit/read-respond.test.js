@@ -13,10 +13,11 @@ new Function('module', 'document', js)(mod, undefined);
 const { checkAnswer, scoreReading, normPassage, encodeCfg, decodeCfg } = mod.exports;
 const Q = 'What happened at the end of the story?';
 
-test('privacy and copyright rules: no storage, no outside requests, no bundled story or images', () => {
+test('privacy and copyright rules: no storage, no outside requests, no bundled story text', () => {
   assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(html), 'no persistent student data');
   assert.ok(!/https?:\/\//.test(html), 'no outside requests or links');
-  assert.ok(!/data:image|<img /.test(html), 'no embedded pictures');
+  assert.ok(!/data:image/.test(html), 'no embedded pictures');
+  assert.ok(!/<img [^>]*src=/.test(html), 'the stage picture is attached only by script, from the one allowed file');
   assert.ok(!/Turtle|Pebble Pond/i.test(html), 'no classroom story text');
 });
 

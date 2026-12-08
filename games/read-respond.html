@@ -93,6 +93,7 @@
   @keyframes bob{50%{transform:translateY(-8px)}}
   .ss-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0;padding:8px 12px 0}.ss-home{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;font:700 16px/1.2 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;border:2px solid}
   .ss-home{background:#0b6e63!important;border-color:#0b6e63!important;color:#fff!important;box-shadow:none}.ss-home:hover{background:#08584f!important;border-color:#08584f!important}.ss-home:focus-visible{outline:3px solid #f4b41a;outline-offset:2px}
+  .scene{display:block;width:100%;max-width:560px;margin:8px auto 14px;border-radius:22px;border:6px solid #fff;box-shadow:0 6px 0 rgba(120,80,200,.25),0 10px 20px rgba(0,0,0,.15)}
 </style>
 </head>
 <body>
@@ -112,6 +113,7 @@
 <section id="screen-home">
   <div class="card center">
     <h2 id="homeTitle">Ready to read?</h2>
+    <img class="scene sceneImg" alt="A stage at sunset with animals performing and an audience cheering" hidden>
     <p>First you will <b>listen</b>, then <b>read</b> the story yourself, then <b>answer</b> questions in complete sentences.</p>
     <p><button class="big go" id="btnStart"><span class="bounce">🌟</span> Let's go! ▶</button></p>
     <div id="homeWarn" class="msg err" style="display:none"></div>
@@ -133,6 +135,8 @@
     <div class="row">
       <span class="note" id="wordCount">0 words</span>
     </div>
+
+    <label style="font-weight:400"><input type="checkbox" id="setScene"> Show the stage picture with this story</label>
 
     <label>Questions (he answers each in a complete sentence)</label>
     <div id="qEditor"></div>
@@ -163,6 +167,7 @@
       </label>
     </div>
     <div id="listenMsg"></div>
+    <img class="scene sceneImg" alt="A stage at sunset with animals performing and an audience cheering" hidden>
     <div class="passage" id="passageListen"></div>
     <p><button class="big" id="btnToRead">I listened. Now I'll read! ▶</button></p>
   </div>
@@ -182,6 +187,7 @@
     </div>
     <div class="note" id="readMode"></div>
     <div id="readMsg"></div>
+    <img class="scene sceneImg" alt="A stage at sunset with animals performing and an audience cheering" hidden>
     <div class="passage" id="passageRead"></div>
     <h2 style="margin-top:16px">My reads</h2>
     <table id="readTable">
@@ -443,6 +449,7 @@ const $=id=>document.getElementById(id);
 const DEFAULT_CFG={
   title:"",
   passage:"",
+  scene:false,
   questions:[{q:"",keys:""}]
 };
 let cfg=loadCfg();
@@ -465,7 +472,9 @@ function loadCfg(){
 function saveCfg(){ try{ history.replaceState(null,"",location.pathname+location.search+"#c="+encodeCfg(cfg)); }catch(e){} }
 
 /* ---------- screens ---------- */
+function applyScene(){ document.querySelectorAll(".sceneImg").forEach(i=>{ if(cfg.scene){ i.src="read-respond-scene.webp"; i.hidden=false; } else { i.hidden=true; i.removeAttribute("src"); } }); }
 function show(name){
+  applyScene();
   stopSpeech(); stopRecognition(true);
   document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));
   $("screen-"+name).classList.add("show");
@@ -776,13 +785,13 @@ function readQEditor(){
   return [...$("qEditor").querySelectorAll(".qrow")].map(r=>({q:r.querySelector(".qq").value.trim(),keys:r.querySelector(".qk").value.trim()}));
 }
 function openSetup(){
-  $("setTitle").value=cfg.title; $("setPassage").value=cfg.passage;
+  $("setTitle").value=cfg.title; $("setPassage").value=cfg.passage; $("setScene").checked=!!cfg.scene;
   renderQEditor(cfg.questions); updateWC(); $("linkMsg").style.display="none"; show("setup");
 }
 function updateWC(){ const n=($("setPassage").value.match(/\S+/g)||[]).length; $("wordCount").textContent=n+" words"; }
 function collectSetup(){
   const qs=readQEditor().filter(q=>q.q);
-  return {title:$("setTitle").value.trim(),passage:normPassage($("setPassage").value),questions:qs};
+  return {scene:$("setScene").checked,title:$("setTitle").value.trim(),passage:normPassage($("setPassage").value),questions:qs};
 }
 
 /* ---------- wiring ---------- */
