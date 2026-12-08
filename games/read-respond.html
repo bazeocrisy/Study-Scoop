@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read &amp; Respond | Study Scoop</title>
+<style>
+  :root{
+    --bg:#fff8e7; --card:#ffffff; --ink:#2b2b3a; --accent:#2f7de1; --accent-d:#1f5fb3;
+    --good:#1e9e57; --bad:#d6403a; --warn:#c98a00; --soft:#eaf2ff; --line:#d9dfec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;font-size:20px;line-height:1.5}
+  header{background:var(--accent);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+  header h1{margin:0;font-size:1.15em}
+  .steps{display:flex;gap:6px;flex-wrap:wrap}
+  .step{padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.22);font-size:.7em}
+  .step.on{background:#fff;color:var(--accent-d);font-weight:700}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  section{display:none}
+  section.show{display:block}
+  .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
+  h2{margin:.2em 0 .4em;font-size:1.3em}
+  button{font:inherit;border:0;border-radius:14px;padding:12px 20px;background:var(--accent);color:#fff;cursor:pointer;margin:4px 6px 4px 0;min-height:48px}
+  button:hover{background:var(--accent-d)}
+  button.alt{background:#fff;color:var(--accent-d);border:2px solid var(--accent)}
+  button.go{background:var(--good)}
+  button.stop{background:var(--bad)}
+  button.small{font-size:.7em;padding:6px 12px;min-height:34px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .passage{font-size:1.25em;line-height:2;background:#fffdf5;border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+  .pbk{display:block;height:.7em}
+  .passage .w{padding:1px 2px;border-radius:6px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .passage .helped{background:#ffd9a0;outline:2px solid #ff9a1f}
+  .passage .sent{background:#fff2b3}
+  .passage .cur{background:#ffc94d;outline:2px solid #e0a300}
+  .passage .ok{background:#c9f0d6}
+  .passage .miss{background:#ffd0cc;text-decoration:underline wavy var(--bad)}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .timer{font-size:1.6em;font-weight:700;min-width:90px}
+  .note{font-size:.75em;color:#5a6075}
+  .msg{padding:10px 14px;border-radius:12px;margin:8px 0;font-size:.85em}
+  .msg.info{background:var(--soft)}
+  .msg.err{background:#ffe6e4;color:#8a1f1a}
+  textarea,input[type=text],input[type=email]{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  textarea.answer{font-size:1.1em}
+  label{font-weight:700;font-size:.8em;display:block;margin:10px 0 4px}
+  table{border-collapse:collapse;width:100%;font-size:.85em}
+  th,td{border:2px solid var(--line);padding:8px;text-align:center}
+  th{background:#3b4a63;color:#fff}
+  .fb{list-style:none;padding:0;margin:8px 0}
+  .fb li{padding:8px 12px;border-radius:10px;margin:6px 0;font-size:.85em}
+  .fb .ok{background:#dff6e8}
+  .fb .bad{background:#ffe6e4}
+  .fb .warn{background:#fff1cf}
+  .marked{background:#fffdf5;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:1.05em}
+  .marked mark{background:#ffd0cc;border-radius:4px;padding:0 2px}
+  .marked mark.w{background:#ffe9a8}
+  .big{font-size:1.4em;padding:16px 28px}
+  .center{text-align:center}
+  .qrow{border:2px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+  .hint{background:#eef7ff;border-left:6px solid var(--accent);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:.85em}
+  .stars{font-size:2em}
+  @media print{header,button,.noprint{display:none!important} body{background:#fff}}
+
+  /* ===== kid-friendly color theme ===== */
+  body{background:linear-gradient(180deg,#fff3c4 0%,#ffe0f0 45%,#d9f1ff 100%);background-attachment:fixed;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif}
+  header{background:linear-gradient(90deg,#ff6b6b,#ffb347,#ffe14d,#5ed67a,#4db8ff,#a77bff)}
+  header h1{text-shadow:0 2px 0 rgba(0,0,0,.25);font-size:1.3em}
+  .step{background:rgba(255,255,255,.55);color:#4a3a6a}
+  .step.on{background:#fff;color:#d6336c;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .card{border:4px solid #fff;box-shadow:0 6px 0 rgba(120,80,200,.18),0 8px 18px rgba(0,0,0,.08);border-radius:24px}
+  h2{color:#7a3fd1}
+  button{background:linear-gradient(180deg,#5aa9ff,#2f7de1);box-shadow:0 4px 0 #1f5fb3;border-radius:999px;font-weight:700;transition:transform .08s}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5fb3}
+  button.go{background:linear-gradient(180deg,#5fe08a,#1e9e57);box-shadow:0 4px 0 #157a42}
+  button.stop{background:linear-gradient(180deg,#ff8a80,#d6403a);box-shadow:0 4px 0 #a52f2a}
+  button.alt{background:#fff;color:#7a3fd1;border:3px solid #b790ff;box-shadow:0 4px 0 #d8c5ff}
+  .passage{background:#fffef0;border:4px dashed #ffb347;border-radius:20px;font-size:1.3em;line-height:2.1}
+  .pbk{height:.9em}
+  .passage .sent{background:#ffe27a}
+  .passage .cur{background:#ff9ecb;outline:3px solid #ff5fa8}
+  .passage .ok{background:#b8f2c9}
+  .scene{display:block;width:100%;max-width:640px;margin:8px auto 14px;border-radius:22px;border:6px solid #fff;box-shadow:0 6px 0 rgba(120,80,200,.25),0 10px 20px rgba(0,0,0,.15)}
+  .scene.small{max-width:420px;float:none;margin:10px auto 12px}
+  .hint{background:#e9f7ff;border-left-color:#4db8ff}
+  th{background:#7a3fd1}
+  .fb .ok{background:#d9f7e4}.fb .bad{background:#ffe0de}.fb .warn{background:#fff0c2}
+  .confetti{position:fixed;top:-20px;font-size:28px;animation:fall 3.5s linear forwards;pointer-events:none;z-index:99}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.9}}
+  .bounce{display:inline-block;animation:bob 1.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  .ss-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0;padding:8px 12px 0}.ss-home{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;font:700 16px/1.2 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;border:2px solid}
+  .ss-home{background:#0b6e63!important;border-color:#0b6e63!important;color:#fff!important;box-shadow:none}.ss-home:hover{background:#08584f!important;border-color:#08584f!important}.ss-home:focus-visible{outline:3px solid #f4b41a;outline-offset:2px}
+</style>
+</head>
+<body>
+<nav class="ss-nav"><a class="ss-home" href="../index.html#week">🏠 Study Scoop Home</a></nav>
+<header>
+  <h1 id="appTitle">Read &amp; Respond</h1>
+  <div class="steps" id="steps">
+    <span class="step" data-s="listen">1 Listen</span>
+    <span class="step" data-s="read">2 Read</span>
+    <span class="step" data-s="questions">3 Answer</span>
+    <span class="step" data-s="done">4 Done</span>
+  </div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section id="screen-home">
+  <div class="card center">
+    <h2 id="homeTitle">Ready to read?</h2>
+    <p>First you will <b>listen</b>, then <b>read</b> the story yourself, then <b>answer</b> questions in complete sentences.</p>
+    <p><button class="big go" id="btnStart"><span class="bounce">🌟</span> Let's go! ▶</button></p>
+    <div id="homeWarn" class="msg err" style="display:none"></div>
+    <p class="note"><a href="#" id="linkSetup">Grown-up setup</a></p>
+  </div>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section id="screen-setup">
+  <div class="card">
+    <h2>Grown-up setup</h2>
+    <p class="note">Add the story and questions. Only use text you have permission to share. Nothing is saved on this device or sent anywhere. “Copy link” puts the story inside the link itself.</p>
+
+    <label for="setTitle">Story title</label>
+    <input type="text" id="setTitle" placeholder="Title of the story">
+
+    <label for="setPassage">Story text</label>
+    <textarea id="setPassage" style="min-height:200px" placeholder="Type or paste the story here. Leave a blank line between paragraphs."></textarea>
+    <div class="row">
+      <span class="note" id="wordCount">0 words</span>
+    </div>
+
+    <label>Questions (he answers each in a complete sentence)</label>
+    <div id="qEditor"></div>
+    <button class="alt small" id="btnAddQ">+ Add a question</button>
+    <p class="note">“Key words” are optional: words a good answer should probably include (for example: nervous, scared, worried). They only give a gentle nudge.</p>
+
+    <div class="row" style="margin-top:12px">
+      <button class="go" id="btnSave">Save &amp; start</button>
+      <button class="alt" id="btnLink">🔗 Copy link for my son</button>
+      <button class="alt" id="btnCancelSetup">Back</button>
+    </div>
+    <div id="linkMsg" class="msg info" style="display:none"></div>
+  </div>
+</section>
+
+<!-- ============ LISTEN ============ -->
+<section id="screen-listen">
+  <div class="card">
+    <h2>Step 1: Listen 🎧</h2>
+    <p>Listen to the story first. Follow along with your eyes. You can tap any word to start there.</p>
+    <div class="row">
+      <button class="go" id="btnPlay">▶ Read it to me</button>
+      <button class="stop" id="btnStopListen">■ Stop</button>
+      <label style="margin:0 6px 0 12px;font-weight:400">Speed
+        <select id="rate" style="font:inherit;padding:6px;border-radius:8px">
+          <option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option>
+        </select>
+      </label>
+    </div>
+    <div id="listenMsg"></div>
+    <div class="passage" id="passageListen"></div>
+    <p><button class="big" id="btnToRead">I listened. Now I'll read! ▶</button></p>
+  </div>
+</section>
+
+<!-- ============ READ ============ -->
+<section id="screen-read">
+  <div class="card">
+    <h2>Step 2: Your turn to read 📖</h2>
+    <p>Read the story out loud, in your best voice. You will read it up to 3 times to get faster and smoother.</p>
+    <div class="hint">💡 Stuck on a word? <b>Double-tap</b> (or double-click) it to hear it. Then say it and keep going!</div>
+    <div class="row">
+      <div class="timer" id="timer">0:00</div>
+      <button class="go" id="btnReadStart">🎤 Start reading</button>
+      <button class="stop" id="btnReadStop" disabled>■ I'm done</button>
+      <button class="alt small" id="btnHearAgain">🎧 Hear it again</button>
+    </div>
+    <div class="note" id="readMode"></div>
+    <div id="readMsg"></div>
+    <div class="passage" id="passageRead"></div>
+    <h2 style="margin-top:16px">My reads</h2>
+    <table id="readTable">
+      <thead><tr><th></th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead>
+      <tbody>
+        <tr><th>WRR (words read right)</th><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th>Errors</th><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th>Time</th><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th>Words per minute</th><td>–</td><td>–</td><td>–</td></tr>
+      </tbody>
+    </table>
+    <p id="readNext" style="display:none">
+      <button id="btnReadAgain" class="alt">↻ Read it again</button>
+      <button id="btnToQuestions" class="go">Answer the questions ▶</button>
+    </p>
+  </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section id="screen-questions">
+  <div class="card">
+    <h2 id="qHead">Step 3: Questions ✏️</h2>
+    <div class="hint"><b>Remember:</b> write a complete sentence. Start with a capital letter, <b>restate the question</b> in your answer, and end with a period.</div>
+    <p id="qText" style="font-size:1.25em;font-weight:700"></p>
+    <div class="row">
+      <button class="alt small" id="btnReadQ">🔊 Read the question to me</button>
+      <button class="alt small" id="btnPeek">📖 Look at the story</button>
+      <button class="alt small" id="btnStarter">💡 Give me a starter</button>
+    </div>
+    <div id="peek" class="passage" style="display:none;margin:8px 0"></div>
+    <div id="starter" class="hint" style="display:none"></div>
+    <label for="answer">My answer</label>
+    <textarea id="answer" class="answer" placeholder="Type your answer here…" autocapitalize="sentences" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="go" id="btnCheck">✔ Check my answer</button>
+      <button id="btnNextQ" class="big" style="display:none">Next ▶</button>
+    </div>
+    <div id="feedback"></div>
+  </div>
+</section>
+
+<!-- ============ DONE ============ -->
+<section id="screen-done">
+  <div class="card" id="report">
+    <h2 class="center">🎉 Great work! 🎉</h2>
+    <div class="center stars">⭐⭐⭐</div>
+    <div id="reportBody"></div>
+    <div class="row noprint" style="margin-top:12px">
+      <button id="btnCopy">📋 Copy results</button>
+      <button id="btnPrint" class="alt">🖨 Print</button>
+      <button id="btnAgain" class="alt">Start over</button>
+    </div>
+    <div id="copyMsg" class="note"></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ============================================================
+   CORE LOGIC (pure functions, no DOM) — tested separately
+   ============================================================ */
+const STOP = new Set(("a an the and or but of in on at to for with by from as is are was were be been am do does did " +
+  "what why how when where who which whom whose his her he she it its they them their you your i me my we our us " +
+  "this that these those there here can could would should will shall may might must tell write explain describe " +
+  "story happen happens happened").split(/\s+/));
+const IRREG = {ran:"run",sang:"sing",went:"go",said:"say",saw:"see",felt:"feel",took:"take",made:"make",
+  came:"come",got:"get",gave:"give",knew:"know",thought:"think",told:"tell",found:"find",left:"leave",
+  stood:"stand",wrote:"write",ate:"eat",began:"begin",kept:"keep",held:"hold",heard:"hear",
+  did:"do",does:"do",was:"be",were:"be",is:"be",are:"be"};
+
+function normPassage(t){ return String(t||"").replace(/\r/g,"").split(/\n\s*\n/).map(p=>p.replace(/\s+/g," ").trim()).filter(Boolean).join("\n\n"); }
+function norm(w){ return w.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']/g,"").replace(/^'+|'+$/g,""); }
+
+function stem(w){
+  w = norm(w);
+  if (IRREG[w]) return IRREG[w];
+  if (w.length>4 && /ies$/.test(w)) return w.slice(0,-3)+"y";
+  if (w.length>4 && /(sses|xes|ches|shes)$/.test(w)) return w.slice(0,-2);
+  if (w.length>5 && /ing$/.test(w)) { let s=w.slice(0,-3); if (/(.)\1$/.test(s)) s=s.slice(0,-1); return s; }
+  if (w.length>4 && /ed$/.test(w)) { let s=w.slice(0,-2); if (/(.)\1$/.test(s)) s=s.slice(0,-1); return s; }
+  if (w.length>3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0,-1);
+  return w;
+}
+function stemsMatch(a,b){
+  if (a===b) return true;
+  // tolerate trailing e (danced vs dance) and short stem prefixes (happen / happened)
+  if (a.length>=4 && b.length>=4 && (a.startsWith(b) || b.startsWith(a))) return true;
+  return false;
+}
+
+function questionKeywords(q){
+  const quoted = [...q.matchAll(/["“”‘']([^"“”‘']{2,})["“”’']/g)].map(m=>m[1]);
+  const quotedWords = quoted.join(" ").split(/\s+/).map(norm).filter(Boolean);
+  const all = q.split(/\s+/).map(norm).filter(w=>w && !STOP.has(w));
+  const set = new Set(all.map(stem));
+  quotedWords.forEach(w=>{ if(!STOP.has(w)) set.add(stem(w)); });
+  return { keys:[...set], quotedWords: quotedWords.filter(w=>w.length>2) };
+}
+
+function splitWords(text){ return (text.match(/[A-Za-z0-9’']+/g)||[]); }
+
+/* Check one written answer. dict = Set of lowercase words or null. */
+function checkAnswer(answerRaw, question, opts){
+  opts = opts||{};
+  const ans = (answerRaw||"").replace(/\s+/g," ").trim();
+  const out = []; // {level:'ok'|'bad'|'warn', msg}
+  const marks = []; // {start,end,level}
+  let blocking = false;
+  const add=(level,msg)=>{ out.push({level,msg}); if(level==="bad") blocking=true; };
+
+  if (!ans){ add("bad","Write your answer in the box first."); return {out,marks,pass:false,text:ans}; }
+
+  // 1 capital letter
+  const firstAlpha = ans.search(/[A-Za-z]/);
+  if (firstAlpha>=0 && ans[firstAlpha] !== ans[firstAlpha].toUpperCase()){
+    add("bad","Start your sentence with a capital letter.");
+    marks.push({start:firstAlpha,end:firstAlpha+1,level:"bad"});
+  } else add("ok","You started with a capital letter.");
+
+  // 2 end punctuation
+  if (!/[.!?]["”’']?$/.test(ans)){
+    add("bad","End your sentence with a period (.), question mark, or exclamation point.");
+    marks.push({start:ans.length-1,end:ans.length,level:"bad"});
+  } else add("ok","You ended with punctuation.");
+
+  // 3 lone lowercase i
+  const lowI = [...ans.matchAll(/(^|[^A-Za-z’'])i(?=[^A-Za-z’']|$)/g)];
+  if (lowI.length){
+    add("bad","The word “I” always needs to be a capital letter.");
+    lowI.forEach(m=>{ const s=m.index+m[1].length; marks.push({start:s,end:s+1,level:"bad"}); });
+  }
+
+  // 4 spacing / punctuation slips
+  const slip = ans.match(/[.!?,][A-Za-z]/);
+  if (slip){ add("bad","Put a space after a period or comma."); marks.push({start:slip.index,end:slip.index+2,level:"bad"}); }
+  const spBefore = ans.match(/\s[.,!?]/);
+  if (spBefore){ add("bad","Don't leave a space before a period or comma."); marks.push({start:spBefore.index,end:spBefore.index+2,level:"bad"}); }
+
+  // 5 repeated word
+  const rep = ans.match(/\b([A-Za-z]+)\s+\1\b/i);
+  if (rep){ add("bad","You wrote “"+rep[1]+"” twice in a row."); marks.push({start:rep.index,end:rep.index+rep[0].length,level:"bad"}); }
+
+  // 6 long enough to be a sentence
+  const words = splitWords(ans);
+  if (words.length<5){
+    add("bad","That is too short for a complete sentence. Say more, and use words from the question.");
+  } else if (!/[A-Za-z]/.test(ans)) {
+    add("bad","Use words to write your answer.");
+  } else add("ok","Your answer is long enough.");
+
+  // 7 sentence run-on (only one end mark in a very long answer) — gentle
+  if (words.length>45 && (ans.match(/[.!?]/g)||[]).length<2){
+    add("warn","This is a very long sentence. Try breaking it into two sentences.");
+  }
+
+  // 8 restate the question
+  const {keys,quotedWords} = questionKeywords(question||"");
+  if (keys.length){
+    const ansStems = words.map(stem);
+    const miss = keys.filter(k=>!ansStems.some(s=>stemsMatch(s,k)));
+    const hit = keys.length-miss.length;
+    let needQuoted = true;
+    if (quotedWords.length){
+      const qStems = quotedWords.map(stem);
+      needQuoted = qStems.every(k=>ansStems.some(s=>stemsMatch(s,k)));
+    }
+    if (hit/keys.length < 0.6 || !needQuoted){
+      add("bad","Restate the question: use words from the question in your answer. Try using: "+ miss.slice(0,4).map(w=>"“"+w+"”").join(", ")+".");
+    } else add("ok","You restated the question.");
+  }
+
+  // 9 spelling (heads-up only)
+  if (opts.dict){
+    const known = opts.known || new Set();
+    const seen = new Set();
+    const re = /[A-Za-z]+(?:['’][A-Za-z]+)?/g; let m; const bad=[];
+    while((m=re.exec(ans))){
+      let w = m[0]; const lw = w.toLowerCase().replace(/’/g,"'");
+      const base = lw.split("'")[0];
+      if (seen.has(lw)) continue; seen.add(lw);
+      if (w.length<=1) continue;
+      const startOfSentence = m.index===0 || /[.!?]\s+$/.test(ans.slice(0,m.index));
+      if (/^[A-Z]/.test(w) && !startOfSentence) continue; // names
+      if (opts.dict.has(lw) || opts.dict.has(base) || known.has(base) || known.has(stem(base))) continue;
+      if (lw.includes("'") && opts.dict.has(base)) continue;
+      bad.push({w,start:m.index,end:m.index+w.length});
+    }
+    if (bad.length){
+      add("warn","Double-check the spelling of: "+bad.slice(0,5).map(b=>"“"+b.w+"”").join(", ")+". (The story has many of these words.)");
+      bad.forEach(b=>marks.push({start:b.start,end:b.end,level:"warn"}));
+    }
+  }
+
+  // 10 on-topic nudge
+  if (opts.answerKeys && opts.answerKeys.length){
+    const ansStems = words.map(stem);
+    const found = opts.answerKeys.some(k=>{ const ks=k.split(/\s+/).map(stem); return ks.every(x=>ansStems.some(s=>stemsMatch(s,x))); });
+    if (!found) add("warn","Look back at the story. Does your answer tell the main idea?");
+  }
+
+  return {out,marks,pass:!blocking,text:ans};
+}
+
+/* ---------- reading scorer ---------- */
+function editDistLE1(a,b){
+  if (a===b) return true;
+  if (Math.abs(a.length-b.length)>1) return false;
+  let i=0,j=0,edits=0;
+  while(i<a.length && j<b.length){
+    if (a[i]===b[j]){i++;j++;continue;}
+    if (++edits>1) return false;
+    if (a.length>b.length) i++; else if (a.length<b.length) j++; else {i++;j++;}
+  }
+  return edits + (a.length-i) + (b.length-j) <= 1;
+}
+function wordsEqualish(p,h){
+  if (p===h) return true;
+  if (p.length>=5 && h.length>=5 && editDistLE1(p,h)) return true;
+  if (stem(p)===stem(h) && p.length>3) return true;
+  return false;
+}
+/* LCS alignment. passageWords/heardWords arrays of normalized words.
+   returns {matched:Set(index), last:int} */
+function alignReading(passageWords, heardWords){
+  const n=passageWords.length, m=heardWords.length;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++){
+    if (wordsEqualish(passageWords[i-1],heardWords[j-1])) dp[i][j]=dp[i-1][j-1]+1;
+    else dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]);
+  }
+  const matched=new Set(); let i=n,j=m;
+  while(i>0&&j>0){
+    if (wordsEqualish(passageWords[i-1],heardWords[j-1]) && dp[i][j]===dp[i-1][j-1]+1){ matched.add(i-1); i--; j--; }
+    else if (dp[i-1][j]>=dp[i][j-1]) i--; else j--;
+  }
+  let last=-1; matched.forEach(k=>{ if(k>last) last=k; });
+  return {matched,last};
+}
+function scoreReading(passageWords, heardWords){
+  const {matched,last}=alignReading(passageWords,heardWords);
+  let errors=0;
+  for(let k=0;k<=last;k++) if(!matched.has(k)) errors++;
+  return {wrr:matched.size, errors, last, matched, total:passageWords.length, unread:passageWords.length-1-last};
+}
+function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+/* share-link encoding (UTF-8 safe) */
+function encodeCfg(cfg){ return btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function decodeCfg(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+
+if (typeof module!=="undefined") module.exports={normPassage,checkAnswer,scoreReading,alignReading,norm,stem,questionKeywords,encodeCfg,decodeCfg};
+
+/* ============================================================
+   APP (browser only)
+   ============================================================ */
+if (typeof document!=="undefined") (function(){
+const $=id=>document.getElementById(id);
+const DEFAULT_CFG={
+  title:"",
+  passage:"",
+  questions:[{q:"",keys:""}]
+};
+let cfg=loadCfg();
+let tokens=[];       // passage tokens {w,start,end,norm}
+let sentences=[];    // {start,end}
+let dict=null; /* spelling dictionary intentionally not loaded: no outside requests */
+let session={reads:[],answers:[],qi:0,tries:[]};
+
+/* ---------- storage / share link ---------- */
+function loadCfg(){
+  try{
+    if (location.hash.startsWith("#c=")){
+      const c=decodeCfg(location.hash.slice(3));
+      if (c && c.passage) return Object.assign({},DEFAULT_CFG,c);
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_CFG));
+}
+/* Nothing is stored on the device. The story lives only in memory and in the share link's #hash. */
+function saveCfg(){ try{ history.replaceState(null,"",location.pathname+location.search+"#c="+encodeCfg(cfg)); }catch(e){} }
+
+/* ---------- screens ---------- */
+function show(name){
+  stopSpeech(); stopRecognition(true);
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));
+  $("screen-"+name).classList.add("show");
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",s.dataset.s===name));
+  window.scrollTo(0,0);
+}
+
+/* ---------- passage rendering ---------- */
+function prepPassage(){
+  const text=normPassage(cfg.passage);
+  cfg.passage=text;
+  tokens=[]; const re=/\S+/g; let m;
+  while((m=re.exec(text))) tokens.push({w:m[0],start:m.index,end:m.index+m[0].length,norm:norm(m[0])});
+  sentences=[]; const sre=/[^.!?]+[.!?]+["”’']*\s*|[^.!?]+$/g;
+  while((m=sre.exec(text))) sentences.push({start:m.index,end:m.index+m[0].length});
+}
+function renderPassage(el){
+  el.innerHTML=tokens.map((t,i)=>{
+    const br=(i>0 && cfg.passage.slice(tokens[i-1].end,t.start).includes("\n\n")) ? '<span class="pbk"></span>' : " ";
+    return (i>0?br:"")+`<span class="w" data-i="${i}">${esc(t.w)}</span>`;
+  }).join("");
+}
+function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function clearMarks(el,cls){ el.querySelectorAll("."+cls).forEach(n=>n.classList.remove(cls)); }
+
+/* ---------- speech synthesis ---------- */
+const synth=window.speechSynthesis;
+let voice=null, speaking=false, speakToken=0;
+function pickVoice(){
+  if(!synth) return null;
+  const vs=synth.getVoices(); if(!vs.length) return null;
+  const en=vs.filter(v=>/^en[-_](US|GB|AU|CA)/i.test(v.lang));
+  const pref=["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Microsoft Zira","Karen","Daniel","Ava","Allison"];
+  for(const p of pref){ const f=en.find(v=>v.name.includes(p)); if(f) return f; }
+  return en[0]||vs[0];
+}
+if(synth){ synth.onvoiceschanged=()=>{voice=pickVoice();}; voice=pickVoice(); }
+
+function stopSpeech(){ speakToken++; speaking=false; if(synth) synth.cancel(); }
+
+function speakText(text,{rate=0.9,onEnd}={}){
+  if(!synth){ return false; }
+  stopSpeech(); const my=speakToken;
+  const u=new SpeechSynthesisUtterance(text); u.rate=rate; u.lang="en-US"; if(voice) u.voice=voice;
+  u.onend=()=>{ if(my===speakToken && onEnd) onEnd(); };
+  synth.speak(u); return true;
+}
+
+/* read passage by sentence with highlighting, starting at sentence index si */
+function speakPassage(el,si,rate){
+  if(!synth){ $("listenMsg").innerHTML='<div class="msg err">This browser can’t read aloud. Try Chrome, Edge, or Safari.</div>'; return; }
+  stopSpeech(); const my=speakToken; speaking=true;
+  let k=si;
+  const next=()=>{
+    if(my!==speakToken) return;
+    if(k>=sentences.length){ speaking=false; clearMarks(el,"sent"); clearMarks(el,"cur"); return; }
+    const s=sentences[k];
+    const chunk=cfg.passage.slice(s.start,s.end);
+    clearMarks(el,"sent"); clearMarks(el,"cur");
+    el.querySelectorAll(".w").forEach(n=>{ const t=tokens[+n.dataset.i]; if(t.start>=s.start && t.start<s.end) n.classList.add("sent"); });
+    const u=new SpeechSynthesisUtterance(chunk); u.rate=rate; u.lang="en-US"; if(voice) u.voice=voice;
+    u.onboundary=e=>{
+      if(my!==speakToken || (e.name && e.name!=="word")) return;
+      const abs=s.start+e.charIndex;
+      clearMarks(el,"cur");
+      const idx=tokens.findIndex(t=>abs>=t.start && abs<t.end);
+      if(idx>=0) el.querySelector(`.w[data-i="${idx}"]`)?.classList.add("cur");
+    };
+    u.onend=()=>{ if(my===speakToken){ k++; next(); } };
+    u.onerror=()=>{ if(my===speakToken){ k++; next(); } };
+    synth.speak(u);
+  };
+  next();
+}
+
+function sentenceOfToken(i){ const st=tokens[i].start; return Math.max(0,sentences.findIndex(s=>st>=s.start && st<s.end)); }
+
+/* ---------- LISTEN screen ---------- */
+function setupListen(){
+  renderPassage($("passageListen"));
+  $("btnPlay").onclick=()=>speakPassage($("passageListen"),0,+$("rate").value);
+  $("btnStopListen").onclick=()=>{ stopSpeech(); clearMarks($("passageListen"),"sent"); clearMarks($("passageListen"),"cur"); };
+  $("passageListen").onclick=e=>{
+    const w=e.target.closest(".w"); if(!w) return;
+    speakPassage($("passageListen"),sentenceOfToken(+w.dataset.i),+$("rate").value);
+  };
+  $("btnToRead").onclick=()=>{ setupRead(); show("read"); };
+  $("listenMsg").innerHTML = synth ? "" : '<div class="msg err">This browser can’t read aloud. Try Chrome, Edge, or Safari.</div>';
+}
+
+/* ---------- READ screen ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let reading=false, helped=new Set(), rec=null, recActive=false, priorText="", sessionText="", t0=0, tick=null, usingMic=false;
+function setupRead(){
+  renderPassage($("passageRead"));
+  $("timer").textContent="0:00"; $("readMsg").innerHTML="";
+  $("btnReadStart").disabled=false; $("btnReadStop").disabled=true;
+  $("readMode").textContent = SR ? "The microphone will listen to you read and score your reading."
+      : "This browser has no microphone scoring, so we will just time your reading.";
+  $("btnReadStart").textContent = SR ? "🎤 Start reading" : "▶ Start timer";
+  $("btnHearAgain").onclick=()=>speakPassage($("passageRead"),0,0.9);
+  $("btnReadStart").onclick=startRead;
+  $("btnReadStop").onclick=()=>finishRead();
+  $("btnReadAgain").onclick=()=>{ setupRead(); $("readNext").style.display="inline"; };
+  $("btnToQuestions").onclick=()=>{ session.qi=0; session.answers=[]; session.tries=[]; showQuestion(); show("questions"); };
+  renderReadTable(); wireWordHelp();
+}
+function startRead(){
+  stopSpeech();
+  if(session.reads.length>=3){ $("readMsg").innerHTML='<div class="msg info">You did all 3 reads! Time for the questions.</div>'; return; }
+  clearMarks($("passageRead"),"ok"); clearMarks($("passageRead"),"miss"); clearMarks($("passageRead"),"helped");
+  helped=new Set(); reading=true;
+  priorText=""; sessionText=""; usingMic=!!SR;
+  $("btnReadStart").disabled=true; $("btnReadStop").disabled=false; $("readMsg").innerHTML="";
+  t0=Date.now(); clearInterval(tick);
+  tick=setInterval(()=>{ $("timer").textContent=fmtTime(Date.now()-t0); },250);
+  if(SR){
+    startRecognition();
+  }
+}
+function startRecognition(){
+  try{
+    rec=new SR(); rec.lang="en-US"; rec.continuous=true; rec.interimResults=true;
+    recActive=true;
+    rec.onresult=e=>{
+      let txt=""; for(let i=0;i<e.results.length;i++) txt+=" "+e.results[i][0].transcript;
+      sessionText=txt; liveColor();
+    };
+    rec.onerror=e=>{
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+        recActive=false; usingMic=false;
+        $("readMsg").innerHTML='<div class="msg err">The microphone is blocked, so we will just time you. (Allow the microphone for this page to get scored.)</div>';
+      }
+    };
+    rec.onend=()=>{
+      if(recActive){ priorText+=" "+sessionText; sessionText=""; try{ rec.start(); }catch(e){} }
+    };
+    rec.start();
+  }catch(e){ usingMic=false; recActive=false; }
+}
+function stopRecognition(silent){
+  recActive=false;
+  if(rec){ try{ rec.onend=null; rec.stop(); }catch(e){} }
+  if(silent){ clearInterval(tick); }
+}
+function heardWords(){ return (priorText+" "+sessionText).split(/\s+/).map(norm).filter(Boolean); }
+function scoreNow(){
+  const r=scoreReading(tokens.map(t=>t.norm),heardWords());
+  helped.forEach(i=>r.matched.delete(i));
+  r.wrr=r.matched.size; r.errors=0;
+  for(let k=0;k<=r.last;k++) if(!r.matched.has(k)) r.errors++;
+  return r;
+}
+function liveColor(){
+  const r=scoreNow();
+  document.querySelectorAll("#passageRead .w").forEach(n=>{
+    const i=+n.dataset.i; n.classList.remove("ok","miss");
+    if(helped.has(i)) return;
+    if(r.matched.has(i)) n.classList.add("ok"); else if(i<r.last) n.classList.add("miss");
+  });
+}
+function finishRead(){
+  const ms=Date.now()-t0; clearInterval(tick); reading=false;
+  $("btnReadStop").disabled=true;
+  const finish=()=>{
+    stopRecognition(true);
+    const mins=ms/60000, total=tokens.length;
+    let entry={ms,mic:usingMic};
+    if(usingMic && heardWords().length){
+      const r=scoreNow();
+      liveColor();
+      entry.wrr=r.wrr; entry.errors=r.errors; entry.unread=r.unread; entry.helped=helped.size; entry.wpm=Math.round(r.wrr/mins);
+      let m="Words read right: <b>"+r.wrr+"</b> of "+total+". Words to practice (red): <b>"+r.errors+"</b>.";
+      if(helped.size) m+=" Words you asked to hear (orange): <b>"+helped.size+"</b>.";
+      if(r.unread>3) m+=" It looks like you stopped before the end.";
+      $("readMsg").innerHTML='<div class="msg info">'+m+'</div>';
+    } else {
+      entry.wrr=null; entry.errors=null; entry.helped=helped.size; entry.wpm=Math.round(total/mins);
+      $("readMsg").innerHTML='<div class="msg info">You read the whole story in <b>'+fmtTime(ms)+'</b>.'+(usingMic?" The microphone didn’t hear much, so only your time was saved.":"")+'</div>';
+    }
+    session.reads.push(entry);
+    renderReadTable();
+    $("btnReadStart").disabled=session.reads.length>=3;
+    $("readNext").style.display="block";
+    $("btnReadAgain").style.display=session.reads.length>=3?"none":"inline-block";
+    $("timer").textContent=fmtTime(ms);
+  };
+  // let the recognizer deliver its last result
+  if(usingMic){ try{ rec.stop(); }catch(e){} setTimeout(finish,900); } else finish();
+}
+let lastTap={i:-1,t:0};
+function helpWord(i){
+  const tok=tokens[i]; if(!tok) return;
+  const word=tok.w.replace(/[^A-Za-z’']/g,""); if(!word) return;
+  const resume = reading && usingMic && SR && recActive;
+  if(resume){ recActive=false; try{ rec.onend=null; rec.stop(); }catch(e){} priorText+=" "+sessionText; sessionText=""; }
+  if(reading){ helped.add(i); $("passageRead").querySelector('.w[data-i="'+i+'"]')?.classList.add("helped"); $("passageRead").querySelector('.w[data-i="'+i+'"]')?.classList.remove("ok","miss"); }
+  let done=false; const after=()=>{ if(done) return; done=true; if(resume && reading) startRecognition(); };
+  if(!speakText(word,{rate:0.75,onEnd:after})) after(); else setTimeout(after,3000);
+}
+function wireWordHelp(){
+  $("passageRead").onclick=e=>{
+    const w=e.target.closest(".w"); if(!w) return;
+    const i=+w.dataset.i, now=Date.now();
+    if(lastTap.i===i && now-lastTap.t<500){ lastTap={i:-1,t:0}; helpWord(i); }
+    else lastTap={i,t:now};
+  };
+}
+function renderReadTable(){
+  const rows=$("readTable").tBodies[0].rows;
+  for(let c=0;c<3;c++){
+    const r=session.reads[c];
+    rows[0].cells[c+1].textContent=r? (r.wrr==null?"–":r.wrr):"–";
+    rows[1].cells[c+1].textContent=r? (r.errors==null?"–":r.errors):"–";
+    rows[2].cells[c+1].textContent=r? fmtTime(r.ms):"–";
+    rows[3].cells[c+1].textContent=r? r.wpm:"–";
+  }
+}
+
+/* ---------- QUESTIONS ---------- */
+function knownWords(){
+  const s=new Set();
+  tokens.forEach(t=>{ if(t.norm){ s.add(t.norm); s.add(stem(t.norm)); } });
+  cfg.questions.forEach(q=>q.q.split(/\s+/).forEach(w=>{ const n=norm(w); if(n){ s.add(n); s.add(stem(n)); } }));
+  return s;
+}
+function showQuestion(){
+  const i=session.qi, q=cfg.questions[i];
+  $("qHead").textContent="Step 3: Question "+(i+1)+" of "+cfg.questions.length+" ✏️";
+  $("qText").textContent=q.q;
+  $("answer").value=""; $("feedback").innerHTML="";
+  $("starter").style.display="none"; $("peek").style.display="none";
+  $("btnNextQ").style.display="none"; $("btnCheck").style.display="inline-block";
+  $("btnNextQ").textContent = (i===cfg.questions.length-1) ? "Finish 🎉" : "Next question ▶";
+  session.tries[i]=0;
+  setTimeout(()=>$("answer").focus(),50);
+}
+function starterFor(q){
+  let m=q.match(/^what does (?:the )?(?:phrase|word|expression) ["“‘']?(.+?)["”’']? mean\??$/i);
+  if(m) return "The phrase “"+m[1]+"” means …";
+  m=q.match(/^what happened (.+?)\??$/i);
+  if(m) return "…"+m[1].replace(/^at /,"at ")+", … (Start with words from the question, then tell what happened.)";
+  m=q.match(/^why (is|was|did|does|do|are|were) (.+?)\??$/i);
+  if(m) return "… "+m[2]+" because …";
+  m=q.match(/^how (did|does|do|is|was) (.+?)\??$/i);
+  if(m) return "… (Turn the question into a statement, then tell how.)";
+  return "Turn the question into the start of your answer, then finish the idea. Use words from the question.";
+}
+function markedHTML(text,marks){
+  const ms=marks.slice().sort((a,b)=>a.start-b.start); let out="",p=0;
+  ms.forEach(m=>{ if(m.start<p) return; out+=esc(text.slice(p,m.start))+`<mark class="${m.level==="warn"?"w":""}">${esc(text.slice(m.start,m.end))||"&nbsp;"}</mark>`; p=m.end; });
+  return out+esc(text.slice(p));
+}
+function checkNow(){
+  const i=session.qi, q=cfg.questions[i];
+  const answerKeys=(q.keys||"").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const res=checkAnswer($("answer").value,q.q,{dict,known:knownWords(),answerKeys});
+  session.tries[i]=(session.tries[i]||0)+1;
+  let html="";
+  if(res.text) html+='<div class="marked"><b>Your answer:</b> '+markedHTML(res.text,res.marks)+'</div>';
+  const order={bad:0,warn:1,ok:2};
+  html+='<ul class="fb">'+res.out.slice().sort((a,b)=>order[a.level]-order[b.level]).map(o=>
+    `<li class="${o.level}">${o.level==="ok"?"✅":o.level==="bad"?"❌":"⚠️"} ${esc(o.msg)}</li>`).join("")+"</ul>";
+  if(res.pass){
+    html+='<div class="msg info"><b>Nice job!</b> That is a complete sentence.'+(res.out.some(o=>o.level==="warn")?" Check the yellow tips if you want to make it even better.":"")+'</div>';
+    session.answers[i]={q:q.q,a:res.text,tries:session.tries[i]};
+    $("btnNextQ").style.display="inline-block";
+  } else {
+    html+='<div class="msg err">Fix the ❌ items, then press “Check my answer” again. You can do it!</div>';
+    $("btnNextQ").style.display="none";
+  }
+  $("feedback").innerHTML=html;
+}
+
+/* ---------- DONE ---------- */
+function reportText(){
+  const L=[]; L.push((cfg.title||"Reading")+" — results");
+  L.push("Date: "+new Date().toLocaleString());
+  L.push(""); L.push("READING ("+tokens.length+" words)");
+  session.reads.forEach((r,i)=>{
+    L.push((i+1)+": time "+fmtTime(r.ms)+", "+r.wpm+" wpm"+(r.wrr!=null?", words read right "+r.wrr+", errors "+r.errors:" (timed only)")+(r.helped?", words he asked to hear: "+r.helped:""));
+  });
+  L.push(""); L.push("ANSWERS");
+  session.answers.forEach((a,i)=>{ L.push((i+1)+". "+a.q); L.push("   "+a.a+"  (checks: "+a.tries+")"); });
+  return L.join("\n");
+}
+function showDone(){
+  const rows=session.reads.map((r,i)=>`<tr><td>${i+1}</td><td>${fmtTime(r.ms)}</td><td>${r.wpm}</td><td>${r.wrr==null?"–":r.wrr}</td><td>${r.errors==null?"–":r.errors}</td></tr>`).join("");
+  $("reportBody").innerHTML=
+   `<h2>${esc(cfg.title||"Reading")}</h2><p class="note">${new Date().toLocaleString()}</p>
+    <h2>Reading</h2><table><thead><tr><th>Read</th><th>Time</th><th>Words/min</th><th>Words right</th><th>Errors</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No reads recorded</td></tr>'}</tbody></table>
+    <h2>My answers</h2>`+
+   session.answers.map(a=>`<div class="qrow"><b>${esc(a.q)}</b><br>${esc(a.a)}<div class="note">Checked ${a.tries} time${a.tries===1?"":"s"}</div></div>`).join("");
+  show("done"); confetti();
+}
+
+/* ---------- SETUP ---------- */
+function renderQEditor(qs){
+  $("qEditor").innerHTML=qs.map((q,i)=>`
+    <div class="qrow" data-i="${i}">
+      <input type="text" class="qq" placeholder="Question" value="${esc(q.q)}">
+      <input type="text" class="qk" placeholder="Key words (optional), separated by commas" value="${esc(q.keys||"")}" style="margin-top:6px">
+      <button class="alt small" data-del="${i}">Remove</button>
+    </div>`).join("");
+  $("qEditor").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ const q=readQEditor(); q.splice(+b.dataset.del,1); renderQEditor(q); });
+}
+function readQEditor(){
+  return [...$("qEditor").querySelectorAll(".qrow")].map(r=>({q:r.querySelector(".qq").value.trim(),keys:r.querySelector(".qk").value.trim()}));
+}
+function openSetup(){
+  $("setTitle").value=cfg.title; $("setPassage").value=cfg.passage;
+  renderQEditor(cfg.questions); updateWC(); $("linkMsg").style.display="none"; show("setup");
+}
+function updateWC(){ const n=($("setPassage").value.match(/\S+/g)||[]).length; $("wordCount").textContent=n+" words"; }
+function collectSetup(){
+  const qs=readQEditor().filter(q=>q.q);
+  return {title:$("setTitle").value.trim(),passage:normPassage($("setPassage").value),questions:qs};
+}
+
+/* ---------- wiring ---------- */
+function goHome(){
+  $("homeTitle").textContent=cfg.title?cfg.title:"Ready to read?";
+  $("appTitle").textContent=cfg.title?cfg.title:"Read & Respond";
+  const bad=!cfg.passage || !cfg.questions.length;
+  $("btnStart").disabled=bad;
+  $("homeWarn").style.display=bad?"block":"none";
+  $("homeWarn").textContent="A grown-up needs to add the story first. Tap “Grown-up setup” below.";
+  show("home");
+}
+$("linkSetup").onclick=e=>{e.preventDefault();openSetup();};
+$("btnCancelSetup").onclick=goHome;
+$("btnAddQ").onclick=()=>{ const q=readQEditor(); q.push({q:"",keys:""}); renderQEditor(q); };
+$("setPassage").oninput=updateWC;
+$("btnSave").onclick=()=>{
+  const c=collectSetup(); if(!c.passage){ alert("Please add the story text first."); return; }
+  if(!c.questions.length){ alert("Please add at least one question."); return; }
+  cfg=c; saveCfg(); startActivity();
+};
+$("btnLink").onclick=async()=>{
+  const c=collectSetup(); if(!c.passage){ alert("Please add the story text first."); return; }
+  cfg=c; saveCfg();
+  const url=location.href.split("#")[0]+"#c="+encodeCfg(c);
+  let copied=false; try{ await navigator.clipboard.writeText(url); copied=true; }catch(e){}
+  $("linkMsg").style.display="block";
+  $("linkMsg").innerHTML=(copied?"Link copied! ":"Copy this link: ")+"Send it to your child. When he opens it, the story and questions are already loaded."+
+    (copied?"":'<br><input type="text" readonly value="'+esc(url)+'" onclick="this.select()">');
+};
+function startActivity(){
+  prepPassage(); session={reads:[],answers:[],qi:0,tries:[]};
+  $("appTitle").textContent=cfg.title?cfg.title:"Read & Respond";
+  setupListen(); show("listen");
+}
+$("btnStart").onclick=startActivity;
+$("btnReadQ").onclick=()=>speakText(cfg.questions[session.qi].q,{rate:0.9});
+$("btnPeek").onclick=()=>{ const p=$("peek"); if(p.style.display==="none"){ renderPassage(p); p.style.display="block"; $("btnPeek").textContent="🙈 Hide the story"; } else { p.style.display="none"; $("btnPeek").textContent="📖 Look at the story"; } };
+$("btnStarter").onclick=()=>{ const s=$("starter"); s.style.display="block"; s.textContent="Starter idea: "+starterFor(cfg.questions[session.qi].q); };
+$("btnCheck").onclick=checkNow;
+$("btnNextQ").onclick=()=>{
+  if(session.qi>=cfg.questions.length-1) showDone(); else { session.qi++; showQuestion(); }
+};
+$("btnCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(reportText()); $("copyMsg").textContent="Copied! Paste it into a message."; }catch(e){ $("copyMsg").textContent="Couldn’t copy. Use Print instead."; } };
+$("btnPrint").onclick=()=>window.print();
+$("btnAgain").onclick=goHome;
+
+function confetti(){ const E=["🎉","⭐","🌈","🐢","🎈","✨","🎊"]; for(let i=0;i<40;i++){ const c=document.createElement("div"); c.className="confetti"; c.textContent=E[i%E.length]; c.style.left=Math.random()*100+"vw"; c.style.animationDelay=(Math.random()*1.5)+"s"; document.body.appendChild(c); setTimeout(()=>c.remove(),6000); } }
+window.__confetti=confetti;
+prepPassage();
+goHome();
+})();
+</script>
+</body>
+</html>
