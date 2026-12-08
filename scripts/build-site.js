@@ -29,6 +29,8 @@ export const ALLOW = [
   /^games\/galaxy-flash-cards\.html$/,
   // Read & Respond: a stand-alone listen, read and write-a-sentence page (draft, awaiting audit and owner approval). Ships with no story text; a grown-up adds it, and it travels only in the share link.
   /^games\/read-respond\.html$/,
+  // Read & Respond stage picture: the owner's own illustration, shown only when a story link asks for it.
+  /^games\/read-respond-scene\.webp$/,
   // Lesson 8-1, a stand-alone lesson on the Math chapter picker (D41).
   /^games\/lesson-8-1\.html$/,
   // Lesson 8-2, beside 8-1 inside the Chapter 8 card (D46).
