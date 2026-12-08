@@ -51,6 +51,18 @@ jobs:
         run: node tests/weekly-labs.browser.js --site _site && node tests/layout.browser.js --site _site
       - name: November homework journeys (built site)
         run: node tests/homework-nov02.browser.js --site _site
+      - name: December homework journeys (built site)
+        env:
+          SS_SHOTS: ${{ runner.temp }}/dec07-homework-review
+        run: node tests/homework-dec07.browser.js --site _site
+      - name: Upload December homework review evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dec07-homework-review
+          path: ${{ runner.temp }}/dec07-homework-review
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Focused learning checks (built site)
         run: node tests/simple-learning.browser.js --site _site
 
@@ -81,6 +93,9 @@ jobs:
       - name: November homework journeys (production build)
         working-directory: main
         run: node tests/homework-nov02.browser.js --site "$GITHUB_WORKSPACE/_site"
+      - name: December homework journeys (production build)
+        working-directory: main
+        run: node tests/homework-dec07.browser.js --site "$GITHUB_WORKSPACE/_site"
       - name: Weekly labs and responsive layout (production build)
         working-directory: main
         run: node tests/weekly-labs.browser.js --site "$GITHUB_WORKSPACE/_site" && node tests/layout.browser.js --site "$GITHUB_WORKSPACE/_site"

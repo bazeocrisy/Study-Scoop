@@ -42,9 +42,9 @@ export function packetPage(ctx, run) {
       <section class="packet-page" aria-labelledby="pg-${pg.id}">
         <h2 id="pg-${pg.id}" class="packet-title"><span class="pg-num">Page ${k + 1}</span> ${pg.title}</h2>
         ${pg.directions ? html`<p class="directions"><strong>Directions:</strong> ${pg.directions}${pg.problems.length ? html`<span class="no-print"> Press Check Answer after each one.</span>` : ''}</p>` : ''}
-        ${classPassage ? html`<p class="no-print"><a class="action" href="${classPassage.src}" target="_blank" rel="noopener">Open the class reading passage</a></p>` : ''}
+        ${classPassage ? html`<p class="no-print"><a class="action" href="${classPassage.src}" target="_blank" rel="noopener">Open the class reading passage</a>${pg.id !== 'fluency' && p.pages.some(page => page.id === 'fluency' && page.passage) ? html` · <a class="action" href="${ctx.actLink('homework', 'fluency')}">Read the passage on screen</a>` : ''}</p>` : ''}
         ${pg.fluency ? fluencyTracker(run) : ''}
-        ${pg.passage ? (pg.fluency ? html`<details><summary>Open the optional original practice passage</summary>${passage(pg.passage, true)}</details>` : passage(pg.passage)) : ''}
+        ${pg.passage ? (pg.fluency && pg.passage.source !== 'classroom' ? html`<details><summary>Open the optional original practice passage</summary>${passage(pg.passage, true)}</details>` : passage(pg.passage, false, Boolean(pg.fluency))) : ''}
         ${run.act !== 'packet' && pg.problems.length ? html`<div class="btn-row no-print"><button type="button" class="btn" data-hw-nav="-1"${!(run.pi||0)?' disabled':''}>Previous</button><span>Step ${(run.pi||0)+1} of ${pg.problems.length+(pg.drawing?1:0)}</span><button type="button" class="btn" data-hw-nav="1"${(run.pi||0)>=pg.problems.length+(pg.drawing?0:-1)?' disabled':''}>Next</button></div>` : ''}
         <ol class="problems${run.act !== 'packet'?' hw-single':''}">
           ${pg.problems.map((pr) => html`
@@ -73,14 +73,14 @@ export function packetPage(ctx, run) {
 }
 
 /** The story with the running word count beside each line (for the grown-up), and a chart for three reads. */
-function passage(ps, optional = false) {
-  const lines = passageLines(ps.text);
+function passage(ps, optional = false, tracked = false) {
+  const lines = ps.lines || passageLines(ps.text);
   return html`
     <div class="card passage">
       <div class="instruct-head"><h3>${ps.title}</h3>${readButton(ps.text, 'the story')}</div>
       <ol class="passage-lines">${lines.map((l) => html`<li><span class="pl-text">${l.text}</span><span class="pl-count" aria-label="${l.count} words so far">${l.count}</span></li>`)}</ol>
       <p class="hint">The numbers count the words so far, for a grown-up scoring a read.</p>
-      ${optional ? html`<p class="hint">Optional original practice only. Record the assigned class passage in the parent-assisted tracker above.</p>` : html`<table class="fluency">
+      ${optional ? html`<p class="hint">Optional original practice only. Record the assigned class passage in the parent-assisted tracker above.</p>` : tracked ? '' : html`<table class="fluency">
         <caption>Reading chart (not saved)</caption>
         <thead><tr><td></td><th scope="col">1st read</th><th scope="col">2nd read</th><th scope="col">3rd read</th></tr></thead>
         <tbody>

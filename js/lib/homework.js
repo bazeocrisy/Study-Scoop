@@ -37,6 +37,19 @@ export function validatePacket(packet, weekId) {
     });
     if (pg?.fluency && pg.fluency !== true && (typeof pg.fluency.title !== 'string' || !pg.fluency.title.trim() || !Number.isInteger(pg.fluency.words) || pg.fluency.words < 1)) err(`pages[${i}].fluency needs a passage title and a positive word count`);
     if (pg?.passage && (typeof pg.passage.text !== 'string' || pg.passage.text.split(/\s+/).length < 40)) err(`pages[${i}].passage needs a story of at least 40 words`);
+    if (pg?.passage?.lines !== undefined) {
+      const lines = pg.passage.lines;
+      let words = 0;
+      if (!Array.isArray(lines) || !lines.length) err(`pages[${i}].passage.lines needs source lines`);
+      else {
+        for (const line of lines) {
+          words += String(line?.text || '').trim().split(/\s+/).filter(Boolean).length;
+          if (typeof line?.text !== 'string' || !line.text.trim() || line.count !== words) err(`pages[${i}].passage.lines must have accurate cumulative word counts`);
+        }
+        if (lines.map(line => line?.text).join(' ') !== pg.passage.text) err(`pages[${i}].passage.lines must match the passage text exactly`);
+        if (pg.fluency && pg.fluency.words !== words) err(`pages[${i}].fluency.words must match the passage word count`);
+      }
+    }
   });
   for (const it of packetItems(packet)) {
     const line = it.fractionLine;

@@ -104,6 +104,8 @@ export const ACTIVITIES = {
   ],
   // Homework (D23): this week's packet, Study Scoop's own version, to do on the computer.
   homework: [
+    { id: 'fives', label: 'Division Facts - Fives', about: 'Practice the 30 received division facts with a divisor of five.', icon: 'pencil', group: 'homework' },
+    { id: 'twelves', label: 'Division Facts - Twelves', about: 'Practice the 30 received division facts with a divisor of twelve.', icon: 'pencil', group: 'homework' },
     ...['fractions', 'parts', 'compare', 'equivalent', 'fluency', 'comprehension'].map((id) => ({ id, label: {fractions:'Identifying Fractions',parts:'Recognizing the Parts / Write the Fraction',compare:'Comparing Fractions',equivalent:'Equivalent Fractions Using Number Lines',fluency:'Reading Fluency',comprehension:'Reading Comprehension'}[id], about:'Original activities for the received class assignment.', icon:'pencil', group:'homework' })),
     { id: 'packet', label: 'Do This Week\'s Homework', about: 'Every page of this week\'s packet, with Check, Help and a download.', icon: 'pencil', group: 'homework' },
   ],
