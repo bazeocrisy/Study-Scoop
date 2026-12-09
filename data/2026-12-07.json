@@ -63,11 +63,52 @@
   ],
   "homework": [
     {
-      "title": "Weekly homework packet",
-      "subject": "Weekly homework",
+      "title": "Division Facts - Fives",
+      "subject": "Math",
       "due": "Friday, Dec 11",
-      "source": "newsletter",
-      "status": "The newsletter says the packet is sent home Monday. The December 7 packet has not been supplied yet."
+      "source": "received",
+      "status": "Supplied in the four-page homework PDF. Printable recreation and interactive practice are available.",
+      "practice": {
+        "section": "homework",
+        "act": "fives",
+        "label": "Do this assignment"
+      }
+    },
+    {
+      "title": "Division Facts - Twelves",
+      "subject": "Math",
+      "due": "Friday, Dec 11",
+      "source": "received",
+      "status": "Supplied in the four-page homework PDF. Printable recreation and interactive practice are available.",
+      "practice": {
+        "section": "homework",
+        "act": "twelves",
+        "label": "Do this assignment"
+      }
+    },
+    {
+      "title": "Turtle’s Big Day — Reading Fluency",
+      "subject": "Reading",
+      "due": "Friday, Dec 11",
+      "source": "received",
+      "status": "Supplied in the four-page homework PDF. Printable recreation and interactive practice are available.",
+      "practice": {
+        "section": "homework",
+        "act": "fluency",
+        "label": "Read and record fluency"
+      }
+    },
+    {
+      "title": "Comprehension Questions: Turtle’s Big Day",
+      "subject": "Reading",
+      "due": "Friday, Dec 11",
+      "source": "received",
+      "status": "Supplied in the four-page homework PDF. Printable recreation and interactive practice are available.",
+      "practice": {
+        "section": "homework",
+        "act": "comprehension",
+        "label": "Do this assignment"
+      }
     },
     {
       "title": "Reading Log",
@@ -271,5 +312,44 @@
   "labs": {
     "spelling": "labs/2026-12-07-spelling.html",
     "vocab": "labs/2026-12-07-vocab.html"
+  },
+  "homeworkPapers": {
+    "reviewed": "2026-12-08",
+    "recreated": true,
+    "note": "Owner-supplied content-approved recreation, rendered directly from the supplied PDF. All printed instructional content matches the four classroom source photographs; visual design differs. Handwritten answers and red parent notes are omitted.",
+    "pages": [
+      {
+        "src": "images/homework/2026-12-07-fives.webp",
+        "label": "Page 1: Division Facts - Fives",
+        "alt": "Thirty division facts in source order.",
+        "width": 1224,
+        "height": 1584,
+        "activity": "fives"
+      },
+      {
+        "src": "images/homework/2026-12-07-twelves.webp",
+        "label": "Page 2: Division Facts - Twelves",
+        "alt": "Thirty division facts in source order.",
+        "width": 1224,
+        "height": 1584,
+        "activity": "twelves"
+      },
+      {
+        "src": "images/homework/2026-12-07-fluency.webp",
+        "label": "Page 3: Turtle’s Big Day — Reading Fluency",
+        "alt": "Turtle’s Big Day, a 182-word reading passage with cumulative word counts and a three-reading chart.",
+        "width": 1224,
+        "height": 1584,
+        "activity": "fluency"
+      },
+      {
+        "src": "images/homework/2026-12-07-comprehension.webp",
+        "label": "Page 4: Comprehension Questions: Turtle’s Big Day",
+        "alt": "Two comprehension questions. Restate each question and answer in complete sentences.",
+        "width": 1224,
+        "height": 1584,
+        "activity": "comprehension"
+      }
+    ]
   }
 }

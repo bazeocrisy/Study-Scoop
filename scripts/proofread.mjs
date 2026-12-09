@@ -85,7 +85,12 @@ export function proofreadFiles(files = FILES) {
     const walk = (x, p) => {
       if (typeof x === 'string') {
         if (x.length < 3 || /^(images|data|labs|https?):/.test(x) || /^[\w./-]+\.(webp|png|svg|pdf|html)$/.test(x)) return;
-        for (const f of proofreadText(x)) findings.push({ file, path: p, ...f, text: x.slice(0, 160), source: TEACHER(file, p) ? 'teacher' : 'study-scoop' });
+        // Source passage lines can begin mid-sentence. Their joined text is checked separately.
+        const sourceLine = /^data\/homework\//.test(file) && /^pages\.\d+\.passage\.lines\.\d+\.text$/.test(p);
+        for (const f of proofreadText(x)) {
+          if (sourceLine && f.rule === 'lower-start' && f.match.indexOf(' ') < 0 && x.startsWith(f.match)) continue;
+          findings.push({ file, path: p, ...f, text: x.slice(0, 160), source: TEACHER(file, p) ? 'teacher' : 'study-scoop' });
+        }
         return;
       }
       if (Array.isArray(x)) return x.forEach((v, i) => walk(v, `${p}.${i}`));

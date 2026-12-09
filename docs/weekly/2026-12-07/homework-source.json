@@ -1,0 +1,557 @@
+{
+  "week": "2026-12-07",
+  "weekBasis": "Current school week, confirmed against existing December 7–11 repository newsletter. Worksheets themselves are undated.",
+  "receivedDate": "2026-12-08",
+  "sourceType": "Owner-supplied approved content recreation; not an original scan or visual replica",
+  "sha256": "d47f02d481a8c393ec08f8655608c5dbea1292dcb5d39e836273091f4b92f7f6",
+  "sourceAudit": "Content compared to four original photographs in this conversation; all 60 problems, full passage, running counts, two questions and printed directions match. Handwritten answers and red parent notes omitted.",
+  "assignments": [
+    {
+      "sourcePage": 1,
+      "id": "fives",
+      "title": "Division Facts - Fives",
+      "subject": "Math",
+      "problems": [
+        {
+          "number": 1,
+          "dividend": 15,
+          "divisor": 5,
+          "prompt": "15 ÷ 5 =",
+          "answer": 3
+        },
+        {
+          "number": 2,
+          "dividend": 25,
+          "divisor": 5,
+          "prompt": "25 ÷ 5 =",
+          "answer": 5
+        },
+        {
+          "number": 3,
+          "dividend": 35,
+          "divisor": 5,
+          "prompt": "35 ÷ 5 =",
+          "answer": 7
+        },
+        {
+          "number": 4,
+          "dividend": 55,
+          "divisor": 5,
+          "prompt": "55 ÷ 5 =",
+          "answer": 11
+        },
+        {
+          "number": 5,
+          "dividend": 50,
+          "divisor": 5,
+          "prompt": "50 ÷ 5 =",
+          "answer": 10
+        },
+        {
+          "number": 6,
+          "dividend": 60,
+          "divisor": 5,
+          "prompt": "60 ÷ 5 =",
+          "answer": 12
+        },
+        {
+          "number": 7,
+          "dividend": 10,
+          "divisor": 5,
+          "prompt": "10 ÷ 5 =",
+          "answer": 2
+        },
+        {
+          "number": 8,
+          "dividend": 45,
+          "divisor": 5,
+          "prompt": "45 ÷ 5 =",
+          "answer": 9
+        },
+        {
+          "number": 9,
+          "dividend": 0,
+          "divisor": 5,
+          "prompt": "0 ÷ 5 =",
+          "answer": 0
+        },
+        {
+          "number": 10,
+          "dividend": 20,
+          "divisor": 5,
+          "prompt": "20 ÷ 5 =",
+          "answer": 4
+        },
+        {
+          "number": 11,
+          "dividend": 5,
+          "divisor": 5,
+          "prompt": "5 ÷ 5 =",
+          "answer": 1
+        },
+        {
+          "number": 12,
+          "dividend": 30,
+          "divisor": 5,
+          "prompt": "30 ÷ 5 =",
+          "answer": 6
+        },
+        {
+          "number": 13,
+          "dividend": 40,
+          "divisor": 5,
+          "prompt": "40 ÷ 5 =",
+          "answer": 8
+        },
+        {
+          "number": 14,
+          "dividend": 20,
+          "divisor": 5,
+          "prompt": "20 ÷ 5 =",
+          "answer": 4
+        },
+        {
+          "number": 15,
+          "dividend": 15,
+          "divisor": 5,
+          "prompt": "15 ÷ 5 =",
+          "answer": 3
+        },
+        {
+          "number": 16,
+          "dividend": 0,
+          "divisor": 5,
+          "prompt": "0 ÷ 5 =",
+          "answer": 0
+        },
+        {
+          "number": 17,
+          "dividend": 35,
+          "divisor": 5,
+          "prompt": "35 ÷ 5 =",
+          "answer": 7
+        },
+        {
+          "number": 18,
+          "dividend": 40,
+          "divisor": 5,
+          "prompt": "40 ÷ 5 =",
+          "answer": 8
+        },
+        {
+          "number": 19,
+          "dividend": 55,
+          "divisor": 5,
+          "prompt": "55 ÷ 5 =",
+          "answer": 11
+        },
+        {
+          "number": 20,
+          "dividend": 10,
+          "divisor": 5,
+          "prompt": "10 ÷ 5 =",
+          "answer": 2
+        },
+        {
+          "number": 21,
+          "dividend": 5,
+          "divisor": 5,
+          "prompt": "5 ÷ 5 =",
+          "answer": 1
+        },
+        {
+          "number": 22,
+          "dividend": 60,
+          "divisor": 5,
+          "prompt": "60 ÷ 5 =",
+          "answer": 12
+        },
+        {
+          "number": 23,
+          "dividend": 25,
+          "divisor": 5,
+          "prompt": "25 ÷ 5 =",
+          "answer": 5
+        },
+        {
+          "number": 24,
+          "dividend": 50,
+          "divisor": 5,
+          "prompt": "50 ÷ 5 =",
+          "answer": 10
+        },
+        {
+          "number": 25,
+          "dividend": 30,
+          "divisor": 5,
+          "prompt": "30 ÷ 5 =",
+          "answer": 6
+        },
+        {
+          "number": 26,
+          "dividend": 45,
+          "divisor": 5,
+          "prompt": "45 ÷ 5 =",
+          "answer": 9
+        },
+        {
+          "number": 27,
+          "dividend": 10,
+          "divisor": 5,
+          "prompt": "10 ÷ 5 =",
+          "answer": 2
+        },
+        {
+          "number": 28,
+          "dividend": 60,
+          "divisor": 5,
+          "prompt": "60 ÷ 5 =",
+          "answer": 12
+        },
+        {
+          "number": 29,
+          "dividend": 55,
+          "divisor": 5,
+          "prompt": "55 ÷ 5 =",
+          "answer": 11
+        },
+        {
+          "number": 30,
+          "dividend": 45,
+          "divisor": 5,
+          "prompt": "45 ÷ 5 =",
+          "answer": 9
+        }
+      ]
+    },
+    {
+      "sourcePage": 2,
+      "id": "twelves",
+      "title": "Division Facts - Twelves",
+      "subject": "Math",
+      "problems": [
+        {
+          "number": 1,
+          "dividend": 84,
+          "divisor": 12,
+          "prompt": "84 ÷ 12 =",
+          "answer": 7
+        },
+        {
+          "number": 2,
+          "dividend": 36,
+          "divisor": 12,
+          "prompt": "36 ÷ 12 =",
+          "answer": 3
+        },
+        {
+          "number": 3,
+          "dividend": 132,
+          "divisor": 12,
+          "prompt": "132 ÷ 12 =",
+          "answer": 11
+        },
+        {
+          "number": 4,
+          "dividend": 0,
+          "divisor": 12,
+          "prompt": "0 ÷ 12 =",
+          "answer": 0
+        },
+        {
+          "number": 5,
+          "dividend": 60,
+          "divisor": 12,
+          "prompt": "60 ÷ 12 =",
+          "answer": 5
+        },
+        {
+          "number": 6,
+          "dividend": 108,
+          "divisor": 12,
+          "prompt": "108 ÷ 12 =",
+          "answer": 9
+        },
+        {
+          "number": 7,
+          "dividend": 24,
+          "divisor": 12,
+          "prompt": "24 ÷ 12 =",
+          "answer": 2
+        },
+        {
+          "number": 8,
+          "dividend": 96,
+          "divisor": 12,
+          "prompt": "96 ÷ 12 =",
+          "answer": 8
+        },
+        {
+          "number": 9,
+          "dividend": 12,
+          "divisor": 12,
+          "prompt": "12 ÷ 12 =",
+          "answer": 1
+        },
+        {
+          "number": 10,
+          "dividend": 120,
+          "divisor": 12,
+          "prompt": "120 ÷ 12 =",
+          "answer": 10
+        },
+        {
+          "number": 11,
+          "dividend": 144,
+          "divisor": 12,
+          "prompt": "144 ÷ 12 =",
+          "answer": 12
+        },
+        {
+          "number": 12,
+          "dividend": 48,
+          "divisor": 12,
+          "prompt": "48 ÷ 12 =",
+          "answer": 4
+        },
+        {
+          "number": 13,
+          "dividend": 120,
+          "divisor": 12,
+          "prompt": "120 ÷ 12 =",
+          "answer": 10
+        },
+        {
+          "number": 14,
+          "dividend": 72,
+          "divisor": 12,
+          "prompt": "72 ÷ 12 =",
+          "answer": 6
+        },
+        {
+          "number": 15,
+          "dividend": 0,
+          "divisor": 12,
+          "prompt": "0 ÷ 12 =",
+          "answer": 0
+        },
+        {
+          "number": 16,
+          "dividend": 36,
+          "divisor": 12,
+          "prompt": "36 ÷ 12 =",
+          "answer": 3
+        },
+        {
+          "number": 17,
+          "dividend": 96,
+          "divisor": 12,
+          "prompt": "96 ÷ 12 =",
+          "answer": 8
+        },
+        {
+          "number": 18,
+          "dividend": 12,
+          "divisor": 12,
+          "prompt": "12 ÷ 12 =",
+          "answer": 1
+        },
+        {
+          "number": 19,
+          "dividend": 24,
+          "divisor": 12,
+          "prompt": "24 ÷ 12 =",
+          "answer": 2
+        },
+        {
+          "number": 20,
+          "dividend": 108,
+          "divisor": 12,
+          "prompt": "108 ÷ 12 =",
+          "answer": 9
+        },
+        {
+          "number": 21,
+          "dividend": 144,
+          "divisor": 12,
+          "prompt": "144 ÷ 12 =",
+          "answer": 12
+        },
+        {
+          "number": 22,
+          "dividend": 84,
+          "divisor": 12,
+          "prompt": "84 ÷ 12 =",
+          "answer": 7
+        },
+        {
+          "number": 23,
+          "dividend": 48,
+          "divisor": 12,
+          "prompt": "48 ÷ 12 =",
+          "answer": 4
+        },
+        {
+          "number": 24,
+          "dividend": 132,
+          "divisor": 12,
+          "prompt": "132 ÷ 12 =",
+          "answer": 11
+        },
+        {
+          "number": 25,
+          "dividend": 60,
+          "divisor": 12,
+          "prompt": "60 ÷ 12 =",
+          "answer": 5
+        },
+        {
+          "number": 26,
+          "dividend": 108,
+          "divisor": 12,
+          "prompt": "108 ÷ 12 =",
+          "answer": 9
+        },
+        {
+          "number": 27,
+          "dividend": 72,
+          "divisor": 12,
+          "prompt": "72 ÷ 12 =",
+          "answer": 6
+        },
+        {
+          "number": 28,
+          "dividend": 96,
+          "divisor": 12,
+          "prompt": "96 ÷ 12 =",
+          "answer": 8
+        },
+        {
+          "number": 29,
+          "dividend": 144,
+          "divisor": 12,
+          "prompt": "144 ÷ 12 =",
+          "answer": 12
+        },
+        {
+          "number": 30,
+          "dividend": 132,
+          "divisor": 12,
+          "prompt": "132 ÷ 12 =",
+          "answer": 11
+        }
+      ]
+    },
+    {
+      "sourcePage": 3,
+      "id": "fluency",
+      "title": "Turtle’s Big Day",
+      "subject": "Reading",
+      "lines": [
+        {
+          "text": "Turtle was nervous. It was the day of the Pebble Pond Talent",
+          "cumulativeWords": 12
+        },
+        {
+          "text": "Show. Participants came from ponds near and far to sing, dance,",
+          "cumulativeWords": 23
+        },
+        {
+          "text": "juggle, mime, play instruments, and show off their talents. In the",
+          "cumulativeWords": 34
+        },
+        {
+          "text": "past, Turtle had always helped out behind the scenes organizing",
+          "cumulativeWords": 44
+        },
+        {
+          "text": "the show, helping with costumes, and working the lights. He was",
+          "cumulativeWords": 55
+        },
+        {
+          "text": "much too shy to perform in front of strangers, even though",
+          "cumulativeWords": 66
+        },
+        {
+          "text": "everyone had always told him he had a lovely voice. This year, he",
+          "cumulativeWords": 79
+        },
+        {
+          "text": "had decided to take a risk, and try performing. He looked at the",
+          "cumulativeWords": 92
+        },
+        {
+          "text": "list of acts. Only two more to go, and then it would be his turn.",
+          "cumulativeWords": 107
+        },
+        {
+          "text": "He watched Frog, who was currently on stage, as he played his",
+          "cumulativeWords": 119
+        },
+        {
+          "text": "guitar. Frog was amazing. Next up was Heron. Turtle watched",
+          "cumulativeWords": 129
+        },
+        {
+          "text": "Heron twirl gracefully to a dance routine. Heron was amazing.",
+          "cumulativeWords": 139
+        },
+        {
+          "text": "Turtle felt a lump in his throat and butterflies in his stomach.",
+          "cumulativeWords": 151
+        },
+        {
+          "text": "Before he knew it, he was pushed onto the stage with the",
+          "cumulativeWords": 163
+        },
+        {
+          "text": "spotlight glaring. He opened his mouth, and to his surprise, he sang",
+          "cumulativeWords": 175
+        },
+        {
+          "text": "beautifully. “Hooray for Turtle!” the audience cheered.",
+          "cumulativeWords": 182
+        }
+      ],
+      "text": "Turtle was nervous. It was the day of the Pebble Pond Talent Show. Participants came from ponds near and far to sing, dance, juggle, mime, play instruments, and show off their talents. In the past, Turtle had always helped out behind the scenes organizing the show, helping with costumes, and working the lights. He was much too shy to perform in front of strangers, even though everyone had always told him he had a lovely voice. This year, he had decided to take a risk, and try performing. He looked at the list of acts. Only two more to go, and then it would be his turn. He watched Frog, who was currently on stage, as he played his guitar. Frog was amazing. Next up was Heron. Turtle watched Heron twirl gracefully to a dance routine. Heron was amazing. Turtle felt a lump in his throat and butterflies in his stomach. Before he knew it, he was pushed onto the stage with the spotlight glaring. He opened his mouth, and to his surprise, he sang beautifully. “Hooray for Turtle!” the audience cheered.",
+      "wordCount": 182,
+      "readingColumns": [
+        "1st",
+        "2nd",
+        "3rd"
+      ],
+      "scoreRows": [
+        "WRR",
+        "Errors"
+      ]
+    },
+    {
+      "sourcePage": 4,
+      "id": "comprehension",
+      "title": "Comprehension Questions: Turtle’s Big Day",
+      "subject": "Reading",
+      "directions": [
+        "PLEASE ANSWER IN COMPLETE SENTENCES.",
+        "(Restate the Question))"
+      ],
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "What does the phrase “butterflies in his stomach” mean?",
+          "suggestedModelAnswer": "The phrase “butterflies in his stomach” means that Turtle felt nervous.",
+          "modelProvenance": "Study Scoop authored explanation; not a teacher answer key"
+        },
+        {
+          "number": 2,
+          "prompt": "What happened at the end of the story?",
+          "suggestedModelAnswer": "At the end of the story, Turtle sang beautifully, and the audience cheered for him.",
+          "modelProvenance": "Study Scoop authored explanation; not a teacher answer key"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "Separate reading-log sheet"
+  ],
+  "dueDateBasis": "Existing newsletter: weekly packet due Friday December 11. No due dates printed on these four worksheets."
+}

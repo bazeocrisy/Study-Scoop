@@ -10,7 +10,10 @@ test('Dec7 source words, teacher definitions, dates and homework receipt remain 
  assert.deepEqual(w.spelling.words.map(x=>x.word),'longest smoothest coldest clearest tallest happiest oldest smallest fastest shiniest boldest loudest'.split(' '));
  assert.deepEqual(w.vocab.words.map(x=>x.def),['anxious or fearful that something bad will happen','a section of a community with streets on all of its sides','having plenty of space','protect and care for lovingly','happy; pleased','absolutely necessary; extremely important']);
  assert.deepEqual(w.tests.map(x=>x.date),['2026-12-11','2026-12-11','2026-12-14']);
- assert(w.homework.every(x=>x.source==='newsletter'));assert(!w.homeworkPapers);assert.equal(read('data/weeks.json').current,'2026-11-30');
+ assert.equal(w.homework.filter(x=>x.source==='received').length,4);
+ assert.equal(w.homework.find(x=>x.title==='Reading Log').source,'newsletter');
+ assert.equal(w.homeworkPapers.pages.length,4);assert.equal(w.homeworkPapers.recreated,true);
+ assert.equal(read('data/weeks.json').current,'2026-12-07');
 });
 test('native teacher-source questions accept exact words and reject substituted learning definitions',()=>{
  assert.deepEqual(validateTests(t,w),[]);

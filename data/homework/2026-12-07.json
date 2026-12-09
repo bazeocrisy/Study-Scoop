@@ -1,0 +1,1488 @@
+{
+  "week": "2026-12-07",
+  "title": "Homework: December 7–11",
+  "about": "Practice the two division sheets, read Turtle’s Big Day three times, and answer both comprehension questions. These activities follow the four supplied classroom pages. Print your work before leaving to keep a copy.",
+  "pages": [
+    {
+      "id": "fives",
+      "title": "Division Facts - Fives",
+      "subject": "Math",
+      "directions": "Find each quotient. Keep the same problem order as your classroom sheet.",
+      "problems": [
+        {
+          "n": 1,
+          "items": [
+            {
+              "id": "fives1",
+              "type": "number",
+              "prompt": "15 ÷ 5 = ?",
+              "answer": 3,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 15?",
+                "Use the related multiplication fact: 5 × ? = 15."
+              ],
+              "show": [
+                "5 × 3 = 15.",
+                "So 15 ÷ 5 = 3."
+              ],
+              "yes": "Correct!",
+              "explain": "15 ÷ 5 = 3 because 5 × 3 = 15. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 15."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "items": [
+            {
+              "id": "fives2",
+              "type": "number",
+              "prompt": "25 ÷ 5 = ?",
+              "answer": 5,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 25?",
+                "Use the related multiplication fact: 5 × ? = 25."
+              ],
+              "show": [
+                "5 × 5 = 25.",
+                "So 25 ÷ 5 = 5."
+              ],
+              "yes": "Correct!",
+              "explain": "25 ÷ 5 = 5 because 5 × 5 = 25. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 25."
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "items": [
+            {
+              "id": "fives3",
+              "type": "number",
+              "prompt": "35 ÷ 5 = ?",
+              "answer": 7,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 35?",
+                "Use the related multiplication fact: 5 × ? = 35."
+              ],
+              "show": [
+                "5 × 7 = 35.",
+                "So 35 ÷ 5 = 7."
+              ],
+              "yes": "Correct!",
+              "explain": "35 ÷ 5 = 7 because 5 × 7 = 35. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 35."
+            }
+          ]
+        },
+        {
+          "n": 4,
+          "items": [
+            {
+              "id": "fives4",
+              "type": "number",
+              "prompt": "55 ÷ 5 = ?",
+              "answer": 11,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 55?",
+                "Use the related multiplication fact: 5 × ? = 55."
+              ],
+              "show": [
+                "5 × 11 = 55.",
+                "So 55 ÷ 5 = 11."
+              ],
+              "yes": "Correct!",
+              "explain": "55 ÷ 5 = 11 because 5 × 11 = 55. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 55."
+            }
+          ]
+        },
+        {
+          "n": 5,
+          "items": [
+            {
+              "id": "fives5",
+              "type": "number",
+              "prompt": "50 ÷ 5 = ?",
+              "answer": 10,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 50?",
+                "Use the related multiplication fact: 5 × ? = 50."
+              ],
+              "show": [
+                "5 × 10 = 50.",
+                "So 50 ÷ 5 = 10."
+              ],
+              "yes": "Correct!",
+              "explain": "50 ÷ 5 = 10 because 5 × 10 = 50. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 50."
+            }
+          ]
+        },
+        {
+          "n": 6,
+          "items": [
+            {
+              "id": "fives6",
+              "type": "number",
+              "prompt": "60 ÷ 5 = ?",
+              "answer": 12,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 60?",
+                "Use the related multiplication fact: 5 × ? = 60."
+              ],
+              "show": [
+                "5 × 12 = 60.",
+                "So 60 ÷ 5 = 12."
+              ],
+              "yes": "Correct!",
+              "explain": "60 ÷ 5 = 12 because 5 × 12 = 60. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 60."
+            }
+          ]
+        },
+        {
+          "n": 7,
+          "items": [
+            {
+              "id": "fives7",
+              "type": "number",
+              "prompt": "10 ÷ 5 = ?",
+              "answer": 2,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 10?",
+                "Use the related multiplication fact: 5 × ? = 10."
+              ],
+              "show": [
+                "5 × 2 = 10.",
+                "So 10 ÷ 5 = 2."
+              ],
+              "yes": "Correct!",
+              "explain": "10 ÷ 5 = 2 because 5 × 2 = 10. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 10."
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "items": [
+            {
+              "id": "fives8",
+              "type": "number",
+              "prompt": "45 ÷ 5 = ?",
+              "answer": 9,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 45?",
+                "Use the related multiplication fact: 5 × ? = 45."
+              ],
+              "show": [
+                "5 × 9 = 45.",
+                "So 45 ÷ 5 = 9."
+              ],
+              "yes": "Correct!",
+              "explain": "45 ÷ 5 = 9 because 5 × 9 = 45. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 45."
+            }
+          ]
+        },
+        {
+          "n": 9,
+          "items": [
+            {
+              "id": "fives9",
+              "type": "number",
+              "prompt": "0 ÷ 5 = ?",
+              "answer": 0,
+              "hints": [
+                "There are no objects to place in groups of 5.",
+                "Think: 5 × ? = 0. Zero groups use zero objects."
+              ],
+              "show": [
+                "5 × 0 = 0.",
+                "So 0 ÷ 5 = 0."
+              ],
+              "yes": "Correct!",
+              "explain": "0 ÷ 5 = 0 because 5 × 0 = 0. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 0."
+            }
+          ]
+        },
+        {
+          "n": 10,
+          "items": [
+            {
+              "id": "fives10",
+              "type": "number",
+              "prompt": "20 ÷ 5 = ?",
+              "answer": 4,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 20?",
+                "Use the related multiplication fact: 5 × ? = 20."
+              ],
+              "show": [
+                "5 × 4 = 20.",
+                "So 20 ÷ 5 = 4."
+              ],
+              "yes": "Correct!",
+              "explain": "20 ÷ 5 = 4 because 5 × 4 = 20. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 20."
+            }
+          ]
+        },
+        {
+          "n": 11,
+          "items": [
+            {
+              "id": "fives11",
+              "type": "number",
+              "prompt": "5 ÷ 5 = ?",
+              "answer": 1,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 5?",
+                "Use the related multiplication fact: 5 × ? = 5."
+              ],
+              "show": [
+                "5 × 1 = 5.",
+                "So 5 ÷ 5 = 1."
+              ],
+              "yes": "Correct!",
+              "explain": "5 ÷ 5 = 1 because 5 × 1 = 5. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 5."
+            }
+          ]
+        },
+        {
+          "n": 12,
+          "items": [
+            {
+              "id": "fives12",
+              "type": "number",
+              "prompt": "30 ÷ 5 = ?",
+              "answer": 6,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 30?",
+                "Use the related multiplication fact: 5 × ? = 30."
+              ],
+              "show": [
+                "5 × 6 = 30.",
+                "So 30 ÷ 5 = 6."
+              ],
+              "yes": "Correct!",
+              "explain": "30 ÷ 5 = 6 because 5 × 6 = 30. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 30."
+            }
+          ]
+        },
+        {
+          "n": 13,
+          "items": [
+            {
+              "id": "fives13",
+              "type": "number",
+              "prompt": "40 ÷ 5 = ?",
+              "answer": 8,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 40?",
+                "Use the related multiplication fact: 5 × ? = 40."
+              ],
+              "show": [
+                "5 × 8 = 40.",
+                "So 40 ÷ 5 = 8."
+              ],
+              "yes": "Correct!",
+              "explain": "40 ÷ 5 = 8 because 5 × 8 = 40. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 40."
+            }
+          ]
+        },
+        {
+          "n": 14,
+          "items": [
+            {
+              "id": "fives14",
+              "type": "number",
+              "prompt": "20 ÷ 5 = ?",
+              "answer": 4,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 20?",
+                "Use the related multiplication fact: 5 × ? = 20."
+              ],
+              "show": [
+                "5 × 4 = 20.",
+                "So 20 ÷ 5 = 4."
+              ],
+              "yes": "Correct!",
+              "explain": "20 ÷ 5 = 4 because 5 × 4 = 20. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 20."
+            }
+          ]
+        },
+        {
+          "n": 15,
+          "items": [
+            {
+              "id": "fives15",
+              "type": "number",
+              "prompt": "15 ÷ 5 = ?",
+              "answer": 3,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 15?",
+                "Use the related multiplication fact: 5 × ? = 15."
+              ],
+              "show": [
+                "5 × 3 = 15.",
+                "So 15 ÷ 5 = 3."
+              ],
+              "yes": "Correct!",
+              "explain": "15 ÷ 5 = 3 because 5 × 3 = 15. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 15."
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "items": [
+            {
+              "id": "fives16",
+              "type": "number",
+              "prompt": "0 ÷ 5 = ?",
+              "answer": 0,
+              "hints": [
+                "There are no objects to place in groups of 5.",
+                "Think: 5 × ? = 0. Zero groups use zero objects."
+              ],
+              "show": [
+                "5 × 0 = 0.",
+                "So 0 ÷ 5 = 0."
+              ],
+              "yes": "Correct!",
+              "explain": "0 ÷ 5 = 0 because 5 × 0 = 0. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 0."
+            }
+          ]
+        },
+        {
+          "n": 17,
+          "items": [
+            {
+              "id": "fives17",
+              "type": "number",
+              "prompt": "35 ÷ 5 = ?",
+              "answer": 7,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 35?",
+                "Use the related multiplication fact: 5 × ? = 35."
+              ],
+              "show": [
+                "5 × 7 = 35.",
+                "So 35 ÷ 5 = 7."
+              ],
+              "yes": "Correct!",
+              "explain": "35 ÷ 5 = 7 because 5 × 7 = 35. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 35."
+            }
+          ]
+        },
+        {
+          "n": 18,
+          "items": [
+            {
+              "id": "fives18",
+              "type": "number",
+              "prompt": "40 ÷ 5 = ?",
+              "answer": 8,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 40?",
+                "Use the related multiplication fact: 5 × ? = 40."
+              ],
+              "show": [
+                "5 × 8 = 40.",
+                "So 40 ÷ 5 = 8."
+              ],
+              "yes": "Correct!",
+              "explain": "40 ÷ 5 = 8 because 5 × 8 = 40. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 40."
+            }
+          ]
+        },
+        {
+          "n": 19,
+          "items": [
+            {
+              "id": "fives19",
+              "type": "number",
+              "prompt": "55 ÷ 5 = ?",
+              "answer": 11,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 55?",
+                "Use the related multiplication fact: 5 × ? = 55."
+              ],
+              "show": [
+                "5 × 11 = 55.",
+                "So 55 ÷ 5 = 11."
+              ],
+              "yes": "Correct!",
+              "explain": "55 ÷ 5 = 11 because 5 × 11 = 55. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 55."
+            }
+          ]
+        },
+        {
+          "n": 20,
+          "items": [
+            {
+              "id": "fives20",
+              "type": "number",
+              "prompt": "10 ÷ 5 = ?",
+              "answer": 2,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 10?",
+                "Use the related multiplication fact: 5 × ? = 10."
+              ],
+              "show": [
+                "5 × 2 = 10.",
+                "So 10 ÷ 5 = 2."
+              ],
+              "yes": "Correct!",
+              "explain": "10 ÷ 5 = 2 because 5 × 2 = 10. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 10."
+            }
+          ]
+        },
+        {
+          "n": 21,
+          "items": [
+            {
+              "id": "fives21",
+              "type": "number",
+              "prompt": "5 ÷ 5 = ?",
+              "answer": 1,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 5?",
+                "Use the related multiplication fact: 5 × ? = 5."
+              ],
+              "show": [
+                "5 × 1 = 5.",
+                "So 5 ÷ 5 = 1."
+              ],
+              "yes": "Correct!",
+              "explain": "5 ÷ 5 = 1 because 5 × 1 = 5. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 5."
+            }
+          ]
+        },
+        {
+          "n": 22,
+          "items": [
+            {
+              "id": "fives22",
+              "type": "number",
+              "prompt": "60 ÷ 5 = ?",
+              "answer": 12,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 60?",
+                "Use the related multiplication fact: 5 × ? = 60."
+              ],
+              "show": [
+                "5 × 12 = 60.",
+                "So 60 ÷ 5 = 12."
+              ],
+              "yes": "Correct!",
+              "explain": "60 ÷ 5 = 12 because 5 × 12 = 60. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 60."
+            }
+          ]
+        },
+        {
+          "n": 23,
+          "items": [
+            {
+              "id": "fives23",
+              "type": "number",
+              "prompt": "25 ÷ 5 = ?",
+              "answer": 5,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 25?",
+                "Use the related multiplication fact: 5 × ? = 25."
+              ],
+              "show": [
+                "5 × 5 = 25.",
+                "So 25 ÷ 5 = 5."
+              ],
+              "yes": "Correct!",
+              "explain": "25 ÷ 5 = 5 because 5 × 5 = 25. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 25."
+            }
+          ]
+        },
+        {
+          "n": 24,
+          "items": [
+            {
+              "id": "fives24",
+              "type": "number",
+              "prompt": "50 ÷ 5 = ?",
+              "answer": 10,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 50?",
+                "Use the related multiplication fact: 5 × ? = 50."
+              ],
+              "show": [
+                "5 × 10 = 50.",
+                "So 50 ÷ 5 = 10."
+              ],
+              "yes": "Correct!",
+              "explain": "50 ÷ 5 = 10 because 5 × 10 = 50. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 50."
+            }
+          ]
+        },
+        {
+          "n": 25,
+          "items": [
+            {
+              "id": "fives25",
+              "type": "number",
+              "prompt": "30 ÷ 5 = ?",
+              "answer": 6,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 30?",
+                "Use the related multiplication fact: 5 × ? = 30."
+              ],
+              "show": [
+                "5 × 6 = 30.",
+                "So 30 ÷ 5 = 6."
+              ],
+              "yes": "Correct!",
+              "explain": "30 ÷ 5 = 6 because 5 × 6 = 30. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 30."
+            }
+          ]
+        },
+        {
+          "n": 26,
+          "items": [
+            {
+              "id": "fives26",
+              "type": "number",
+              "prompt": "45 ÷ 5 = ?",
+              "answer": 9,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 45?",
+                "Use the related multiplication fact: 5 × ? = 45."
+              ],
+              "show": [
+                "5 × 9 = 45.",
+                "So 45 ÷ 5 = 9."
+              ],
+              "yes": "Correct!",
+              "explain": "45 ÷ 5 = 9 because 5 × 9 = 45. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 45."
+            }
+          ]
+        },
+        {
+          "n": 27,
+          "items": [
+            {
+              "id": "fives27",
+              "type": "number",
+              "prompt": "10 ÷ 5 = ?",
+              "answer": 2,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 10?",
+                "Use the related multiplication fact: 5 × ? = 10."
+              ],
+              "show": [
+                "5 × 2 = 10.",
+                "So 10 ÷ 5 = 2."
+              ],
+              "yes": "Correct!",
+              "explain": "10 ÷ 5 = 2 because 5 × 2 = 10. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 10."
+            }
+          ]
+        },
+        {
+          "n": 28,
+          "items": [
+            {
+              "id": "fives28",
+              "type": "number",
+              "prompt": "60 ÷ 5 = ?",
+              "answer": 12,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 60?",
+                "Use the related multiplication fact: 5 × ? = 60."
+              ],
+              "show": [
+                "5 × 12 = 60.",
+                "So 60 ÷ 5 = 12."
+              ],
+              "yes": "Correct!",
+              "explain": "60 ÷ 5 = 12 because 5 × 12 = 60. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 60."
+            }
+          ]
+        },
+        {
+          "n": 29,
+          "items": [
+            {
+              "id": "fives29",
+              "type": "number",
+              "prompt": "55 ÷ 5 = ?",
+              "answer": 11,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 55?",
+                "Use the related multiplication fact: 5 × ? = 55."
+              ],
+              "show": [
+                "5 × 11 = 55.",
+                "So 55 ÷ 5 = 11."
+              ],
+              "yes": "Correct!",
+              "explain": "55 ÷ 5 = 11 because 5 × 11 = 55. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 55."
+            }
+          ]
+        },
+        {
+          "n": 30,
+          "items": [
+            {
+              "id": "fives30",
+              "type": "number",
+              "prompt": "45 ÷ 5 = ?",
+              "answer": 9,
+              "hints": [
+                "Think about equal groups of 5. How many groups make 45?",
+                "Use the related multiplication fact: 5 × ? = 45."
+              ],
+              "show": [
+                "5 × 9 = 45.",
+                "So 45 ÷ 5 = 9."
+              ],
+              "yes": "Correct!",
+              "explain": "45 ÷ 5 = 9 because 5 × 9 = 45. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 5 must equal 45."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twelves",
+      "title": "Division Facts - Twelves",
+      "subject": "Math",
+      "directions": "Find each quotient. Keep the same problem order as your classroom sheet.",
+      "problems": [
+        {
+          "n": 1,
+          "items": [
+            {
+              "id": "twelves1",
+              "type": "number",
+              "prompt": "84 ÷ 12 = ?",
+              "answer": 7,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 84?",
+                "Use the related multiplication fact: 12 × ? = 84."
+              ],
+              "show": [
+                "12 × 7 = 84.",
+                "So 84 ÷ 12 = 7."
+              ],
+              "yes": "Correct!",
+              "explain": "84 ÷ 12 = 7 because 12 × 7 = 84. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 84."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "items": [
+            {
+              "id": "twelves2",
+              "type": "number",
+              "prompt": "36 ÷ 12 = ?",
+              "answer": 3,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 36?",
+                "Use the related multiplication fact: 12 × ? = 36."
+              ],
+              "show": [
+                "12 × 3 = 36.",
+                "So 36 ÷ 12 = 3."
+              ],
+              "yes": "Correct!",
+              "explain": "36 ÷ 12 = 3 because 12 × 3 = 36. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 36."
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "items": [
+            {
+              "id": "twelves3",
+              "type": "number",
+              "prompt": "132 ÷ 12 = ?",
+              "answer": 11,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 132?",
+                "Use the related multiplication fact: 12 × ? = 132."
+              ],
+              "show": [
+                "12 × 11 = 132.",
+                "So 132 ÷ 12 = 11."
+              ],
+              "yes": "Correct!",
+              "explain": "132 ÷ 12 = 11 because 12 × 11 = 132. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 132."
+            }
+          ]
+        },
+        {
+          "n": 4,
+          "items": [
+            {
+              "id": "twelves4",
+              "type": "number",
+              "prompt": "0 ÷ 12 = ?",
+              "answer": 0,
+              "hints": [
+                "There are no objects to place in groups of 12.",
+                "Think: 12 × ? = 0. Zero groups use zero objects."
+              ],
+              "show": [
+                "12 × 0 = 0.",
+                "So 0 ÷ 12 = 0."
+              ],
+              "yes": "Correct!",
+              "explain": "0 ÷ 12 = 0 because 12 × 0 = 0. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 0."
+            }
+          ]
+        },
+        {
+          "n": 5,
+          "items": [
+            {
+              "id": "twelves5",
+              "type": "number",
+              "prompt": "60 ÷ 12 = ?",
+              "answer": 5,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 60?",
+                "Use the related multiplication fact: 12 × ? = 60."
+              ],
+              "show": [
+                "12 × 5 = 60.",
+                "So 60 ÷ 12 = 5."
+              ],
+              "yes": "Correct!",
+              "explain": "60 ÷ 12 = 5 because 12 × 5 = 60. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 60."
+            }
+          ]
+        },
+        {
+          "n": 6,
+          "items": [
+            {
+              "id": "twelves6",
+              "type": "number",
+              "prompt": "108 ÷ 12 = ?",
+              "answer": 9,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 108?",
+                "Use the related multiplication fact: 12 × ? = 108."
+              ],
+              "show": [
+                "12 × 9 = 108.",
+                "So 108 ÷ 12 = 9."
+              ],
+              "yes": "Correct!",
+              "explain": "108 ÷ 12 = 9 because 12 × 9 = 108. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 108."
+            }
+          ]
+        },
+        {
+          "n": 7,
+          "items": [
+            {
+              "id": "twelves7",
+              "type": "number",
+              "prompt": "24 ÷ 12 = ?",
+              "answer": 2,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 24?",
+                "Use the related multiplication fact: 12 × ? = 24."
+              ],
+              "show": [
+                "12 × 2 = 24.",
+                "So 24 ÷ 12 = 2."
+              ],
+              "yes": "Correct!",
+              "explain": "24 ÷ 12 = 2 because 12 × 2 = 24. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 24."
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "items": [
+            {
+              "id": "twelves8",
+              "type": "number",
+              "prompt": "96 ÷ 12 = ?",
+              "answer": 8,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 96?",
+                "Use the related multiplication fact: 12 × ? = 96."
+              ],
+              "show": [
+                "12 × 8 = 96.",
+                "So 96 ÷ 12 = 8."
+              ],
+              "yes": "Correct!",
+              "explain": "96 ÷ 12 = 8 because 12 × 8 = 96. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 96."
+            }
+          ]
+        },
+        {
+          "n": 9,
+          "items": [
+            {
+              "id": "twelves9",
+              "type": "number",
+              "prompt": "12 ÷ 12 = ?",
+              "answer": 1,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 12?",
+                "Use the related multiplication fact: 12 × ? = 12."
+              ],
+              "show": [
+                "12 × 1 = 12.",
+                "So 12 ÷ 12 = 1."
+              ],
+              "yes": "Correct!",
+              "explain": "12 ÷ 12 = 1 because 12 × 1 = 12. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 12."
+            }
+          ]
+        },
+        {
+          "n": 10,
+          "items": [
+            {
+              "id": "twelves10",
+              "type": "number",
+              "prompt": "120 ÷ 12 = ?",
+              "answer": 10,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 120?",
+                "Use the related multiplication fact: 12 × ? = 120."
+              ],
+              "show": [
+                "12 × 10 = 120.",
+                "So 120 ÷ 12 = 10."
+              ],
+              "yes": "Correct!",
+              "explain": "120 ÷ 12 = 10 because 12 × 10 = 120. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 120."
+            }
+          ]
+        },
+        {
+          "n": 11,
+          "items": [
+            {
+              "id": "twelves11",
+              "type": "number",
+              "prompt": "144 ÷ 12 = ?",
+              "answer": 12,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 144?",
+                "Use the related multiplication fact: 12 × ? = 144."
+              ],
+              "show": [
+                "12 × 12 = 144.",
+                "So 144 ÷ 12 = 12."
+              ],
+              "yes": "Correct!",
+              "explain": "144 ÷ 12 = 12 because 12 × 12 = 144. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 144."
+            }
+          ]
+        },
+        {
+          "n": 12,
+          "items": [
+            {
+              "id": "twelves12",
+              "type": "number",
+              "prompt": "48 ÷ 12 = ?",
+              "answer": 4,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 48?",
+                "Use the related multiplication fact: 12 × ? = 48."
+              ],
+              "show": [
+                "12 × 4 = 48.",
+                "So 48 ÷ 12 = 4."
+              ],
+              "yes": "Correct!",
+              "explain": "48 ÷ 12 = 4 because 12 × 4 = 48. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 48."
+            }
+          ]
+        },
+        {
+          "n": 13,
+          "items": [
+            {
+              "id": "twelves13",
+              "type": "number",
+              "prompt": "120 ÷ 12 = ?",
+              "answer": 10,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 120?",
+                "Use the related multiplication fact: 12 × ? = 120."
+              ],
+              "show": [
+                "12 × 10 = 120.",
+                "So 120 ÷ 12 = 10."
+              ],
+              "yes": "Correct!",
+              "explain": "120 ÷ 12 = 10 because 12 × 10 = 120. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 120."
+            }
+          ]
+        },
+        {
+          "n": 14,
+          "items": [
+            {
+              "id": "twelves14",
+              "type": "number",
+              "prompt": "72 ÷ 12 = ?",
+              "answer": 6,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 72?",
+                "Use the related multiplication fact: 12 × ? = 72."
+              ],
+              "show": [
+                "12 × 6 = 72.",
+                "So 72 ÷ 12 = 6."
+              ],
+              "yes": "Correct!",
+              "explain": "72 ÷ 12 = 6 because 12 × 6 = 72. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 72."
+            }
+          ]
+        },
+        {
+          "n": 15,
+          "items": [
+            {
+              "id": "twelves15",
+              "type": "number",
+              "prompt": "0 ÷ 12 = ?",
+              "answer": 0,
+              "hints": [
+                "There are no objects to place in groups of 12.",
+                "Think: 12 × ? = 0. Zero groups use zero objects."
+              ],
+              "show": [
+                "12 × 0 = 0.",
+                "So 0 ÷ 12 = 0."
+              ],
+              "yes": "Correct!",
+              "explain": "0 ÷ 12 = 0 because 12 × 0 = 0. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 0."
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "items": [
+            {
+              "id": "twelves16",
+              "type": "number",
+              "prompt": "36 ÷ 12 = ?",
+              "answer": 3,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 36?",
+                "Use the related multiplication fact: 12 × ? = 36."
+              ],
+              "show": [
+                "12 × 3 = 36.",
+                "So 36 ÷ 12 = 3."
+              ],
+              "yes": "Correct!",
+              "explain": "36 ÷ 12 = 3 because 12 × 3 = 36. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 36."
+            }
+          ]
+        },
+        {
+          "n": 17,
+          "items": [
+            {
+              "id": "twelves17",
+              "type": "number",
+              "prompt": "96 ÷ 12 = ?",
+              "answer": 8,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 96?",
+                "Use the related multiplication fact: 12 × ? = 96."
+              ],
+              "show": [
+                "12 × 8 = 96.",
+                "So 96 ÷ 12 = 8."
+              ],
+              "yes": "Correct!",
+              "explain": "96 ÷ 12 = 8 because 12 × 8 = 96. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 96."
+            }
+          ]
+        },
+        {
+          "n": 18,
+          "items": [
+            {
+              "id": "twelves18",
+              "type": "number",
+              "prompt": "12 ÷ 12 = ?",
+              "answer": 1,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 12?",
+                "Use the related multiplication fact: 12 × ? = 12."
+              ],
+              "show": [
+                "12 × 1 = 12.",
+                "So 12 ÷ 12 = 1."
+              ],
+              "yes": "Correct!",
+              "explain": "12 ÷ 12 = 1 because 12 × 1 = 12. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 12."
+            }
+          ]
+        },
+        {
+          "n": 19,
+          "items": [
+            {
+              "id": "twelves19",
+              "type": "number",
+              "prompt": "24 ÷ 12 = ?",
+              "answer": 2,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 24?",
+                "Use the related multiplication fact: 12 × ? = 24."
+              ],
+              "show": [
+                "12 × 2 = 24.",
+                "So 24 ÷ 12 = 2."
+              ],
+              "yes": "Correct!",
+              "explain": "24 ÷ 12 = 2 because 12 × 2 = 24. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 24."
+            }
+          ]
+        },
+        {
+          "n": 20,
+          "items": [
+            {
+              "id": "twelves20",
+              "type": "number",
+              "prompt": "108 ÷ 12 = ?",
+              "answer": 9,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 108?",
+                "Use the related multiplication fact: 12 × ? = 108."
+              ],
+              "show": [
+                "12 × 9 = 108.",
+                "So 108 ÷ 12 = 9."
+              ],
+              "yes": "Correct!",
+              "explain": "108 ÷ 12 = 9 because 12 × 9 = 108. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 108."
+            }
+          ]
+        },
+        {
+          "n": 21,
+          "items": [
+            {
+              "id": "twelves21",
+              "type": "number",
+              "prompt": "144 ÷ 12 = ?",
+              "answer": 12,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 144?",
+                "Use the related multiplication fact: 12 × ? = 144."
+              ],
+              "show": [
+                "12 × 12 = 144.",
+                "So 144 ÷ 12 = 12."
+              ],
+              "yes": "Correct!",
+              "explain": "144 ÷ 12 = 12 because 12 × 12 = 144. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 144."
+            }
+          ]
+        },
+        {
+          "n": 22,
+          "items": [
+            {
+              "id": "twelves22",
+              "type": "number",
+              "prompt": "84 ÷ 12 = ?",
+              "answer": 7,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 84?",
+                "Use the related multiplication fact: 12 × ? = 84."
+              ],
+              "show": [
+                "12 × 7 = 84.",
+                "So 84 ÷ 12 = 7."
+              ],
+              "yes": "Correct!",
+              "explain": "84 ÷ 12 = 7 because 12 × 7 = 84. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 84."
+            }
+          ]
+        },
+        {
+          "n": 23,
+          "items": [
+            {
+              "id": "twelves23",
+              "type": "number",
+              "prompt": "48 ÷ 12 = ?",
+              "answer": 4,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 48?",
+                "Use the related multiplication fact: 12 × ? = 48."
+              ],
+              "show": [
+                "12 × 4 = 48.",
+                "So 48 ÷ 12 = 4."
+              ],
+              "yes": "Correct!",
+              "explain": "48 ÷ 12 = 4 because 12 × 4 = 48. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 48."
+            }
+          ]
+        },
+        {
+          "n": 24,
+          "items": [
+            {
+              "id": "twelves24",
+              "type": "number",
+              "prompt": "132 ÷ 12 = ?",
+              "answer": 11,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 132?",
+                "Use the related multiplication fact: 12 × ? = 132."
+              ],
+              "show": [
+                "12 × 11 = 132.",
+                "So 132 ÷ 12 = 11."
+              ],
+              "yes": "Correct!",
+              "explain": "132 ÷ 12 = 11 because 12 × 11 = 132. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 132."
+            }
+          ]
+        },
+        {
+          "n": 25,
+          "items": [
+            {
+              "id": "twelves25",
+              "type": "number",
+              "prompt": "60 ÷ 12 = ?",
+              "answer": 5,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 60?",
+                "Use the related multiplication fact: 12 × ? = 60."
+              ],
+              "show": [
+                "12 × 5 = 60.",
+                "So 60 ÷ 12 = 5."
+              ],
+              "yes": "Correct!",
+              "explain": "60 ÷ 12 = 5 because 12 × 5 = 60. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 60."
+            }
+          ]
+        },
+        {
+          "n": 26,
+          "items": [
+            {
+              "id": "twelves26",
+              "type": "number",
+              "prompt": "108 ÷ 12 = ?",
+              "answer": 9,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 108?",
+                "Use the related multiplication fact: 12 × ? = 108."
+              ],
+              "show": [
+                "12 × 9 = 108.",
+                "So 108 ÷ 12 = 9."
+              ],
+              "yes": "Correct!",
+              "explain": "108 ÷ 12 = 9 because 12 × 9 = 108. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 108."
+            }
+          ]
+        },
+        {
+          "n": 27,
+          "items": [
+            {
+              "id": "twelves27",
+              "type": "number",
+              "prompt": "72 ÷ 12 = ?",
+              "answer": 6,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 72?",
+                "Use the related multiplication fact: 12 × ? = 72."
+              ],
+              "show": [
+                "12 × 6 = 72.",
+                "So 72 ÷ 12 = 6."
+              ],
+              "yes": "Correct!",
+              "explain": "72 ÷ 12 = 6 because 12 × 6 = 72. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 72."
+            }
+          ]
+        },
+        {
+          "n": 28,
+          "items": [
+            {
+              "id": "twelves28",
+              "type": "number",
+              "prompt": "96 ÷ 12 = ?",
+              "answer": 8,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 96?",
+                "Use the related multiplication fact: 12 × ? = 96."
+              ],
+              "show": [
+                "12 × 8 = 96.",
+                "So 96 ÷ 12 = 8."
+              ],
+              "yes": "Correct!",
+              "explain": "96 ÷ 12 = 8 because 12 × 8 = 96. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 96."
+            }
+          ]
+        },
+        {
+          "n": 29,
+          "items": [
+            {
+              "id": "twelves29",
+              "type": "number",
+              "prompt": "144 ÷ 12 = ?",
+              "answer": 12,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 144?",
+                "Use the related multiplication fact: 12 × ? = 144."
+              ],
+              "show": [
+                "12 × 12 = 144.",
+                "So 144 ÷ 12 = 12."
+              ],
+              "yes": "Correct!",
+              "explain": "144 ÷ 12 = 12 because 12 × 12 = 144. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 144."
+            }
+          ]
+        },
+        {
+          "n": 30,
+          "items": [
+            {
+              "id": "twelves30",
+              "type": "number",
+              "prompt": "132 ÷ 12 = ?",
+              "answer": 11,
+              "hints": [
+                "Think about equal groups of 12. How many groups make 132?",
+                "Use the related multiplication fact: 12 × ? = 132."
+              ],
+              "show": [
+                "12 × 11 = 132.",
+                "So 132 ÷ 12 = 11."
+              ],
+              "yes": "Correct!",
+              "explain": "132 ÷ 12 = 11 because 12 × 11 = 132. Division finds the missing factor.",
+              "retry": "Use multiplication to check your answer. Your number multiplied by 12 must equal 132."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fluency",
+      "title": "Turtle’s Big Day — Reading Fluency",
+      "subject": "Reading",
+      "directions": "Read the passage aloud three times. A grown-up records words read right and errors. Use the optional one-minute timer when ready.",
+      "problems": [],
+      "fluency": {
+        "title": "Turtle’s Big Day",
+        "words": 182,
+        "timed": true
+      },
+      "passage": {
+        "title": "Turtle’s Big Day",
+        "text": "Turtle was nervous. It was the day of the Pebble Pond Talent Show. Participants came from ponds near and far to sing, dance, juggle, mime, play instruments, and show off their talents. In the past, Turtle had always helped out behind the scenes organizing the show, helping with costumes, and working the lights. He was much too shy to perform in front of strangers, even though everyone had always told him he had a lovely voice. This year, he had decided to take a risk, and try performing. He looked at the list of acts. Only two more to go, and then it would be his turn. He watched Frog, who was currently on stage, as he played his guitar. Frog was amazing. Next up was Heron. Turtle watched Heron twirl gracefully to a dance routine. Heron was amazing. Turtle felt a lump in his throat and butterflies in his stomach. Before he knew it, he was pushed onto the stage with the spotlight glaring. He opened his mouth, and to his surprise, he sang beautifully. “Hooray for Turtle!” the audience cheered.",
+        "source": "classroom",
+        "lines": [
+          {
+            "text": "Turtle was nervous. It was the day of the Pebble Pond Talent",
+            "count": 12
+          },
+          {
+            "text": "Show. Participants came from ponds near and far to sing, dance,",
+            "count": 23
+          },
+          {
+            "text": "juggle, mime, play instruments, and show off their talents. In the",
+            "count": 34
+          },
+          {
+            "text": "past, Turtle had always helped out behind the scenes organizing",
+            "count": 44
+          },
+          {
+            "text": "the show, helping with costumes, and working the lights. He was",
+            "count": 55
+          },
+          {
+            "text": "much too shy to perform in front of strangers, even though",
+            "count": 66
+          },
+          {
+            "text": "everyone had always told him he had a lovely voice. This year, he",
+            "count": 79
+          },
+          {
+            "text": "had decided to take a risk, and try performing. He looked at the",
+            "count": 92
+          },
+          {
+            "text": "list of acts. Only two more to go, and then it would be his turn.",
+            "count": 107
+          },
+          {
+            "text": "He watched Frog, who was currently on stage, as he played his",
+            "count": 119
+          },
+          {
+            "text": "guitar. Frog was amazing. Next up was Heron. Turtle watched",
+            "count": 129
+          },
+          {
+            "text": "Heron twirl gracefully to a dance routine. Heron was amazing.",
+            "count": 139
+          },
+          {
+            "text": "Turtle felt a lump in his throat and butterflies in his stomach.",
+            "count": 151
+          },
+          {
+            "text": "Before he knew it, he was pushed onto the stage with the",
+            "count": 163
+          },
+          {
+            "text": "spotlight glaring. He opened his mouth, and to his surprise, he sang",
+            "count": 175
+          },
+          {
+            "text": "beautifully. “Hooray for Turtle!” the audience cheered.",
+            "count": 182
+          }
+        ]
+      }
+    },
+    {
+      "id": "comprehension",
+      "title": "Comprehension Questions: Turtle’s Big Day",
+      "subject": "Reading",
+      "directions": "PLEASE ANSWER IN COMPLETE SENTENCES. Restate the question. Compare your response with a grown-up; written answers are not automatically scored for meaning.",
+      "problems": [
+        {
+          "n": 1,
+          "items": [
+            {
+              "id": "turtleq1",
+              "type": "sentence",
+              "prompt": "What does the phrase “butterflies in his stomach” mean?",
+              "example": "The phrase “butterflies in his stomach” means that Turtle felt nervous.",
+              "keywords": [
+                "butterflies",
+                "means"
+              ],
+              "minKeywords": 1,
+              "minWords": 6,
+              "hints": [
+                "Think about how Turtle felt while waiting for his turn.",
+                "The phrase describes a nervous feeling, not real butterflies. Restate the phrase and explain that feeling."
+              ],
+              "show": [
+                "Compare your answer with this Study Scoop example, then ask a grown-up to check the meaning.",
+                "The phrase “butterflies in his stomach” means that Turtle felt nervous."
+              ],
+              "yes": "Compare your answer with a grown-up.",
+              "explain": "This checks sentence parts only. A grown-up must check whether your answer explains the story correctly."
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "items": [
+            {
+              "id": "turtleq2",
+              "type": "sentence",
+              "prompt": "What happened at the end of the story?",
+              "example": "At the end of the story, Turtle sang beautifully, and the audience cheered for him.",
+              "keywords": [
+                "end",
+                "story"
+              ],
+              "minKeywords": 1,
+              "minWords": 6,
+              "hints": [
+                "Reread the last two lines of the story.",
+                "Restate “At the end of the story” and tell what Turtle and the audience did."
+              ],
+              "show": [
+                "Compare your answer with this Study Scoop example, then ask a grown-up to check the meaning.",
+                "At the end of the story, Turtle sang beautifully, and the audience cheered for him."
+              ],
+              "yes": "Compare your answer with a grown-up.",
+              "explain": "This checks sentence parts only. A grown-up must check whether your answer explains the story correctly."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
