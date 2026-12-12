@@ -225,6 +225,9 @@ a.btn{border-radius:14px;font-weight:900}
 .fc-entry .fc-t{grid-column:1;font-family:"Baloo 2",sans-serif;font-size:28px;font-weight:800;line-height:1.1}
 .fc-entry .fc-s{grid-column:1;font-size:17px;color:#DCE5EF}
 .fc-entry .fc-go{grid-column:2;grid-row:1/4;font-size:48px;color:#F4C65B;line-height:1}
+.fc-entry.ff{background:#9E1F52;border-bottom-color:#FFCF3F}
+.fc-entry.ff:hover{background:#B8235A}
+.fc-entry.ff .fc-k,.fc-entry.ff .fc-go{color:#FFE08A}
 </style>
 <style>
 /* Chapter 8 hub additions (the rest of the styles above are Chapter 7's, unchanged, so both chapters look alike) */
@@ -729,6 +732,7 @@ function menuPage(){
   document.title='Chapter 8 Review · Study Scoop';
   app.replaceChildren(topbar(),banner('sky','Chapter 8 Review','Words, Tricks, Practice and Test','Fraction equivalence and comparison: get ready for the Chapter 8 test.','🍨'),
     el('nav',{class:'menu','aria-label':'Chapter 8 review activities'},...MENU.map(m=>el('a',{class:'tile',style:flavStyle(m.flav),href:'#'+m.id,'data-menu':m.id},el('span',{class:'big-ico','aria-hidden':'true'},m.icon),el('span',{class:'stepn'},'Step '+m.n),el('span',{class:'t'},m.title),el('span',{class:'s'},m.sub),bestTag(m.id==='vocab'?'vocabTest':m.id==='practice'?'practice-all':m.id==='test'?'chapterTest':'tricks'),el('span',{class:'go','aria-hidden':'true'},'›')))),
+    el('a',{class:'fc-entry ff',href:'fraction-flavors.html'},el('span',{class:'fc-k'},'Start here · Topic 8 test'),el('span',{class:'fc-t'},'🍦 Fraction Flavors'),el('span',{class:'fc-s'},'Learn it step by step with pictures: Words, Learn, Practice and a Test for 6 flavors, then the Big Test, prizes and the Sundae Party.'),el('span',{class:'fc-go','aria-hidden':'true'},'›')),
     el('a',{class:'fc-entry',href:'fraction-championship.html'},el('span',{class:'fc-k'},'Topic 8 test prep'),el('span',{class:'fc-t'},'Fraction Championship'),el('span',{class:'fc-s'},'Teach, practice and mastery tests with Coach Scoop. All nine innings and the 50-question Championship.'),el('span',{class:'fc-go','aria-hidden':'true'},'›')),
     el('div',{class:'ask'},el('b',{class:'lbl'},'For grown-ups'),'Steps 2 and 3 (Lessons 8-1 to 8-7 and Homework) are on the Chapter 8 page. Scores here are saved only in this browser. Every question gets new numbers each time.'),
     el('div',{class:'resetrow'},el('button',{type:'button',onclick:()=>{ SAVE={best:{},seen:{}}; try{ localStorage.removeItem(STORE); }catch(e){} menuPage(); }},'Reset Chapter 8 review scores')));

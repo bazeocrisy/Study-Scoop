@@ -250,9 +250,9 @@ try {
 
   // ---- Entry: one link inside Chapter 8 Review ----
   await open(server.origin + BASE + 'games/chapter-8-review.html');
-  eq(await b.js('return [...document.querySelectorAll("a.fc-entry")].map(a=>a.getAttribute("href"));'), ['fraction-championship.html'], 'Chapter 8 Review has one Fraction Championship entry');
+  eq(await b.js('return [...document.querySelectorAll("a.fc-entry")].map(a=>a.getAttribute("href"));'), ['fraction-flavors.html', 'fraction-championship.html'], 'Chapter 8 Review has the Fraction Flavors (D54) and one Fraction Championship entry');
   eq(await b.js('return document.querySelectorAll(".menu > .tile").length;'), 4, 'the four existing review activities are unchanged');
-  await click('a.fc-entry');
+  await click('a.fc-entry[href="fraction-championship.html"]');
   await b.waitFor('location.pathname.endsWith("fraction-championship.html") && !!document.querySelector("main h1")', 10000);
   expect(/Fraction\s*Championship/i.test(await text('main h1')), 'entry opens the Fraction Championship');
   await b.js('localStorage.removeItem("studyscoop-fraction-championship-v1");'); await open(page);
