@@ -127,3 +127,119 @@ export function placeholderSVG(id, ratio) {
     s('circle', { cx: W / 2, cy: H * 0.55, r: Math.min(W, H) * 0.06, fill: '#B98A55', 'fill-opacity': 0.45 }),
     s('path', { d: `M0 ${H * 0.92} Q ${W / 2} ${H * 0.5} ${W} ${H * 0.92}`, fill: 'none', stroke: '#B98A55', 'stroke-opacity': 0.35, 'stroke-width': 10 }));
 }
+
+/* ---------- models for Innings 1-6, 8 and 9 (all exact, all drawn from the numbers) ---------- */
+const frLabel = (f) => `${f.n}/${f.d}`;
+
+/**
+ * One bar = one whole, cut into f.d equal parts with f.n shaded.
+ * o: { color, cut: k (each part cut into k smaller equal parts), label: text at the right, w, h, ghost: shade nothing }
+ */
+export function barSVG(f, o = {}) {
+  const x0 = 20, w = o.w || 480, h = o.h || 64, color = o.color || C.green, H = h + 34, W = o.label === false ? x0 * 2 + w : 640;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'bar-svg', role: 'img',
+    'aria-label': o.aria || `A bar cut into ${f.d} equal parts with ${f.n} shaded` + (o.cut > 1 ? `, each part cut into ${o.cut} smaller equal parts` : '') });
+  for (let k = 0; k < f.d; k++) svg.append(s('rect', { x: x0 + (w * k) / f.d, y: 10, width: w / f.d, height: h, fill: k < f.n && !o.ghost ? color : '#fff', 'fill-opacity': 0.88, stroke: C.navy, 'stroke-width': 3 }));
+  if (o.cut > 1) for (let k = 1; k < f.d * o.cut; k++) if (k % o.cut) svg.append(s('path', { d: `M${x0 + (w * k) / (f.d * o.cut)} 14 V${10 + h - 4}`, stroke: k < f.n * o.cut ? '#fff' : C.line, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+  svg.append(s('rect', { x: x0, y: 10, width: w, height: h, fill: 'none', stroke: C.navy, 'stroke-width': 4 }));
+  if (o.label !== false) svg.append(s('text', { x: x0 + w + 20, y: 10 + h / 2 + 11, 'font-size': 32, 'font-weight': 700, fill: color === C.orange ? C.orange : C.ink }, o.label || ''));
+  return svg;
+}
+
+/** Several bars of the SAME length stacked (same-size wholes), each with its own label. rows: [{ f, color, cut, label }] */
+export function stackSVG(rows, o = {}) {
+  const W = 640, x0 = 20, W0 = 440, h = 50, gap = 30, H = rows.length * (h + gap) + (o.note ? 34 : 6);
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'bars-svg', role: 'img',
+    'aria-label': o.aria || 'Same-size bars: ' + rows.map((r) => `${fractionWords(r.f)} shaded`).join('; ') });
+  rows.forEach((r, i) => {
+    const y = 8 + i * (h + gap), f = r.f, color = r.color || (i ? C.orange : C.green), w = r.w || W0;
+    for (let k = 0; k < f.d; k++) svg.append(s('rect', { x: x0 + (w * k) / f.d, y, width: w / f.d, height: h, fill: k < f.n ? color : '#fff', 'fill-opacity': 0.86, stroke: C.navy, 'stroke-width': 2.5 }));
+    if (r.cut > 1) for (let k = 1; k < f.d * r.cut; k++) if (k % r.cut) svg.append(s('path', { d: `M${x0 + (w * k) / (f.d * r.cut)} ${y + 4} V${y + h - 4}`, stroke: k < f.n * r.cut ? '#fff' : C.line, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+    svg.append(s('rect', { x: x0, y, width: w, height: h, fill: 'none', stroke: C.navy, 'stroke-width': 3.5 }),
+      s('text', { x: x0 + w + 18, y: y + 34, 'font-size': 28, 'font-weight': 700, fill: color }, r.label ?? frLabel(f)));
+  });
+  if (o.note) svg.append(s('text', { x: x0, y: H - 8, 'font-size': 18, fill: C.ink }, o.note));
+  return svg;
+}
+
+/** A circle cut into f.d equal sectors with f.n shaded. */
+export function circleSVG(f, o = {}) {
+  const R = 120, cx = 160, cy = 140;
+  const svg = s('svg', { viewBox: '0 0 320 280', class: 'circle-svg', role: 'img', 'aria-label': `A circle cut into ${f.d} equal parts with ${f.n} shaded` });
+  for (let k = 0; k < f.d; k++) {
+    const a0 = (2 * Math.PI * k) / f.d - Math.PI / 2, a1 = (2 * Math.PI * (k + 1)) / f.d - Math.PI / 2;
+    const p = `M${cx} ${cy} L${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)} A${R} ${R} 0 ${f.d === 1 ? 1 : 0} 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)} Z`;
+    svg.append(s('path', { d: p, fill: k < f.n ? (o.color || C.green) : '#fff', 'fill-opacity': 0.88, stroke: C.navy, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+  }
+  svg.append(s('circle', { cx, cy, r: R, fill: 'none', stroke: C.navy, 'stroke-width': 4 }));
+  return svg;
+}
+
+/** A bar cut into parts of the given relative widths (used to show parts that are NOT equal). */
+export function partsSVG(widths, o = {}) {
+  const W = 640, x0 = 20, w = 480, h = 64, total = widths.reduce((a, b) => a + b, 0);
+  const equal = widths.every((x) => x === widths[0]);
+  const svg = s('svg', { viewBox: `0 0 ${W} 100`, class: 'bar-svg', role: 'img', 'aria-label': `A bar cut into ${widths.length} parts that are ${equal ? 'all the same size' : 'not the same size'}` });
+  let x = x0;
+  widths.forEach((wd, i) => {
+    const pw = (w * wd) / total;
+    svg.append(s('rect', { x, y: 10, width: pw, height: h, fill: o.shadeFirst && i === 0 ? C.green : '#fff', 'fill-opacity': 0.85, stroke: C.navy, 'stroke-width': 3 }));
+    if (o.measure) svg.append(s('text', { x: x + pw / 2, y: 96, 'font-size': 16, 'font-weight': 700, fill: C.ink, 'text-anchor': 'middle' }, `${wd}`));
+    x += pw;
+  });
+  svg.append(s('rect', { x: x0, y: 10, width: w, height: h, fill: 'none', stroke: C.navy, 'stroke-width': 4 }));
+  return svg;
+}
+
+export const NL = { W: 640, x0: 50, x1: 590 };
+/**
+ * Number line from 0 to 1 cut into d equal jumps. o: { point: k (a dot at k/d), labels: 'ends'|'all'|'none',
+ *   jumps: n (arcs over the first n jumps), tick: k (gold ring on tick k), color, second: { d, point, labels } (a second line below) }
+ */
+export function numberLineSVG(d, o = {}) {
+  const lines = [{ d, point: o.point, labels: o.labels || 'ends', jumps: o.jumps, color: o.color || C.green }];
+  if (o.second) lines.push({ color: C.orange, labels: 'ends', ...o.second });
+  const H = lines.length * 120 + 6, { x0, x1 } = NL;
+  const svg = s('svg', { viewBox: `0 0 ${NL.W} ${H}`, class: 'nl-svg', role: 'img',
+    'aria-label': lines.map((L) => `Number line from 0 to 1 cut into ${L.d} equal jumps` + (L.point != null ? `, with a point at ${fractionWords({ n: L.point, d: L.d })}` : '')).join('. ') });
+  lines.forEach((L, i) => {
+    const y = 60 + i * 120, X = (k) => x0 + ((x1 - x0) * k) / L.d;
+    svg.append(s('path', { d: `M${x0 - 20} ${y} H${x1 + 20}`, stroke: C.navy, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+    for (let k = 0; k <= L.d; k++) {
+      const end = k === 0 || k === L.d;
+      svg.append(s('path', { d: `M${X(k)} ${y - (end ? 18 : 13)} V${y + (end ? 18 : 13)}`, stroke: C.navy, 'stroke-width': end ? 4 : 3 }));
+      const lab = k === 0 ? '0' : k === L.d ? '1' : L.labels === 'all' ? `${k}/${L.d}` : null;
+      if (lab && L.labels !== 'none') svg.append(s('text', { x: X(k), y: y + 46, 'font-size': lab.length > 1 ? 22 : 26, 'font-weight': 700, fill: C.ink, 'text-anchor': 'middle' }, lab));
+    }
+    if (L.jumps) for (let k = 0; k < L.jumps; k++) {
+      svg.append(s('path', { d: `M${X(k) + 4} ${y - 16} Q ${(X(k) + X(k + 1)) / 2} ${y - 52} ${X(k + 1) - 4} ${y - 16}`, fill: 'none', stroke: L.color, 'stroke-width': 3.5 }),
+        s('text', { x: (X(k) + X(k + 1)) / 2, y: y - 46, 'font-size': 17, 'font-weight': 700, fill: L.color, 'text-anchor': 'middle' }, k + 1));
+    }
+    if (o.tick != null && i === 0) svg.append(s('circle', { cx: X(o.tick), cy: y, r: 16, fill: 'none', stroke: C.gold, 'stroke-width': 5 }));
+    if (L.point != null) svg.append(s('circle', { cx: X(L.point), cy: y, r: 12, fill: L.color, stroke: '#fff', 'stroke-width': 3 }));
+  });
+  if (o.align != null && lines.length === 2) {
+    const x = x0 + (x1 - x0) * o.align;
+    svg.append(s('path', { d: `M${x} 34 V${H - 22}`, stroke: C.gold, 'stroke-width': 4, 'stroke-dasharray': '8 6' }));
+  }
+  return svg;
+}
+
+/** A large stacked fraction, with the top or bottom number ringed: used for numerator and denominator pictures. */
+export function fractionPic(f, hi) {
+  const svg = s('svg', { viewBox: '0 0 300 220', class: 'frac-pic', role: 'img', 'aria-label': `The fraction ${fractionWords(f)}` + (hi ? `, with the ${hi === 'top' ? 'top' : 'bottom'} number circled` : '') });
+  if (hi) svg.append(s('circle', { cx: 150, cy: hi === 'top' ? 62 : 162, r: 46, fill: '#fff', stroke: C.gold, 'stroke-width': 8 }));
+  svg.append(s('text', { x: 150, y: 88, 'font-size': 76, 'font-weight': 700, fill: C.ink, 'text-anchor': 'middle' }, f.n),
+    s('path', { d: 'M100 112 H200', stroke: C.ink, 'stroke-width': 7, 'stroke-linecap': 'round' }),
+    s('text', { x: 150, y: 188, 'font-size': 76, 'font-weight': 700, fill: C.ink, 'text-anchor': 'middle' }, f.d));
+  return svg;
+}
+
+/** Big plain math text, e.g. "5 > 2" or "4 × 7 = 28", with an optional highlighted part. */
+export function mathTextSVG(parts, label) {
+  const svg = s('svg', { viewBox: '0 0 520 130', class: 'mt-svg', role: 'img', 'aria-label': label });
+  const t = s('text', { x: 260, y: 88, 'font-size': 72, 'font-weight': 800, fill: C.ink, 'text-anchor': 'middle' });
+  for (const p of parts) t.append(typeof p === 'string' ? s('tspan', {}, p) : s('tspan', { fill: C.green, 'text-decoration': 'underline' }, p.hi));
+  svg.append(t);
+  return svg;
+}

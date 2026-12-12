@@ -1,4 +1,6 @@
-// D53: Fraction Championship, Inning 7 (Butterfly Method) review slice, in a real browser.
+// D53: Fraction Championship in a real browser. Part 1 walks Inning 7 (the Butterfly Method) by hand, checking each
+// teaching move. Part 2 plays every inning end to end (Teach, Practice with the ? tutor, Mastery Test, Fix it), then the
+// 50-question Championship, the unscored preview, every printable (page counts from a real PDF) and layouts.
 // Entry from Chapter 8 Review; Teach (teacher example 4/6 vs 3/7, products typed by the child); Practice with the ? tutor,
 // assisted vs independent and a fresh question after help; a no-help Mastery Test with a blank guard; an unchangeable first
 // score; fix-it (learn, retry, fresh on your own) to 100%; resume after reload; blocked storage; voice (start gesture,
@@ -79,6 +81,156 @@ async function solveSteps(scope) {
   throw new Error('steps did not finish');
 }
 
+
+/* ---------- Part 2 helpers: an in-page reader of the exact question or step on screen ---------- */
+// The oracle below uses the app's own question objects only to know WHICH question is on screen; the math in those
+// answers is verified independently in tests/unit/fraction-championship-innings.test.js.
+const HELPER = `(async () => {
+  if (window.__fc) return;
+  const Q = await import(new URL('fraction-championship/sections.js', location.href).href);
+  const KEY = 'studyscoop-fraction-championship-v1';
+  const store = () => JSON.parse(localStorage.getItem(KEY) || '{"sections":{}}');
+  const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const norm = (s) => String(s).replace(/\\[\\[(\\d+|\\?)\\/(\\d+|\\?)\\]\\]/g, '$1$2').replace(/[\\s"“”]/g, '');
+  const secOf = () => { const m = /^#\\/(s[1-9]|final)/.exec(location.hash); return m[1] === 'final' ? Q.FINALSEC : Q.SECTIONS[+m[1].slice(1) - 1]; };
+  function fixTarget(x, st, id) {
+    const r = st.test.review[id], orig = x.test.find((y) => y.id === id);
+    if (r.phase === 'retry') return orig;
+    if (r.phase === 'fresh') {
+      const others = x.final ? Q.SECTIONS.flatMap((s) => [...s.practice, ...s.test]) : [...x.practice];
+      const avoid = [...others, ...x.test, ...(st.practice.run || []), ...r.fresh.map((y) => y.q)];
+      try { return Q.freshLike({ ...orig, id }, hash(id) + r.fresh.length * 104729 + 3, avoid); } catch { return Q.freshLike({ ...orig, id }, hash(id) + r.fresh.length * 104729 + 3, []); }
+    }
+    return r.fresh.length && !r.fresh[r.fresh.length - 1].correct ? r.fresh[r.fresh.length - 1].q : orig;
+  }
+  function currentQ() {
+    const x = secOf(), h = location.hash, st = store().sections[x.id];
+    if (/\\/practice/.test(h)) return st.practice.run[st.practice.idx];
+    if (/\\/(test|preview)/.test(h)) { const n = +/Question (\\d+) of/.exec(document.querySelector('main .board-top').textContent)[1]; return x.test[n - 1]; }
+    if (/\\/fix\\//.test(h)) return fixTarget(x, st, h.split('/').pop());
+    throw new Error('no question here: ' + h);
+  }
+  const info = (ask) => ({ type: ask.type, answer: String(ask.answer), options: (ask.options || []).map((o) => String(o.v)), parts: ask.parts, d: ask.d });
+  window.__fc = {
+    Q,
+    question(scope) {
+      const q = currentQ(), P = Q.prompt(q), shown = document.querySelector(scope + ' .question');
+      if (shown && norm(shown.textContent) !== norm(P.text)) throw new Error('question mismatch: ' + shown.textContent + ' vs ' + P.text);
+      return { id: q.id, kind: q.kind, ...info({ ...P.input, answer: Q.answerOf(q) }) };
+    },
+    step(scope) {
+      const host = document.querySelector(scope);
+      const k = [...host.querySelectorAll('.steps-dots i')].findIndex((i) => i.classList.contains('now'));
+      let steps;
+      if (scope.startsWith('.sheet')) steps = Q.tutorFor(currentQ());
+      else if (/\\/teach/.test(location.hash)) { const x = secOf(); const cur = [...document.querySelectorAll('.ex-tab')].findIndex((b) => b.getAttribute('aria-selected') === 'true'); steps = x.teach[cur].steps; }
+      else steps = Q.tutorFor(currentQ());
+      const s = steps[k];
+      const said = norm(host.querySelector('.say').textContent.replace(/^Coach Scoop/, ''));
+      if (!said.endsWith(norm(s.coach))) throw new Error('step mismatch: ' + said.slice(-80) + ' vs ' + norm(s.coach).slice(-80));
+      return s.ask ? info(s.ask) : { type: 'none' };
+    },
+  };
+})()`;
+const helper = () => b.js(HELPER);
+/** Give an answer through the real controls: right, or a believable wrong one. */
+async function give(scope, a, right = true) {
+  let v = a.answer;
+  if (!right) {
+    if (a.type === 'choice') v = a.options.find((o) => o !== a.answer);
+    else if (a.type === 'fraction') { const [n, d] = v.split('/'); v = `${d}/${n}`; if (v === a.answer) v = '1/12'; }
+    else if (a.type === 'number') v = String(+v + 1);
+    else if (a.type === 'shade') v = String(+v === 1 ? 2 : +v - 1);
+    else if (a.type === 'tick') v = String(+v + 1 <= a.d ? +v + 1 : +v - 1);
+  }
+  const S = JSON.stringify(scope), V = JSON.stringify(v);
+  if (a.type === 'choice') return b.js(`document.querySelector(${S}).querySelector('.choice[data-v=' + JSON.stringify(${V}) + ']:not([disabled])').click();`);
+  if (a.type === 'number') return b.js(`const i=document.querySelector(${S}).querySelector('.numrow input:not([disabled])'); i.value=${V}; i.dispatchEvent(new Event('input')); i.parentElement.querySelector('.btn').click();`);
+  if (a.type === 'fraction') return b.js(`const r=document.querySelector(${S}).querySelector('.fracrow'); const [t,u]=r.querySelectorAll('input'); const [n,d]=${V}.split('/'); t.value=n; u.value=d; t.dispatchEvent(new Event('input')); u.dispatchEvent(new Event('input')); r.querySelector('.btn').click();`);
+  if (a.type === 'shade') return b.js(`const w=document.querySelector(${S}).querySelector('.shade-wrap'); const p=[...w.querySelectorAll('.part')]; p.forEach((x,i)=>{ if((x.getAttribute('aria-pressed')==='true') !== (i < +${V})) x.click(); }); w.querySelector('.btn').click();`);
+  if (a.type === 'tick') return b.js(`document.querySelector(${S}).querySelectorAll('.tick')[+${V}].click();`);
+  throw new Error('cannot answer ' + a.type);
+}
+const goldNext = (scope) => b.js(`const g=document.querySelector(${JSON.stringify(scope)})?.querySelector('.actions-row .btn.gold'); if(g){g.click(); return true;} return false;`);
+/** Work through every step in `scope` with the right answers (optionally one wrong answer first, checked for a reason). */
+async function runAll(scope, { until, wrongOnce = false, max = 80 } = {}) {
+  let wrongDone = !wrongOnce;
+  for (let i = 0; i < max; i++) {
+    if (until && await b.js(`return ${until};`)) return;
+    if (!(await b.js(`return !!document.querySelector(${JSON.stringify(scope)});`))) return;
+    if (await b.js(`return !!document.querySelector(${JSON.stringify(scope)}).querySelector('.fb.ok') || !document.querySelector(${JSON.stringify(scope)}).querySelector('.choice:not([disabled]), .numrow input:not([disabled]), .part:not([disabled]), .tick:not([disabled])');`)) {
+      if (!(await goldNext(scope))) return; await b.wait(15); continue;
+    }
+    await helper();
+    const a = await b.js(`return window.__fc.step(${JSON.stringify(scope)});`);
+    if (a.type === 'none') { await goldNext(scope); await b.wait(15); continue; }
+    if (!wrongDone) {
+      await give(scope, a, false);
+      const why = await b.js(`return document.querySelector(${JSON.stringify(scope)}).querySelector('.fb.notyet')?.textContent || '';`);
+      expect(why.length > 15, `a wrong step answer gets a reason (${a.type}): ${why.slice(0, 60)}`);
+      wrongDone = true;
+    }
+    await give(scope, a, true);
+    if (!(await b.js(`return !!document.querySelector(${JSON.stringify(scope)}).querySelector('.fb.ok');`))) throw new Error('right answer not accepted at ' + await b.js('return location.hash;'));
+  }
+  if (until) throw new Error('did not reach ' + until);
+}
+const answerQ = async (scope, right = true) => { await helper(); const a = await b.js(`return window.__fc.question(${JSON.stringify(scope)});`); await give(scope, a, right); return a; };
+const pdfPages = async () => { const r = await b.send('Page.printToPDF', { paperWidth: 8.5, paperHeight: 11, preferCSSPageSize: true, printBackground: true }); const pdf = (() => { if (!r.result) throw new Error('printToPDF failed: ' + JSON.stringify(r.error)); return Buffer.from(r.result.data, 'base64'); })().toString('latin1'); return (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length; };
+
+/** Plays one inning from Teach to mastery, with a wrong step, a ? lesson, a fresh problem, one test miss and its fix. */
+async function playInning(x) {
+  const sl = x.id.toLowerCase(), n = x.test.length;
+  await go(`#/${sl}/teach`, '.board');
+  eq(await b.js('return document.querySelectorAll(".ex-tab").length;'), 4, `${x.id}: warm-up and three examples`);
+  await runAll('main .board', { until: `location.hash==="#/${sl}/practice"`, wrongOnce: true, max: 160 });
+  await b.waitFor('!!document.querySelector("main .question")');
+  // Practice 1: wrong first, then the ? lesson, then right → "with help" and a fresh one on your own.
+  await answerQ('main', false);
+  const why = await text('main .fb.notyet');
+  expect(/Not yet/.test(why) && why.length > 40, `${x.id}: a wrong practice answer gets a specific reason`);
+  await click('main button.help'); await b.waitFor('!!document.querySelector(".sheet[role=dialog]")');
+  expect(/\?/.test(await text('.sheet .say')), `${x.id}: the ? lesson starts with a question`);
+  await runAll('.sheet .board', { until: '!document.querySelector(".sheet")', wrongOnce: true });
+  await answerQ('main');
+  expect(/With help/.test(await text('main .fb.ok')), `${x.id}: right after help counts as with help`);
+  expect(/fresh one/.test(await text('main .fb.ok')), `${x.id}: a fresh problem follows`);
+  await goldNext('main');
+  await b.waitFor('/Fresh one/.test(document.querySelector(".board-top").textContent)');
+  expect(!(await b.js('return !!document.querySelector("main button.help");')), `${x.id}: help is hidden on the fresh one until it is answered`);
+  await answerQ('main');
+  expect(/On your own/.test(await text('main .fb.ok')), `${x.id}: the fresh one counts as on your own`);
+  for (let i = 0; i < 40; i++) {
+    await goldNext('main'); await b.wait(15);
+    if (/Practice complete/.test(await text('.board-top'))) break;
+    await answerQ('main');
+    expect(!!(await b.js('return !!document.querySelector("main .fb.ok");')), `${x.id}: practice answer accepted`);
+  }
+  expect(/Practice complete/.test(await text('.board-top')), `${x.id}: practice complete`);
+  // Mastery test: one miss (question 2), the rest right; nothing shows right or wrong until it is turned in.
+  await click(`a[href="#/${sl}/test"]`); await b.waitFor('/Mastery test/.test(document.querySelector(".board-top")?.textContent||"")');
+  eq(await b.js('return document.querySelectorAll("main button.help").length;'), 0, `${x.id}: no help on the test`);
+  for (let k = 1; k <= n; k++) {
+    await answerQ('main', k !== 2);
+    if (k === 1) expect(!(await b.js('return !!document.querySelector("main .fb");')), `${x.id}: no right or wrong during the test`);
+    if (k < n) { await click('main .actions-row .btn:last-child'); await b.waitFor(`/Question ${k + 1} of ${n}/.test(document.querySelector(".board-top").textContent)`); }
+  }
+  await click('main .actions-row .btn.gold');
+  await b.waitFor(`location.hash==="#/${sl}/results"`);
+  expect(new RegExp(`${n - 1}\\s*/ ${n}`).test(await text('.result-band')), `${x.id}: first try ${n - 1} of ${n}`);
+  const id = await b.js('return document.querySelector(".fixlist a").getAttribute("href").split("/").pop();');
+  await click('.fixlist a'); await b.waitFor('/Step 1 of 3/.test(document.body.textContent)');
+  expect(/You answered/.test(await text('main .say')), `${x.id}: reteach starts from the child's own answer`);
+  await runAll('main .board', { until: '/Step 2 of 3/.test(document.body.textContent)' });
+  await answerQ('main'); await goldNext('main');
+  await b.waitFor('/Step 3 of 3/.test(document.body.textContent)');
+  const freshQ = await answerQ('main');
+  expect(freshQ.id !== id, `${x.id}: the fresh question is a new one`);
+  await goldNext('main');
+  await b.waitFor(`location.hash==="#/${sl}/results"`);
+  expect(new RegExp(`${n}\\s*/ ${n}`).test(await text('.result-band')) && /mastered/i.test(await text('main')), `${x.id}: mastered at 100%, first try kept at ${n - 1}`);
+}
+
 try {
   await b.viewport(1366, 900, false);
 
@@ -107,8 +259,7 @@ try {
   await clearSpeech();
   await go('#/dugout', '.innings');
   expect(await b.js('return window.__speech[0]?.t==="cancel";'), 'navigation cancels speech before the next line');
-  eq(await b.js('return [...document.querySelectorAll(".inning.live h3")].map(h=>h.textContent.trim());'), ['Inning 7: Butterfly Method'], 'Inning 7 is the playable inning');
-  eq(await b.js('return document.querySelectorAll(".inning.later").length;'), 8, 'the other eight innings show their not-built-yet state');
+  eq(await b.js('return [...document.querySelectorAll(".inning.live h3")].map(h=>h.textContent.trim())[6];'), 'Inning 7: Butterfly Method', 'Inning 7 is in the dugout');
   await shot('dugout');
   await click('.voice .vbtn[aria-pressed]'); // mute
   await clearSpeech(); await b.js('document.querySelector(".voice .vbtn[aria-label=\\"Say it again\\"]")?.click();');
@@ -116,8 +267,8 @@ try {
   await click('.voice .vbtn[aria-pressed]'); // unmute
 
   // ---- Teach: teacher example 4/6 vs 3/7 ----
-  await go('#/play', '.board');
-  expect((await b.js('return location.hash;')) === '#/s7/teach', 'Play ball starts with Teach');
+  await go('#/s7', '.board');
+  expect((await b.js('return location.hash;')) === '#/s7/teach', 'an inning starts with Teach');
   await click('.ex-tab:nth-child(2)'); await b.waitFor('/Teacher/.test(document.querySelector(".board-top").textContent)');
   expect(/denominators\?/.test(await text('.say')), 'first step asks one question and waits');
   await click('.choice[data-v="num"]');
@@ -278,7 +429,7 @@ try {
   eq(student, [], 'student practice page shows no wing numbers or symbols');
   await b.media('');
   await go('#/print/butterfly-key', '.print-sheet');
-  expect(await b.js('return [...document.querySelectorAll(".print-sheet")[1].querySelectorAll("svg text")].filter(t=>/^[<>=]$/.test(t.textContent)).length===8;'), 'answer key shows all 8 symbols');
+  expect(await b.js('return [...document.querySelectorAll(".print-sheet")[0].querySelectorAll("svg text")].filter(t=>/^[<>=]$/.test(t.textContent)).length===8 && document.querySelectorAll(".print-sheet").length===1;'), 'answer key is one separate page with all 8 symbols');
 
   // ---- Blocked storage still works and says so ----
   await b.js('sessionStorage.setItem("block-storage","1");');
@@ -286,17 +437,104 @@ try {
   expect(/not letting the page save/.test(await text('footer')), 'blocked storage: page works and tells the grown-up');
   await b.js('sessionStorage.removeItem("block-storage");');
 
+
+  // ================= Part 2: every inning, the Championship, printables =================
+  await open(page);
+  await b.js('localStorage.removeItem("studyscoop-fraction-championship-v1");');
+  await b.viewport(1280, 900, false);
+  await open(page + '#/dugout', '.innings');
+  eq(await b.js('return document.querySelectorAll(".inning.live").length;'), 9, 'all nine innings are playable');
+  expect(/Locked/.test(await text('.final-row')), 'the Championship starts locked');
+  await go('#/play', '.board');
+  eq(await b.js('return location.hash;'), '#/s1/teach', 'Play ball starts at Inning 1');
+  await go('#/final', 'main h1');
+  expect(/unlocks when all nine innings are mastered\. 9 to go/.test(await text('main')), 'locked Championship explains what is left');
+  await go('#/final/test', 'main h1');
+  eq(await b.js('return location.hash;'), '#/final', 'the Championship test cannot be opened early');
+  // Unscored grown-up preview: clearly marked, saves nothing.
+  const pre = await b.js('return localStorage.getItem("studyscoop-fraction-championship-v1");');
+  await go('#/final/preview', '.board');
+  expect(/unscored/i.test(await text('.preview-flag')) && /Question 1 of 50/.test(await text('.board-top')), 'preview of all 50 questions is marked unscored');
+  await answerQ('main');
+  eq(await b.js('return localStorage.getItem("studyscoop-fraction-championship-v1");'), pre, 'the preview saves nothing');
+
+  const SECTION_LIST = await b.js(`await (${HELPER}); return window.__fc.Q.SECTIONS.map((x) => ({ id: x.id, test: x.test.map((q) => q.id) }));`);
+  for (const x of SECTION_LIST) {
+    await playInning(x);
+    if (x.id === 'S2' || x.id === 'S9') await shot(`results-${x.id}`);
+  }
+  await go('#/', '.scoreboard');
+  expect(/9 of 9 innings mastered/i.test(await text('.scoreboard')), 'all nine innings mastered');
+
+  // ---- The Championship: unlocked, 50 questions, neutral narration, resume, 3 misses, line score, fix one ----
+  await go('#/play', '.board');
+  eq(await b.js('return location.hash;'), '#/final/test', 'Play ball now goes to the Championship');
+  expect(/Question 1 of 50/.test(await text('.board-top')) && await b.js('return document.querySelectorAll(".bases button").length===50;'), '50 questions with a base for each');
+  eq(await b.js('return document.querySelectorAll("main button.help").length;'), 0, 'no help in the Championship');
+  const WRONG = new Set([3, 17, 42]);
+  for (let k = 1; k <= 50; k++) {
+    if (k === 2) { if (await b.js('return !!document.querySelector(".vbtn.start");')) await click('.vbtn.start'); await clearSpeech(); await click('.test-head .btn'); const said = (await spoken()).at(-1) || ''; expect(/^Question 2\./.test(said) && !/Coach|hint|Not yet|Yes!|Try again/i.test(said), 'Read it to me reads only the question and choices: ' + said.slice(0, 80)); }
+    await answerQ('main', !WRONG.has(k));
+    if (k === 25) { await open(page + '#/final/test', '.board'); expect(/Question 25 of 50/.test(await text('.board-top')) && await b.js('return document.querySelectorAll(".bases button.filled").length===25;'), 'the Championship resumes after a reload'); }
+    if (k < 50) { await click('main .actions-row .btn:last-child'); await b.waitFor(`/Question ${k + 1} of 50/.test(document.querySelector(".board-top").textContent)`); }
+  }
+  await shot('final-test');
+  await click('main .actions-row .btn.gold');
+  await b.waitFor('location.hash==="#/final/results"');
+  expect(/47\s*\/ 50/.test(await text('.result-band')), 'Championship first try 47 of 50');
+  eq(await b.js('return document.querySelectorAll(".fixlist li").length;'), 3, 'three misses to fix');
+  expect(await b.js('return document.querySelectorAll(".linescore .ls-row:not(.h) [role=cell]").length===9;'), 'line score by inning');
+  await shot('final-results');
+  await click('.fixlist a'); await b.waitFor('/Step 1 of 3/.test(document.body.textContent)');
+  await runAll('main .board', { until: '/Step 2 of 3/.test(document.body.textContent)' });
+  await answerQ('main'); await goldNext('main');
+  await b.waitFor('/Step 3 of 3/.test(document.body.textContent)');
+  await answerQ('main'); await goldNext('main');
+  await b.waitFor('location.hash==="#/final/results"');
+  expect(/47\s*\/ 50/.test(await text('.result-band')) && /48\s*\/ 50/.test(await text('.result-band')), 'first try stays 47; mastery now 48 of 50');
+
+  // ---- Report after a full run ----
+  await go('#/parent', 'table.report');
+  const full = await text('main');
+  expect(/Championship \(50\)/.test(full) && /47 \/ 50/.test(full) && /48 \/ 50/.test(full), 'report shows the Championship first try and mastery');
+  expect(/Overall completion/.test(full) && /9\s*\/ 9/.test(await text('.report-band')), 'report shows overall completion and innings mastered');
+  expect(/Concepts needing instruction/.test(full) && await b.js('return document.querySelectorAll(".need li").length>=3;'), 'concepts needing instruction are listed');
+  expect(/to fix/.test(await text('table.report')) && /fixed/.test(await text('table.report')), 'misses show as fixed or still to fix');
+  await shot('report-full');
+
+  // ---- Printables: every sheet, keys separate, exact Letter page counts from a real PDF ----
+  await go('#/print', '.print-list');
+  const prints = await b.js(`const m = await import(new URL('fraction-championship/print.js', location.href).href); return m.PRINTS.map((p) => ({ key: p.key, pages: p.pages, hasKey: !!p.hasKey }));`);
+  eq(prints.length, 8, 'eight printables');
+  for (const p of prints) {
+    for (const k of p.hasKey ? [p.key, p.key + '-key'] : [p.key]) {
+      await go(`#/print/${k}`, '.print-sheet');
+      const isKey = k.endsWith('-key');
+      if (!isKey && p.hasKey) eq(await b.js('return document.querySelectorAll(".print-sheet .key-ans").length;'), 0, `${k}: the student pages show no answers`);
+      if (isKey && k !== 'butterfly-key') expect(await b.js('return document.querySelectorAll(".print-sheet .key-ans, .print-sheet .keytbl td, .print-sheet .box.filled").length>0;'), `${k}: the key shows answers`);
+      const sheets = await b.js('return document.querySelectorAll(".print-sheet").length;');
+      const pages = await pdfPages();
+      eq(pages, sheets, `${k}: ${sheets} sheet(s) print as exactly ${sheets} Letter page(s), no blank or spilled pages`);
+      if (!isKey) eq(sheets, p.pages, `${k}: page count matches the printables list`);
+      const clip = await b.js('await document.fonts.ready; return [...document.querySelectorAll(".print-sheet svg")].filter((s)=>{const r=s.getBoundingClientRect(), p=s.closest(".print-sheet").getBoundingClientRect(); return r.right>p.right+1||r.left<p.left-1;}).length;');
+      eq(clip, 0, `${k}: no picture is cut off at the page edge`);
+    }
+  }
+  await go('#/print/test', '.print-sheet');
+  eq(await b.js('return document.querySelectorAll(".print-sheet .titem").length;'), 50, 'paper test has 50 questions');
+
   // ---- Layouts: no sideways scrolling, readable math ----
   for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1366, 768], [1920, 1080]]) {
     await b.viewport(w, h, w < 1024);
-    for (const route of ['#/', '#/dugout', '#/s7/teach', '#/s7/practice', '#/s7/test', '#/parent']) {
+    for (const route of ['#/', '#/dugout', '#/s7/teach', '#/s7/practice', '#/s1/practice', '#/s2/teach', '#/s3/practice', '#/s9/practice', '#/final/results', '#/final/preview', '#/parent', '#/print']) {
       await open(page + route);
       const over = await b.js('return document.documentElement.scrollWidth - document.documentElement.clientWidth;');
-      expect(over <= 1, `${w}px ${route}: no sideways scrolling (${over})`);
+      const wide = over > 1 ? await b.js('const W=document.documentElement.clientWidth; return [...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-4).map(e=>e.tagName+"."+e.className+":"+Math.round(e.getBoundingClientRect().right)).join(" ");') : '';
+      expect(over <= 1, `${w}px ${route}: no sideways scrolling (${over}) ${wide}`);
       const small = await b.js('return [...document.querySelectorAll("button,a.btn,.choice,.phase")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.height<44)}).map(e=>e.textContent.trim().slice(0,20));');
       eq(small, [], `${w}px ${route}: touch targets at least 44px`);
     }
-    if (w === 390 || w === 1920) { await open(page + '#/s7/practice'); await shot(`practice-${w}`); }
+    if (w === 390 || w === 768 || w === 1920) for (const r of ['#/', '#/s2/practice', '#/final/results']) { await open(page + r); await shot(`${r.replace(/[#/]+/g, '-')}-${w}`); }
   }
   eq(await b.js('return [...document.querySelectorAll("button")].filter(x=>!(x.textContent.trim()||x.getAttribute("aria-label"))).length;'), 0, 'every button has a name');
   const missing = server.missing.filter((u) => !u.endsWith('favicon.ico'));

@@ -4,7 +4,7 @@
 
 2026-11-30 (D45): the preview's learning improvements are live on production with the old design kept, and the public `/preview/` site is retired. Production only: https://bazeocrisy.github.io/Study-Scoop/
 
-Fraction Championship review slice (D53, branch `feature/fraction-championship`, awaiting owner review, not merged): `games/fraction-championship.html`, opened from one entry in Chapter 8 Review, prepares the Dec 14 Topic 8 test. Inning 7 (Butterfly Method) is built with Teach, Practice with the ? tutor, a Mastery Test and fix-it; the other eight innings and the 50-question championship follow after approval. Character art pending (labelled placeholders). See `docs/reviews/FRACTION-CHAMPIONSHIP-SLICE.md`.
+Fraction Championship (D53, branch `feature/fraction-championship`, phase 2 built, awaiting owner review, not merged, not published): `games/fraction-championship.html`, opened from one entry in Chapter 8 Review, prepares the Dec 14 Topic 8 test. All nine innings have Teach, Practice with the ? tutor, a Mastery Test and fix-it to 100%; the 50-question Championship unlocks after all nine; eight printables with separate keys; grown-up report with a synthetic demo. Character art pending (labelled placeholders). See `docs/reviews/FRACTION-CHAMPIONSHIP-PHASE-2.md`.
 
 Chapter 8 Review (D51, branch `chapter-8-review`): `games/chapter-8-review.html` adds Chapter 8 Vocabulary, Test Tricks, Practice Questions (50) and the Chapter Test (25), audited draft 3; the four hub cards now link to it and no Coming soon card remains. Best scores are saved only in this browser under `studyscoop-chapter-8-review-v1` (owner-approved).
 

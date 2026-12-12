@@ -1,0 +1,109 @@
+# Fraction Championship: phase 2, all nine innings and the Championship (D53)
+
+Status: **built, awaiting Product Owner review.** Branch `feature/fraction-championship`. Not merged, no pull request, not deployed.
+Purpose: Topic 8 math test on Monday, December 14, 2026 (equivalent fractions and comparing fractions, including the teacher's Butterfly Method).
+Builds on the approved Inning 7 slice (`FRACTION-CHAMPIONSHIP-SLICE.md`), which is the minimum quality bar for every inning.
+
+## 1. Executive summary
+- All nine innings are live. Each has Teach (spoken what / how / why with diagrams drawn from the numbers and interactive worked examples), Practice with the ? Virtual Teacher on every question, a Mastery Test with no help, mistake-specific fix-it on fresh equivalent questions, and 100% mastery confirmation.
+- The 50-question Championship unlocks only after all nine innings are mastered. It gives no hints, reveals or right/wrong until it is turned in, has no timer, and the voice reads only the question and choices. After it is turned in, each miss is retaught and proved on a fresh question. A grown-up preview is open at any time, clearly marked unscored, and saves nothing.
+- Eight printables (US Letter), with separate answer keys for the four practice sheets and the paper test.
+- The grown-up report (on this device only) shows completed innings, first-try scores and mastery now, missed questions with their concepts, on-own vs with-help practice, Championship results by inning, and overall completion. A synthetic demo uses separate sample data.
+- No new backend, accounts, remote images, AI or API calls. The voice is the browser's own speechSynthesis.
+
+## 2. Curriculum crosswalk (newsletter Dec 7-11, package CURRICULUM.md)
+| Inning | Teaches | Practice / test kinds | Championship |
+|---|---|---|---:|
+| 1 Math Vocabulary | 13 terms: fraction, numerator, denominator, equivalent, compare, greater, less, equal, whole, equal parts, product, butterfly, number line | definition → word, word → meaning, picture → word, use it in a sentence | 8 |
+| 2 Understanding Fractions | equal parts, naming a model, top and bottom, number lines (intervals, not tick marks) | name a bar or circle, shade, which number is the top/bottom, equal parts or not, name a point, place a point | 4 |
+| 3 Equivalent Fractions | same amount, different names; multiply or divide top and bottom by the same number | equal-length bars, yes/no equivalent, scale by a factor, choose the match, number line | 7 |
+| 4 Missing Numbers | find the factor from the known pair, apply it to the other number | missing top or bottom (× and ÷), the adding trap | 6 |
+| 5 Same Denominator | same-size pieces: count them | >, <, =; which is greater; least; why | 5 |
+| 6 Same Numerator | same number of pieces: smaller bottom means bigger pieces; zero tops are equal | >, <, =; greater; which piece is bigger; why | 5 |
+| 7 Butterfly Method | 4/6 vs 3/7: 28 above the LEFT fraction, 18 above the RIGHT; why: both become 42nds | compare, left/right wing products, greater, shortcut check, placing products | 8 |
+| 8 Mixed Comparisons | check first, pick the tool, then compare; myths to beat | which tool, compare, myth or fact | 4 |
+| 9 Word Problems | same-size wholes, comparing and equivalent amounts in stories (team roles, no names) | compare, equivalent, same-size wholes | 3 |
+| Championship | mixed, independent | 30 of the 37 kinds, all nine innings | 50 |
+
+## 3. Completion matrix
+| Inning | Teach parts | Practice | Mastery test | ? tutor | Fresh questions | Fix-it | Mastery | Printables |
+|---|---:|---:|---:|---|---|---|---|---|
+| 1 | 4 | 13 | 13 | yes | yes | yes | 100% | vocabulary cards |
+| 2 | 4 | 10 | 10 | yes | yes | yes | 100% | numerator/denominator + key |
+| 3 | 4 | 10 | 10 | yes | yes | yes | 100% | equivalent fractions + key |
+| 4 | 4 | 10 | 10 | yes | yes | yes | 100% | equivalent fractions + key |
+| 5 | 4 | 10 | 10 | yes | yes | yes | 100% | comparison rules + key |
+| 6 | 4 | 10 | 10 | yes | yes | yes | 100% | comparison rules + key |
+| 7 | 4 | 10 | 10 | yes | yes | yes | 100% | butterfly + key |
+| 8 | 4 | 10 | 10 | yes | yes | yes | 100% | comparison rules + key |
+| 9 | 4 | 10 | 10 | yes | yes | yes | 100% | paper test |
+| Championship | n/a | n/a | 50 | after turn-in only | yes | yes | 100% | paper test (50) + key, Monday quick review, coaching guide |
+
+"Teach parts" = the rules screen plus three interactive worked examples. Practice and test questions never repeat each other (checked by number pair, not only by id).
+
+## 4. Question-type and tutor coverage
+37 question kinds, each with a prompt, an exact answer, mistake-specific feedback, a step-by-step ? tutor and a fresh-question generator.
+
+| Inning | Kinds (? tutor steps) |
+|---|---|
+| 1 | v-def (3), v-term (3), v-pic (3), v-use (3) |
+| 2 | name-model (5), shade (3), top-bottom (3), equal-parts (3), nl-name (3), nl-place (3) |
+| 3 | eq-yesno (4), eq-scale (3), eq-model (3), eq-choose (3), eq-nl (2) |
+| 4 | miss (4), miss-add (4) |
+| 5 | sd-compare (3), sd-greater (3), sd-least (2), sd-why (3) |
+| 6 | sn-compare (4), sn-greater (4), sn-piece (2), sn-why (4) |
+| 7 | compare (10), greater (10), leftProduct (2), rightProduct (2), shortcut (6), place (1) |
+| 8 | mx-tool (2), mx-compare (6), mx-myth (10) |
+| 9 | wp-compare (6), wp-equiv (4), wp-whole (2) |
+
+Every tutor (automated check): opens with a question, asks one thing at a time and waits, answers each wrong try with a reason for that mistake and a picture, never states the comparison in its first step, and ends with the child giving the answer. Named misconceptions include: flipped top and bottom, counting unshaded parts, adding instead of multiplying, using the other wing, bigger bottom means smaller (without same tops), fewer missing pieces means bigger, 0/3 vs 0/8, and different-size wholes.
+
+## 5-6. Screens and device sizes
+Screenshots of every major screen at phone (390), tablet (768) and desktop (1920) widths are in the review package sent with this branch (not committed). Layout is checked automatically at 360, 390, 768, 1024, 1366 and 1920 px: no sideways scrolling and touch targets at least 44 px on 12 routes.
+
+## 7. Printables (`#/print`)
+| Printable | Student pages | Key |
+|---|---:|---|
+| Vocabulary cards (13, cut-out) | 2 | n/a |
+| Numerator and denominator | 2 | 1 page |
+| Equivalent fractions and missing numbers | 2 | 1 page |
+| Comparison rules and practice | 2 | 1 page |
+| Butterfly Method | 2 | 1 page |
+| Paper practice test (50, a separate form from the online Championship) | 7 | 4 pages |
+| Parent coaching guide | 2 | n/a |
+| Monday quick review | 1 | n/a |
+
+Each sheet prints as exactly one US Letter page (checked by counting pages in a real Chromium PDF), no picture is cut off at the edge, and student pages show no answers.
+
+## 8. Art manifest
+`games/fraction-championship/asset-manifest.json`: five pictures (coach reference, coach teaching, coach encouraging, championship hero, championship celebration), all still `pending` with labelled placeholders that reserve the exact ratio. Phase 2 reuses these five pictures; the screens lists were updated. Art direction is unchanged: all human characters Black, varied complexions and hairstyles, one premium 3D illustrated style, no text, numbers or logos.
+
+## 9. Test results
+See the review package for the run against the final commit (`npm run test:all`: unit tests, every browser suite, and every browser suite again against the built `_site`).
+New and changed tests:
+- `tests/unit/fraction-championship-innings.test.js` (26 tests): an independent answer oracle for every kind; all 286 bank items valid; proper fractions with bottoms up to 12; wrong answers rejected with feedback; equivalent typed answers; tutor shape; teach structure; vocabulary coverage; no practice/test overlap; >, <, = and zeros in comparison innings; word problems use roles and same-size wholes; 120 fresh variants per kind; Championship counts, ids, novelty and mixed order; paper test; no remote URLs, eval or innerHTML.
+- `tests/fraction-championship.browser.js`: the Inning 7 flow from the slice, then a full playthrough of all nine innings (teach, a wrong step, ? lesson, fresh problem, test with a miss, fix-it, mastery), the locked Championship and unscored preview, the 50-question Championship with resume and read-aloud checks, results and fix-it, the report, every printable's PDF page count, and layouts.
+
+## 10. Limitations
+- Character art is not yet made; placeholders show instead.
+- Real voice quality on the child's own device is not verified (automated tests use a recording stand-in). Please listen once on that device.
+- Printing is verified in Chromium only (Letter). Safari and Firefox print engines were not tested.
+- Progress lives in one browser on one device; clearing site data clears it.
+- Scores are for practice and do not predict a school grade.
+
+## 11-12. Commit and changed files
+Changed: `games/fraction-championship/app.js`, `butterfly.js` (one export), `diagrams.js`, `fc.css`, `asset-manifest.json`; `games/chapter-8-review.html` (entry text only); `tests/fraction-championship.browser.js`; `docs/DECISIONS.md` (D53), `STATUS.md`.
+New: `games/fraction-championship/kit.js`, `dom.js`, `vocab.js`, `basics.js`, `equiv.js`, `compare.js`, `sections.js`, `print.js`; `tests/unit/fraction-championship-innings.test.js`; this document.
+
+## 13. Preview
+```
+git fetch origin feature/fraction-championship && git checkout feature/fraction-championship
+npm run serve                     # prints http://127.0.0.1:<port>/Study-Scoop/
+```
+Open `<that address>games/fraction-championship.html` (or Chapter 8 Review → Fraction Championship). Grown-ups: footer → Grown-up report → Demo for sample data; `#/final/preview` for the unscored Championship preview; `#/print` for printables.
+
+## 14. Rollback
+Nothing is merged or deployed. To undo phase 2 on the branch, reset it to `a216787` (the approved slice). After a future merge, revert that merge commit.
+
+## 15. Readiness
+Ready for owner review. Not merged, not deployed; merging and publishing need the Product Owner's approval.

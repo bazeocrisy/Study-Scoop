@@ -1,5 +1,5 @@
 {
-  "about": "Fraction Championship artwork. One entry per picture. status 'pending' shows the labelled field placeholder; set 'approved' once the file is in games/fraction-championship/art/. Math diagrams are never artwork; they are drawn from the numbers in diagrams.js.",
+  "about": "Fraction Championship artwork. One entry per picture. status 'pending' shows the labelled field placeholder; set 'approved' once the file is in games/fraction-championship/art/. Math diagrams are never artwork; they are drawn from the numbers in diagrams.js. Each placeholder reserves the picture's exact ratio, so dropping in the approved file changes no layout. All nine innings and the Championship reuse these five pictures; no new artwork is required to launch.",
   "assets": [
     {
       "id": "coach-reference",
@@ -15,7 +15,7 @@
     {
       "id": "coach-teaching",
       "file": "art/coach-teaching.webp",
-      "screens": ["Teach", "Practice", "Fix-it"],
+      "screens": ["Teach (all nine innings)", "Practice", "Mastery test", "Championship test", "Fix-it", "Results with misses to fix"],
       "width": 1024, "height": 1024, "ratio": "1:1", "transparent": true,
       "pose": "Same coach, waist up, open hand pointing to his left (viewer's right) toward the lesson board; no text or numbers.",
       "safeTextArea": "none (shown beside the board, never under text)",
@@ -26,7 +26,7 @@
     {
       "id": "coach-encouraging",
       "file": "art/coach-encouraging.webp",
-      "screens": ["Practice summary", "Test results"],
+      "screens": ["Results when every question is mastered (innings and Championship)"],
       "width": 1024, "height": 1024, "ratio": "1:1", "transparent": true,
       "pose": "Same coach, waist up, supportive thumbs up, kind expression; no text.",
       "safeTextArea": "none",
@@ -48,7 +48,7 @@
     {
       "id": "championship-celebration",
       "file": "art/championship-celebration.webp",
-      "screens": ["Inning mastered", "Championship complete"],
+      "screens": ["Inning mastered results", "Championship complete results"],
       "width": 1600, "height": 900, "ratio": "16:9", "transparent": false,
       "pose": "The same team and coach celebrating with a trophy on the field; no words or numbers anywhere.",
       "safeTextArea": "upper left quarter",

@@ -115,7 +115,7 @@ function denOptions(L, R) {
   return opts;
 }
 
-function compareSteps(L, R, { final = 'symbol', who } = {}) {
+export function compareSteps(L, R, { final = 'symbol', who } = {}) {
   const p = butterfly(L, R), sym = symbolFor(L, R);
   const steps = [
     { coach: `Let's work it out together. Look at the bottom numbers of ${t(L)} and ${t(R)}. Which numbers are the denominators?`,
