@@ -49,6 +49,11 @@ export const ALLOW = [
   /^games\/chapter-8-homework\.html$/,
   // Chapter 8 Review: Vocabulary, Test Tricks, Practice Questions and Chapter Test, linked from the four hub cards (D51).
   /^games\/chapter-8-review\.html$/,
+  // Fraction Championship: Topic 8 test prep, one entry inside Chapter 8 Review (D53, awaiting owner review). Its own modules, styles,
+  // artwork manifest and (once supplied and approved) artwork; progress only in this browser.
+  /^games\/fraction-championship\.html$/,
+  /^games\/fraction-championship\/[a-z0-9-]+\.(?:js|css|json)$/,
+  /^games\/fraction-championship\/art\/[a-z0-9-]+\.(?:webp|png)$/,
   // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
   // The owner approved publishing the team's first names, the teacher packet, the easy-read copy and both guides (full name cropped out).
   /^games\/project-georgia-habitat\.html$/,

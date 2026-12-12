@@ -63,6 +63,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     'games/lesson-8-1.html', 'games/lesson-8-2.html', 'games/lesson-8-3.html', 'games/lesson-8-4.html', 'games/lesson-8-5.html', 'games/lesson-8-6.html', 'games/lesson-8-7.html', 'games/chapter-8.html', 'games/chapter-8-homework.html', 'games/chapter-8-review.html',
     // Projects (D52).
     'games/project-georgia-habitat.html', ...repoFiles('games/projects/georgia-habitat').filter((f) => /\.(webp|pdf)$/.test(f)),
+    // Fraction Championship (D53): the page, its modules, styles and artwork manifest.
+    'games/fraction-championship.html', ...repoFiles('games/fraction-championship').filter((f) => /\.(js|css|json|webp|png)$/.test(f)),
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
   for (const rel of REQUIRED) assert.ok(PUBLISHED.includes(rel), `${rel} is published`);

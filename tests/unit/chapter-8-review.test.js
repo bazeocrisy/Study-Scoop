@@ -15,8 +15,13 @@ const PAGE = RAW.toString('utf8');
 const SCRIPT = PAGE.match(/<script>([\s\S]*)<\/script>/)[1];
 const code = SCRIPT.replace(/\/\*[\s\S]*?\*\//g, '');
 
-test('Chapter 8 Review is byte-for-byte the audited draft 3 (D51)', () => {
-  assert.equal(crypto.createHash('sha256').update(RAW).digest('hex'), '459047ce91e47c31c99bc39ff1bfb26f1adf61bed2999a7f039b4ac96454bee4');
+test('Chapter 8 Review is byte-for-byte the audited draft 3 (D51) plus only the Fraction Championship entry (D53)', () => {
+  // Take out the one owner-requested entry (its link and its CSS lines); what is left must be the audited draft exactly.
+  const lines = RAW.toString('utf8').split('\n');
+  const entry = lines.filter((l) => l.startsWith('.fc-entry') || l.startsWith("    el('a',{class:'fc-entry',href:'fraction-championship.html'}"));
+  assert.equal(entry.length, 7, 'one link line and six CSS lines');
+  const audited = lines.filter((l) => !entry.includes(l)).join('\n');
+  assert.equal(crypto.createHash('sha256').update(audited).digest('hex'), '459047ce91e47c31c99bc39ff1bfb26f1adf61bed2999a7f039b4ac96454bee4');
 });
 
 test('Chapter 8 Review saves only under studyscoop-chapter-8-review-v1 and reset clears only that key', () => {

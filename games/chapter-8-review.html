@@ -219,6 +219,12 @@ a.btn{border-radius:14px;font-weight:900}
 
 /* D39: way back to Study Scoop Home */
 .ss-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0 0 14px}.ss-home,.ss-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:999px;font:700 16px/1.2 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;border:2px solid}.ss-home{background:#0b6e63!important;border-color:#0b6e63!important;color:#fff!important}.ss-home:hover{background:#08584f!important;border-color:#08584f!important}.ss-back{background:#f5eaf8!important;border-color:#c9a3d6!important;color:#5f1f71!important}.ss-back:hover{background:#ecd8f2!important}.ss-home:focus-visible,.ss-back:focus-visible{outline:3px solid #f4b41a;outline-offset:2px}
+.fc-entry{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;margin:18px 0 6px;padding:16px 20px;background:#132B47;color:#FFF8E8;text-decoration:none;border-radius:8px;border-bottom:6px solid #F4C65B}
+.fc-entry:hover{background:#1D3A5C}
+.fc-entry .fc-k{grid-column:1;font-size:14px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#F4C65B}
+.fc-entry .fc-t{grid-column:1;font-family:"Baloo 2",sans-serif;font-size:28px;font-weight:800;line-height:1.1}
+.fc-entry .fc-s{grid-column:1;font-size:17px;color:#DCE5EF}
+.fc-entry .fc-go{grid-column:2;grid-row:1/4;font-size:48px;color:#F4C65B;line-height:1}
 </style>
 <style>
 /* Chapter 8 hub additions (the rest of the styles above are Chapter 7's, unchanged, so both chapters look alike) */
@@ -723,6 +729,7 @@ function menuPage(){
   document.title='Chapter 8 Review · Study Scoop';
   app.replaceChildren(topbar(),banner('sky','Chapter 8 Review','Words, Tricks, Practice and Test','Fraction equivalence and comparison: get ready for the Chapter 8 test.','🍨'),
     el('nav',{class:'menu','aria-label':'Chapter 8 review activities'},...MENU.map(m=>el('a',{class:'tile',style:flavStyle(m.flav),href:'#'+m.id,'data-menu':m.id},el('span',{class:'big-ico','aria-hidden':'true'},m.icon),el('span',{class:'stepn'},'Step '+m.n),el('span',{class:'t'},m.title),el('span',{class:'s'},m.sub),bestTag(m.id==='vocab'?'vocabTest':m.id==='practice'?'practice-all':m.id==='test'?'chapterTest':'tricks'),el('span',{class:'go','aria-hidden':'true'},'›')))),
+    el('a',{class:'fc-entry',href:'fraction-championship.html'},el('span',{class:'fc-k'},'Topic 8 test prep'),el('span',{class:'fc-t'},'Fraction Championship'),el('span',{class:'fc-s'},'Teach, practice and mastery tests with Coach Scoop. Butterfly Method inning ready.'),el('span',{class:'fc-go','aria-hidden':'true'},'›')),
     el('div',{class:'ask'},el('b',{class:'lbl'},'For grown-ups'),'Steps 2 and 3 (Lessons 8-1 to 8-7 and Homework) are on the Chapter 8 page. Scores here are saved only in this browser. Every question gets new numbers each time.'),
     el('div',{class:'resetrow'},el('button',{type:'button',onclick:()=>{ SAVE={best:{},seen:{}}; try{ localStorage.removeItem(STORE); }catch(e){} menuPage(); }},'Reset Chapter 8 review scores')));
 }
