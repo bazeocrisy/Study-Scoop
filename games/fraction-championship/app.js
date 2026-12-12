@@ -13,7 +13,8 @@ const sheetRoot = document.getElementById('sheet-root');
 const { SECTIONS, FINALSEC } = Q;
 const slug = (x) => (x.final ? 'final' : x.id.toLowerCase());
 const innLabel = (x) => (x.final ? 'Championship' : `Inning ${x.no}`);
-const coachSays = (text) => V.say(speakable(text));
+// `safe`: the same line without the nickname, scores or progress, for voices that may run online (voice.js).
+const coachSays = (text, safe) => V.say(speakable(text), safe === undefined ? {} : { safe: speakable(safe) });
 
 /* ---------- artwork (placeholders until approved art arrives) ---------- */
 let ASSETS = {};
@@ -66,25 +67,25 @@ function drawDock() {
   const st = V.state();
   if (!st.supported) { dock.replaceChildren(el('span', { class: 'vnote' }, 'Voice is not available in this browser. Every word is on the screen.')); return; }
   if (!st.started) {
-    dock.replaceChildren(el('button', { class: 'vbtn start', type: 'button', onclick: () => { V.start(); if (lastLine) coachSays(lastLine); } }, icon.sound(), 'Turn on Coach’s voice'));
+    dock.replaceChildren(el('button', { class: 'vbtn start', type: 'button', onclick: () => { V.start(); if (lastLine) coachSays(lastLine, lastSafe); } }, icon.sound(), 'Turn on Coach’s voice'));
     return;
   }
   const rate = el('select', { class: 'vsel', 'aria-label': 'Speaking speed', onchange: (e) => V.setRate(e.target.value) },
     ...[['0.8', 'Slower'], ['0.95', 'Normal'], ['1.1', 'Faster']].map(([v, t]) => el('option', { value: v, selected: Math.abs(st.rate - v) < 0.01 || null }, t)));
   const voices = V.voices();
   const pickVoice = voices.length > 1 ? el('select', { class: 'vsel', 'aria-label': 'Coach’s voice', onchange: (e) => V.setVoice(e.target.value) },
-    ...voices.map((v) => el('option', { value: v.voiceURI, selected: v.voiceURI === st.voiceURI || null }, v.name.replace(/^(Microsoft|Google)\s*/, '').slice(0, 24)))) : null;
+    ...voices.map((v) => el('option', { value: v.voiceURI, selected: v.voiceURI === st.voiceURI || null }, v.name.replace(/^(Microsoft|Google)\s*/, '').slice(0, 24) + (v.localService ? '' : ' (online)')))) : null;
   dock.replaceChildren(
     el('button', { class: 'vbtn', type: 'button', 'aria-label': st.paused ? 'Resume' : 'Pause', title: st.paused ? 'Resume' : 'Pause', onclick: () => V.togglePause(), disabled: st.muted || null }, st.paused ? icon.play() : icon.pause()),
-    el('button', { class: 'vbtn', type: 'button', 'aria-label': 'Say it again', title: 'Say it again', onclick: () => { if (lastLine) coachSays(lastLine); }, disabled: st.muted || null }, icon.replay()),
-    el('button', { class: 'vbtn', type: 'button', 'aria-pressed': String(st.muted), 'aria-label': 'Mute Coach', title: st.muted ? 'Sound off' : 'Sound on', onclick: () => { V.setMuted(!st.muted); if (st.muted && lastLine) coachSays(lastLine); } }, st.muted ? icon.mute() : icon.sound()),
-    rate, pickVoice);
+    el('button', { class: 'vbtn', type: 'button', 'aria-label': 'Say it again', title: 'Say it again', onclick: () => { if (lastLine) coachSays(lastLine, lastSafe); }, disabled: st.muted || null }, icon.replay()),
+    el('button', { class: 'vbtn', type: 'button', 'aria-pressed': String(st.muted), 'aria-label': 'Mute Coach', title: st.muted ? 'Sound off' : 'Sound on', onclick: () => { V.setMuted(!st.muted); if (st.muted && lastLine) coachSays(lastLine, lastSafe); } }, st.muted ? icon.mute() : icon.sound()),
+    rate, ...(pickVoice ? [pickVoice] : []));
 }
-let lastLine = '';
+let lastLine = '', lastSafe;
 let lastDockKey = '';
 V.onChange((st) => { const k = [st.started, st.muted, st.paused, st.rate, st.voiceURI, V.voices().length].join('|'); if (k !== lastDockKey) { lastDockKey = k; drawDock(); } });
 /** Show and say a coach line. */
-function speak(text) { lastLine = text; coachSays(text); }
+function speak(text, safe) { lastLine = text; lastSafe = safe; coachSays(text, safe); }
 
 /* ---------- page frame ---------- */
 function show(...kids) {
@@ -126,7 +127,8 @@ function home() {
       el('label', { class: 'player', for: 'nick' }, 'Who’s up to bat? (kept on this device only)', input)),
     el('div', { class: 'hero-art' }, art('championship-hero', '16:9')));
   show(hero, scoreboard(), howItWorks());
-  speak(`Welcome${name ? ', ' + name : ''}! I'm Coach Scoop. Press Play ball and we'll get ready for Monday's fraction test together.`);
+  speak(`Welcome${name ? ', ' + name : ''}! I'm Coach Scoop. Press Play ball and we'll get ready for Monday's fraction test together.`,
+    'Welcome! I\'m Coach Scoop. Press Play ball and we\'ll get ready for Monday\'s fraction test together.');
 }
 function scoreboard() {
   const cells = SECTIONS.map((x) => ({ x, st: status(x) }));
@@ -483,7 +485,7 @@ function practice(x) {
         el('p', {}, `Practice is where we learn, so help is a good thing here. The mastery test is next: ${x.test.length} new problems, on your own.`),
         el('div', { class: 'actions-row' }, el('button', { class: 'btn ghost', type: 'button', onclick: () => { pr.run = null; pr.log = {}; pr.idx = 0; S.save(); practice(x); } }, 'Practice again'), el('span', { class: 'grow' }),
           el('a', { class: 'btn gold', href: `#/${slug(x)}/test` }, 'Take the mastery test', icon.arrow())))));
-    speak(`Practice complete. You did ${indep} of ${orig.length} on your own on the first try. Next is the mastery test.`);
+    speak(`Practice complete. You did ${indep} of ${orig.length} on your own on the first try. Next is the mastery test.`, 'Practice complete. Next is the mastery test.');
   }
 }
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -568,7 +570,8 @@ function results(x) {
         el('div', { class: 'actions-row' }, el('a', { class: 'btn ghost', href: '#/dugout' }, 'Back to the dugout'), el('span', { class: 'grow' }),
           nextInning ? el('a', { class: 'btn gold', href: `#/${slug(nextInning)}` }, `Inning ${nextInning.no}`, icon.arrow()) : !x.final && all && finalUnlocked() ? el('a', { class: 'btn gold', href: '#/final' }, 'To the Championship', icon.arrow()) : null,
           x.final ? null : el('a', { class: 'btn', href: `#/${slug(x)}/teach` }, 'Review the lesson')))))));
-  speak(all ? `${x.final ? 'Championship' : 'Inning ' + x.no} mastered! First try, ${f.score} out of ${f.of}.` : `First try: ${f.score} out of ${f.of}. Let's fix the ${f.of - masteredCount} you missed, one at a time.`);
+  speak(all ? `${x.final ? 'Championship' : 'Inning ' + x.no} mastered! First try, ${f.score} out of ${f.of}.` : `First try: ${f.score} out of ${f.of}. Let's fix the ${f.of - masteredCount} you missed, one at a time.`,
+    all ? `${x.final ? 'Championship' : 'Inning ' + x.no} mastered!` : 'Let\'s fix the ones you missed, one at a time.');
 }
 
 function fix(x, id) {
@@ -644,7 +647,7 @@ function finalHome() {
       el('ul', { class: 'togo' }, ...left.map((x) => el('li', {}, el('a', { href: `#/${slug(x)}` }, `Inning ${x.no}: ${x.title}`), ` · ${status(x).first ? 'fix the misses' : 'next: ' + nextPhase(x)}`))),
       el('p', { class: 'neutral-note' }, '50 mixed questions from all nine innings. Coach can read each question aloud, but there is no help and no score until you turn it in. There is no timer.'),
       el('div', { class: 'actions-row' }, el('a', { class: 'btn gold', href: '#/play' }, 'Play ball: next step', icon.arrow()), el('span', { class: 'grow' }), el('a', { class: 'btn ghost small', href: '#/final/preview' }, 'Grown-ups: unscored preview'))))));
-  speak(`The Championship unlocks after all nine innings are mastered. ${left.length} to go.`);
+  speak(`The Championship unlocks after all nine innings are mastered. ${left.length} to go.`, 'The Championship unlocks after all nine innings are mastered.');
 }
 
 /* ---------- PARENT REPORT ---------- */

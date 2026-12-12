@@ -1,4 +1,7 @@
-// Coach Scoop's voice: the browser's own speechSynthesis only. No microphone, no network, no keys.
+// Coach Scoop's voice: the browser's own speechSynthesis only. No microphone, no keys, and this code sends nothing.
+// Some browsers offer voices that run online (the browser sends the text to its provider). Voices on this device are
+// preferred, and a line that carries anything personal (the nickname, a score, progress) has a plain version: that version
+// is what an online voice, or a voice whose kind the browser does not report, gets to say.
 // Every line is also shown on screen, so the guide works the same with the sound off or unsupported.
 
 const KEY = 'studyscoop-fraction-championship-voice-v1';
@@ -39,12 +42,17 @@ export function start() {
   emit();
 }
 
+/** True only when the voice that will speak is reported by the browser as running on this device. */
+export function localVoice() { const v = chooseVoice(); return !!(v && v.localService === true); }
+
 /**
  * Say `words` (already written out for the ear: "four sixths", not "4/6").
  * Cancels anything still playing, so lines never overlap. Returns a promise that settles when this line ends,
  * is cancelled, or there is no voice; callers never wait on speech to let the child continue.
+ * `safe` is the same line without anything personal; it is spoken instead unless the voice is on this device.
  */
-export function say(words) {
+export function say(words, { safe } = {}) {
+  if (safe !== undefined && !localVoice()) words = safe;
   last = words || '';
   const my = ++token;
   if (!synth || prefs.muted || !started || !words) { emit(); return Promise.resolve(false); }

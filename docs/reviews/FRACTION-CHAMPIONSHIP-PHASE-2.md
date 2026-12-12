@@ -129,3 +129,25 @@ Nothing is merged or deployed. To undo phase 2 on the branch, reset it to `a2167
 
 ## 15. Readiness
 Ready for owner review. Not merged, not deployed; merging and publishing need the Product Owner's approval.
+
+## 16. Corrections after the forensic packaging review (Product Owner authorization, 2026-12-12)
+Only two corrections were authorized, on top of `77efec4`. Nothing else changed.
+
+**F-1: "null" beside the voice controls.**
+- Cause: `drawDock()` passed the optional voice menu to `replaceChildren` even when it was `null`. That happens when the browser offers fewer than two US English voices, and `replaceChildren` turns `null` into the text "null".
+- Fix: the voice menu is inserted only when it exists.
+- Verified with zero, one and three voices on 8 screens each.
+
+**Voice privacy.**
+- `voice.js` still prefers voices that the browser reports as running on this device (`localService`). A local voice is the default. Online voices are labelled "(online)" in the voice menu.
+- Lines that carry anything personal now have a plain version. These lines are the nickname in the welcome, practice and test scores, and innings left. The plain version is spoken whenever the chosen voice is not reported as local, which covers both an online voice and a browser default of unknown kind.
+- Lesson text, questions, choices and coaching replies are still spoken. Every line, including the personal version, stays on screen as the text fallback.
+- Browser limit: the app cannot see where a browser sends speech. It relies on the browser's `localService` flag; any voice without it is treated as online.
+
+**Tests.** The browser suite gained 63 checks:
+- voice controls with zero, one and several voices show no "null", "undefined", "NaN" or "[object" text;
+- a local voice greets by nickname;
+- choosing an online voice switches to the plain line while the nickname stays on screen;
+- with only online or unknown voices, the narration on home, dugout, inning results and Championship results contains no nickname, score or progress.
+
+Each new check was confirmed to fail when its fix is removed.

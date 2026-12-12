@@ -22,7 +22,10 @@ const page = server.origin + BASE + 'games/fraction-championship.html';
 await b.initScript(`(() => {
   const log = []; window.__speech = log; let speaking = false;
   const synth = { speaking: false, paused: false, pending: false,
-    getVoices: () => [{ name: 'Test US', lang: 'en-US', voiceURI: 'test-us', localService: true }],
+    // One local US voice by default; sessionStorage 'voice-cfg' (a JSON list of { local }) sets zero, one or several voices.
+    getVoices: () => { const cfg = JSON.parse(sessionStorage.getItem('voice-cfg') || 'null');
+      return cfg ? cfg.map((c, i) => ({ name: 'Voice ' + (i + 1), lang: 'en-US', voiceURI: 'v' + i, localService: !!c.local }))
+        : [{ name: 'Test US', lang: 'en-US', voiceURI: 'test-us', localService: true }]; },
     speak(u) { log.push({ t: 'speak', text: u.text }); setTimeout(() => u.onend && u.onend(), 5); },
     cancel() { log.push({ t: 'cancel' }); }, pause() { log.push({ t: 'pause' }); }, resume() { log.push({ t: 'resume' }); },
     addEventListener() {} };
@@ -528,6 +531,50 @@ try {
   }
   await go('#/print/test', '.print-sheet');
   eq(await b.js('return document.querySelectorAll(".print-sheet .titem").length;'), 50, 'paper test has 50 questions');
+
+  // ---- Voice controls with zero, one and several voices: never stray "null", "undefined", "NaN" or "[object" text (F-1) ----
+  const STRAY = /\bnull\b|\bundefined\b|\bNaN\b|\[object/;
+  const startVoice = async () => { await b.js('document.querySelector(".vbtn.start")?.click();'); await b.wait(80); };
+  const saidNow = () => b.js('return (window.__speech||[]).filter((x)=>x.t==="speak").map((x)=>x.text).join(" | ");');
+  for (const [label, cfg, menus] of [['no US voices', [], 1], ['one voice', [{ local: true }], 1], ['three voices', [{ local: true }, { local: true }, { local: false }], 2]]) {
+    await b.js(`sessionStorage.setItem('voice-cfg', ${JSON.stringify(JSON.stringify(cfg))});`);
+    for (const r of ['#/', '#/dugout', '#/s7/teach', '#/s7/practice', '#/s7/results', '#/final/results', '#/parent', '#/print']) {
+      await open(page + r); await startVoice();
+      const t = await b.js('return document.body.innerText;');
+      expect(!STRAY.test(t), `${label} ${r}: no stray null/undefined/NaN/object text (${(t.match(STRAY) || [''])[0]})`);
+      eq(await b.js('return document.querySelectorAll(".voice .vsel").length;'), menus, `${label} ${r}: speed menu${menus > 1 ? ' and voice menu' : ' only'}`);
+    }
+  }
+
+  // ---- Voice privacy: a voice that may run online never hears the nickname, scores or progress ----
+  await b.js('sessionStorage.removeItem("voice-cfg");');
+  await open(page + '#/', '#nick');
+  await b.js('const n=document.getElementById("nick"); n.value="Ace"; n.dispatchEvent(new Event("change"));');
+  await b.waitFor('/Ace/.test(document.body.textContent)');
+  const PERSONAL = /Ace|\d+ (out )?of \d+|First try|\d+ to go|on your own on the first try/;
+  // A voice on this device: the personal line is spoken as written.
+  await b.js(`sessionStorage.setItem('voice-cfg', '[{"local":true},{"local":false}]');`);
+  await open(page + '#/'); await startVoice();
+  expect(/Welcome, Ace!/.test(await saidNow()), 'a voice on this device greets the child by nickname');
+  expect(/Voice 2 \(online\)/.test(await b.js('return document.querySelector(".voice").textContent;')), 'online voices are labelled in the voice menu');
+  // The child picks the online voice: the same screen now speaks the plain line; the nickname stays on screen.
+  await b.js('const s=[...document.querySelectorAll(".voice .vsel")].pop(); s.value="v1"; s.dispatchEvent(new Event("change"));');
+  await b.js('window.__speech.length=0; document.querySelector(".voice .vbtn[aria-label=\\"Say it again\\"]").click();'); await b.wait(60);
+  const again = await saidNow();
+  expect(/Welcome!/.test(again) && !PERSONAL.test(again), `online voice: replay says the plain welcome (${again})`);
+  expect(/Ace/.test(await text()), 'the nickname is still shown on screen');
+  // Only online voices, or a browser default of unknown kind: every personal line is replaced on every screen.
+  for (const cfg of ['[{"local":false},{"local":false}]', '[]']) {
+    await b.js(`sessionStorage.setItem('voice-cfg', '${cfg}'); localStorage.removeItem('studyscoop-fraction-championship-voice-v1');`);
+    for (const r of ['#/', '#/dugout', '#/s7/results', '#/s2/results', '#/final/results']) {
+      await open(page + r); await startVoice();
+      const said = await saidNow();
+      expect(said.length > 0 && !PERSONAL.test(said), `voices ${cfg} ${r}: narration has no nickname, score or progress (${said.slice(0, 80)})`);
+    }
+  }
+  await open(page + '#/final/results'); await startVoice();
+  expect(/47\s*\/ 50/.test(await text('.result-band')), 'scores are still shown on screen (text fallback)');
+  await b.js('sessionStorage.removeItem("voice-cfg"); localStorage.removeItem("studyscoop-fraction-championship-voice-v1"); const s=JSON.parse(localStorage.getItem("studyscoop-fraction-championship-v1")); s.nickname=""; localStorage.setItem("studyscoop-fraction-championship-v1", JSON.stringify(s));');
 
   // ---- Layouts: no sideways scrolling, readable math ----
   for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1366, 768], [1920, 1080]]) {
