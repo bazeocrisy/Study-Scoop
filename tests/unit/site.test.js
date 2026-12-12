@@ -64,6 +64,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     // Projects (D52).
     'games/project-georgia-habitat.html', ...repoFiles('games/projects/georgia-habitat').filter((f) => /\.(webp|pdf)$/.test(f)),
     // Fraction Championship (D53): the page, its modules, styles and artwork manifest.
+    // Fraction Flavors (D54).
+    'games/fraction-flavors.html',
     'games/fraction-championship.html', ...repoFiles('games/fraction-championship').filter((f) => /\.(js|css|json|webp|png)$/.test(f)),
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());

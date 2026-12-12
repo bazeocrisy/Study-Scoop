@@ -54,6 +54,8 @@ export const ALLOW = [
   /^games\/fraction-championship\.html$/,
   /^games\/fraction-championship\/[a-z0-9-]+\.(?:js|css|json)$/,
   /^games\/fraction-championship\/art\/[a-z0-9-]+\.(?:webp|png)$/,
+  // Fraction Flavors (D54): Topic 8 step-by-step study guide, one self-contained page; first entry inside Chapter 8 Review.
+  /^games\/fraction-flavors\.html$/,
   // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
   // The owner approved publishing the team's first names, the teacher packet, the easy-read copy and both guides (full name cropped out).
   /^games\/project-georgia-habitat\.html$/,

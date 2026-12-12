@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Flavors · Study Scoop</title>
+<meta name="claude:search" content="A colorful, ice-cream-themed fractions study guide for third grade. A child picks a flavor, then flips vocabulary cards, works through tap-and-drag lessons that slice and color cakes, practices with hints, and takes a short test for a star.">
+<meta name="description" content="Topic 8 test prep: learn fractions step by step with pictures, practice and short tests.">
+<style>
+@font-face{font-family:"Fredoka";font-weight:500;font-display:swap;src:url("../fonts/fredoka-500.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:700;font-display:swap;src:url("../fonts/fredoka-700.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url("../fonts/atkinson-hyperlegible-400.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("../fonts/atkinson-hyperlegible-700.woff2") format("woff2")}
+:root{
+  --cream:#FFF8EE; --ink:#2B2340; --soft:#5E5578; --line:#E9DCCB;
+  --straw:#FF5C8D; --straw-l:#FFD3E1; --choc:#8A5A3B; --mint:#22C3A0; --mint-l:#CFF6EC;
+  --lemon:#FFCF3F; --lemon-l:#FFF1C2; --blue:#5B6CFF; --blue-l:#DDE1FF; --orange:#FF8A3D; --grape:#9B5CFF;
+  --ok:#0A7F58; --no:#D93B52; --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 19px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--cream);
+  background-image:radial-gradient(circle at 10% 15%,#FFE3EC 0 60px,transparent 61px),radial-gradient(circle at 92% 30%,#E2F7F1 0 80px,transparent 81px),radial-gradient(circle at 80% 90%,#FFF0C9 0 70px,transparent 71px);background-attachment:fixed;min-height:100vh}
+h1,h2,h3,.fred{font-family:"Fredoka",system-ui,sans-serif;font-weight:700;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+h2[tabindex="-1"]:focus{outline:none}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 22px 40px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.top .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.top .brand h1{font-size:30px}
+.top .brand .cone{font-size:38px}
+.ss-home{background:#0b6e63;color:#fff!important;font:700 16px "Fredoka",sans-serif;padding:6px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:3px solid var(--ink);text-decoration:none}.ss-home:hover{background:#095a51}
+.top .date{margin-left:auto;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font:700 16px "Fredoka",sans-serif}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 17px "Fredoka",sans-serif;text-decoration:none;color:var(--ink);min-height:44px}
+.pill:hover{background:var(--lemon-l)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.tools button{background:#fff;border:3px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font:700 16px "Fredoka",sans-serif}
+.tools button[aria-pressed="false"]{opacity:.6}
+/* menu */
+.hello{text-align:center;margin:4px 0 16px}
+.hello h2{font-size:36px}
+.hello p{margin:4px 0 0;color:var(--soft)}
+.stars-total{display:inline-block;margin-top:6px;font:700 18px "Fredoka",sans-serif;background:var(--lemon-l);border-radius:999px;padding:4px 14px}
+.flavors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flavor{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:4px solid var(--ink);border-radius:24px;padding:16px 18px;background:var(--c-l);box-shadow:0 6px 0 var(--ink);transition:transform .12s;min-height:150px;text-decoration:none;color:var(--ink)}
+.flavor:hover{transform:translateY(-3px)}
+.flavor:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.flavor .em{font-size:40px;line-height:1}
+.flavor .num{position:absolute;top:12px;right:16px;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 20px "Fredoka",sans-serif;border:3px solid var(--ink)}
+.flavor h3{font-size:24px}
+.flavor .st{font-size:22px;letter-spacing:2px}
+.flavor.soon{opacity:.55;box-shadow:0 6px 0 #9a91ad;border-color:#9a91ad;cursor:default}
+.flavor.soon:hover{transform:none}
+.flavor .soon-tag{font:700 14px "Fredoka",sans-serif;background:#fff;border-radius:999px;padding:2px 10px}
+.bigtest{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:auto;--c:var(--grape);--c-l:#EDE2FF}
+.bigtest .em{font-size:44px}
+/* concept hub */
+.hub-head{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.hub-head .em{font-size:52px}
+.hub-head h2{font-size:34px}
+.hub-head p{margin:2px 0 0;color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{border:4px solid var(--ink);border-radius:24px;background:#fff;padding:18px;box-shadow:0 6px 0 var(--ink);text-align:center;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
+.step:hover{transform:translateY(-3px)}
+.step .em{font-size:46px}
+.step h3{font-size:26px}
+.step p{margin:0;color:var(--soft);font-size:16px}
+.step .done{font:700 16px "Fredoka",sans-serif;border-radius:999px;padding:3px 12px;background:var(--line)}
+.step .done.yes{background:var(--mint-l);color:#06654D}
+.howto{margin-top:20px;background:#fff;border:3px dashed var(--line);border-radius:var(--r);padding:12px 18px;color:var(--soft);font-size:17px}
+/* activity frame */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar .title{font:700 22px "Fredoka",sans-serif}
+.bar .prog{margin-left:auto;display:flex;gap:6px}
+.bar .prog i{width:16px;height:16px;border-radius:50%;background:var(--line);display:block;border:2px solid var(--ink)}
+.bar .prog i.on{background:var(--c)}
+.bar .prog i.ok{background:var(--mint)}
+.bar .prog i.bad{background:var(--no)}
+.card{background:#fff;border:4px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);padding:22px 26px;min-height:430px;display:flex;flex-direction:column}
+.say-row{display:flex;align-items:flex-start;gap:12px}
+.say-row .txt{flex:1}
+.say-row h2{font-size:30px;margin-bottom:4px}
+.say-row p{margin:4px 0;font-size:21px}
+.spk{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--lemon);font-size:24px;display:grid;place-items:center}
+.spk:hover{background:#FFE07A}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;margin:12px 0}
+.foot{display:flex;align-items:center;gap:12px;margin-top:8px;min-height:56px}
+.foot .msg{flex:1;font:700 21px "Fredoka",sans-serif}
+.msg.good{color:var(--ok)}
+.msg.bad{color:var(--no)}
+.btn{scroll-margin-bottom:28px;border:4px solid var(--ink);border-radius:999px;background:#0F8A70;color:#fff;font:700 22px "Fredoka",sans-serif;padding:8px 26px;min-height:56px;box-shadow:0 5px 0 var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn[disabled]{background:#C9C2D6;cursor:not-allowed;box-shadow:0 5px 0 #8f86a3;border-color:#8f86a3}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.pink{background:#D62F67}
+.btn.blue{background:var(--blue)}
+/* fraction */
+.frac{display:inline-flex;flex-direction:column;align-items:center;font:700 1em "Fredoka",sans-serif;line-height:1;vertical-align:middle;margin:0 .1em}
+.frac span{padding:0 .12em}
+.frac .bar-l{width:100%;min-width:.9em;height:.09em;background:currentColor;border-radius:9px;margin:.06em 0}
+.big-frac{font-size:84px}
+.frac .n.glow,.frac .d.glow{background:var(--lemon);border-radius:10px;animation:pop .5s}
+/* pictures */
+.pie{display:block}
+.pie .slice{transition:fill .25s, transform .25s;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.pie.tap .slice{cursor:pointer}
+.pie.tap .slice:hover{filter:brightness(.95)}
+.choice-pic{border:4px solid var(--line);border-radius:22px;background:#fff;padding:10px;transition:transform .12s, border-color .12s}
+.choice-pic:hover{border-color:var(--blue);transform:translateY(-2px)}
+.choices{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.ch{min-width:120px;min-height:72px;border:4px solid var(--ink);border-radius:22px;background:#fff;font:700 34px "Fredoka",sans-serif;padding:8px 22px;box-shadow:0 5px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.ch.small{font-size:22px;min-width:auto}
+.ch:hover{background:var(--blue-l)}
+.ch.right{background:var(--mint-l);border-color:var(--ok);box-shadow:0 5px 0 var(--ok)}
+.ch.wrong{background:#FFE0E5;border-color:var(--no);box-shadow:0 5px 0 var(--no);animation:shake .4s}
+.ch[disabled]{cursor:default}
+.ch.picked{background:var(--lemon-l)}
+.qtext{font:700 28px "Fredoka",sans-serif;text-align:center;margin:6px 0 2px}
+.hint{background:var(--lemon-l);border:3px solid var(--lemon);border-radius:16px;padding:10px 16px;font-size:20px;margin-top:6px}
+.showme{background:var(--blue-l);border:3px solid var(--blue);border-radius:16px;padding:12px 16px;margin-top:8px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.showme ol{margin:0;padding-left:24px;font-size:20px}
+.showme li{opacity:0;transform:translateY(6px);animation:in .4s forwards}
+.cuts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cuts button{width:64px;height:64px;border-radius:50%;border:4px solid var(--ink);background:#fff;font:700 26px "Fredoka",sans-serif;box-shadow:0 4px 0 var(--ink)}
+.cuts button[aria-pressed="true"]{background:var(--straw);color:#fff}
+.label-tag{font:700 20px "Fredoka",sans-serif;background:var(--lemon-l);border-radius:12px;padding:6px 12px;text-align:center}
+.anatomy{display:grid;grid-template-columns:auto auto;gap:6px 18px;align-items:center;font-size:21px}
+.anatomy .arrow{font:700 22px "Fredoka",sans-serif}
+.names{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.names button{border:4px solid var(--ink);border-radius:20px;background:#fff;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 var(--ink);font:700 18px "Fredoka",sans-serif}
+.names button.seen{background:var(--straw-l)}
+/* word cards */
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;flex:1;align-content:start;margin-top:10px}
+.wcard{perspective:900px;height:250px;border:0;background:none;padding:0}
+.wcard .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.wcard.flip .in{transform:rotateY(180deg)}
+.wcard .f,.wcard .b{position:absolute;inset:0;border:4px solid var(--ink);border-radius:22px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;box-shadow:0 5px 0 var(--ink)}
+.wcard .f{background:var(--straw-l)}
+.wcard .f .w{font:700 26px "Fredoka",sans-serif}
+.wcard .f small{color:var(--soft)}
+.wcard .b{background:#fff;transform:rotateY(180deg);font-size:16px;line-height:1.35;text-align:center;gap:6px}
+.wcard .b b{font-family:"Fredoka",sans-serif;font-size:20px}
+/* results */
+.result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center}
+.result .score{font:700 64px "Fredoka",sans-serif}
+.result .starbig{font-size:80px;animation:pop .7s}
+.misses{width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.miss{border:3px solid var(--line);border-radius:16px;padding:10px 14px}
+/* fx */
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+.bounce{animation:bounce .6s}
+.popin{animation:pop .5s}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stack-bars{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sb-row{display:flex;align-items:center;gap:14px;font-size:34px}
+.nline{display:block;max-width:100%;height:auto}
+.nline .nl-t{font:700 26px "Fredoka",sans-serif;fill:#2B2340}
+.nline .nl-s{font:700 19px "Fredoka",sans-serif;fill:#2B2340}
+.nline .nl-hit{cursor:pointer}
+.nline .nl-hit:hover,.nline .nl-hit:focus{fill:rgba(91,108,255,.18)}
+.nl-dot{transition:transform .5s cubic-bezier(.3,1.5,.6,1),opacity .3s}
+.cmp-row{display:flex;align-items:center;gap:22px}
+.cmp-box{width:86px;height:86px;border:4px dashed var(--ink);border-radius:18px;display:grid;place-items:center;font:700 60px "Fredoka",sans-serif;background:#fff}
+.cmp-box.filled{border-style:solid;background:var(--mint-l)}
+.ch.sym{font-size:46px;min-width:96px}
+.bfly{display:block;max-width:100%;height:auto}
+.bfly .bf-n{font:700 56px "Fredoka",sans-serif;fill:#2B2340}
+.bfly .bf-w{font:700 40px "Fredoka",sans-serif}
+.bfly .bf-m{font:700 18px "Fredoka",sans-serif;fill:#5E5578}
+.wing{font:700 30px "Fredoka",sans-serif;color:var(--grape);min-height:40px;text-align:center}
+.bf-wrap{position:relative;display:inline-block}
+.bf-svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.bf-svg path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1s}
+.bf-svg path.on{stroke-dashoffset:0}
+/* prizes and the sundae */
+.menu-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.sundae-card{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:14px;text-align:center;position:sticky;top:12px}
+.sundae-card h3{font-size:22px}
+.sundae-card p{margin:4px 0;font-size:15px;color:var(--soft)}
+.sundae{display:block;margin:0 auto}
+.sundae .scoop{transform-box:fill-box;transform-origin:center bottom}
+.sundae.party .scoop{animation:wiggle 1s ease-in-out infinite alternate}
+.sundae.party{animation:bounce 1.1s ease-in-out infinite}
+@keyframes wiggle{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.modal-back{position:fixed;inset:0;background:rgba(43,35,64,.55);display:grid;place-items:center;z-index:40;padding:16px}
+.modal{background:#fff;border:5px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:24px 30px;max-width:520px;width:100%;text-align:center;animation:pop .5s}
+.modal h2{font-size:34px}
+.giftbox{font-size:96px;cursor:pointer;display:inline-block;animation:bounce 1s infinite;background:none;border:0}
+.prize-scoop{animation:pop .7s}
+.party-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.cert{border:8px double var(--grape);border-radius:24px;padding:20px;background:linear-gradient(135deg,#FFF3F8,#F1FFFA);text-align:center}
+.cert h2{font-size:40px;color:var(--grape)}
+.cert input{font:700 28px "Fredoka",sans-serif;text-align:center;border:0;border-bottom:4px solid var(--ink);background:transparent;width:80%;padding:4px}
+.balloon-field{position:relative;height:440px;overflow:hidden;border-radius:24px;background:linear-gradient(#BFE7FF,#EAF7FF);border:4px solid var(--ink)}
+.balloon{position:absolute;width:96px;height:118px;border:0;padding:0;background:none;cursor:pointer}
+.balloon .bb{width:96px;height:106px;border-radius:50% 50% 46% 46%;border:4px solid var(--ink);display:grid;place-items:center;font-size:30px;color:var(--ink)}
+.balloon .bb .frac{font-size:30px}
+.balloon .str{width:2px;height:40px;background:var(--ink);margin:0 auto}
+.balloon.pop{animation:popb .3s forwards}
+@keyframes popb{to{transform:scale(1.6);opacity:0}}
+.balloon.nope .bb{animation:shake .4s}
+@media (max-width:900px){.menu-grid,.party-wrap{grid-template-columns:1fr}.sundae-card{position:static}}
+@media (max-height:720px){.wrap{padding-top:8px}.top{margin-bottom:6px}.top .brand h1{font-size:25px}.top .brand .cone{font-size:30px}.bar{margin-bottom:6px}.card{padding:14px 22px;min-height:0}.say-row h2{font-size:25px}.say-row p{font-size:18px;margin:2px 0}.stage{margin:6px 0}.foot{margin-top:4px}}
+@media print{body{background:#fff}.top,.say-row,.party-wrap>div:first-child,.cert button,.confetti{display:none!important}.card{border:0;box-shadow:none}.party-wrap{display:block}.cert{border-color:#000}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.showme li{opacity:1;transform:none}}
+@media (max-width:900px){.flavors{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.big-frac{font-size:64px}}
+@media (max-width:560px){.foot{flex-wrap:wrap}.card svg{max-width:100%;height:auto}.sb-row svg{max-width:calc(100vw - 130px)}.cmp-row{flex-wrap:wrap;justify-content:center;gap:12px}.cmp-row svg{max-width:40vw}.flavors,.steps{grid-template-columns:1fr}.card{padding:16px}.say-row h2{font-size:24px}.say-row p{font-size:18px}.ch{font-size:28px;min-width:96px}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+'use strict';
+/* Fraction Flavors: Topic 8 test prep. No accounts, nothing sent anywhere. Stars are kept in this browser only
+   (key studyscoop-fraction-flavors-v1). Read-aloud uses the browser's own voices, voices on this device first,
+   and it reads lesson text only. Sounds are made in the browser (no audio files). */
+const STORE = 'studyscoop-fraction-flavors-v1';
+const app = document.getElementById('app');
+const live = document.getElementById('live');
+
+/* ---------- tiny helpers ---------- */
+/** Scroll something into view if it is off screen (short Chromebook screens). */
+function reveal(node) { setTimeout(() => node.isConnected && node.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60); }
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'style') e.setAttribute('style', v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : String(k));
+  return e;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, ...kids) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : String(k));
+  return e;
+}
+const rnd = (n) => Math.floor(Math.random() * n);
+const pick = (a) => a[rnd(a.length)];
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const announce = (t) => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
+
+/* ---------- saved stars (this browser only) ---------- */
+let SAVE = { stars: {}, sound: true, big: false };
+let storageOK = true;
+try { const s = JSON.parse(window.localStorage.getItem(STORE) || 'null'); if (s && typeof s === 'object' && s.stars) SAVE = { stars: s.stars, sound: s.sound !== false, big: s.big === true }; } catch (e) { storageOK = false; }
+function persist() { if (!storageOK) return; try { window.localStorage.setItem(STORE, JSON.stringify(SAVE)); } catch (e) { storageOK = false; } }
+function clearSaved() { if (!storageOK) return; try { window.localStorage.removeItem(STORE); } catch (e) {} }
+const starOf = (cid, part) => !!(SAVE.stars[cid] && SAVE.stars[cid][part]);
+function giveStar(cid, part) { SAVE.stars[cid] = SAVE.stars[cid] || {}; const had = SAVE.stars[cid][part]; SAVE.stars[cid][part] = true; persist(); return !had; }
+const starCount = () => Object.values(SAVE.stars).reduce((n, s) => n + ['words', 'learn', 'test'].filter((p) => s[p]).length, 0);
+
+/* ---------- sound (made in the browser) ---------- */
+let actx = null;
+function tone(freqs, dur = 0.12, type = 'sine', gap = 0.09) {
+  if (!SAVE.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * gap;
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    });
+  } catch (e) { /* no sound available */ }
+}
+const sfx = { good: () => tone([660, 880, 1175], 0.14), bad: () => tone([300, 220], 0.16, 'triangle', 0.12), tap: () => tone([520], 0.07), star: () => tone([523, 659, 784, 1047, 1319], 0.18, 'sine', 0.11) };
+function confetti(n = 60) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = el('div', { class: 'confetti', 'aria-hidden': 'true' });
+  const cols = ['#FF5C8D', '#22C3A0', '#FFCF3F', '#5B6CFF', '#FF8A3D', '#9B5CFF'];
+  for (let i = 0; i < n; i++) box.append(el('i', { style: `left:${rnd(100)}vw;background:${pick(cols)};animation-duration:${1.4 + Math.random() * 1.4}s;animation-delay:${Math.random() * 0.4}s` }));
+  document.body.append(box); setTimeout(() => box.remove(), 3400);
+}
+
+/* ---------- read aloud: the browser's own voices; voices on this device first ---------- */
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+function voice() {
+  if (!synth) return null;
+  const vs = synth.getVoices().filter((v) => /^en[-_]US/i.test(v.lang));
+  return vs.find((v) => v.localService === true) || vs[0] || null;
+}
+function speak(text) {
+  if (!synth || !text) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.92;
+  const v = voice(); if (v) { try { u.voice = v; } catch (e) {} }
+  synth.speak(u);
+}
+const stopSpeech = () => { if (synth) synth.cancel(); };
+const spk = (text) => el('button', { class: 'spk', type: 'button', 'aria-label': 'Read it to me', title: 'Read it to me', onclick: () => speak(typeof text === 'function' ? text() : text) }, '🔊');
+
+/* ---------- fractions and pictures ---------- */
+const NAMES = { 1: ['whole', 'wholes'], 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'] };
+const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const fracWords = (n, d) => (NAMES[d] && NUMW[n] ? `${NUMW[n]} ${n === 1 ? NAMES[d][0] : NAMES[d][1]}` : `${n} over ${d}`);
+function frac(n, d, cls) { return el('span', { class: 'frac ' + (cls || ''), role: 'img', 'aria-label': fracWords(n, d) }, el('span', { class: 'n', 'aria-hidden': 'true' }, n), el('span', { class: 'bar-l', 'aria-hidden': 'true' }), el('span', { class: 'd', 'aria-hidden': 'true' }, d)); }
+const FILL = { straw: '#FF5C8D', choc: '#8A5A3B', mint: '#22C3A0', lemon: '#FFCF3F', blue: '#5B6CFF', orange: '#FF8A3D' };
+const EMPTY = '#FFF3DD';
+/** A round ice cream cake (top view) cut into slices. `angles` (degrees, summing 360) makes unequal parts. */
+function pie({ n = 4, shaded = [], size = 200, color = 'straw', angles = null, tap = null, label = null } = {}) {
+  const r = size / 2 - 6, c = size / 2;
+  const svg = sv('svg', { class: 'pie' + (tap ? ' tap' : ''), width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: tap ? 'group' : 'img', 'aria-label': label || `cake cut into ${n} parts, ${shaded.length} colored` });
+  svg.append(sv('circle', { cx: c, cy: c + 5, r: r, fill: '#E8C9A8' }));
+  const parts = angles || Array(n).fill(360 / n);
+  let a0 = -90;
+  parts.forEach((deg, i) => {
+    const on = shaded.includes(i);
+    let shape;
+    if (parts.length === 1) shape = sv('circle', { cx: c, cy: c, r: r });
+    else {
+      const a1 = a0 + deg, rad = (a) => (a * Math.PI) / 180;
+      const x0 = c + r * Math.cos(rad(a0)), y0 = c + r * Math.sin(rad(a0)), x1 = c + r * Math.cos(rad(a1)), y1 = c + r * Math.sin(rad(a1));
+      shape = sv('path', { d: `M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${deg > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z` });
+    }
+    shape.setAttribute('class', 'slice'); shape.setAttribute('fill', on ? FILL[color] : EMPTY); shape.dataset.i = i;
+    if (tap) { shape.setAttribute('tabindex', '0'); shape.setAttribute('role', 'button'); shape.setAttribute('aria-label', `piece ${i + 1}`);
+      shape.addEventListener('click', () => tap(i, shape)); shape.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i, shape); } }); }
+    svg.append(shape); a0 += deg;
+  });
+  // sprinkles on top of the cake, for fun
+  [[.3, .25], [.7, .3], [.55, .72], [.25, .65], [.8, .6]].forEach(([x, y], i) => svg.append(sv('rect', { x: size * x, y: size * y, width: size / 18, height: size / 50, rx: size / 100, fill: ['#5B6CFF', '#FFCF3F', '#22C3A0', '#FF8A3D', '#9B5CFF'][i], transform: `rotate(${i * 37} ${size * x} ${size * y})`, 'pointer-events': 'none', opacity: .85 })));
+  return svg;
+}
+/** An ice cream bar cut into equal (or unequal) parts. */
+function bar({ n = 4, shaded = [], w = 300, h = 90, color = 'straw', widths = null, label = null, tap = null, stick = true } = {}) {
+  const H = h + (stick ? 30 : 8);
+  const svg = sv('svg', { class: 'pie' + (tap ? ' tap' : ''), width: w, height: H, viewBox: `0 0 ${w} ${H}`, role: tap ? 'group' : 'img', 'aria-label': label || `ice cream bar cut into ${n} parts, ${shaded.length} colored` });
+  const parts = widths || Array(n).fill(1 / n);
+  let x = 4; const W = w - 8;
+  parts.forEach((p, i) => {
+    const pw = p * W; const r = sv('rect', { class: 'slice', x: x, y: 4, width: pw, height: h, fill: shaded.includes(i) ? FILL[color] : EMPTY });
+    if (tap) { r.setAttribute('tabindex', '0'); r.setAttribute('role', 'button'); r.setAttribute('aria-label', `piece ${i + 1}`);
+      r.addEventListener('click', () => tap(i)); r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } }); }
+    svg.append(r); x += pw;
+  });
+  if (stick) svg.append(sv('rect', { x: w / 2 - 8, y: h + 4, width: 16, height: 26, rx: 6, fill: '#D9A86C', stroke: '#2B2340', 'stroke-width': 3 }));
+  return svg;
+}
+/** Two or more bars of the same length stacked, each with its fraction beside it: the colored lengths line up when equal. */
+function barStack(rows, { w = 360, h = 56 } = {}) {
+  return el('div', { class: 'stack-bars' }, ...rows.map(([k, d, color]) => el('div', { class: 'sb-row' }, bar({ n: d, shaded: firstShaded(k), w, h, color: color || 'straw', stick: false }), frac(k, d))));
+}
+/** A number line from 0 to 1 cut into d equal parts. labels: 'ends' (0 and 1), 'all' (every tick), 'none'. */
+function numberLine({ d = 4, dot = null, labels = 'ends', w = 560, tap = null, color = 'straw', mark = null } = {}) {
+  const m = 34, y = 46, H = labels === 'all' ? 118 : 96, X = (k) => m + (k / d) * (w - 2 * m);
+  const svg = sv('svg', { class: 'nline', width: w, height: H, viewBox: `0 0 ${w} ${H}`, role: tap ? 'group' : 'img', 'aria-label': `number line from 0 to 1 cut into ${d} equal parts` + (dot != null ? `, with a dot at ${dot} out of ${d}` : '') });
+  svg.append(sv('line', { x1: m - 14, y1: y, x2: w - m + 14, y2: y, stroke: '#2B2340', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+  for (let k = 0; k <= d; k++) {
+    const big = k === 0 || k === d;
+    svg.append(sv('line', { x1: X(k), y1: y - (big ? 18 : 13), x2: X(k), y2: y + (big ? 18 : 13), stroke: '#2B2340', 'stroke-width': big ? 5 : 4, 'stroke-linecap': 'round' }));
+    if (big && labels !== 'none') svg.append(sv('text', { x: X(k), y: y + 44, 'text-anchor': 'middle', class: 'nl-t' }, k === 0 ? '0' : '1'));
+    else if (labels === 'all') { svg.append(sv('text', { x: X(k), y: y + 40, 'text-anchor': 'middle', class: 'nl-s' }, k)); svg.append(sv('line', { x1: X(k) - 9, y1: y + 47, x2: X(k) + 9, y2: y + 47, stroke: '#2B2340', 'stroke-width': 2.5 })); svg.append(sv('text', { x: X(k), y: y + 68, 'text-anchor': 'middle', class: 'nl-s' }, d)); }
+    if (tap && k > 0 && k < d) {
+      const hit = sv('rect', { x: X(k) - 22, y: y - 30, width: 44, height: 60, fill: 'transparent', class: 'nl-hit', tabindex: '0', role: 'button', 'aria-label': `tick ${k}` });
+      hit.addEventListener('click', () => tap(k)); hit.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(k); } });
+      svg.append(hit);
+    }
+  }
+  if (mark != null) svg.append(sv('circle', { cx: X(mark.k), cy: y, r: 13, fill: mark.ok === 'pick' ? '#5B6CFF' : mark.ok ? '#22C3A0' : '#D93B52', stroke: '#2B2340', 'stroke-width': 3, 'pointer-events': 'none' }));
+  const g = sv('g', { class: 'nl-dot', style: `transform:translateX(${X(dot == null ? 0 : dot)}px);opacity:${dot == null ? 0 : 1}` }, sv('circle', { cx: 0, cy: y - 26, r: 15, fill: FILL[color], stroke: '#2B2340', 'stroke-width': 3 }), sv('path', { d: `M-9,${y - 18} L0,${y - 2} L9,${y - 18} Z`, fill: '#D9A86C', stroke: '#2B2340', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+  svg.append(g);
+  svg.moveDot = (k) => { g.style.opacity = 1; g.style.transform = `translateX(${X(k)}px)`; };
+  return svg;
+}
+const cmpSym = (a, b, c, d) => (a * d > c * b ? '>' : a * d < c * b ? '<' : '=');
+const SYMW = { '>': 'is greater than', '<': 'is less than', '=': 'is equal to' };
+/** Two fractions with an empty box between them, like the test: 3/8 [ ] 5/8 */
+function cmpRow(a, b, c, d, sym) { return el('div', { class: 'cmp-row' }, frac(a, b, 'big-frac'), el('span', { class: 'cmp-box' + (sym ? ' filled' : '') }, sym || ''), frac(c, d, 'big-frac')); }
+const symChoices = (right) => ['<', '=', '>'].map((sy) => ({ key: sy, node: () => sy, say: SYMW[sy], right: sy === right, sym: true }));
+
+const someShaded = (n, k) => shuffle([...Array(n).keys()]).slice(0, k).sort((a, b) => a - b);
+const firstShaded = (k) => [...Array(k).keys()];
+
+/* ---------- concepts ---------- */
+const CONCEPTS = [
+  { id: 'c1', n: 1, em: '🍓', name: 'What Is a Fraction?', sub: 'Wholes, equal parts, numerator and denominator', c: 'var(--straw)', cl: '#FFD3E1', ready: true },
+  { id: 'c2', n: 2, em: '🍫', name: 'Equivalent Fractions', sub: 'Different numbers, same amount', c: 'var(--choc)', cl: '#F1DFD2', ready: true },
+  { id: 'c3', n: 3, em: '🍋', name: 'Number Lines', sub: 'Fractions as spots on a line', c: '#E0A800', cl: '#FFF1C2', ready: true },
+  { id: 'c4', n: 4, em: '🫐', name: 'Same Top or Bottom', sub: 'Compare with one rule', c: 'var(--blue)', cl: '#DDE1FF', ready: true },
+  { id: 'c5', n: 5, em: '🍊', name: 'Same-Size Wholes', sub: 'Why the wholes must match', c: 'var(--orange)', cl: '#FFE2CC', ready: true },
+  { id: 'c6', n: 6, em: '🦋', name: 'Butterfly Method', sub: 'The teacher’s cheat code', c: 'var(--mint)', cl: '#CFF6EC', ready: true },
+];
+const byId = (id) => CONCEPTS.find((x) => x.id === id);
+
+/* ---------- screens ---------- */
+let cleanup = null;
+function show(...nodes) { stopSpeech(); if (cleanup) { cleanup(); cleanup = null; } app.replaceChildren(...nodes); window.scrollTo(0, 0); const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+function topbar(back) {
+  return el('div', { class: 'top' },
+    el('a', { class: 'brand', href: '#home' }, el('span', { class: 'cone', 'aria-hidden': 'true' }, '🍦'), el('h1', {}, 'Fraction Flavors')),
+    back ? el('a', { class: 'pill', href: back.href }, '← ', back.text) : el('a', { class: 'pill', href: 'chapter-8-review.html' }, '← Chapter 8 Review'),
+    el('span', { class: 'date' }, 'Topic 8 test · Mon Dec 14'),
+    el('a', {class:'ss-home',href:'../index.html#week'}, '🏠 Home'));
+}
+
+const PRIZES = { c1: ['🍓', 'Strawberry scoop', '#FF5C8D'], c2: ['🍫', 'Chocolate scoop', '#8A5A3B'], c3: ['🍋', 'Lemon scoop', '#FFCF3F'], c4: ['🫐', 'Blueberry scoop', '#5B6CFF'], c5: ['🍊', 'Orange scoop', '#FF8A3D'], c6: ['🦋', 'Mint scoop with a butterfly', '#22C3A0'], big: ['🍒', 'The cherry on top', '#E0243C'] };
+const hasPrize = (k) => (k === 'big' ? SAVE.big : starOf(k, 'test'));
+const prizeCount = () => Object.keys(PRIZES).filter(hasPrize).length;
+const allPrizes = () => prizeCount() === Object.keys(PRIZES).length;
+/** The Champion Sundae: one scoop per section test passed, the cherry for the Big Test. Empty spots show what is still to win. */
+function sundae({ size = 220, party = false, only = null } = {}) {
+  const k = size / 220;
+  const svg = sv('svg', { class: 'sundae' + (party ? ' party' : ''), width: size, height: 300 * k, viewBox: '0 0 220 300', role: 'img', 'aria-label': `sundae with ${prizeCount()} of 7 prizes` });
+  svg.append(sv('path', { d: 'M28,200 L192,200 L170,262 L50,262 Z', fill: '#E9F6FF', stroke: '#2B2340', 'stroke-width': 4, 'stroke-linejoin': 'round' }), sv('rect', { x: 92, y: 262, width: 36, height: 18, fill: '#E9F6FF', stroke: '#2B2340', 'stroke-width': 4 }), sv('rect', { x: 62, y: 280, width: 96, height: 12, rx: 6, fill: '#E9F6FF', stroke: '#2B2340', 'stroke-width': 4 }));
+  const spots = [['c1', 58, 182], ['c2', 110, 182], ['c3', 162, 182], ['c4', 84, 140], ['c5', 136, 140], ['c6', 110, 98]];
+  for (const [id, x, y] of spots) {
+    const got = only ? only.includes(id) : hasPrize(id);
+    if (got) { const g = sv('g', { class: 'scoop' }, sv('circle', { cx: x, cy: y, r: 30, fill: PRIZES[id][2], stroke: '#2B2340', 'stroke-width': 4 }), sv('path', { d: `M${x - 30},${y + 6} q8,10 15,0 q8,10 15,0 q8,10 15,0 q8,10 15,0`, fill: 'none', stroke: '#2B2340', 'stroke-width': 3 }), sv('circle', { cx: x - 10, cy: y - 10, r: 5, fill: '#fff', opacity: .6 })); if (id === 'c6') g.append(sv('text', { x, y: y + 2, 'text-anchor': 'middle', 'font-size': 26 }, '🦋')); svg.append(g); }
+    else svg.append(sv('circle', { cx: x, cy: y, r: 28, fill: 'none', stroke: '#B9AFCB', 'stroke-width': 3, 'stroke-dasharray': '6 6' }));
+  }
+  if (only ? only.includes('big') : SAVE.big) svg.append(sv('g', { class: 'scoop' }, sv('path', { d: 'M110,62 q-2,-22 18,-34', fill: 'none', stroke: '#2B7A3B', 'stroke-width': 4 }), sv('circle', { cx: 110, cy: 64, r: 16, fill: '#E0243C', stroke: '#2B2340', 'stroke-width': 4 }), sv('circle', { cx: 104, cy: 58, r: 4, fill: '#fff', opacity: .7 })));
+  else svg.append(sv('circle', { cx: 110, cy: 60, r: 14, fill: 'none', stroke: '#B9AFCB', 'stroke-width': 3, 'stroke-dasharray': '5 5' }));
+  return svg;
+}
+function showPrize(key, after) {
+  const [em, name] = PRIZES[key];
+  const back = el('div', { class: 'modal-back', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'You won a prize' });
+  const body = el('div', { class: 'modal' });
+  const close = () => { back.remove(); if (after) after(); };
+  const gift = el('button', { class: 'giftbox', type: 'button', 'aria-label': 'Open your prize' }, '🎁');
+  body.append(el('h2', {}, 'You won a prize!'), el('p', {}, 'Tap the box to open it.'), gift);
+  gift.addEventListener('click', () => {
+    sfx.star(); confetti(120);
+    body.replaceChildren(el('h2', {}, `${em} ${name}!`), el('div', { class: 'prize-scoop' }, sundae({ size: 200 })), el('p', {}, key === 'big' ? 'The cherry is on top of your sundae!' : 'It’s on your Champion Sundae!'),
+      el('p', { class: 'fred', style: 'font-size:20px' }, `${prizeCount()} of 7 prizes`), allPrizes() ? el('a', { class: 'btn pink', href: '#party', onclick: () => back.remove() }, '🎉 Start the Sundae Party!') : el('button', { class: 'btn', type: 'button', onclick: close }, 'Yay! ➜'));
+    speak(`You won the ${name}!`);
+  });
+  back.append(body); document.body.append(back); gift.focus();
+}
+
+function menu() {
+  document.title = 'Fraction Flavors · Study Scoop';
+  const stars = starCount();
+  const card = el('div', { class: 'sundae-card' }, el('h3', {}, '🏆 My Champion Sundae'), sundae({ size: 200, party: allPrizes() }), el('p', { class: 'fred', style: 'font-size:18px;color:var(--ink)' }, `${prizeCount()} of 7 prizes`),
+    el('p', {}, 'Pass a flavor’s Test to win its scoop. Pass the Big Test for the cherry!'),
+    allPrizes() ? el('a', { class: 'btn pink', href: '#party', style: 'font-size:19px' }, '🎉 Sundae Party!') : null);
+  show(topbar(),
+    el('div', { class: 'hello' }, el('h2', {}, 'Pick a flavor to learn!'), el('p', {}, 'Each flavor has Words, Learn, Practice and a short Test. Go in order, or jump to any flavor.'),
+      el('span', { class: 'stars-total' }, `⭐ ${stars} of ${CONCEPTS.length * 3} stars`)),
+    el('div', { class: 'menu-grid' },
+      el('div', { class: 'flavors' },
+        ...CONCEPTS.map((x) => {
+          const n = ['words', 'learn', 'test'].filter((p) => starOf(x.id, p)).length;
+          return el('a', { class: 'flavor', href: '#' + x.id, style: `--c:${x.c};--c-l:${x.cl}` }, el('span', { class: 'num' }, x.n), el('span', { class: 'em', 'aria-hidden': 'true' }, x.em), el('h3', {}, x.name), el('span', {}, x.sub),
+            el('span', { class: 'st', 'aria-label': `${n} of 3 stars` }, '⭐'.repeat(n) + '☆'.repeat(3 - n), hasPrize(x.id) ? el('span', { title: 'prize won', style: 'margin-left:8px' }, PRIZES[x.id][0]) : null));
+        }),
+        el('a', { class: 'flavor bigtest', href: '#big' }, el('span', { class: 'em', 'aria-hidden': 'true' }, '🏆'),
+          el('div', {}, el('h3', {}, 'The Big Test'), el('span', {}, `15 mixed questions, just like Monday. ${SAVE.big ? '🍒 Passed!' : 'Get 12 right to win the cherry.'}`)))),
+      card),
+    el('div', { class: 'tools' },
+      el('button', { type: 'button', 'aria-pressed': String(SAVE.sound), onclick: (e) => { SAVE.sound = !SAVE.sound; persist(); e.currentTarget.setAttribute('aria-pressed', String(SAVE.sound)); e.currentTarget.textContent = SAVE.sound ? '🎵 Sounds: on' : '🎵 Sounds: off'; if (SAVE.sound) sfx.tap(); } }, SAVE.sound ? '🎵 Sounds: on' : '🎵 Sounds: off'),
+      el('button', { type: 'button', onclick: (e) => { const b = e.currentTarget; if (b.dataset.sure) { SAVE = { stars: {}, sound: SAVE.sound, big: false }; clearSaved(); persist(); menu(); } else { b.dataset.sure = '1'; b.textContent = 'Tap again to erase all stars and prizes'; } } }, '↺ Start over')),
+    storageOK ? null : el('p', { style: 'text-align:center;color:var(--soft)' }, 'This browser is not saving stars, so they last until the page is closed.'));
+}
+
+function hub(cid) {
+  const x = byId(cid); if (!x || !x.ready) { location.replace('#home'); return; }
+  document.title = `${x.name} · Fraction Flavors`;
+  const part = (p, em, name, desc, status) => el('a', { class: 'step', href: `#${cid}-${p}` }, el('span', { class: 'em', 'aria-hidden': 'true' }, em), el('h3', {}, name), el('p', {}, desc), status);
+  const done = (p) => (starOf(cid, p) ? el('span', { class: 'done yes' }, '⭐ done') : el('span', { class: 'done' }, 'not yet'));
+  show(topbar({ href: '#home', text: 'Menu' }),
+    el('div', { class: 'hub-head' }, el('span', { class: 'em', 'aria-hidden': 'true' }, x.em), el('div', {}, el('h2', {}, `${x.n} · ${x.name}`), el('p', {}, x.sub))),
+    el('div', { class: 'steps' },
+      part('words', '📖', 'Words', 'Flip the cards. Learn the words.', done('words')),
+      part('learn', '🎬', 'Learn', 'Step by step, with pictures you can tap.', done('learn')),
+      part('practice', '✏️', 'Practice', '8 questions with hints and “Show me”.', el('span', { class: 'done' }, 'as many times as you like')),
+      part('test', '⭐', 'Test', '5 questions. Get 4 right for a star!', done('test'))),
+    el('p', { class: 'howto' }, '👨‍👧 For grown-ups: do Words and Learn together, let your child try Practice on their own, then take the Test. Use 🔊 on any screen to hear it read aloud.'));
+}
+
+/* ---------- WORDS ---------- */
+const WORDS = {
+  c1: [
+    { w: 'whole', pic: () => pie({ n: 1, shaded: [0], size: 110, label: 'a whole cake' }), def: 'All of something. One whole cake.', ex: 'The whole cake is one piece before we cut it.' },
+    { w: 'equal parts', pic: () => pie({ n: 4, shaded: [], size: 110, label: 'cake cut into 4 equal parts' }), def: 'Pieces that are all the SAME size.', ex: 'Fair shares! Nobody gets a bigger piece.' },
+    { w: 'fraction', pic: () => frac(3, 4, 'big-frac'), def: 'A number that names equal parts of a whole.', ex: '3 over 4 means three of four equal parts.' },
+    { w: 'numerator', pic: () => { const f = frac(3, 4, 'big-frac'); f.querySelector('.n').classList.add('glow'); return f; }, def: 'The TOP number. How many parts we are talking about.', ex: 'In 3/4, the numerator is 3.' },
+    { w: 'denominator', pic: () => { const f = frac(3, 4, 'big-frac'); f.querySelector('.d').classList.add('glow'); return f; }, def: 'The BOTTOM number. How many equal parts make the whole.', ex: 'In 3/4, the denominator is 4. Denominator = Down!' },
+  ],
+  c2: [
+    { w: 'equivalent', pic: () => barStack([[1, 2], [2, 4]], { w: 150, h: 34 }), def: 'Equal in amount. The SAME amount, even with different numbers.', ex: '1/2 and 2/4 are equivalent.' },
+    { w: 'equivalent fractions', pic: () => barStack([[1, 3, 'choc'], [2, 6, 'choc']], { w: 150, h: 34 }), def: 'Fractions that name the same part of the same whole.', ex: '1/3 = 2/6. The colored part is just as long.' },
+    { w: 'equal to (=)', pic: () => el('span', { class: 'fred', style: 'font-size:64px' }, '='), def: 'The equal sign means both sides are the SAME amount.', ex: '2/4 = 1/2 is read “two fourths is equal to one half.”' },
+  ],
+  c3: [
+    { w: 'number line', pic: () => numberLine({ d: 4, w: 180, labels: 'ends' }), def: 'A line that shows numbers in order. Fractions live between 0 and 1.', ex: 'The space from 0 to 1 is one whole.' },
+    { w: 'equal parts (on a line)', pic: () => numberLine({ d: 3, w: 180, labels: 'all' }), def: 'Cut the space from 0 to 1 into equal jumps. Count the JUMPS, not the marks.', ex: '3 equal jumps means thirds.' },
+    { w: 'point', pic: () => numberLine({ d: 4, dot: 3, w: 180, labels: 'ends' }), def: 'A spot on the number line that shows a number.', ex: 'This point is at 3/4: three jumps of fourths.' },
+  ],
+  c4: [
+    { w: 'compare', pic: () => el('span', { style: 'font-size:58px' }, '⚖️'), def: 'Decide which amount is greater, which is less, or if they are equal.', ex: 'Compare 3/8 and 5/8.' },
+    { w: 'greater than (>)', pic: () => el('span', { class: 'fred', style: 'font-size:64px' }, '>'), def: 'More than. The open side faces the BIGGER number.', ex: '5/8 > 3/8' },
+    { w: 'less than (<)', pic: () => el('span', { class: 'fred', style: 'font-size:64px' }, '<'), def: 'Smaller than. The point faces the SMALLER number.', ex: '1/6 < 1/3' },
+    { w: 'equal to (=)', pic: () => el('span', { class: 'fred', style: 'font-size:64px' }, '='), def: 'The same amount.', ex: '2/4 = 1/2' },
+  ],
+  c5: [
+    { w: 'whole', pic: () => pie({ n: 1, shaded: [0], size: 100, color: 'lemon', label: 'one whole' }), def: 'All of one thing: one cake, one pizza, one bar.', ex: 'A fraction is part of ONE whole.' },
+    { w: 'same-size wholes', pic: () => el('div', { style: 'display:flex;gap:6px' }, pie({ n: 2, shaded: [0], size: 70, color: 'lemon' }), pie({ n: 2, shaded: [0], size: 70, color: 'lemon' })), def: 'Wholes that are exactly as big as each other.', ex: 'Only compare fractions of same-size wholes!' },
+    { w: 'different-size wholes', pic: () => el('div', { style: 'display:flex;gap:6px;align-items:flex-end' }, pie({ n: 2, shaded: [0], size: 100, color: 'lemon' }), pie({ n: 2, shaded: [0], size: 50, color: 'lemon' })), def: 'One whole is bigger than the other.', ex: '1/2 of a BIG pizza is more than 1/2 of a small one.' },
+  ],
+  c6: [
+    { w: 'butterfly method', pic: () => el('span', { style: 'font-size:62px' }, '🦋'), def: 'The cheat code to compare fractions when NEITHER the tops nor the bottoms match.', ex: 'Multiply across in an X, like butterfly wings.' },
+    { w: 'multiply', pic: () => el('span', { class: 'fred', style: 'font-size:52px' }, '4 × 7'), def: 'Use times. 4 × 7 = 28.', ex: 'Each wing is a times fact.' },
+    { w: 'wing number', pic: () => el('span', { class: 'fred', style: 'font-size:44px;color:var(--grape)' }, '28'), def: 'The answer you write ABOVE a fraction. Top number × the OTHER bottom number.', ex: 'The side with the bigger wing number is the bigger fraction.' },
+  ],
+};
+function words(cid) {
+  const x = byId(cid); const list = WORDS[cid];
+  document.title = `Words · ${x.name}`;
+  const seen = new Set();
+  const msg = el('span', { class: 'msg' }, `Flip all ${list.length} cards to earn a star.`);
+  const next = el('a', { class: 'btn', href: `#${cid}-learn`, style: 'visibility:hidden' }, 'Next: Learn ➜');
+  const cards = list.map((c, i) => {
+    const b = el('button', { class: 'wcard', type: 'button', 'aria-label': `${c.w}. Flip the card.` },
+      el('div', { class: 'in' }, el('div', { class: 'f' }, c.pic(), el('span', { class: 'w' }, c.w), el('small', {}, 'tap to flip')),
+        el('div', { class: 'b' }, el('b', {}, c.w), el('span', {}, c.def), el('span', { style: 'color:var(--soft)' }, c.ex))));
+    b.addEventListener('click', () => {
+      b.classList.toggle('flip'); sfx.tap();
+      if (b.classList.contains('flip')) { speak(`${c.w}. ${c.def} ${c.ex}`); seen.add(i); }
+      if (seen.size === list.length) {
+        const fresh = giveStar(cid, 'words');
+        msg.textContent = fresh ? '⭐ You learned all the words!' : '⭐ All the words — great review!'; msg.className = 'msg good'; next.style.visibility = 'visible';
+        if (fresh) { sfx.star(); confetti(); }
+      } else { msg.textContent = `${seen.size} of ${list.length} cards flipped.`; }
+    });
+    return b;
+  });
+  show(topbar({ href: `#${cid}`, text: x.name }),
+    el('div', { class: 'card' },
+      el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', {}, `📖 Words: ${x.name}`), el('p', {}, 'Tap each card to flip it and hear the word.')), spk('Tap each card to flip it and hear the word.')),
+      el('div', { class: 'words' }, ...cards),
+      el('div', { class: 'foot' }, msg, next)));
+}
+
+/* ---------- LEARN (step by step; every step asks for a tap) ---------- */
+function learn(cid) {
+  const x = byId(cid);
+  document.title = `Learn · ${x.name}`;
+  const steps = LEARN[cid];
+  let i = 0;
+  const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
+  const card = el('div', { class: 'card', style: `--c:${x.c}` });
+  const frame = [topbar({ href: `#${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `🎬 Learn: ${x.name}`), prog), card];
+  show(...frame);
+  function draw() {
+    prog.replaceChildren(...steps.map((_, k) => el('i', { class: k < i ? 'ok' : k === i ? 'on' : '' })));
+    const st = steps[i];
+    const msg = el('span', { class: 'msg' }, '');
+    const nextBtn = el('button', { class: 'btn', type: 'button', disabled: true }, i === steps.length - 1 ? 'Finish ⭐' : 'Next ➜');
+    const backBtn = el('button', { class: 'btn alt', type: 'button', onclick: () => { i--; draw(); } }, '⬅ Back');
+    const api = {
+      done(text) { nextBtn.disabled = false; if (text) { msg.textContent = text; msg.className = 'msg good'; } nextBtn.classList.add('popin'); reveal(nextBtn); },
+      say(text, good) { msg.textContent = text; msg.className = 'msg ' + (good === false ? 'bad' : good ? 'good' : ''); },
+    };
+    const body = st.build(api);
+    nextBtn.addEventListener('click', () => {
+      sfx.tap();
+      if (i < steps.length - 1) { i++; draw(); return; }
+      const fresh = giveStar(cid, 'learn'); sfx.star(); confetti(90);
+      card.replaceChildren(el('div', { class: 'result' }, el('div', { class: 'starbig' }, '⭐'), el('h2', {}, fresh ? 'You finished Learn!' : 'Learn finished again!'),
+        el('p', {}, 'Now try some Practice questions.'), el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center' },
+          el('a', { class: 'btn', href: `#${cid}-practice` }, 'Practice ➜'), el('button', { class: 'btn alt', type: 'button', onclick: () => { i = 0; draw(); } }, 'Watch again'))));
+      announce('You finished Learn. Star earned.');
+    });
+    card.replaceChildren(
+      el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', {}, st.title), ...st.text.map((t) => el('p', {}, t))), spk([st.title, ...st.text, st.sayMore || ''].join(' '))),
+      el('div', { class: 'stage' }, body),
+      el('div', { class: 'foot' }, i > 0 ? backBtn : null, msg, nextBtn));
+  }
+  draw();
+}
+
+const LEARN = {
+  c1: [
+    { title: 'This is ONE whole cake 🎂', text: ['A whole is all of something.', 'Tap the cake!'],
+      build(api) {
+        const p = pie({ n: 1, shaded: [0], size: 240, label: 'one whole cake' });
+        const tag = el('div', { class: 'label-tag', style: 'visibility:hidden' }, '1 whole!');
+        p.style.cursor = 'pointer';
+        p.addEventListener('click', () => { p.classList.remove('bounce'); void p.getBoundingClientRect(); p.classList.add('bounce'); sfx.good(); tag.style.visibility = 'visible'; api.done('Yes! One whole cake.'); });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, p, tag);
+      } },
+    { title: 'Fair shares are EQUAL parts', text: ['Equal parts are all the same size.', 'Which cake is cut into equal parts? Tap it.'],
+      build(api) {
+        const order = shuffle([0, 1]);
+        const opts = [{ eq: true, p: pie({ n: 4, shaded: [], size: 200, label: 'cake cut into 4 equal parts' }) }, { eq: false, p: pie({ n: 4, angles: [150, 40, 110, 60], shaded: [], size: 200, label: 'cake cut into 4 parts that are not equal' }) }];
+        let solved = false;
+        return el('div', { class: 'choices' }, ...order.map((k) => {
+          const o = opts[k];
+          const b = el('button', { class: 'choice-pic', type: 'button', 'aria-label': o.eq ? 'cake with 4 equal parts' : 'cake with 4 parts of different sizes' }, o.p);
+          b.addEventListener('click', () => {
+            if (solved) return;
+            if (o.eq) { solved = true; b.style.borderColor = 'var(--ok)'; sfx.good(); api.done('Yes! All 4 pieces are the same size.'); }
+            else { b.classList.add('wrong'); b.style.animation = 'shake .4s'; setTimeout(() => (b.style.animation = ''), 450); sfx.bad(); api.say('Look closely: some of those pieces are bigger than others. Not fair!', false); }
+          });
+          return b;
+        }));
+      } },
+    { title: 'Cut the cake! 🔪', text: ['Tap a number to cut the cake into that many EQUAL parts.', 'The number of equal parts is the DENOMINATOR, the bottom number.'],
+      build(api) {
+        const holder = el('div', {}); const f = el('div', {});
+        const tried = new Set();
+        const cutTo = (n) => {
+          holder.replaceChildren(pie({ n, shaded: [], size: 220 })); holder.firstChild.classList.add('popin');
+          const fr = el('span', { class: 'frac big-frac', 'aria-label': `bottom number ${n}` }, el('span', { class: 'n', style: 'opacity:.25' }, '?'), el('span', { class: 'bar-l' }), el('span', { class: 'd glow' }, n));
+          f.replaceChildren(el('div', { style: 'text-align:center' }, fr, el('div', { class: 'label-tag', style: 'margin-top:6px' }, `${n} equal parts`)));
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(+b.textContent === n)));
+          sfx.tap(); speak(`${n} equal parts. The denominator is ${n}.`); tried.add(n);
+          if (tried.size >= 3) api.done('Great cutting! The bottom number = how many equal parts.'); else api.say(`Try ${3 - tried.size} more ${tried.size === 2 ? 'number' : 'numbers'}.`);
+        };
+        const buttons = [2, 3, 4, 6, 8].map((n) => el('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': `cut into ${n}`, onclick: () => cutTo(n) }, n));
+        holder.append(pie({ n: 1, shaded: [], size: 220 }));
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, el('div', { class: 'cuts' }, ...buttons), el('div', { style: 'display:flex;align-items:center;gap:30px;flex-wrap:wrap;justify-content:center' }, holder, f));
+      } },
+    { title: 'Color some pieces 🍓', text: ['Tap pieces to put strawberry on them.', 'The number of colored pieces is the NUMERATOR, the top number.'],
+      build(api) {
+        const n = 4; const on = new Set();
+        const holder = el('div', {}); const fbox = el('div', {});
+        const redraw = () => {
+          holder.replaceChildren(pie({ n, shaded: [...on], size: 240, tap: (i) => { on.has(i) ? on.delete(i) : on.add(i); sfx.tap(); redraw(); } }));
+          const fr = frac(on.size, n, 'big-frac'); fr.querySelector('.n').classList.add('glow');
+          fbox.replaceChildren(el('div', { style: 'text-align:center' }, fr, el('div', { class: 'label-tag', style: 'margin-top:6px' }, `${on.size} colored out of ${n}`)));
+          if (on.size >= 1 && on.size <= n) { speakSoon(`${fracWords(on.size, n)}`); if (on.size >= 2) api.done(`You made ${on.size}/${n}! The top number counts the colored pieces.`); else api.say('Color another piece and watch the top number.'); }
+        };
+        redraw();
+        return el('div', { style: 'display:flex;align-items:center;gap:40px;flex-wrap:wrap;justify-content:center' }, holder, fbox);
+      } },
+    { title: 'Top and bottom', text: ['A fraction has two numbers with a line between them.', 'Tap the DENOMINATOR (remember: Denominator = Down).'],
+      sayMore: 'The numerator is on top. It tells how many parts we have. The denominator is on the bottom. It tells how many equal parts make the whole.',
+      build(api) {
+        const n = 3, d = 8;
+        const top = el('button', { class: 'ch', type: 'button', style: 'font-size:72px;min-width:120px' }, n);
+        const bot = el('button', { class: 'ch', type: 'button', style: 'font-size:72px;min-width:120px' }, d);
+        const lab = el('div', { class: 'anatomy' },
+          el('span', { class: 'arrow' }, '⬅ numerator'), el('span', {}, 'how many parts we have (colored)'),
+          el('span', { class: 'arrow' }, '⬅ denominator'), el('span', {}, 'how many equal parts in the whole'));
+        lab.style.visibility = 'hidden';
+        let solved = false;
+        top.addEventListener('click', () => { if (solved) return; top.classList.add('wrong'); setTimeout(() => top.classList.remove('wrong'), 450); sfx.bad(); api.say('That is the numerator, on top. The denominator is DOWN at the bottom.', false); });
+        bot.addEventListener('click', () => { if (solved) return; solved = true; bot.classList.add('right'); top.classList.add('picked'); sfx.good(); lab.style.visibility = 'visible'; api.done('Yes! 8 is the denominator: the cake has 8 equal parts.'); });
+        return el('div', { style: 'display:flex;align-items:center;gap:34px;flex-wrap:wrap;justify-content:center' },
+          pie({ n: d, shaded: firstShaded(n), size: 200 }),
+          el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:6px' }, top, el('div', { style: 'width:130px;height:8px;background:var(--ink);border-radius:9px' }), bot), lab);
+      } },
+    { title: 'Say it like a mathematician 🗣️', text: ['Fractions have names. Tap 3 cakes to hear their names.'],
+      build(api) {
+        const heard = new Set();
+        const items = [[1, 2], [1, 3], [1, 4], [1, 6], [1, 8], [3, 4]];
+        return el('div', { class: 'names' }, ...items.map(([n, d], k) => {
+          const b = el('button', { type: 'button', 'aria-label': fracWords(n, d) }, pie({ n: d, shaded: firstShaded(n), size: 100 }), frac(n, d), el('span', {}, fracWords(n, d)));
+          b.addEventListener('click', () => { b.classList.add('seen'); speak(fracWords(n, d)); sfx.tap(); heard.add(k); if (heard.size >= 3) api.done('Nice! Halves, thirds, fourths, sixths, eighths.'); else api.say(`${heard.size} of 3 heard.`); });
+          return b;
+        }));
+      } },
+    { title: 'Your turn: make 2/3 🎉', text: ['First cut the cake into the right number of equal parts.', 'Then color the right number of pieces.'],
+      build(api) {
+        const target = [2, 3]; let n = 1; const on = new Set();
+        const holder = el('div', {}); const status = el('div', { class: 'label-tag' }, 'Make', ' ', frac(2, 3));
+        const check = el('button', { class: 'btn blue', type: 'button' }, 'Check');
+        const redraw = () => { holder.replaceChildren(pie({ n, shaded: [...on], size: 210, tap: n > 1 ? (i) => { on.has(i) ? on.delete(i) : on.add(i); sfx.tap(); api.say(''); redraw(); } : null })); };
+        const buttons = [2, 3, 4, 6].map((k) => el('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': `cut into ${k}`, onclick: () => { n = k; on.clear(); api.say(''); buttons.forEach((b) => b.setAttribute('aria-pressed', String(+b.textContent === k))); sfx.tap(); redraw(); } }, k));
+        check.addEventListener('click', () => {
+          if (n !== target[1]) { sfx.bad(); api.say(n === 1 ? 'Cut the cake first! How many equal parts does 2/3 have? Look at the bottom number.' : `Your cake has ${n} parts. The bottom number of 2/3 is 3, so cut it into 3.`, false); return; }
+          if (on.size !== target[0]) { sfx.bad(); api.say(`You colored ${on.size}. The top number is 2, so color 2 pieces.`, false); return; }
+          sfx.star(); confetti(); api.done('PERFECT! 2 colored out of 3 equal parts = 2/3.');
+        });
+        redraw();
+        return el('div', { style: 'display:flex;align-items:center;gap:36px;flex-wrap:wrap;justify-content:center' },
+          el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, status, el('div', { class: 'cuts' }, ...buttons), check), holder);
+      } },
+  ],
+  c2: [
+    { title: 'Cut the pieces smaller ✂️', text: ['The top bar shows 1/2. Tap a button to cut EVERY piece of the bottom bar into smaller pieces.', 'Watch the colored part.'],
+      build(api) {
+        const top = el('div', { class: 'sb-row' }, bar({ n: 2, shaded: [0], w: 420, h: 60, color: 'choc', stick: false }), frac(1, 2));
+        const bottom = el('div', {}); const tried = new Set();
+        const draw = (m) => {
+          bottom.replaceChildren(el('div', { class: 'sb-row popin' }, bar({ n: 2 * m, shaded: firstShaded(m), w: 420, h: 60, color: 'choc', stick: false }), frac(m, 2 * m)));
+          if (m > 1) { tried.add(m); sfx.tap(); speak(`${fracWords(m, 2 * m)}. The same amount as one half.`); }
+          if (tried.size >= 3) api.done('The colored part never changed! 1/2 = 2/4 = 3/6 = 4/8.'); else if (m > 1) api.say(`Same amount! Try ${3 - tried.size} more.`);
+        };
+        draw(1);
+        const btns = [2, 3, 4].map((m) => el('button', { class: 'btn alt', type: 'button', onclick: () => draw(m) }, `✂️ cut each piece in ${m}`));
+        return el('div', { style: 'display:flex;flex-direction:column;gap:14px;align-items:center' }, el('div', { class: 'stack-bars' }, top, bottom), el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center' }, ...btns));
+      } },
+    { title: 'Line them up 📏', text: ['Equivalent fractions color the SAME length of the same bar.', 'Which bar shows the same amount as 1/3? Tap it.'],
+      build(api) {
+        const opts = shuffle([[2, 6, true], [2, 4, false], [1, 6, false]]); let solved = false;
+        return el('div', { style: 'display:flex;flex-direction:column;gap:8px;align-items:center' },
+          el('div', { class: 'sb-row', style: 'background:var(--lemon-l);border-radius:16px;padding:4px 12px' }, bar({ n: 3, shaded: [0], w: 340, h: 30, color: 'choc', stick: false }), frac(1, 3)),
+          ...opts.map(([k, d, ok]) => {
+            const b = el('button', { class: 'choice-pic', type: 'button', 'aria-label': fracWords(k, d) }, el('div', { class: 'sb-row' }, bar({ n: d, shaded: firstShaded(k), w: 340, h: 30, color: 'choc', stick: false }), frac(k, d)));
+            b.addEventListener('click', () => { if (solved) return; if (ok) { solved = true; b.style.borderColor = 'var(--ok)'; sfx.good(); api.done('Yes! 2/6 colors the same length as 1/3. So 1/3 = 2/6.'); } else { b.style.borderColor = 'var(--no)'; b.classList.add('wrong'); sfx.bad(); api.say(`Look at the ends: ${k}/${d} is ${k * 3 > d ? 'longer' : 'shorter'} than 1/3.`, false); } });
+            return b;
+          }));
+      } },
+    { title: 'Top and bottom grow together 🌱', text: ['When you cut every piece into 2, there are 2 times as many pieces AND 2 times as many colored.', 'Tap “Show the next one” to see the pattern.'],
+      build(api) {
+        const list = el('div', { style: 'display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:54px' }, frac(1, 2, 'big-frac'));
+        let m = 1;
+        const btn = el('button', { class: 'btn blue', type: 'button' }, 'Show the next one');
+        btn.addEventListener('click', () => {
+          if (m >= 4) return; m++; sfx.tap();
+          list.append(el('span', { class: 'fred popin' }, '='), el('span', { class: 'popin', style: 'display:flex;flex-direction:column;align-items:center' }, frac(m, 2 * m, 'big-frac'), el('small', { style: 'font-size:18px;color:var(--soft)' }, `×${m} top, ×${m} bottom`)));
+          speak(`${fracWords(m, 2 * m)}`);
+          if (m >= 4) { btn.disabled = true; api.done('Multiply the top AND the bottom by the same number: you get an equivalent fraction.'); }
+        });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:18px' }, list, btn);
+      } },
+    { title: 'Your turn: make a twin of 1/2 🍫', text: ['This bar has 6 equal pieces.', 'Color it to show a fraction EQUAL to 1/2, then tap Check.'],
+      build(api) {
+        const on = new Set(); const holder = el('div', {});
+        const redraw = () => holder.replaceChildren(bar({ n: 6, shaded: [...on], w: 480, h: 80, color: 'choc', stick: false, tap: (i) => { on.has(i) ? on.delete(i) : on.add(i); sfx.tap(); redraw(); } }));
+        redraw();
+        const check = el('button', { class: 'btn blue', type: 'button' }, 'Check');
+        check.addEventListener('click', () => { if (on.size === 3) { sfx.star(); confetti(); api.done('PERFECT! 3/6 = 1/2. Half of the bar is colored.'); } else { sfx.bad(); api.say(on.size > 3 ? `${on.size}/6 is more than half. Half of 6 is 3.` : `${on.size}/6 is less than half. Half of 6 is 3.`, false); } });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, el('div', { class: 'sb-row', style: 'opacity:.85' }, bar({ n: 2, shaded: [0], w: 480, h: 50, color: 'choc', stick: false }), frac(1, 2)), holder, check);
+      } },
+  ],
+  c3: [
+    { title: 'Meet the number line 🍋', text: ['A number line shows numbers in order. The space from 0 to 1 is ONE whole.', 'Tap Hop! to jump from 0 to 1.'],
+      build(api) {
+        const nl = numberLine({ d: 1, dot: 0, w: 600, color: 'lemon' });
+        const b = el('button', { class: 'btn', type: 'button', onclick: () => { nl.moveDot(1); sfx.good(); api.done('One big jump from 0 to 1 is one whole!'); } }, '🐸 Hop!');
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:16px' }, nl, b);
+      } },
+    { title: 'Cut it into equal jumps', text: ['Tap a number to cut the space from 0 to 1 into equal jumps.', 'Count the JUMPS (spaces), not the marks!'],
+      build(api) {
+        const holder = el('div', {}); const lab = el('div', { class: 'label-tag' }, 'Pick a number'); const tried = new Set();
+        const cut = (d) => { holder.replaceChildren(numberLine({ d, w: 600, labels: 'all', color: 'lemon' })); lab.textContent = `${d} equal jumps → ${NAMES[d][1]}`; btns.forEach((x) => x.setAttribute('aria-pressed', String(+x.textContent === d))); sfx.tap(); speak(`${d} equal jumps. Each jump is one ${NAMES[d][0]}.`); tried.add(d); if (tried.size >= 3) api.done('The bottom number tells how many equal jumps from 0 to 1.'); else api.say(`Try ${3 - tried.size} more.`); };
+        const btns = [2, 3, 4, 6, 8].map((d) => el('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': `cut into ${d} jumps`, onclick: () => cut(d) }, d));
+        holder.append(numberLine({ d: 1, w: 600, color: 'lemon' }));
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:12px' }, el('div', { class: 'cuts' }, ...btns), holder, lab);
+      } },
+    { title: 'Hop to 3/4 🐸', text: ['This line is cut into fourths. Each Hop is one jump of 1/4.', 'Hop until you land on 3/4.'],
+      build(api) {
+        const nl = numberLine({ d: 4, dot: 0, w: 600, labels: 'all', color: 'lemon' }); let k = 0;
+        const shown = el('div', { class: 'label-tag' }, 'Start at 0');
+        const b = el('button', { class: 'btn', type: 'button' }, '🐸 Hop!');
+        b.addEventListener('click', () => {
+          if (k >= 4) return; k++; nl.moveDot(k); sfx.tap();
+          shown.replaceChildren(k === 4 ? '4/4 = 1 whole!' : el('span', {}, `${k} ${k === 1 ? 'jump' : 'jumps'} → `, frac(k, 4)));
+          speak(k === 4 ? 'four fourths, one whole' : fracWords(k, 4));
+          if (k === 3) api.done('You landed on 3/4: three jumps of one fourth!');
+          if (k === 4) { b.disabled = true; api.done('4/4 is the same spot as 1. Four fourths make one whole!'); }
+        });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, nl, shown, b);
+      } },
+    { title: 'Same spot = equivalent 🎯', text: ['Two number lines, the same length. The top is cut into halves, the bottom into fourths.', 'Tap both buttons.'],
+      build(api) {
+        const a = numberLine({ d: 2, w: 600, labels: 'all', color: 'lemon' }), b2 = numberLine({ d: 4, w: 600, labels: 'all', color: 'straw' }); const done = new Set();
+        const go = (which) => { (which === 1 ? a : b2).moveDot(which === 1 ? 1 : 2); sfx.tap(); done.add(which); speak(which === 1 ? 'one half' : 'two fourths'); if (done.size === 2) api.done('1/2 and 2/4 land on the SAME spot, so they are equivalent!'); };
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:6px' }, a, b2,
+          el('div', { style: 'display:flex;gap:12px' }, el('button', { class: 'btn alt', type: 'button', onclick: () => go(1) }, 'Show ', frac(1, 2)), el('button', { class: 'btn alt', type: 'button', onclick: () => go(2) }, 'Show ', frac(2, 4))));
+      } },
+    { title: 'Your turn: where is 2/3? 📍', text: ['This line is cut into thirds.', 'Tap the mark where 2/3 goes.'],
+      build(api) {
+        const holder = el('div', {}); let solved = false;
+        const draw = (mark) => holder.replaceChildren(numberLine({ d: 3, w: 600, color: 'lemon', mark, tap: solved ? null : (k) => {
+          if (k === 2) { solved = true; sfx.star(); confetti(); draw({ k, ok: true }); api.done('Yes! Two jumps of one third = 2/3.'); }
+          else { sfx.bad(); draw({ k, ok: false }); api.say(`That mark is ${k}/3. Count 2 jumps from 0.`, false); }
+        } }));
+        draw(null);
+        return holder;
+      } },
+  ],
+  c4: [
+    { title: 'The hungry alligator 🐊', text: ['The symbol’s open mouth always eats the BIGGER number.', 'Which symbol goes in the box? 7 ☐ 4'],
+      build(api) {
+        const row = el('div', { class: 'cmp-row' }, el('span', { class: 'fred', style: 'font-size:84px' }, '7'), el('span', { class: 'cmp-box' }), el('span', { class: 'fred', style: 'font-size:84px' }, '4'));
+        let solved = false;
+        const ch = ['<', '=', '>'].map((sy) => { const b = el('button', { class: 'ch sym', type: 'button', 'aria-label': SYMW[sy] }, sy); b.addEventListener('click', () => { if (solved) return; if (sy === '>') { solved = true; b.classList.add('right'); row.children[1].textContent = '>'; row.children[1].classList.add('filled'); sfx.good(); api.done('Yes! 7 > 4. The mouth opens toward 7, the bigger number.'); } else { b.classList.add('wrong'); sfx.bad(); api.say('The open mouth faces the BIGGER number. Which is bigger, 7 or 4?', false); } }); return b; });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:18px' }, row, el('div', { class: 'choices' }, ...ch));
+      } },
+    { title: 'Same BOTTOM number 🫐', text: ['3/8 and 5/8 have the same bottom number, so the pieces are the SAME size.', 'More pieces means more. Tap the bigger fraction.'],
+      build(api) {
+        let solved = false;
+        const pair = shuffle([[3, 8], [5, 8]]);
+        return el('div', { style: 'display:flex;flex-direction:column;gap:12px;align-items:center' }, barStack([[3, 8, 'blue'], [5, 8, 'blue']], { w: 420, h: 56 }),
+          el('div', { class: 'choices' }, ...pair.map(([k, d]) => { const b = el('button', { class: 'ch', type: 'button', 'aria-label': fracWords(k, d) }, frac(k, d)); b.addEventListener('click', () => { if (solved) return; if (k === 5) { solved = true; b.classList.add('right'); sfx.good(); api.done('Yes! 5/8 > 3/8. Same size pieces: 5 pieces is more than 3.'); } else { b.classList.add('wrong'); sfx.bad(); api.say('Look at the bars: which one is colored longer?', false); } }); return b; })));
+      } },
+    { title: 'Same TOP number 🫐', text: ['1/3 and 1/6 both have ONE piece. But sixths are smaller pieces than thirds!', 'Tap the bigger fraction.'],
+      build(api) {
+        let solved = false;
+        const pair = shuffle([[1, 3], [1, 6]]);
+        return el('div', { style: 'display:flex;flex-direction:column;gap:12px;align-items:center' },
+          el('div', { style: 'display:flex;gap:40px' }, el('div', { style: 'text-align:center' }, pie({ n: 3, shaded: [0], size: 180, color: 'blue' }), frac(1, 3)), el('div', { style: 'text-align:center' }, pie({ n: 6, shaded: [0], size: 180, color: 'blue' }), frac(1, 6))),
+          el('div', { class: 'choices' }, ...pair.map(([k, d]) => { const b = el('button', { class: 'ch', type: 'button', 'aria-label': fracWords(k, d) }, frac(k, d)); b.addEventListener('click', () => { if (solved) return; if (d === 3) { solved = true; b.classList.add('right'); sfx.good(); api.done('Yes! 1/3 > 1/6. Fewer cuts make BIGGER pieces. Smaller bottom number = bigger fraction.'); } else { b.classList.add('wrong'); sfx.bad(); api.say('Look at the cakes: which colored piece is bigger?', false); } }); return b; })));
+      } },
+    { title: 'The two rules 📜', text: ['Same bottom → the bigger TOP wins.', 'Same top → the smaller BOTTOM wins (bigger pieces). Try it: 2/6 ☐ 2/4'],
+      build(api) {
+        const row = cmpRow(2, 6, 2, 4); let solved = false;
+        const ch = ['<', '=', '>'].map((sy) => { const b = el('button', { class: 'ch sym', type: 'button', 'aria-label': SYMW[sy] }, sy); b.addEventListener('click', () => { if (solved) return; if (sy === '<') { solved = true; b.classList.add('right'); const bx = row.querySelector('.cmp-box'); bx.textContent = '<'; bx.classList.add('filled'); sfx.good(); api.done('Yes! 2/6 < 2/4. Same tops, and sixths are smaller pieces than fourths.'); } else { b.classList.add('wrong'); sfx.bad(); api.say('The tops are the same (2). Which has bigger pieces: sixths or fourths?', false); } }); return b; });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:18px' }, row, el('div', { class: 'choices' }, ...ch));
+      } },
+    { title: 'Your turn! 🎉', text: ['Which symbol goes in the box?'],
+      build(api) {
+        const row = cmpRow(5, 6, 4, 6); let solved = false;
+        const ch = ['<', '=', '>'].map((sy) => { const b = el('button', { class: 'ch sym', type: 'button', 'aria-label': SYMW[sy] }, sy); b.addEventListener('click', () => { if (solved) return; if (sy === '>') { solved = true; b.classList.add('right'); const bx = row.querySelector('.cmp-box'); bx.textContent = '>'; bx.classList.add('filled'); sfx.star(); confetti(); api.done('PERFECT! 5/6 > 4/6. Same bottom, and 5 is more than 4.'); } else { b.classList.add('wrong'); sfx.bad(); api.say('Same bottom number (6). Which top number is bigger?', false); } }); return b; });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:18px' }, row, el('div', { class: 'choices' }, ...ch));
+      } },
+  ],
+  c5: [
+    { title: 'Big pizza, little pizza 🍕', text: ['Both of these show 1/2. But one pizza is MUCH bigger.', 'Which half has more to eat? Tap it.'],
+      build(api) {
+        let solved = false;
+        const big = el('button', { class: 'choice-pic', type: 'button', 'aria-label': 'half of a big pizza' }, pie({ n: 2, shaded: [0], size: 240, color: 'orange' }), el('div', { class: 'fred' }, '1/2 of a BIG pizza'));
+        const small = el('button', { class: 'choice-pic', type: 'button', 'aria-label': 'half of a small pizza' }, pie({ n: 2, shaded: [0], size: 120, color: 'orange' }), el('div', { class: 'fred' }, '1/2 of a small pizza'));
+        big.addEventListener('click', () => { if (solved) return; solved = true; big.style.borderColor = 'var(--ok)'; sfx.good(); api.done('Yes! Half of a BIG pizza is more than half of a small pizza.'); });
+        small.addEventListener('click', () => { if (solved) return; small.style.borderColor = 'var(--no)'; sfx.bad(); api.say('Both are halves, but look how small that pizza is!', false); });
+        return el('div', { class: 'choices', style: 'align-items:flex-end' }, big, small);
+      } },
+    { title: 'Same-size wholes ⚖️', text: ['To compare fractions fairly, the wholes must be the SAME size.', 'These pizzas are the same size. Which symbol goes in the box?'],
+      build(api) {
+        const row = el('div', { class: 'cmp-row' }, pie({ n: 2, shaded: [0], size: 170, color: 'orange' }), el('span', { class: 'cmp-box' }), pie({ n: 4, shaded: [0, 1], size: 170, color: 'orange' })); let solved = false;
+        const ch = ['<', '=', '>'].map((sy) => { const b = el('button', { class: 'ch sym', type: 'button', 'aria-label': SYMW[sy] }, sy); b.addEventListener('click', () => { if (solved) return; if (sy === '=') { solved = true; b.classList.add('right'); const bx = row.querySelector('.cmp-box'); bx.textContent = '='; bx.classList.add('filled'); sfx.good(); api.done('Yes! 1/2 = 2/4 when the wholes are the same size.'); } else { b.classList.add('wrong'); sfx.bad(); api.say('Look: the colored parts are exactly the same amount.', false); } }); return b; });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, el('div', { style: 'display:flex;gap:120px;font-size:34px' }, frac(1, 2), frac(2, 4)), row, el('div', { class: 'choices' }, ...ch));
+      } },
+    { title: 'Careful! 🤔', text: ['Ben has 1/4 of a GIANT cake. Ava has 1/2 of a tiny cupcake.', 'Can Ben have more cake, even though 1/4 is less than 1/2?'],
+      build(api) {
+        let solved = false;
+        const yes = el('button', { class: 'ch small', type: 'button' }, '👍 Yes'), no = el('button', { class: 'ch small', type: 'button' }, '👎 No');
+        yes.addEventListener('click', () => { if (solved) return; solved = true; yes.classList.add('right'); sfx.good(); api.done('Yes! The wholes are different sizes, so 1/4 of a giant cake can be more.'); });
+        no.addEventListener('click', () => { if (solved) return; no.classList.add('wrong'); sfx.bad(); api.say('Look at the pictures. Which piece is bigger?', false); });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, el('div', { style: 'display:flex;gap:40px;align-items:flex-end' },
+          el('div', { style: 'text-align:center' }, pie({ n: 4, shaded: [0], size: 250, color: 'orange' }), el('div', { class: 'fred' }, 'Ben: 1/4')), el('div', { style: 'text-align:center' }, pie({ n: 2, shaded: [0], size: 80, color: 'orange' }), el('div', { class: 'fred' }, 'Ava: 1/2'))), el('div', { class: 'choices' }, yes, no));
+      } },
+    { title: 'Your turn: which is fair? 🍊', text: ['Tap the pair you CAN compare with fractions.'],
+      build(api) {
+        let solved = false;
+        const fair = el('button', { class: 'choice-pic', type: 'button', 'aria-label': 'two same size cakes' }, el('div', { style: 'display:flex;gap:10px;align-items:flex-end' }, pie({ n: 3, shaded: [0], size: 130, color: 'orange' }), pie({ n: 6, shaded: [0], size: 130, color: 'orange' })));
+        const unfair = el('button', { class: 'choice-pic', type: 'button', 'aria-label': 'one big cake and one small cake' }, el('div', { style: 'display:flex;gap:10px;align-items:flex-end' }, pie({ n: 3, shaded: [0], size: 160, color: 'orange' }), pie({ n: 6, shaded: [0], size: 80, color: 'orange' })));
+        fair.addEventListener('click', () => { if (solved) return; solved = true; fair.style.borderColor = 'var(--ok)'; sfx.star(); confetti(); api.done('PERFECT! Same-size wholes, so we can compare: 1/3 > 1/6.'); });
+        unfair.addEventListener('click', () => { if (solved) return; unfair.style.borderColor = 'var(--no)'; sfx.bad(); api.say('Those cakes are different sizes. That is not fair!', false); });
+        return el('div', { class: 'choices', style: 'align-items:flex-end' }, ...shuffle([fair, unfair]));
+      } },
+  ],
+  c6: [
+    { title: 'When do I use the butterfly? 🦋', text: ['Use it when NEITHER the top numbers NOR the bottom numbers match.', 'Tap the pair that needs the butterfly.'],
+      build(api) {
+        let solved = false;
+        const pairs = shuffle([[3, 8, 5, 8, 'same bottom numbers'], [1, 3, 1, 6, 'same top numbers'], [4, 6, 3, 7, null]]);
+        return el('div', { class: 'choices' }, ...pairs.map(([a, b, c, d, why]) => { const bt = el('button', { class: 'choice-pic', type: 'button', 'aria-label': `${fracWords(a, b)} and ${fracWords(c, d)}` }, el('div', { style: 'display:flex;gap:14px;font-size:44px' }, frac(a, b), frac(c, d)));
+          bt.addEventListener('click', () => { if (solved) return; if (!why) { solved = true; bt.style.borderColor = 'var(--ok)'; sfx.good(); api.done('Yes! 4/6 and 3/7: the tops are different AND the bottoms are different.'); } else { bt.style.borderColor = 'var(--no)'; sfx.bad(); api.say(`Those have ${why}, so use the simple rule.`, false); } }); return bt; }));
+      } },
+    { title: 'Left wing: 4 × 7 🦋', text: ['The teacher’s example: 4/6 ☐ 3/7.', 'Tap the left wing. Multiply the TOP of 4/6 by the BOTTOM of 3/7.'],
+      build(api) { const bf = butterfly(4, 6, 3, 7); const b = el('button', { class: 'btn pink', type: 'button', onclick: () => { bf.left(); sfx.good(); speak('4 times 7 is 28. Write 28 above four sixths.'); api.done('4 × 7 = 28. Write 28 above 4/6.'); b.disabled = true; } }, '🦋 Left wing'); return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:12px' }, bf.node, b); } },
+    { title: 'Right wing: 3 × 6 🦋', text: ['Now the other wing: multiply the TOP of 3/7 by the BOTTOM of 4/6.'],
+      build(api) { const bf = butterfly(4, 6, 3, 7); bf.left(true); const b = el('button', { class: 'btn', type: 'button', onclick: () => { bf.right(); sfx.good(); speak('3 times 6 is 18. Write 18 above three sevenths.'); api.done('3 × 6 = 18. Write 18 above 3/7.'); b.disabled = true; } }, '🦋 Right wing'); return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:12px' }, bf.node, b); } },
+    { title: 'Compare the wing numbers 🏁', text: ['28 is bigger than 18, so the fraction under 28 is bigger.', 'Which symbol goes in the box?'],
+      build(api) {
+        const bf = butterfly(4, 6, 3, 7); bf.left(true); bf.right(true); let solved = false;
+        const ch = ['<', '=', '>'].map((sy) => { const b = el('button', { class: 'ch sym', type: 'button', 'aria-label': SYMW[sy] }, sy); b.addEventListener('click', () => { if (solved) return; if (sy === '>') { solved = true; b.classList.add('right'); bf.sym('>'); sfx.good(); api.done('Yes! 28 > 18, so 4/6 > 3/7. Just like the teacher’s note!'); } else { b.classList.add('wrong'); sfx.bad(); api.say('28 is on the 4/6 side. Is 28 bigger or smaller than 18?', false); } }); return b; });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:12px' }, bf.node, el('div', { class: 'choices' }, ...ch));
+      } },
+    { title: 'Your turn: 2/3 ☐ 3/5 🎉', text: ['Do the wings yourself! Pick each wing number, then the symbol.'],
+      build(api) {
+        const bf = butterfly(2, 3, 3, 5); const area = el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:8px' });
+        const stepQ = (label, right, wrongs, onRight) => {
+          const opts = shuffle([right, ...wrongs]); let done = false;
+          area.replaceChildren(el('div', { class: 'fred', style: 'font-size:22px' }, label), el('div', { class: 'choices' }, ...opts.map((v) => { const b = el('button', { class: 'ch', type: 'button' }, v); b.addEventListener('click', () => { if (done) return; if (v === right) { done = true; b.classList.add('right'); sfx.good(); setTimeout(onRight, 500); } else { b.classList.add('wrong'); sfx.bad(); api.say('Multiply the top of one fraction by the bottom of the other.', false); } }); return b; })));
+        };
+        stepQ('Left wing: 2 × 5 = ?', '10', ['6', '9'], () => { bf.left(); api.say('Left wing: 10.', true); stepQ('Right wing: 3 × 3 = ?', '9', ['15', '10'], () => { bf.right(); api.say('Right wing: 9.', true);
+          area.replaceChildren(el('div', { class: 'fred', style: 'font-size:22px' }, '10 ☐ 9, so 2/3 ☐ 3/5'), el('div', { class: 'choices' }, ...['<', '=', '>'].map((sy) => { const b = el('button', { class: 'ch sym', type: 'button', 'aria-label': SYMW[sy] }, sy); b.addEventListener('click', () => { if (sy === '>') { b.classList.add('right'); bf.sym('>'); sfx.star(); confetti(); api.done('PERFECT! 10 > 9, so 2/3 > 3/5. You used the cheat code!'); } else { b.classList.add('wrong'); sfx.bad(); api.say('10 is on the 2/3 side. Is 10 bigger than 9?', false); } }); return b; }))); }); });
+        return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:8px' }, bf.node, area);
+      } },
+  ],
+};
+/** The butterfly: two fractions, a box between them, and two looping wings drawn as arrows. */
+function butterfly(a, b, c, d) {
+  const W = 460, H = 250, L = 120, R = 340;
+  const svg = sv('svg', { class: 'bfly', width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `butterfly for ${fracWords(a, b)} and ${fracWords(c, d)}` });
+  svg.append(sv('defs', {}, sv('marker', { id: 'arwL', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, sv('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#9B5CFF' })), sv('marker', { id: 'arwR', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, sv('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#FF8A3D' }))));
+  const fr = (x, n, dd) => [sv('text', { x, y: 140, 'text-anchor': 'middle', class: 'bf-n' }, n), sv('line', { x1: x - 28, y1: 156, x2: x + 28, y2: 156, stroke: '#2B2340', 'stroke-width': 5, 'stroke-linecap': 'round' }), sv('text', { x, y: 206, 'text-anchor': 'middle', class: 'bf-n' }, dd)];
+  const wl = sv('path', { d: `M${R - 6},${200} C${R - 90},${200} ${L + 80},${96} ${L + 22},${112}`, stroke: '#9B5CFF', 'stroke-width': 5, fill: 'none', 'marker-end': 'url(#arwL)', class: 'wingp' });
+  const wr = sv('path', { d: `M${L + 6},${200} C${L + 90},${200} ${R - 80},${96} ${R - 22},${112}`, stroke: '#FF8A3D', 'stroke-width': 5, fill: 'none', 'marker-end': 'url(#arwR)', class: 'wingp' });
+  const nl = sv('text', { x: L, y: 54, 'text-anchor': 'middle', class: 'bf-w', fill: '#9B5CFF' }, ''), nr = sv('text', { x: R, y: 54, 'text-anchor': 'middle', class: 'bf-w', fill: '#FF8A3D' }, '');
+  const ml = sv('text', { x: L, y: 80, 'text-anchor': 'middle', class: 'bf-m' }, ''), mr = sv('text', { x: R, y: 80, 'text-anchor': 'middle', class: 'bf-m' }, '');
+  const box = sv('rect', { x: W / 2 - 34, y: 128, width: 68, height: 68, rx: 14, fill: '#fff', stroke: '#2B2340', 'stroke-width': 4, 'stroke-dasharray': '8 6' });
+  const symT = sv('text', { x: W / 2, y: 178, 'text-anchor': 'middle', class: 'bf-n' }, '');
+  svg.append(wl, wr, ...fr(L, a, b), ...fr(R, c, d), box, symT, nl, nr, ml, mr);
+  const draw = (p, now) => { p.style.strokeDasharray = 700; p.style.strokeDashoffset = now ? 0 : 700; if (!now) requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = 'stroke-dashoffset 1.1s ease'; p.style.strokeDashoffset = 0; })); };
+  wl.style.strokeDasharray = 700; wl.style.strokeDashoffset = 700; wr.style.strokeDasharray = 700; wr.style.strokeDashoffset = 700;
+  return { node: svg,
+    left(now) { draw(wl, now); nl.textContent = a * d; ml.textContent = `${a} × ${d}`; },
+    right(now) { draw(wr, now); nr.textContent = c * b; mr.textContent = `${c} × ${b}`; },
+    sym(sy) { symT.textContent = sy; box.setAttribute('stroke-dasharray', ''); box.setAttribute('fill', '#CFF6EC'); } };
+}
+let speakT = null;
+function speakSoon(t) { clearTimeout(speakT); speakT = setTimeout(() => speak(t), 250); }
+
+/* ---------- QUESTIONS for concept 1 (new numbers every time; every answer computed here) ---------- */
+const DENS = [2, 3, 4, 6, 8];
+function q1() {
+  const type = pick(['picToFrac', 'picToFrac', 'fracToPic', 'which', 'equal', 'build', 'words']);
+  const d = pick(DENS), k = 1 + rnd(d - 1);
+  const shape = pick(['pie', 'bar']);
+  const draw = (n, sh, size, extra = {}) => (shape === 'pie' ? pie({ n, shaded: sh, size, ...extra }) : bar({ n, shaded: sh, w: Math.round(size * 1.45), h: Math.round(size * 0.42), ...extra }));
+  if (type === 'picToFrac') {
+    const wrong = [[d - k, d], [k, d - k], [d, k]].filter(([a, b]) => b > 0 && !(a === k && b === d));
+    const opts = uniq([[k, d], ...shuffle(wrong)]).slice(0, 3);
+    return { type, check: { kind: 'frac', n: k, d }, ask: 'What fraction is colored?', say: 'What fraction of the cake is colored?', picture: () => draw(d, someShaded(d, k), 210),
+      choices: shuffle(opts).map(([a, b]) => ({ key: `${a}/${b}`, node: () => frac(a, b), say: fracWords(a, b), right: a === k && b === d })),
+      hint: 'Count ALL the equal pieces first: that is the bottom number. Then count the colored pieces: that is the top number.',
+      show: { n: k, d, lines: [`Count all the equal pieces: ${d}. That is the denominator (bottom).`, `Count the colored pieces: ${k}. That is the numerator (top).`, `So the fraction is ${k}/${d}, ${fracWords(k, d)}.`], picture: () => draw(d, firstShaded(k), 170) } };
+  }
+  if (type === 'fracToPic') {
+    let d2 = pick(DENS.filter((x) => x !== d && x > k)); if (!d2) d2 = d + 2;
+    const opts = [{ n: d, s: k, right: true }, { n: d, s: d - k, right: false }, { n: d2, s: k, right: false }].filter((o, i, a) => i === 0 || !(o.n === d && o.s === k));
+    return { type, check: { kind: 'pic', n: k, d }, ask: ['Which picture shows ', frac(k, d), '?'], say: `Which picture shows ${fracWords(k, d)}?`,
+      choices: shuffle(opts).map((o) => ({ key: `${o.s}/${o.n}`, node: () => draw(o.n, someShaded(o.n, o.s), 130), say: `${o.s} colored out of ${o.n}`, right: o.right, pic: true })),
+      hint: `The bottom number is ${d}, so the cake needs ${d} equal parts. The top number is ${k}, so ${k} should be colored.`,
+      show: { n: k, d, lines: [`Bottom number ${d}: find the picture cut into ${d} equal parts.`, `Top number ${k}: ${k} of those parts are colored.`], picture: () => draw(d, firstShaded(k), 170) } };
+  }
+  if (type === 'which') {
+    const askDen = Math.random() < 0.6;
+    const opts = uniq([k, d, k + d].map((v) => [v])).map(([v]) => v);
+    return { type, check: { kind: 'num', value: askDen ? d : k }, ask: ['In ', frac(k, d), `, which number is the ${askDen ? 'denominator' : 'numerator'}?`], say: `In ${fracWords(k, d)}, which number is the ${askDen ? 'denominator' : 'numerator'}?`,
+      choices: shuffle(opts).map((v) => ({ key: String(v), node: () => String(v), say: String(v), right: v === (askDen ? d : k) })),
+      hint: askDen ? 'Denominator = Down. It is the bottom number.' : 'The numerator is the top number.',
+      show: { n: k, d, lines: [`The numerator is on top: ${k}.`, `The denominator is on the bottom: ${d}. (Denominator = Down!)`], picture: () => frac(k, d, 'big-frac') } };
+  }
+  if (type === 'equal') {
+    const n = pick([3, 4]); const eq = Math.random() < 0.5;
+    const angles = n === 3 ? [170, 110, 80] : [130, 50, 110, 70];
+    const widths = n === 3 ? [0.5, 0.3, 0.2] : [0.4, 0.15, 0.25, 0.2];
+    const p = () => (shape === 'pie' ? pie({ n, size: 210, angles: eq ? null : angles, label: eq ? `cake cut into ${n} equal parts` : `cake cut into ${n} parts of different sizes` }) : bar({ n, w: 300, h: 88, widths: eq ? null : widths, label: eq ? `bar cut into ${n} equal parts` : `bar cut into ${n} parts of different sizes` }));
+    return { type, check: { kind: 'yesno', truth: eq }, ask: 'Is this cut into EQUAL parts?', say: 'Is this cut into equal parts?', picture: p,
+      choices: [{ key: 'yes', node: () => '👍 Yes', say: 'yes', right: eq, small: true }, { key: 'no', node: () => '👎 No', say: 'no', right: !eq, small: true }],
+      hint: 'Equal parts are all exactly the same size. Are any pieces bigger than the others?',
+      show: { lines: eq ? ['All the pieces are the same size.', 'So YES, these are equal parts. This picture can show a fraction.'] : ['Some pieces are bigger than others.', 'So NO, these are not equal parts. Fractions need equal parts.'], picture: p } };
+  }
+  if (type === 'build') {
+    return { type, check: { kind: 'build', parts: d, need: k }, ask: ['Tap pieces to color ', frac(k, d)], say: `Tap pieces to color ${fracWords(k, d)}.`, build: { n: d, k },
+      hint: `The cake already has ${d} equal parts. The top number is ${k}, so color ${k} ${k === 1 ? 'piece' : 'pieces'}.`,
+      show: { n: k, d, lines: [`The bottom number ${d} tells how many equal parts: the cake has ${d}.`, `The top number ${k} tells how many to color: color ${k}.`], picture: () => pie({ n: d, shaded: firstShaded(k), size: 170 }) } };
+  }
+  // words
+  const opts = uniq([[k, d], [d, k], [k, pick(DENS.filter((x) => x !== d && x > k)) || d + 1]].filter(([a, b]) => NAMES[b] || b === k));
+  return { type, check: { kind: 'frac', n: k, d }, ask: `Which fraction is “${fracWords(k, d)}”?`, say: `Which fraction is ${fracWords(k, d)}?`,
+    choices: shuffle(opts).map(([a, b]) => ({ key: `${a}/${b}`, node: () => frac(a, b), say: `${a} over ${b}`, right: a === k && b === d })),
+    hint: `“${NUMW[k]}” is how many, so it goes on top. “${NAMES[d][1]}” means ${d} equal parts, so ${d} goes on the bottom.`,
+    show: { n: k, d, lines: [`${NUMW[k]} → the top number is ${k}.`, `${NAMES[d][1]} → ${d} equal parts, so the bottom number is ${d}.`, `${fracWords(k, d)} = ${k}/${d}.`], picture: () => pie({ n: d, shaded: firstShaded(k), size: 170 }) } };
+}
+function uniq(pairs) { const seen = new Set(); return pairs.filter((p) => { const key = p.join('/'); if (seen.has(key)) return false; seen.add(key); return true; }); }
+const D8 = [2, 3, 4, 6, 8];
+const valid = ([a, b]) => b >= 2 && b <= 8 && a >= 1 && a <= b;
+const isEq = (a, b, c, d) => a * d === b * c;
+/** Distinct fraction choices: the right one plus wrong ones that are NOT equivalent to it. */
+function fracOpts(right, wrongs, n = 3) { const out = [right]; for (const w of wrongs) { if (out.length >= n) break; if (valid(w) && !out.some((o) => o[0] === w[0] && o[1] === w[1]) && !isEq(w[0], w[1], right[0], right[1])) out.push(w); } return out; }
+/* -- 2: equivalent fractions -- */
+const EQ_BASES = [[1, 2, [2, 3, 4]], [1, 3, [2]], [2, 3, [2]], [1, 4, [2]], [3, 4, [2]]];
+function q2() {
+  const type = pick(['pickEq', 'pickEq', 'missing', 'missing', 'eqYesNo', 'build2']);
+  const [n, d, ms] = pick(EQ_BASES); const m = pick(ms);
+  const shape = (k, dd, w = 300) => bar({ n: dd, shaded: firstShaded(k), w, h: 46, color: 'choc', stick: false });
+  if (type === 'pickEq') {
+    const flip = Math.random() < 0.5; const P = flip ? [n * m, d * m] : [n, d]; const R = flip ? [n, d] : [n * m, d * m];
+    const opts = fracOpts(R, shuffle([[R[0] + 1, R[1]], [R[0] - 1, R[1]], [P[0], R[1]], [P[0] + 1, P[1] + 1], [R[0], R[1] + 2]]));
+    return { type, check: { kind: 'equiv', n: P[0], d: P[1] }, ask: ['Which fraction is equivalent to ', frac(P[0], P[1]), '?'], say: `Which fraction is equivalent to ${fracWords(P[0], P[1])}?`,
+      choices: shuffle(opts).map(([a, b]) => ({ key: `${a}/${b}`, node: () => frac(a, b), say: fracWords(a, b), right: isEq(a, b, P[0], P[1]) })),
+      hint: 'Equivalent fractions color the SAME amount. Try picturing both on bars of the same length.',
+      show: { lines: [`Picture ${P[0]}/${P[1]} and ${R[0]}/${R[1]} on bars of the same length.`, 'The colored parts are exactly as long.', `So ${P[0]}/${P[1]} = ${R[0]}/${R[1]}.`], picture: () => barStack([[P[0], P[1], 'choc'], [R[0], R[1], 'choc']], { w: 280, h: 40 }) } };
+  }
+  if (type === 'missing') {
+    const D = d * m, right = n * m;
+    const nums = [...new Set([right, n, n + (D - d), right + 1, right - 1].filter((v) => v >= 0 && v <= D))];
+    const opts = [right, ...shuffle(nums.filter((v) => v !== right)).slice(0, 2)];
+    return { type, check: { kind: 'missing', n, d, D }, ask: ['', frac(n, d), ' = ', el('span', { class: 'frac' }, el('span', { class: 'n' }, '?'), el('span', { class: 'bar-l' }), el('span', { class: 'd' }, D))], say: `${fracWords(n, d)} equals how many ${NAMES[D][1]}?`,
+      choices: shuffle(opts).map((v) => ({ key: String(v), node: () => String(v), say: String(v), right: v === right })),
+      hint: `The bottom went from ${d} to ${D}. That is ×${m}. Do the same to the top!`,
+      show: { lines: [`${d} × ${m} = ${D} on the bottom.`, `So multiply the top by ${m} too: ${n} × ${m} = ${right}.`, `${n}/${d} = ${right}/${D}.`], picture: () => barStack([[n, d, 'choc'], [right, D, 'choc']], { w: 280, h: 40 }) } };
+  }
+  if (type === 'eqYesNo') {
+    const yes = Math.random() < 0.5; const A = [n, d];
+    const B = yes ? [n * m, d * m] : pick([[n * m + 1, d * m], [n, d * m], [n * m - 1, d * m]].filter((x) => valid(x) && x[0] > 0 && !isEq(x[0], x[1], n, d)));
+    return { type, check: { kind: 'yesno', truth: isEq(A[0], A[1], B[0], B[1]), a: A[0], b: A[1], c: B[0], d: B[1] }, ask: ['Are ', frac(A[0], A[1]), ' and ', frac(B[0], B[1]), ' equivalent?'], say: `Are ${fracWords(A[0], A[1])} and ${fracWords(B[0], B[1])} equivalent?`,
+      picture: () => barStack([[A[0], A[1], 'choc'], [B[0], B[1], 'choc']], { w: 320, h: 46 }),
+      choices: [{ key: 'yes', node: () => '👍 Yes', say: 'yes', right: isEq(A[0], A[1], B[0], B[1]), small: true }, { key: 'no', node: () => '👎 No', say: 'no', right: !isEq(A[0], A[1], B[0], B[1]), small: true }],
+      hint: 'Look at where the colored parts END. Equivalent fractions end at the same place.',
+      show: { lines: isEq(A[0], A[1], B[0], B[1]) ? ['The colored parts are the same length.', `So YES: ${A[0]}/${A[1]} = ${B[0]}/${B[1]}.`] : ['The colored parts are NOT the same length.', `So NO: ${A[0]}/${A[1]} and ${B[0]}/${B[1]} are not equivalent.`], picture: () => barStack([[A[0], A[1], 'choc'], [B[0], B[1], 'choc']], { w: 280, h: 40 }) } };
+  }
+  const D = d * m;
+  return { type, check: { kind: 'build', parts: D, need: n * m }, ask: ['Color the bar to show a fraction equal to ', frac(n, d)], say: `Color the bar to show a fraction equal to ${fracWords(n, d)}.`, build: { n: D, k: n * m, shape: 'bar', color: 'choc' }, guide: () => shape(n, d, 420),
+    hint: `The bar has ${D} pieces. ${d} × ${m} = ${D}, so color ${n} × ${m} = ${n * m} pieces.`,
+    show: { lines: [`${n}/${d} on a bar of ${D} pieces:`, `${n} × ${m} = ${n * m} pieces colored.`, `${n}/${d} = ${n * m}/${D}.`], picture: () => barStack([[n, d, 'choc'], [n * m, D, 'choc']], { w: 280, h: 40 }) } };
+}
+/* -- 3: number lines -- */
+function q3() {
+  const type = pick(['whatPoint', 'whatPoint', 'placePoint', 'placePoint', 'sameSpot', 'parts']);
+  const d = pick(D8), k = 1 + rnd(d - 1);
+  if (type === 'whatPoint') {
+    const opts = fracOpts([k, d], shuffle([[k, d + 1], [k + 1, d], [k - 1, d], [d - k, d], [d, k]].filter((x) => x[0] > 0 && x[1] <= 9 && x[0] <= x[1] + 0)), 3);
+    return { type, check: { kind: 'frac', n: k, d }, ask: 'What fraction is at the dot?', say: 'What fraction is at the dot?', picture: () => numberLine({ d, dot: k, w: 560, color: 'lemon' }),
+      choices: shuffle(opts).map(([a, b]) => ({ key: `${a}/${b}`, node: () => frac(a, b), say: fracWords(a, b), right: a === k && b === d })),
+      hint: 'Count the equal JUMPS from 0 to 1: that is the bottom number. Then count the jumps from 0 to the dot: that is the top.',
+      show: { lines: [`From 0 to 1 there are ${d} equal jumps, so the bottom number is ${d}.`, `From 0 to the dot there are ${k} jumps, so the top number is ${k}.`, `The dot is at ${k}/${d}.`], picture: () => numberLine({ d, dot: k, w: 420, labels: 'all', color: 'lemon' }) } };
+  }
+  if (type === 'placePoint') {
+    if (d === 2) return q3(); // one mark only would be a giveaway
+    return { type, check: { kind: 'tick', d, k }, ask: ['Tap the mark where ', frac(k, d), ' goes.'], say: `Tap the mark where ${fracWords(k, d)} goes.`, tick: { d, k },
+      hint: `The line has ${d} equal jumps. Start at 0 and count ${k} ${k === 1 ? 'jump' : 'jumps'}.`,
+      show: { lines: [`Start at 0.`, `Count ${k} ${k === 1 ? 'jump' : 'jumps'} of 1/${d}.`, `That mark is ${k}/${d}.`], picture: () => numberLine({ d, dot: k, w: 420, labels: 'all', color: 'lemon' }) } };
+  }
+  if (type === 'sameSpot') {
+    const [n, dd, ms] = pick(EQ_BASES); const m = pick(ms); const D = dd * m;
+    const opts = fracOpts([n * m, D], shuffle([[n * m + 1, D], [n * m - 1, D], [n, D]].filter((x) => x[0] > 0)), 3);
+    return { type, check: { kind: 'equiv', n, d: dd }, ask: ['The dot is at ', frac(n, dd), '. Which fraction on the bottom line is at the SAME spot?'], say: `The dot is at ${fracWords(n, dd)}. Which fraction on the bottom line is at the same spot?`,
+      picture: () => el('div', {}, numberLine({ d: dd, dot: n, w: 520, labels: 'all', color: 'lemon' }), numberLine({ d: D, w: 520, labels: 'all', color: 'straw' })),
+      choices: shuffle(opts).map(([a, b]) => ({ key: `${a}/${b}`, node: () => frac(a, b), say: fracWords(a, b), right: isEq(a, b, n, dd) })),
+      hint: 'Slide your finger straight down from the dot. Which mark on the bottom line is right below it?',
+      show: { lines: [`The bottom line has ${D} jumps. Right below the dot is mark ${n * m}.`, `So ${n}/${dd} = ${n * m}/${D}. Same spot, equivalent!`], picture: () => el('div', {}, numberLine({ d: dd, dot: n, w: 380, labels: 'all', color: 'lemon' }), numberLine({ d: D, dot: n * m, w: 380, labels: 'all', color: 'straw' })) } };
+  }
+  const opts = [d, d + 1, d - 1].filter((v) => v >= 1);
+  return { type, check: { kind: 'num', value: d }, ask: 'How many equal parts is this number line cut into, from 0 to 1?', say: 'How many equal parts is this number line cut into, from 0 to 1?', picture: () => numberLine({ d, w: 560, color: 'lemon' }),
+    choices: shuffle(opts).map((v) => ({ key: String(v), node: () => String(v), say: String(v), right: v === d })),
+    hint: 'Count the SPACES between the marks, not the marks themselves.',
+    show: { lines: [`There are ${d + 1} marks, but only ${d} spaces (jumps) between them.`, `So it is cut into ${d} equal parts: ${NAMES[d][1]}.`], picture: () => numberLine({ d, w: 420, labels: 'all', color: 'lemon' }) } };
+}
+/* -- 4: same top or same bottom -- */
+const KIDS = ['Mia', 'Leo', 'Ava', 'Kai', 'Zoe', 'Max', 'Ella', 'Ben', 'Nia', 'Omar'];
+function pairSame() {
+  if (Math.random() < 0.5) { const d = pick([3, 4, 5, 6, 8]); let a = 1 + rnd(d - 1), c = 1 + rnd(d - 1); if (Math.random() < 0.85) while (c === a) c = 1 + rnd(d - 1); return { a, b: d, c, d, rule: 'den' }; }
+  const n = pick([1, 1, 2, 3]); const dens = shuffle([2, 3, 4, 5, 6, 8].filter((x) => x > n)); const b = dens[0], d = Math.random() < 0.12 ? dens[0] : dens[1]; return { a: n, b, c: n, d, rule: 'num' };
+}
+function ruleLines(p, sym) {
+  if (p.b === p.d && p.a === p.c) return ['They are exactly the same fraction.', `${p.a}/${p.b} = ${p.c}/${p.d}.`];
+  if (p.b === p.d) return [`Same bottom number (${p.b}): the pieces are the same size.`, `Compare the tops: ${p.a} ${sym} ${p.c}.`, `So ${p.a}/${p.b} ${sym} ${p.c}/${p.d}.`];
+  return [`Same top number (${p.a}): the same number of pieces.`, `Smaller bottom number = BIGGER pieces. ${p.b < p.d ? p.b + ' is smaller than ' + p.d : p.d + ' is smaller than ' + p.b}.`, `So ${p.a}/${p.b} ${sym} ${p.c}/${p.d}.`];
+}
+function q4() {
+  const type = pick(['symbol', 'symbol', 'symbol', 'bigger', 'story']);
+  const p = pairSame(); const sym = cmpSym(p.a, p.b, p.c, p.d);
+  const pics = () => barStack([[p.a, p.b, 'blue'], [p.c, p.d, 'blue']], { w: 300, h: 40 });
+  const hint = p.b === p.d ? 'Same bottom number? The pieces are the same size, so the bigger TOP number wins.' : 'Same top number? Then the SMALLER bottom number has bigger pieces, so it wins.';
+  if (type === 'symbol') {
+    return { type, check: { kind: 'cmp', a: p.a, b: p.b, c: p.c, d: p.d }, ask: 'Which symbol goes in the box?', say: `Compare ${fracWords(p.a, p.b)} and ${fracWords(p.c, p.d)}. Which symbol goes in the box?`, picture: () => cmpRow(p.a, p.b, p.c, p.d), choices: symChoices(sym), hint, show: { lines: ruleLines(p, sym), picture: pics } };
+  }
+  const q = sym === '=' ? pairSame() : p; const s2 = cmpSym(q.a, q.b, q.c, q.d);
+  if (s2 === '=') return q4();
+  const big = s2 === '>' ? [q.a, q.b] : [q.c, q.d];
+  if (type === 'bigger') {
+    return { type, check: { kind: 'bigger', a: q.a, b: q.b, c: q.c, d: q.d }, ask: 'Which fraction is GREATER?', say: `Which fraction is greater, ${fracWords(q.a, q.b)} or ${fracWords(q.c, q.d)}?`,
+      choices: shuffle([[q.a, q.b], [q.c, q.d]]).map(([x, y]) => ({ key: `${x}/${y}`, node: () => frac(x, y), say: fracWords(x, y), right: x === big[0] && y === big[1] })),
+      hint, show: { lines: ruleLines(q, s2), picture: () => barStack([[q.a, q.b, 'blue'], [q.c, q.d, 'blue']], { w: 300, h: 40 }) } };
+  }
+  const [k1, k2] = shuffle(KIDS); const food = pick(['pizza', 'cake', 'pan of brownies', 'ice cream bar']);
+  return { type, check: { kind: 'bigger', a: q.a, b: q.b, c: q.c, d: q.d, names: [k1, k2] }, ask: `${k1} ate ${q.a}/${q.b} of a ${food}. ${k2} ate ${q.c}/${q.d} of a ${food} the same size. Who ate MORE?`, say: `${k1} ate ${fracWords(q.a, q.b)} of a ${food}. ${k2} ate ${fracWords(q.c, q.d)} of a ${food} the same size. Who ate more?`,
+    choices: [{ key: k1, node: () => k1, say: k1, right: s2 === '>', small: true }, { key: k2, node: () => k2, say: k2, right: s2 === '<', small: true }],
+    hint, show: { lines: ruleLines(q, s2).concat([`${s2 === '>' ? k1 : k2} ate more.`]), picture: () => barStack([[q.a, q.b, 'blue'], [q.c, q.d, 'blue']], { w: 300, h: 40 }) } };
+}
+/* -- 5: same-size wholes -- */
+const TF5 = [
+  ['1/2 of a big pizza is more than 1/2 of a small pizza.', true],
+  ['To compare fractions, the wholes should be the same size.', true],
+  ['1/3 of a tiny cookie is the same amount as 1/3 of a giant cookie.', false],
+  ['1/4 of a huge cake can be more than 1/2 of a tiny cupcake.', true],
+  ['1/2 is always the same amount, no matter how big the whole is.', false],
+  ['If two pizzas are the same size, 2/4 of one equals 1/2 of the other.', true],
+  ['You can compare 1/2 of a bus and 1/2 of a car and say they are equal.', false],
+];
+function q5() {
+  const type = pick(['fair', 'fair', 'who', 'who', 'tf']);
+  if (type === 'tf') {
+    const [t, truth] = pick(TF5);
+    return { type, check: { kind: 'yesno', truth, statement: t }, ask: ['True or false? ', el('br'), `“${t}”`], say: `True or false? ${t}`,
+      choices: [{ key: 'yes', node: () => '✅ True', say: 'true', right: truth, small: true }, { key: 'no', node: () => '❌ False', say: 'false', right: !truth, small: true }],
+      hint: 'Ask yourself: are the wholes the same size? A fraction of a BIGGER whole is a bigger amount.',
+      show: { lines: [truth ? 'This is TRUE.' : 'This is FALSE.', 'The size of the whole matters! Same fraction of a bigger whole = more.', 'We only compare fractions when the wholes are the same size.'], picture: () => el('div', { style: 'display:flex;gap:10px;align-items:flex-end' }, pie({ n: 2, shaded: [0], size: 120, color: 'orange' }), pie({ n: 2, shaded: [0], size: 60, color: 'orange' })) } };
+  }
+  const [n, d] = pick([[1, 2], [1, 3], [1, 4], [2, 3], [3, 4]]);
+  if (type === 'fair') {
+    const same = Math.random() < 0.5; const [n2, d2] = pick([[1, 2], [1, 3], [1, 4], [2, 4], [2, 3]]);
+    const s1 = 170, s2 = same ? 170 : pick([80, 95]);
+    return { type, check: { kind: 'yesno', truth: same, sizes: [s1, s2] }, ask: 'Can we compare these two fractions using these pictures?', say: 'Can we compare these two fractions using these pictures?',
+      picture: () => el('div', { style: 'display:flex;gap:30px;align-items:flex-end' }, el('div', { style: 'text-align:center' }, pie({ n: d, shaded: firstShaded(n), size: s1, color: 'orange' }), frac(n, d)), el('div', { style: 'text-align:center' }, pie({ n: d2, shaded: firstShaded(n2), size: s2, color: 'orange' }), frac(n2, d2))),
+      choices: [{ key: 'yes', node: () => '👍 Yes', say: 'yes', right: same, small: true }, { key: 'no', node: () => '👎 No', say: 'no', right: !same, small: true }],
+      hint: 'Fair comparisons need wholes that are the SAME size. Are these cakes the same size?',
+      show: { lines: same ? ['The two cakes are the same size.', 'So YES, we can compare the fractions.'] : ['One cake is much smaller than the other.', 'So NO, the wholes are different sizes. It is not a fair comparison.'], picture: null } };
+  }
+  const [k1, k2] = shuffle(KIDS); const bigFirst = Math.random() < 0.5;
+  return { type, check: { kind: 'who', bigFirst }, ask: `${k1} and ${k2} each have ${n}/${d} of a cake. ${bigFirst ? k1 : k2}’s cake is HUGE and ${bigFirst ? k2 : k1}’s is small. Who has more cake?`, say: `${k1} and ${k2} each have ${fracWords(n, d)} of a cake. ${bigFirst ? k1 : k2}'s cake is huge and ${bigFirst ? k2 : k1}'s is small. Who has more cake?`,
+    picture: () => el('div', { style: 'display:flex;gap:30px;align-items:flex-end' }, el('div', { style: 'text-align:center' }, pie({ n: d, shaded: firstShaded(n), size: bigFirst ? 190 : 90, color: 'orange' }), el('div', { class: 'fred' }, k1)), el('div', { style: 'text-align:center' }, pie({ n: d, shaded: firstShaded(n), size: bigFirst ? 90 : 190, color: 'orange' }), el('div', { class: 'fred' }, k2))),
+    choices: [{ key: k1, node: () => k1, say: k1, right: bigFirst, small: true }, { key: k2, node: () => k2, say: k2, right: !bigFirst, small: true }, { key: 'same', node: () => 'The same', say: 'the same', right: false, small: true }],
+    hint: 'Both have the same fraction, but the wholes are different sizes. Which whole is bigger?',
+    show: { lines: [`Both have ${n}/${d}, but the wholes are different sizes.`, `${bigFirst ? k1 : k2}’s cake is bigger, so ${n}/${d} of it is MORE cake.`], picture: null } };
+}
+/* -- 6: butterfly -- */
+const D6 = [2, 3, 4, 5, 6, 7, 8];
+function pairButterfly() {
+  for (;;) {
+    const b = pick(D6), d = pick(D6.filter((x) => x !== b)); const a = 1 + rnd(b - 1), c = 1 + rnd(d - 1);
+    if (a !== c) return { a, b, c, d };
+  }
+}
+function q6() {
+  const type = pick(['symbol', 'symbol', 'symbol', 'leftWing', 'rightWing', 'bigger']);
+  let p = pairButterfly(); if (Math.random() < 0.15) p = pick([{ a: 1, b: 2, c: 2, d: 4 }, { a: 2, b: 4, c: 3, d: 6 }, { a: 1, b: 3, c: 2, d: 6 }, { a: 3, b: 4, c: 6, d: 8 }, { a: 2, b: 3, c: 4, d: 6 }]);
+  const L = p.a * p.d, R = p.c * p.b, sym = cmpSym(p.a, p.b, p.c, p.d);
+  const lines = [`Left wing: ${p.a} × ${p.d} = ${L}. Write ${L} above ${p.a}/${p.b}.`, `Right wing: ${p.c} × ${p.b} = ${R}. Write ${R} above ${p.c}/${p.d}.`, `${L} ${sym} ${R}, so ${p.a}/${p.b} ${sym} ${p.c}/${p.d}.`];
+  const pic = () => { const bf = butterfly(p.a, p.b, p.c, p.d); bf.left(true); bf.right(true); bf.sym(sym); bf.node.setAttribute('width', 300); bf.node.setAttribute('height', 163); return bf.node; };
+  const hint = 'Use the butterfly! Multiply each TOP number by the OTHER fraction’s BOTTOM number. Write the answer above that top number. The bigger wing number wins.';
+  if (type === 'leftWing' || type === 'rightWing') {
+    const left = type === 'leftWing'; const right = left ? L : R; const wrong = [left ? R : L, p.a * p.b, p.c * p.d, p.a + p.d, p.c + p.b].filter((v) => v !== right);
+    const opts = [right, ...shuffle([...new Set(wrong)]).slice(0, 2)];
+    const bfAsk = () => { const bf = butterfly(p.a, p.b, p.c, p.d); bf.node.setAttribute('width', 360); bf.node.setAttribute('height', 196); return bf.node; };
+    return { type, check: { kind: 'num', value: right, wing: left ? 'left' : 'right', p }, ask: `What number goes above ${left ? p.a + '/' + p.b : p.c + '/' + p.d} (the ${left ? 'left' : 'right'} wing)?`, say: `Butterfly: what number goes above ${left ? fracWords(p.a, p.b) : fracWords(p.c, p.d)}?`, picture: bfAsk,
+      choices: shuffle(opts).map((v) => ({ key: String(v), node: () => String(v), say: String(v), right: v === right })),
+      hint: left ? `Multiply the top of ${p.a}/${p.b} by the bottom of ${p.c}/${p.d}.` : `Multiply the top of ${p.c}/${p.d} by the bottom of ${p.a}/${p.b}.`,
+      show: { lines: [left ? `${p.a} × ${p.d} = ${L}.` : `${p.c} × ${p.b} = ${R}.`, `Write it above ${left ? p.a + '/' + p.b : p.c + '/' + p.d}.`], picture: pic } };
+  }
+  if (type === 'bigger' && sym !== '=') {
+    const big = sym === '>' ? [p.a, p.b] : [p.c, p.d];
+    return { type, check: { kind: 'bigger', a: p.a, b: p.b, c: p.c, d: p.d }, ask: 'Which fraction is GREATER?', say: `Which fraction is greater, ${fracWords(p.a, p.b)} or ${fracWords(p.c, p.d)}?`,
+      choices: shuffle([[p.a, p.b], [p.c, p.d]]).map(([x, y]) => ({ key: `${x}/${y}`, node: () => frac(x, y), say: fracWords(x, y), right: x === big[0] && y === big[1] })), hint, show: { lines, picture: pic } };
+  }
+  return { type: 'symbol', check: { kind: 'cmp', a: p.a, b: p.b, c: p.c, d: p.d }, ask: 'Which symbol goes in the box?', say: `Compare ${fracWords(p.a, p.b)} and ${fracWords(p.c, p.d)}. Which symbol goes in the box?`, picture: () => cmpRow(p.a, p.b, p.c, p.d), choices: symChoices(sym), hint, show: { lines, picture: pic } };
+}
+const GEN = { c1: q1, c2: q2, c3: q3, c4: q4, c5: q5, c6: q6 };
+/** A set of questions with no two alike in a row and a mix of kinds. */
+function makeSet(cid, count) {
+  // A mix: no two of the same kind in a row, no kind more than a third of the set.
+  // A random build can get stuck (only a capped kind left), so start over; never return a short set.
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const out = []; let guard = 0;
+    while (out.length < count && guard++ < 200) {
+      const q = GEN[cid](); const last = out[out.length - 1];
+      if (last && last.type === q.type) continue;
+      if (out.filter((o) => o.type === q.type).length >= Math.ceil(count / 3)) continue;
+      out.push(q);
+    }
+    if (out.length === count) return out;
+  }
+  return Array.from({ length: count }, () => GEN[cid]());
+}
+
+/* ---------- one question on screen ---------- */
+function renderQuestion(q, { mode, onAnswer }) {
+  const box = el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%' });
+  box.append(el('div', { class: 'qtext' }, ...(Array.isArray(q.ask) ? q.ask : [q.ask])));
+  if (q.picture) box.append(q.picture());
+  let answered = false;
+  if (q.tick) {
+    const holder = el('div', {});
+    const draw = (mark, dot) => holder.replaceChildren(numberLine({ d: q.tick.d, w: 580, color: 'lemon', mark, dot, tap: answered ? null : (k) => {
+      const right = k === q.tick.k; const r = onAnswer(right, `the mark at ${k}/${q.tick.d}`);
+      if (mode === 'test') { answered = true; draw({ k, ok: 'pick' }); return; } // neutral: no right/wrong during a test
+      if (right || r !== 'retry') { answered = true; draw(right ? { k, ok: true } : { k, ok: false }, q.tick.k); } else draw({ k, ok: false });
+    } }));
+    draw(null);
+    box.append(holder);
+    return box;
+  }
+  if (q.build) {
+    const on = new Set(); const holder = el('div', {});
+    if (q.guide) box.append(q.guide());
+    const tapFn = () => (answered ? null : (i) => { on.has(i) ? on.delete(i) : on.add(i); sfx.tap(); redraw(); });
+    const redraw = () => holder.replaceChildren(q.build.shape === 'bar' ? bar({ n: q.build.n, shaded: [...on], w: 480, h: 80, color: q.build.color || 'straw', stick: false, tap: tapFn() }) : pie({ n: q.build.n, shaded: [...on], size: 230, tap: tapFn() }));
+    redraw();
+    const check = el('button', { class: 'btn blue', type: 'button' }, mode === 'test' ? 'Done' : 'Check');
+    check.addEventListener('click', () => { if (answered) return; const right = on.size === q.build.k; const r = onAnswer(right, `${on.size} colored`); if (r !== 'retry') { answered = true; check.disabled = true; redraw(); } });
+    box.append(holder, check);
+    return box;
+  }
+  const btns = q.choices.map((c) => {
+    const b = el('button', { class: (c.pic ? 'choice-pic' : 'ch') + (c.small ? ' small' : '') + (c.sym ? ' sym' : ''), type: 'button', 'aria-label': c.say }, c.node());
+    b.addEventListener('click', () => {
+      if (answered || b.disabled) return;
+      if (mode === 'test') { answered = true; btns.forEach((x) => (x.disabled = true)); b.classList.add('picked'); if (c.pic) b.style.borderColor = 'var(--blue)'; onAnswer(c.right, c.say); return; }
+      const r = onAnswer(c.right, c.say);
+      if (c.right) { answered = true; b.classList.add('right'); if (c.pic) b.style.borderColor = 'var(--ok)'; btns.forEach((x) => (x.disabled = true)); }
+      else { b.classList.add('wrong'); if (c.pic) b.style.borderColor = 'var(--no)'; b.disabled = true; if (r !== 'retry') { answered = true; btns.forEach((x) => (x.disabled = true)); const good = btns[q.choices.findIndex((z) => z.right)]; good.classList.add('right'); if (q.choices.find((z) => z.right).pic) good.style.borderColor = 'var(--ok)'; } }
+    });
+    return b;
+  });
+  box.append(el('div', { class: 'choices' }, ...btns));
+  return box;
+}
+function showMe(q) {
+  const s = q.show; const panel = el('div', { class: 'showme' });
+  if (s.picture) panel.append(s.picture());
+  panel.append(el('ol', {}, ...s.lines.map((t, i) => el('li', { style: `animation-delay:${0.15 + i * 0.7}s` }, t))));
+  speak(s.lines.join(' '));
+  return panel;
+}
+
+/* ---------- PRACTICE: hint first, then Show me ---------- */
+function practice(cid) {
+  const x = byId(cid); document.title = `Practice · ${x.name}`;
+  const set = makeSet(cid, 8); let i = 0, firstTry = 0;
+  const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
+  const card = el('div', { class: 'card', style: `--c:${x.c}` });
+  const results = [];
+  show(topbar({ href: `#${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `✏️ Practice: ${x.name}`), prog), card);
+  function draw() {
+    prog.replaceChildren(...set.map((_, k) => el('i', { class: k < i ? (results[k] ? 'ok' : 'bad') : k === i ? 'on' : '' })));
+    if (i >= set.length) {
+      sfx.star(); confetti();
+      card.replaceChildren(el('div', { class: 'result' }, el('div', { class: 'starbig' }, '🍦'), el('h2', {}, 'Practice done!'),
+        el('p', { class: 'score' }, `${firstTry} / ${set.length}`), el('p', {}, 'right on the first try'),
+        el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center' }, el('button', { class: 'btn alt', type: 'button', onclick: () => practice(cid) }, '↻ New practice'), el('a', { class: 'btn', href: `#${cid}-test` }, 'Take the Test ⭐'))));
+      return;
+    }
+    const q = set[i]; let tries = 0;
+    const msg = el('span', { class: 'msg' }, '');
+    const help = el('div', { style: 'width:100%' });
+    const next = el('button', { class: 'btn', type: 'button', style: 'visibility:hidden' }, i === set.length - 1 ? 'Finish' : 'Next ➜');
+    next.addEventListener('click', () => { i++; draw(); });
+    const qnode = renderQuestion(q, { mode: 'practice', onAnswer(right) {
+      tries++;
+      if (right) { if (tries === 1) firstTry++; results[i] = tries === 1; sfx.good(); confetti(25); msg.textContent = pick(['Yes! 🎉', 'You got it! 🍦', 'Awesome! ⭐', 'Sweet! 🍓']); msg.className = 'msg good'; next.style.visibility = 'visible'; next.focus(); announce('Correct'); return 'done'; }
+      sfx.bad(); results[i] = false;
+      if (tries === 1) { msg.textContent = 'Not yet. Here is a hint:'; msg.className = 'msg bad'; help.replaceChildren(el('div', { class: 'hint' }, '💡 ', q.hint)); reveal(help); speak(q.hint); announce('Not yet. ' + q.hint); return 'retry'; }
+      msg.textContent = 'Let’s look at it together:'; msg.className = 'msg bad'; help.replaceChildren(showMe(q)); next.style.visibility = 'visible'; reveal(help); return 'done';
+    } });
+    card.replaceChildren(el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', { class: 'sr' }, `Question ${i + 1}`)), spk(q.say)), el('div', { class: 'stage' }, qnode), help, el('div', { class: 'foot' }, msg, next));
+  }
+  draw();
+}
+
+/* ---------- TEST: 5 questions, no hints until the end ---------- */
+function test(cid) {
+  const x = byId(cid); document.title = `Test · ${x.name}`;
+  const set = makeSet(cid, 5); let i = 0; const answers = [];
+  const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
+  const card = el('div', { class: 'card', style: `--c:${x.c}` });
+  show(topbar({ href: `#${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `⭐ Test: ${x.name}`), prog), card);
+  function draw() {
+    prog.replaceChildren(...set.map((_, k) => el('i', { class: k < i ? 'on' : '' })));
+    if (i >= set.length) return finish();
+    const q = set[i];
+    const next = el('button', { class: 'btn', type: 'button', disabled: true }, i === set.length - 1 ? 'See my score' : 'Next ➜');
+    next.addEventListener('click', () => { i++; draw(); });
+    const qnode = renderQuestion(q, { mode: 'test', onAnswer(right, said) { answers[i] = { right, said }; sfx.tap(); next.disabled = false; next.focus(); return 'done'; } });
+    card.replaceChildren(el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', {}, `Question ${i + 1} of ${set.length}`), el('p', { style: 'color:var(--soft);font-size:17px' }, 'Do your best. You will see the answers at the end.')), spk(q.say)),
+      el('div', { class: 'stage' }, qnode), el('div', { class: 'foot' }, el('span', { class: 'msg' }), next));
+  }
+  function finish() {
+    const score = answers.filter((a) => a.right).length; const pass = score >= 4;
+    const fresh = pass ? giveStar(cid, 'test') : false;
+    if (pass) { sfx.star(); confetti(120); } else sfx.tap();
+    if (fresh) setTimeout(() => showPrize(cid), 900);
+    const misses = set.map((q, k) => ({ q, a: answers[k], k })).filter((m) => !m.a.right);
+    card.replaceChildren(el('div', { class: 'result' },
+      el('div', { class: 'starbig' }, pass ? '⭐' : '💪'), el('div', { class: 'score' }, `${score} / ${set.length}`),
+      el('h2', {}, pass ? (fresh ? 'You earned the star!' : 'Star flavor, again!') : 'So close! Let’s fix the misses and try again.'),
+      misses.length ? el('div', { class: 'misses' }, ...misses.map((m) => {
+        const slot = el('div', {});
+        return el('div', { class: 'miss' }, el('b', {}, `Question ${m.k + 1}: `), ...(Array.isArray(m.q.ask) ? m.q.ask : [m.q.ask]), el('div', { style: 'color:var(--soft)' }, `Your answer: ${m.a.said}`),
+          el('button', { class: 'btn alt', type: 'button', style: 'margin-top:6px;font-size:18px;min-height:44px;padding:4px 16px', onclick: (e) => { e.currentTarget.remove(); slot.replaceChildren(showMe(m.q)); } }, '👀 Show me'), slot);
+      })) : el('p', {}, 'Perfect score! Every answer was right.'),
+      el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px' },
+        el('button', { class: 'btn alt', type: 'button', onclick: () => test(cid) }, '↻ New test'), el('a', { class: 'btn', href: '#home' }, 'Back to the menu'))));
+    announce(`Score ${score} out of ${set.length}.`);
+  }
+  draw();
+}
+
+/* ---------- THE BIG TEST: 15 mixed questions, like Monday ---------- */
+const BIG_MIX = { c1: 2, c2: 3, c3: 2, c4: 3, c5: 2, c6: 3 };
+function bigSet() { return shuffle(Object.entries(BIG_MIX).flatMap(([cid, n]) => makeSet(cid, n).map((q) => Object.assign(q, { cid })))); }
+function bigTest() {
+  document.title = 'The Big Test · Fraction Flavors';
+  const set = bigSet(); let i = 0; const answers = [];
+  const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
+  const card = el('div', { class: 'card', style: '--c:var(--grape)' });
+  show(topbar({ href: '#home', text: 'Menu' }), el('div', { class: 'bar' }, el('span', { class: 'title' }, '🏆 The Big Test'), prog), card);
+  function draw() {
+    prog.replaceChildren(...set.map((_, k) => el('i', { class: k < i ? 'on' : '' })));
+    if (i >= set.length) return finish();
+    const q = set[i];
+    const next = el('button', { class: 'btn', type: 'button', disabled: true }, i === set.length - 1 ? 'See my score' : 'Next ➜');
+    next.addEventListener('click', () => { i++; draw(); });
+    const qnode = renderQuestion(q, { mode: 'test', onAnswer(right, said) { answers[i] = { right, said }; sfx.tap(); next.disabled = false; next.focus(); return 'done'; } });
+    card.replaceChildren(el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', {}, `Question ${i + 1} of ${set.length}`), el('p', { style: 'color:var(--soft);font-size:17px' }, `${byId(q.cid).em} ${byId(q.cid).name} · Do your best: answers at the end.`)), spk(q.say)),
+      el('div', { class: 'stage' }, qnode), el('div', { class: 'foot' }, el('span', { class: 'msg' }), next));
+  }
+  function finish() {
+    const score = answers.filter((a) => a.right).length; const pass = score >= 12;
+    const fresh = pass && !SAVE.big; if (pass) { SAVE.big = true; persist(); sfx.star(); confetti(150); } else sfx.tap();
+    const misses = set.map((q, k) => ({ q, a: answers[k], k })).filter((m) => !m.a.right);
+    const redo = [...new Set(misses.map((m) => m.q.cid))].map(byId);
+    card.replaceChildren(el('div', { class: 'result' },
+      el('div', { class: 'starbig' }, pass ? '🏆' : '💪'), el('div', { class: 'score' }, `${score} / ${set.length}`),
+      el('h2', {}, pass ? (score === 15 ? 'PERFECT! You are ready for Monday!' : 'You passed the Big Test!') : 'Good work! Practice these flavors, then try again.'),
+      redo.length ? el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center' }, ...redo.map((x) => el('a', { class: 'pill', href: `#${x.id}-practice` }, `${x.em} Practice ${x.name}`))) : null,
+      misses.length ? el('div', { class: 'misses' }, ...misses.map((m) => { const slot = el('div', {}); return el('div', { class: 'miss' }, el('b', {}, `Question ${m.k + 1} (${byId(m.q.cid).em}): `), ...(Array.isArray(m.q.ask) ? m.q.ask : [m.q.ask]), el('div', { style: 'color:var(--soft)' }, `Your answer: ${m.a.said}`), el('button', { class: 'btn alt', type: 'button', style: 'margin-top:6px;font-size:18px;min-height:44px;padding:4px 16px', onclick: (e) => { e.currentTarget.remove(); slot.replaceChildren(showMe(m.q)); } }, '👀 Show me'), slot); })) : null,
+      el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px' }, el('button', { class: 'btn alt', type: 'button', onclick: () => bigTest() }, '↻ New Big Test'), el('a', { class: 'btn', href: '#home' }, 'Back to the menu'))));
+    announce(`Score ${score} out of ${set.length}.`);
+    if (fresh) setTimeout(() => showPrize('big'), 900);
+  }
+  draw();
+}
+
+/* ---------- THE SUNDAE PARTY (all 7 prizes) ---------- */
+function party() {
+  document.title = 'Sundae Party! · Fraction Flavors';
+  if (!allPrizes()) {
+    show(topbar({ href: '#home', text: 'Menu' }), el('div', { class: 'card', style: 'align-items:center;text-align:center;gap:10px' }, el('h2', {}, '🎉 The Sundae Party is waiting!'), sundae({ size: 240 }),
+      el('p', {}, `You have ${prizeCount()} of 7 prizes. Win them all to start the party, get your Champion certificate and unlock Balloon Pop!`), el('a', { class: 'btn', href: '#home' }, 'Back to the menu')));
+    return;
+  }
+  const big = sundae({ size: 300, party: true });
+  const name = el('input', { type: 'text', maxlength: 24, 'aria-label': 'Type your name for the certificate', placeholder: 'Type your name' });
+  const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  show(topbar({ href: '#home', text: 'Menu' }),
+    el('div', { class: 'card' }, el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', {}, '🎉 SUNDAE PARTY! You are a Fraction Champion!')), spk('Sundae party! You won all seven prizes. You are a fraction champion!')),
+      el('div', { class: 'party-wrap' }, el('div', { style: 'text-align:center' }, big, el('div', { style: 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px' }, el('button', { class: 'btn pink', type: 'button', onclick: () => { fireworks(); song(); } }, '🎆 Fireworks!'), el('a', { class: 'btn blue', href: '#balloons' }, '🎈 Balloon Pop'))),
+        el('div', { class: 'cert' }, el('div', { style: 'font-size:44px' }, '🏆🍦🏆'), el('h2', {}, 'Fraction Champion'), el('p', {}, 'This certifies that'), name,
+          el('p', {}, 'learned fractions, equivalent fractions, number lines, comparing fractions and the Butterfly Method, and won all 7 Fraction Flavors prizes.'), el('p', { class: 'fred' }, today),
+          el('button', { class: 'btn alt', type: 'button', onclick: () => window.print(), style: 'font-size:18px;min-height:44px' }, '🖨️ Print my certificate')))));
+  fireworks(); song();
+  const t = setInterval(() => confetti(30), 2600); cleanup = () => clearInterval(t);
+}
+function fireworks() { confetti(160); setTimeout(() => confetti(120), 700); setTimeout(() => confetti(120), 1400); }
+function song() { if (!SAVE.sound) return; [[523, 0], [659, 0.18], [784, 0.36], [1047, 0.54], [784, 0.8], [1047, 0.98], [1319, 1.2]].forEach(([f, t]) => setTimeout(() => tone([f], 0.22, 'triangle'), t * 1000)); }
+
+/* ---------- BONUS GAME: Balloon Pop (unlocked by the party) ---------- */
+const ROUNDS = [[1, 2], [1, 3], [3, 4], [2, 3], [1, 1]];
+function equivs(n, d) { const out = []; for (const dd of [2, 3, 4, 6, 8]) if ((n * dd) % d === 0 && (n * dd) / d >= 1 && (n * dd) / d <= dd) out.push([(n * dd) / d, dd]); return out; }
+function balloons() {
+  document.title = 'Balloon Pop · Fraction Flavors';
+  if (!allPrizes()) { location.replace('#party'); return; }
+  let round = 0, popped = 0, raf = 0, last = 0, spawnAt = 0;
+  const field = el('div', { class: 'balloon-field', role: 'application', 'aria-label': 'balloons floating up' });
+  const title = el('h2', {}); const msg = el('span', { class: 'msg' }, 'Pop every balloon that is EQUAL to the target!');
+  const count = el('span', { class: 'label-tag' });
+  const list = [];
+  const target = () => ROUNDS[round];
+  const setTitle = () => { const [n, d] = target(); title.replaceChildren(`Round ${round + 1}: pop the balloons equal to `, n === d ? '1 whole' : frac(n, d)); count.textContent = `${popped} of 5 popped`; };
+  const cols = ['#FF5C8D', '#FFCF3F', '#22C3A0', '#5B6CFF', '#FF8A3D', '#9B5CFF'];
+  function spawn() {
+    const [n, d] = target(); const eqs = equivs(n, d);
+    let f; if (Math.random() < 0.45) f = pick(eqs); else { for (;;) { const dd = pick([2, 3, 4, 6, 8]); const nn = 1 + rnd(dd); if (!isEq(nn, dd, n, d)) { f = [nn, dd]; break; } } }
+    const b = el('button', { class: 'balloon', type: 'button', 'aria-label': `balloon ${fracWords(f[0], f[1])}` }, el('div', { class: 'bb', style: `background:${pick(cols)}` }, frac(f[0], f[1])), el('div', { class: 'str' }));
+    const W = field.clientWidth || 800; const o = { b, f, x: 10 + Math.random() * (W - 116), y: field.clientHeight || 440, v: 45 + Math.random() * 35, dead: false };
+    b.style.left = o.x + 'px'; b.style.top = o.y + 'px';
+    b.addEventListener('click', () => {
+      if (o.dead) return;
+      if (isEq(f[0], f[1], n, d)) { o.dead = true; b.classList.add('pop'); tone([880, 1320], 0.1); popped++; count.textContent = `${popped} of 5 popped`; msg.textContent = `POP! ${f[0]}/${f[1]} = ${n === d ? '1 whole' : n + '/' + d} 🎉`; msg.className = 'msg good'; setTimeout(() => b.remove(), 300);
+        if (popped >= 5) { confetti(80); sfx.star(); if (round < ROUNDS.length - 1) { round++; popped = 0; setTitle(); msg.textContent = 'Next round!'; } else { msg.textContent = 'YOU WON BALLOON POP! 🏆 Play again any time.'; round = 0; popped = 0; setTitle(); } } }
+      else { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); sfx.bad(); msg.textContent = `${f[0]}/${f[1]} is not equal to ${n === d ? '1 whole' : n + '/' + d}.`; msg.className = 'msg bad'; }
+    });
+    field.append(b); list.push(o);
+  }
+  function frame(t) {
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+    if (t > spawnAt) { spawn(); spawnAt = t + 1100; }
+    for (const o of list) { if (o.dead) continue; o.y -= o.v * dt; o.b.style.top = o.y + 'px'; if (o.y < -130) { o.dead = true; o.b.remove(); } }
+    for (let k = list.length - 1; k >= 0; k--) if (list[k].dead) list.splice(k, 1);
+    raf = requestAnimationFrame(frame);
+  }
+  show(topbar({ href: '#party', text: 'Sundae Party' }), el('div', { class: 'card' }, el('div', { class: 'say-row' }, el('div', { class: 'txt' }, title), count), field, el('div', { class: 'foot' }, msg)));
+  setTitle(); raf = requestAnimationFrame(frame);
+  cleanup = () => cancelAnimationFrame(raf);
+}
+
+/* ---------- router ---------- */
+function route() {
+  const parts = location.hash.replace(/^#\/?/, '').split(/[\/-]/).filter(Boolean);
+  const [cid, part] = parts;
+  if (!cid || cid === 'home') return menu();
+  if (cid === 'big') return bigTest();
+  if (cid === 'party') return party();
+  if (cid === 'balloons') return balloons();
+  const x = byId(cid); if (!x || !x.ready) { location.replace('#home'); return; }
+  if (!part) return hub(cid);
+  if (part === 'words') return words(cid);
+  if (part === 'learn') return learn(cid);
+  if (part === 'practice') return practice(cid);
+  if (part === 'test') return test(cid);
+  location.replace('#' + cid);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
