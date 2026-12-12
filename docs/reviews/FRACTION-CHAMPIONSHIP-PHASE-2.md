@@ -76,7 +76,25 @@ Screenshots of every major screen at phone (390), tablet (768) and desktop (1920
 Each sheet prints as exactly one US Letter page (checked by counting pages in a real Chromium PDF), no picture is cut off at the edge, and student pages show no answers.
 
 ## 8. Art manifest
-`games/fraction-championship/asset-manifest.json`: five pictures (coach reference, coach teaching, coach encouraging, championship hero, championship celebration), all still `pending` with labelled placeholders that reserve the exact ratio. Phase 2 reuses these five pictures; the screens lists were updated. Art direction is unchanged: all human characters Black, varied complexions and hairstyles, one premium 3D illustrated style, no text, numbers or logos.
+`games/fraction-championship/asset-manifest.json` lists five pictures.
+
+**Artwork integration (Product Owner graphics, 2026-12-12).** Functional development was frozen at `bf5ce44`. The four pictures the app shows are now `approved`. Each file in `games/fraction-championship/art/` is byte-identical to the supplied file (same SHA-256), with no re-encoding, cropping or resizing:
+
+| Picture | Size | Transparency | Where |
+|---|---|---|---|
+| `coach-teaching.webp` | 1024×1024 | yes (alpha) | Teach, Practice, Mastery Test, Championship, Fix-it, results with misses |
+| `coach-encouraging.webp` | 1024×1024 | yes (alpha) | results when everything is mastered |
+| `championship-hero.webp` | 1600×900 | no | home |
+| `championship-celebration.webp` | 1600×900 | no | inning mastered, Championship complete |
+
+Display: every picture keeps its proportions (`object-fit: cover`, never stretched). The frames and layout are unchanged from the placeholders, and no text sits on any picture. On phones and tablets the hero shows whole below the title. On wide screens it fills the right half of the banner, so a little of its left and right edges is cropped. The coaches sit on the field-green frame, and on phones they become a small thumbnail beside "Coach Scoop". The browser test now checks that each approved picture loads at its full size, is not stretched, has its alt text and shows no placeholder label.
+
+**Held back: `coach-reference.webp`.** It is never shown in the app. Its shoes carry a swoosh-style mark, which conflicts with the approved "no logos" direction, and this repository is public. It stays `pending` until the Product Owner decides.
+
+Review notes on the supplied art (not changed by us):
+- The two coach cutouts have slightly rough edges, especially at the shoulders.
+- `coach-encouraging` has a few leftover checkerboard pixels near its right elbow. They are faint on the green frame.
+- The teaching coach's pointing finger runs to the picture's edge.
 
 ## 9. Test results
 `npm run test:all` (unit tests, every browser suite, then every browser suite again against the built `_site`), real headless Chromium:
@@ -89,7 +107,8 @@ New and changed tests:
 - `tests/fraction-championship.browser.js`: the Inning 7 flow from the slice, then a full playthrough of all nine innings (teach, a wrong step, ? lesson, fresh problem, test with a miss, fix-it, mastery), the locked Championship and unscored preview, the 50-question Championship with resume and read-aloud checks, results and fix-it, the report, every printable's PDF page count, and layouts.
 
 ## 10. Limitations
-- Character art is not yet made; placeholders show instead.
+- The character reference picture is held back (logo on the shoes); it is not shown in the app.
+- The coach cutout edges come from the supplied files; a cleaner alpha mask would improve them.
 - Real voice quality on the child's own device is not verified (automated tests use a recording stand-in). Please listen once on that device.
 - Printing is verified in Chromium only (Letter). Safari and Firefox print engines were not tested.
 - Progress lives in one browser on one device; clearing site data clears it.

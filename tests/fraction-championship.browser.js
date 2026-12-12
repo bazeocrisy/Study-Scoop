@@ -15,7 +15,7 @@ const b = await startBrowser(); let checks = 0;
 const expect = (v, label) => { assert.ok(v, label); checks++; };
 const eq = (a, e, label) => { assert.deepEqual(a, e, label); checks++; };
 const SHOTS = process.env.SS_SHOTS;
-const shot = async (name) => { if (SHOTS) await b.shot(path.join(SHOTS, `fc-${name}.png`)); };
+const shot = async (name) => { if (SHOTS) { await b.wait(600); await b.shot(path.join(SHOTS, `fc-${name}.png`)); } };
 const page = server.origin + BASE + 'games/fraction-championship.html';
 
 // A recording stand-in for the browser voice, so narration can be checked without sound.
@@ -31,6 +31,9 @@ await b.initScript(`(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); }, configurable: true });
   }
 })();`);
+
+// Approved artwork: the real picture is shown at its own size, never stretched (object-fit: cover keeps the proportions), with its alt text and no placeholder label.
+const artCheck = (id) => `const f=document.querySelector('figure.art[data-asset=${id}]'); if(!f) return 'no frame'; const i=f.querySelector('img'); if(!i) return 'no image'; if(!i.complete) await new Promise((r)=>{i.onload=r;i.onerror=r;}); return [i.getAttribute('src'), i.naturalWidth+'x'+i.naturalHeight, getComputedStyle(i).objectFit, !!i.getAttribute('alt'), !!f.querySelector('.ph-tag'), getComputedStyle(f).aspectRatio!==''].join(' ');`;
 
 async function open(url, sel = 'h1') {
   await b.send('Page.navigate', { url: 'about:blank' }); await b.wait(40);
@@ -243,10 +246,12 @@ try {
   expect(/Fraction\s*Championship/i.test(await text('main h1')), 'entry opens the Fraction Championship');
   await b.js('localStorage.removeItem("studyscoop-fraction-championship-v1");'); await open(page);
 
-  // ---- Home, placeholders, no answers anywhere ----
-  const ph = await b.js('return [...document.querySelectorAll("figure.art")].map(f=>[f.dataset.asset,f.querySelector(".ph-tag")?.textContent,!!f.querySelector("img")]);');
-  eq(ph, [['championship-hero', 'championship-hero • artwork pending', false]], 'hero art is a labelled placeholder until art is approved');
-  expect(await b.js('return getComputedStyle(document.querySelector("figure.art")).aspectRatio!=="" ;'), 'placeholder keeps its frame');
+  // ---- Home, approved artwork, no answers anywhere ----
+  eq(await b.js('return [...document.querySelectorAll("figure.art")].map(f=>f.dataset.asset);'), ['championship-hero'], 'home shows the hero picture');
+  eq(await b.js(artCheck('championship-hero')), 'fraction-championship/art/championship-hero.webp 1600x900 cover true false true', 'hero art: approved picture, full size, not stretched, described, no placeholder label');
+  await go('#/s7/teach', '.coach-col');
+  eq(await b.js(artCheck('coach-teaching')), 'fraction-championship/art/coach-teaching.webp 1024x1024 cover true false true', 'coach-teaching art: approved picture in its square frame, not stretched');
+  await go('#/', '.scoreboard');
   expect(/0 of 9 innings mastered/i.test(await text('.scoreboard')), 'empty scoreboard state');
   await shot('home');
 
@@ -402,7 +407,8 @@ try {
   await b.waitFor('location.hash==="#/s7/results"');
   expect(/8\s*\/ 10/.test(await text('.result-band')) && /10\s*\/ 10/.test(await text('.result-band')), 'first try stays 8 of 10; mastery now 10 of 10');
   expect(/Inning 7 mastered/.test(await text()), 'Inning 7 mastered');
-  expect(await b.js('return !!document.querySelector("figure.art[data-asset=championship-celebration] .ph-tag");'), 'celebration art placeholder shown');
+  eq(await b.js(artCheck('championship-celebration')), 'fraction-championship/art/championship-celebration.webp 1600x900 cover true false true', 'celebration art: approved picture, not stretched');
+  eq(await b.js(artCheck('coach-encouraging')), 'fraction-championship/art/coach-encouraging.webp 1024x1024 cover true false true', 'coach-encouraging art on the mastered results');
   await shot('mastered');
   await go('#/', '.scoreboard');
   expect(/1 of 9 innings mastered/i.test(await text('.scoreboard')), 'scoreboard shows the mastered inning');
