@@ -20,15 +20,23 @@ const page = server.origin + BASE + 'games/fraction-championship.html';
 
 // A recording stand-in for the browser voice, so narration can be checked without sound.
 await b.initScript(`(() => {
-  const log = []; window.__speech = log; let speaking = false;
+  const log = []; window.__speech = log; let speaking = false; const handlers = [];
   const synth = { speaking: false, paused: false, pending: false,
-    // One local US voice by default; sessionStorage 'voice-cfg' (a JSON list of { local }) sets zero, one or several voices.
-    getVoices: () => { const cfg = JSON.parse(sessionStorage.getItem('voice-cfg') || 'null');
-      return cfg ? cfg.map((c, i) => ({ name: 'Voice ' + (i + 1), lang: 'en-US', voiceURI: 'v' + i, localService: !!c.local }))
+    // One local US voice by default; sessionStorage 'voice-cfg' (a JSON list of { local, lang }) sets zero, one or several voices.
+    // 'voice-late': no voices until window.__fireVoices() (some browsers load them after the page). 'voice-stuck': the
+    // browser ignores the chosen voice and keeps its own default.
+    getVoices: () => { if (sessionStorage.getItem('voice-late') && !window.__voicesReady) return [];
+      const cfg = JSON.parse(sessionStorage.getItem('voice-cfg') || 'null');
+      return cfg ? cfg.map((c, i) => ({ name: 'Voice ' + (i + 1), lang: c.lang || 'en-US', voiceURI: 'v' + i, localService: c.local }))
         : [{ name: 'Test US', lang: 'en-US', voiceURI: 'test-us', localService: true }]; },
-    speak(u) { log.push({ t: 'speak', text: u.text }); setTimeout(() => u.onend && u.onend(), 5); },
+    speak(u) { log.push({ t: 'speak', text: u.text, voice: u.voice ? u.voice.voiceURI : null }); setTimeout(() => u.onend && u.onend(), 5); },
     cancel() { log.push({ t: 'cancel' }); }, pause() { log.push({ t: 'pause' }); }, resume() { log.push({ t: 'resume' }); },
-    addEventListener() {} };
+    addEventListener(type, f) { if (type === 'voiceschanged') handlers.push(f); } };
+  window.__fireVoices = () => { window.__voicesReady = true; handlers.forEach((f) => f()); };
+  // The real utterance only accepts the browser's own voice objects, so the stand-in voices need a stand-in utterance.
+  const stuck = !!sessionStorage.getItem('voice-stuck');
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this._v = null; }
+    get voice() { return this._v; } set voice(v) { if (!stuck) this._v = v; } };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   if (sessionStorage.getItem('block-storage')) {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); }, configurable: true });
@@ -572,6 +580,44 @@ try {
       expect(said.length > 0 && !PERSONAL.test(said), `voices ${cfg} ${r}: narration has no nickname, score or progress (${said.slice(0, 80)})`);
     }
   }
+  // Voices that load late, a browser that ignores the chosen voice, a saved voice that is gone, and no US English voice:
+  // each of these must fall back to the plain line, with no stray text, and a voice on this device is still preferred.
+  const freshVoice = async (cfg, extra = {}) => {
+    await b.js(`sessionStorage.setItem('voice-cfg', '${cfg}'); ['voice-late','voice-stuck'].forEach((k)=>sessionStorage.removeItem(k)); ${Object.keys(extra).filter((k) => k !== 'uri').map((k) => `sessionStorage.setItem("${k}","1");`).join('')} localStorage.setItem('studyscoop-fraction-championship-voice-v1', JSON.stringify({ voiceURI: ${JSON.stringify(extra.uri || '')} }));`);
+    await b.js('window.__speech && (window.__speech.length=0);');
+    await open(page + '#/'); await startVoice();
+  };
+  await freshVoice('[{"local":true}]', { 'voice-late': 1 });
+  let said = await saidNow();
+  expect(/Welcome!/.test(said) && !PERSONAL.test(said), `voices not loaded yet: the plain welcome is spoken (${said})`);
+  expect(!STRAY.test(await text('body')), 'voices not loaded yet: no stray text');
+  await b.js('window.__fireVoices(); window.__speech.length=0;'); await b.wait(40);
+  await b.js('document.querySelector(".voice .vbtn[aria-label=\\"Say it again\\"]").click();'); await b.wait(60);
+  said = await saidNow();
+  expect(/Welcome, Ace!/.test(said), `voices loaded later: a voice on this device then greets by nickname (${said})`);
+  expect(!STRAY.test(await text('body')), 'voices loaded later: no stray text');
+  await freshVoice('[{"local":true}]', { 'voice-stuck': 1 });
+  said = await saidNow();
+  expect(/Welcome!/.test(said) && !PERSONAL.test(said), `browser keeps its own default voice: the plain welcome is spoken (${said})`);
+  await freshVoice('[{"local":true,"lang":"en-GB"}]');
+  said = await saidNow();
+  expect(/Welcome!/.test(said) && !PERSONAL.test(said), `no US English voice (browser default): the plain welcome is spoken (${said})`);
+  eq(await b.js('return document.querySelectorAll(".voice .vsel").length;'), 1, 'no US English voice: speed menu only');
+  await freshVoice('[{"local":false},{"local":true}]', { uri: 'gone' });
+  said = await b.js('return JSON.stringify(window.__speech.filter((x)=>x.t==="speak"&&x.text.trim()).pop()||{});');
+  expect(/Welcome, Ace!/.test(said) && /"voice":"v1"/.test(said), `saved voice gone: the voice on this device is chosen over the online one (${said})`);
+  await b.js(`['voice-cfg','voice-late','voice-stuck'].forEach((k)=>sessionStorage.removeItem(k)); localStorage.removeItem('studyscoop-fraction-championship-voice-v1');`);
+  // Contrast: the nickname field's placeholder meets WCAG AA (4.5:1) against the field (the browser default grey did not).
+  await open(page + '#/', '#nick');
+  const phRatio = await b.js(`const e=document.querySelector('#nick'); const lin=(v)=>{v/=255;return v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4;}; const L=(c)=>{const m=c.match(/[\\d.]+/g).map(Number);return 0.2126*lin(m[0])+0.7152*lin(m[1])+0.0722*lin(m[2]);}; const a=L(getComputedStyle(e,'::placeholder').color), b=L(getComputedStyle(e).backgroundColor); return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);`);
+  expect(phRatio >= 4.5, `nickname placeholder contrast ${phRatio.toFixed(2)}:1 meets 4.5:1`);
+  // F-03: the privacy statements say what the browser voice may do; they never claim that nothing is sent.
+  await open(page + '#/', 'footer');
+  const foot = await text('footer');
+  expect(/some of those run online/.test(foot) && /never the nickname or scores/.test(foot) && !/Nothing is sent/.test(foot), `footer privacy statement is accurate (${foot.slice(0, 160)})`);
+  await open(page + '#/print/coach', '.print-sheet');
+  const coachSheet = await text('body');
+  expect(/\(online\)/.test(coachSheet) && !/Nothing is sent/.test(coachSheet), 'printed coach guide privacy note is accurate');
   await open(page + '#/final/results'); await startVoice();
   expect(/47\s*\/ 50/.test(await text('.result-band')), 'scores are still shown on screen (text fallback)');
   await b.js('sessionStorage.removeItem("voice-cfg"); localStorage.removeItem("studyscoop-fraction-championship-voice-v1"); const s=JSON.parse(localStorage.getItem("studyscoop-fraction-championship-v1")); s.nickname=""; localStorage.setItem("studyscoop-fraction-championship-v1", JSON.stringify(s));');

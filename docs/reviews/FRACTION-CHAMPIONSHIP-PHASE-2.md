@@ -130,24 +130,43 @@ Nothing is merged or deployed. To undo phase 2 on the branch, reset it to `a2167
 ## 15. Readiness
 Ready for owner review. Not merged, not deployed; merging and publishing need the Product Owner's approval.
 
-## 16. Corrections after the forensic packaging review (Product Owner authorization, 2026-12-12)
-Only two corrections were authorized, on top of `77efec4`. Nothing else changed.
+## 16. Forensic-review remediation (Product Owner authorization, 2026-12-12)
+The independent review of `77efec4` authorized three findings, regression coverage and a targeted contrast check. Nothing else changed: instruction, artwork, question banks, mastery rules and printables are untouched apart from one sentence of privacy wording on the printed coach guide.
 
-**F-1: "null" beside the voice controls.**
-- Cause: `drawDock()` passed the optional voice menu to `replaceChildren` even when it was `null`. That happens when the browser offers fewer than two US English voices, and `replaceChildren` turns `null` into the text "null".
+**F-01: "null" beside the voice speed menu.**
+- Cause: `drawDock()` passed the optional voice menu to `replaceChildren` even when it was `null`, which happens when the browser offers fewer than two US English voices. `replaceChildren` turns `null` into the text "null".
 - Fix: the voice menu is inserted only when it exists.
-- Verified with zero, one and three voices on 8 screens each.
 
-**Voice privacy.**
-- `voice.js` still prefers voices that the browser reports as running on this device (`localService`). A local voice is the default. Online voices are labelled "(online)" in the voice menu.
-- Lines that carry anything personal now have a plain version. These lines are the nickname in the welcome, practice and test scores, and innings left. The plain version is spoken whenever the chosen voice is not reported as local, which covers both an online voice and a browser default of unknown kind.
-- Lesson text, questions, choices and coaching replies are still spoken. Every line, including the personal version, stays on screen as the text fallback.
-- Browser limit: the app cannot see where a browser sends speech. It relies on the browser's `localService` flag; any voice without it is treated as online.
+**F-02: local voices first, and nothing personal said by an online voice.**
+- Voices that the browser reports as on this device (`localService`) are listed and chosen first. Online voices are labelled "(online)" in the menu.
+- Every spoken line that carries anything personal (the nickname in the welcome, practice and test scores, innings left) has a plain version. The personal version is spoken only when the voice that will speak is reported local *and* the browser accepted it for the utterance. In every other case the plain version is spoken:
+  - no voices yet (some browsers load them late; the dock redraws when they arrive);
+  - no US English voice (the browser picks its own default);
+  - a saved voice that no longer exists;
+  - a voice the browser refuses to set;
+  - a browser default of unknown kind.
+- "Say it again" carries the plain version too, so switching to an online voice and replaying cannot reveal the nickname.
+- Lesson text, questions, answer choices and coaching replies are educational content and are still spoken by any voice. Every line, including its personal version, stays on screen, so the guide works the same with the sound off or unsupported.
 
-**Tests.** The browser suite gained 63 checks:
-- voice controls with zero, one and several voices show no "null", "undefined", "NaN" or "[object" text;
-- a local voice greets by nickname;
-- choosing an online voice switches to the plain line while the nickname stays on screen;
-- with only online or unknown voices, the narration on home, dugout, inning results and Championship results contains no nickname, score or progress.
+**F-03: privacy statement.**
+- The footer and the printed coach guide said "Nothing is sent anywhere". They now say that progress is saved only in the browser and the page sends it nowhere; that speech uses the browser's own voices, some of which run online; and that those voices get lesson text only, never the nickname or scores.
 
-Each new check was confirmed to fail when its fix is removed.
+**Browser limits (documented, not fixable in a web page).**
+- The page cannot see where a browser sends speech. It relies on `localService`, which the browser itself reports, and treats any voice that is not reported local as online.
+- An online voice still receives the lesson text, questions and coaching lines, subject to that provider's own policy. Muting the coach, or choosing a voice without "(online)", avoids this.
+
+**Contrast.**
+- Method: axe-core's colour-contrast rule (WCAG 2.1 AA) on 36 screens at 1366 px and 390 px with the voice dock open. Text axe could not decide (over pictures or gradients, 470 elements) was measured from pixels, and the flagged items were checked in close-up screenshots.
+- One material failure was found: the "Your name" placeholder used the browser's default grey, at 3.65:1. It is now `#8E9DB0`, at 6.1:1.
+- No other failures.
+
+**Tests.** The browser suite went from 515 checks at `77efec4` to 589. The new checks cover:
+- zero, one and several voices on 8 screens with no stray "null", "undefined", "NaN" or "[object" text;
+- the nickname spoken by a local voice;
+- choosing an online voice and replaying gives the plain line;
+- online-only and unknown voices on the results screens;
+- late voices, a refused voice, no US English voice, and a missing saved voice (the local voice is chosen over the online one);
+- both privacy statements;
+- placeholder contrast.
+
+Each was confirmed to fail when its fix is removed.

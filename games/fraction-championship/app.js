@@ -98,7 +98,7 @@ function show(...kids) {
 }
 function footer() {
   return el('footer', { class: 'foot' }, el('div', { class: 'wrap' },
-    S.persistent ? 'Progress is saved only in this browser. Nothing is sent anywhere.' : 'This browser is not letting the page save progress, so it will be kept only until you close this page.',
+    S.persistent ? 'Progress is saved only in this browser, and this page sends it nowhere. Coach Scoop speaks with your browser’s own voices; some of those run online, so they are given only lesson text, never the nickname or scores.' : 'This browser is not letting the page save progress, so it will be kept only until you close this page.',
     ' ', el('a', { href: '#/parent' }, 'Grown-up report'), ' · ', el('a', { href: '#/print' }, 'Printables')));
 }
 function pennant(no) {

@@ -182,7 +182,7 @@ function coach() {
       el('li', {}, el('b', {}, 'No timers and no score pressure. '), 'The app never times a test. Scores are for practice and do not predict a school grade.')),
     el('h2', {}, 'If your child is stuck'),
     el('p', {}, 'Press ? in practice. Coach Scoop names the idea, asks small questions one at a time, explains the mistake and shows a picture. Then your child answers the original question alone, and a fresh one follows to check it stuck.'),
-    el('h2', {}, 'Privacy'), el('p', {}, 'Progress is saved only in this browser. Nothing is sent anywhere. The grown-up report has a two-step reset.'), pg(1, 2)),
+    el('h2', {}, 'Privacy'), el('p', {}, 'Progress is saved only in this browser, and the page sends it nowhere. Spoken lines use the browser’s own voices; a voice marked “(online)” is sent the lesson text by the browser, so it is never given the nickname or scores. The grown-up report has a two-step reset.'), pg(1, 2)),
   sheet(el('h1', {}, 'Inning by inning'),
     el('table', { class: 'coachtbl' }, el('thead', {}, el('tr', {}, ...['', 'Big idea', 'Ask this', 'Common mistake'].map((h) => el('th', {}, h)))),
       el('tbody', {},

@@ -13,7 +13,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } c
 
 let started = false;      // speech needs one tap first on phones and tablets
 let token = 0;            // stale-callback guard: only the newest line may report back
-let last = '';
+let last = '';           // the line as shown on screen
+let lastSafe;            // its plain version, if it has one
 let paused = false;
 const listeners = new Set();
 const emit = () => listeners.forEach((f) => f(state()));
@@ -50,19 +51,25 @@ export function localVoice() { const v = chooseVoice(); return !!(v && v.localSe
  * Cancels anything still playing, so lines never overlap. Returns a promise that settles when this line ends,
  * is cancelled, or there is no voice; callers never wait on speech to let the child continue.
  * `safe` is the same line without anything personal; it is spoken instead unless the voice is on this device.
+ * `last` keeps the full line for the on-screen caption; what was handed to the voice is decided per line.
  */
 export function say(words, { safe } = {}) {
-  if (safe !== undefined && !localVoice()) words = safe;
-  last = words || '';
+  last = words || ''; lastSafe = safe;
   const my = ++token;
   if (!synth || prefs.muted || !started || !words) { emit(); return Promise.resolve(false); }
   synth.cancel();
   paused = false;
   return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(words);
+    const u = new SpeechSynthesisUtterance('');
     u.lang = 'en-US';
     u.rate = prefs.rate;
-    const v = chooseVoice(); if (v) { try { u.voice = v; } catch { /* keep the default voice */ } }
+    // The personal line is used only when the browser reports the voice that will speak as on this device and that voice
+    // was really set. No voices yet (they load late in some browsers), no US English voice, a failed assignment or a
+    // browser default of unknown kind all get the plain line.
+    let onDevice = false;
+    const v = chooseVoice();
+    if (v) { try { u.voice = v; onDevice = v.localService === true && u.voice === v; } catch { onDevice = false; } }
+    u.text = safe !== undefined && !onDevice ? safe : words;
     const done = (ok) => { if (my === token) { paused = false; emit(); } resolve(ok && my === token); };
     u.onend = () => done(true);
     u.onerror = () => done(false);
@@ -71,7 +78,7 @@ export function say(words, { safe } = {}) {
   });
 }
 export function stop() { token++; paused = false; if (synth) synth.cancel(); emit(); }
-export function replay() { return say(last); }
+export function replay() { return say(last, lastSafe === undefined ? {} : { safe: lastSafe }); }
 export function togglePause() {
   if (!synth) return;
   if (paused) { synth.resume(); paused = false; } else if (synth.speaking) { synth.pause(); paused = true; }
