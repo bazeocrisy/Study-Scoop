@@ -1,0 +1,60 @@
+{
+  "about": "Fraction Championship artwork. One entry per picture. status 'pending' shows the labelled field placeholder; set 'approved' once the file is in games/fraction-championship/art/. Math diagrams are never artwork; they are drawn from the numbers in diagrams.js. Each placeholder reserves the picture's exact ratio, so dropping in the approved file changes no layout. All nine innings and the Championship reuse these five pictures; no new artwork is required to launch.",
+  "assets": [
+    {
+      "id": "coach-reference",
+      "file": "art/coach-reference.webp",
+      "screens": ["character reference only (not shown in the app)"],
+      "width": 1024, "height": 1024, "ratio": "1:1", "transparent": false,
+      "pose": "Full body, friendly Black male elementary math teacher and baseball coach; green cap, navy and cream uniform with no logos; warm smile; plain background. Character sheet that fixes his look for every other picture.",
+      "safeTextArea": "none",
+      "alt": "",
+      "status": "approved",
+      "fallback": "Not displayed."
+    },
+    {
+      "id": "coach-teaching",
+      "file": "art/coach-teaching.webp",
+      "screens": ["Teach (all nine innings)", "Practice", "Mastery test", "Championship test", "Fix-it", "Results with misses to fix"],
+      "width": 1024, "height": 1024, "ratio": "1:1", "transparent": true,
+      "pose": "Same coach, waist up, open hand pointing to his left (viewer's right) toward the lesson board; no text or numbers.",
+      "safeTextArea": "none (shown beside the board, never under text)",
+      "alt": "Coach Scoop pointing to the lesson board",
+      "status": "approved",
+      "fallback": "1:1 field-stripe frame with diamond outline and the label 'coach-teaching • artwork pending'. No person shape."
+    },
+    {
+      "id": "coach-encouraging",
+      "file": "art/coach-encouraging.webp",
+      "screens": ["Results when every question is mastered (innings and Championship)"],
+      "width": 1024, "height": 1024, "ratio": "1:1", "transparent": true,
+      "pose": "Same coach, waist up, supportive thumbs up, kind expression; no text.",
+      "safeTextArea": "none",
+      "alt": "Coach Scoop giving a thumbs up",
+      "status": "approved",
+      "fallback": "1:1 field-stripe frame with the label 'coach-encouraging • artwork pending'."
+    },
+    {
+      "id": "championship-hero",
+      "file": "art/championship-hero.webp",
+      "screens": ["Home (right half of the hero)"],
+      "width": 1600, "height": 900, "ratio": "16:9", "transparent": false,
+      "pose": "Black boys and girls with varied complexions and hairstyles in a bright baseball training academy, the same coach with them, looking at a clipboard together; right-leaning composition.",
+      "safeTextArea": "left 20% (fades into the navy title panel on wide screens)",
+      "alt": "Coach Scoop and young players getting ready together at the ballpark",
+      "status": "approved",
+      "fallback": "16:9 mowed-field frame with infield diamond lines and the label 'championship-hero • artwork pending'."
+    },
+    {
+      "id": "championship-celebration",
+      "file": "art/championship-celebration.webp",
+      "screens": ["Inning mastered results", "Championship complete results"],
+      "width": 1600, "height": 900, "ratio": "16:9", "transparent": false,
+      "pose": "The same team and coach celebrating with a trophy on the field; no words or numbers anywhere.",
+      "safeTextArea": "upper left quarter",
+      "alt": "The team celebrating with a trophy",
+      "status": "approved",
+      "fallback": "16:9 mowed-field frame with the label 'championship-celebration • artwork pending'."
+    }
+  ]
+}
