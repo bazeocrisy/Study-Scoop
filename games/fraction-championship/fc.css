@@ -252,6 +252,7 @@ h1:focus,h1:focus-visible,main:focus{outline:none}
 .result-band{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border:2px solid var(--navy);margin:8px 0 18px}
 .result-band>div{padding:14px 18px;border-right:2px solid var(--navy)}
 .result-band>div:last-child{border-right:none}
+@media (max-width:560px){.result-band>div{border-right:none;border-bottom:2px solid var(--navy)}.result-band>div:last-child{border-bottom:none}}
 .result-band .k{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:16px;color:var(--ink-2)}
 .result-band .v{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;color:var(--navy)}
 .result-band .v small{font-size:26px;color:var(--ink-2)}
@@ -340,6 +341,16 @@ main.enter>.wrap,main.enter>section+*{animation:rise .38s .05s ease-out both}
 .report .open{color:var(--orange);font-weight:700}
 .report .closed{color:var(--ink-2)}
 .report-h{font-size:30px;color:var(--navy);margin:20px 0 6px}
+/* Phones: each inning becomes a card with labelled lines, so nothing is pushed off the screen. */
+@media (max-width:640px){
+  .report thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .report,.report tbody,.report tr,.report th,.report td{display:block;width:100%}
+  .report tr{border-bottom:2px solid var(--navy);padding:8px 0}
+  .report th[scope="row"]{border-bottom:none;padding:6px 0 2px;font-size:19px}
+  .report td{border-bottom:none;padding:3px 0}
+  .report td[data-label]::before{content:attr(data-label) ": ";font-weight:700;color:var(--ink-2)}
+  .report .when{display:inline;margin-left:6px}
+}
 .need{list-style:none;padding:0;margin:0 0 16px;border-top:2px solid var(--navy)}
 .need li{padding:10px 4px;border-bottom:1px solid var(--rule)}
 .need li.open b{color:var(--orange)}

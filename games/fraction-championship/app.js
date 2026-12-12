@@ -676,11 +676,11 @@ function parent(demo = false) {
     if (!s) return el('tr', {}, el('th', { scope: 'row' }, name), el('td', { colspan: 5 }, x.final ? (SECTIONS.every((y) => sum[y.id]?.mastered) ? 'Unlocked, not taken yet.' : 'Locked until all nine innings are mastered.') : 'Not started yet.'));
     const missedList = s.f ? s.f.missed.map((id) => `${qno(x, id)} ${Q.skillOf(qById[id] || x.test.find((q) => q.id === id))}`) : [];
     return el('tr', {}, el('th', { scope: 'row' }, name),
-      el('td', {}, x.final ? '–' : `${s.teachDone} of 3 examples`),
-      el('td', {}, x.final ? '–' : `${s.indep} on own · ${s.assisted} with help${s.missedNow ? ` · ${s.missedNow} not finished` : ''} · ? opened ${s.helps} · fresh ${s.freshInd}/${s.fresh} on own`),
-      el('td', {}, s.f ? [`${s.f.score} / ${s.f.of}`, el('span', { class: 'when' }, String(s.f.at).slice(0, 10))] : 'Not taken'),
-      el('td', {}, s.f ? `${s.f.score + s.fixed} / ${s.f.of}${s.mastered ? ' · mastered' : ''}` : '–'),
-      el('td', {}, s.f ? (missedList.length ? el('div', {}, ...missedList.map((m, i) => el('div', { class: s.pend.includes(s.f.missed[i]) ? 'open' : 'closed' }, m, s.pend.includes(s.f.missed[i]) ? ' (to fix)' : ' (fixed)'))) : 'None missed') : '–'));
+      el('td', { 'data-label': 'Teach' }, x.final ? '–' : `${s.teachDone} of 3 examples`),
+      el('td', { 'data-label': 'Practice' }, x.final ? '–' : `${s.indep} on own · ${s.assisted} with help${s.missedNow ? ` · ${s.missedNow} not finished` : ''} · ? opened ${s.helps} · fresh ${s.freshInd}/${s.fresh} on own`),
+      el('td', { 'data-label': 'First try (kept)' }, s.f ? [`${s.f.score} / ${s.f.of}`, el('span', { class: 'when' }, String(s.f.at).slice(0, 10))] : 'Not taken'),
+      el('td', { 'data-label': 'Mastery now' }, s.f ? `${s.f.score + s.fixed} / ${s.f.of}${s.mastered ? ' · mastered' : ''}` : '–'),
+      el('td', { 'data-label': 'First-try misses' }, s.f ? (missedList.length ? el('div', {}, ...missedList.map((m, i) => el('div', { class: s.pend.includes(s.f.missed[i]) ? 'open' : 'closed' }, m, s.pend.includes(s.f.missed[i]) ? ' (to fix)' : ' (fixed)'))) : 'None missed') : '–'));
   };
   // Concepts needing instruction: first-try misses (open ones first) and practice items that needed help.
   const need = {};

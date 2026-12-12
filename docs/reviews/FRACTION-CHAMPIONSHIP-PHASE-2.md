@@ -59,7 +59,7 @@ Builds on the approved Inning 7 slice (`FRACTION-CHAMPIONSHIP-SLICE.md`), which 
 Every tutor (automated check): opens with a question, asks one thing at a time and waits, answers each wrong try with a reason for that mistake and a picture, never states the comparison in its first step, and ends with the child giving the answer. Named misconceptions include: flipped top and bottom, counting unshaded parts, adding instead of multiplying, using the other wing, bigger bottom means smaller (without same tops), fewer missing pieces means bigger, 0/3 vs 0/8, and different-size wholes.
 
 ## 5-6. Screens and device sizes
-Screenshots of every major screen at phone (390), tablet (768) and desktop (1920) widths are in the review package sent with this branch (not committed). Layout is checked automatically at 360, 390, 768, 1024, 1366 and 1920 px: no sideways scrolling and touch targets at least 44 px on 12 routes.
+Screenshots of every major screen at phone (390), tablet (768) and desktop (1920) widths are in the review package sent with this branch (not committed). On phones the grown-up report shows each inning as a card with labelled lines (Teach, Practice, First try, Mastery now, First-try misses) instead of a sideways-scrolling table. Layout is checked automatically at 360, 390, 768, 1024, 1366 and 1920 px: no sideways scrolling and touch targets at least 44 px on 12 routes.
 
 ## 7. Printables (`#/print`)
 | Printable | Student pages | Key |
