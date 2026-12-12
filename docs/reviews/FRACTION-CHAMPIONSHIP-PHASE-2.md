@@ -78,7 +78,7 @@ Each sheet prints as exactly one US Letter page (checked by counting pages in a 
 ## 8. Art manifest
 `games/fraction-championship/asset-manifest.json` lists five pictures.
 
-**Artwork integration (Product Owner graphics, 2026-12-12).** Functional development was frozen at `bf5ce44`. The four pictures the app shows are now `approved`. Each file in `games/fraction-championship/art/` is byte-identical to the supplied file (same SHA-256), with no re-encoding, cropping or resizing:
+**Artwork integration (Product Owner graphics, 2026-12-12).** Functional development was frozen at `bf5ce44`. The four pictures the app shows are now `approved`. Each of those four files in `games/fraction-championship/art/` is byte-identical to the supplied file (same SHA-256), with no re-encoding, cropping or resizing:
 
 | Picture | Size | Transparency | Where |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Each sheet prints as exactly one US Letter page (checked by counting pages in a 
 
 Display: every picture keeps its proportions (`object-fit: cover`, never stretched). The frames and layout are unchanged from the placeholders, and no text sits on any picture. On phones and tablets the hero shows whole below the title. On wide screens it fills the right half of the banner, so a little of its left and right edges is cropped. The coaches sit on the field-green frame, and on phones they become a small thumbnail beside "Coach Scoop". The browser test now checks that each approved picture loads at its full size, is not stretched, has its alt text and shows no placeholder label.
 
-**Held back: `coach-reference.webp`.** It is never shown in the app. Its shoes carry a swoosh-style mark, which conflicts with the approved "no logos" direction, and this repository is public. It stays `pending` until the Product Owner decides.
+**`coach-reference.webp`: approved replacement (Product Owner, 2026-12-12).** The first version had a swoosh-style mark on the shoes and was never committed. The replacement has no logo. It was supplied as a 1254×1254 PNG and scaled evenly to the manifest's 1024×1024 (same proportions, Lanczos), then saved as WebP (opaque, quality 90). It is the character reference only; the app does not show it, and no screen changed.
 
 Review notes on the supplied art (not changed by us):
 - The two coach cutouts have slightly rough edges, especially at the shoulders.
@@ -107,7 +107,6 @@ New and changed tests:
 - `tests/fraction-championship.browser.js`: the Inning 7 flow from the slice, then a full playthrough of all nine innings (teach, a wrong step, ? lesson, fresh problem, test with a miss, fix-it, mastery), the locked Championship and unscored preview, the 50-question Championship with resume and read-aloud checks, results and fix-it, the report, every printable's PDF page count, and layouts.
 
 ## 10. Limitations
-- The character reference picture is held back (logo on the shoes); it is not shown in the app.
 - The coach cutout edges come from the supplied files; a cleaner alpha mask would improve them.
 - Real voice quality on the child's own device is not verified (automated tests use a recording stand-in). Please listen once on that device.
 - Printing is verified in Chromium only (Letter). Safari and Firefox print engines were not tested.
