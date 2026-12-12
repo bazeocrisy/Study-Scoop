@@ -285,18 +285,33 @@ function confetti(n = 60) {
   document.body.append(box); setTimeout(() => box.remove(), 3400);
 }
 
-/* ---------- read aloud: the browser's own voices; voices on this device first ---------- */
+/* ---------- read aloud: the browser's own voices; the most natural-sounding one on this device first ---------- */
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-function voice() {
-  if (!synth) return null;
-  const vs = synth.getVoices().filter((v) => /^en[-_]US/i.test(v.lang));
-  return vs.find((v) => v.localService === true) || vs[0] || null;
+/** Natural voices (Edge "Online (Natural)", ChromeOS "Natural"), then Chrome's "Google US English", then Apple's
+ *  Enhanced/Premium voices, then any US English voice. Robotic offline voices are the last choice, not the first. */
+function voiceScore(v) {
+  const n = v.name || ''; let s = /^en[-_]US/i.test(v.lang) ? 1000 : /^en/i.test(v.lang) ? 0 : -1;
+  if (s < 0) return s;
+  if (/natural/i.test(n)) s += 100;
+  else if (/^Google US English$/i.test(n)) s += 90;
+  else if (/enhanced|premium|siri/i.test(n)) s += 80;
+  else if (/samantha|ava|allison|susan|aria|jenny/i.test(n)) s += 60;
+  if (/jenny|aria|samantha|ava/i.test(n)) s += 5;
+  if (/espeak|robot|whisper|zarvox|bad news|bells|bubbles|cellos|trinoids|albert/i.test(n)) s -= 500;
+  return s;
 }
-function speak(text) {
+function voice(localOnly) {
+  if (!synth) return null;
+  const vs = synth.getVoices().filter((v) => voiceScore(v) >= 0 && (!localOnly || v.localService));
+  return vs.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+}
+function speak(text, localOnly) {
   if (!synth || !text) return;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.92;
-  const v = voice(); if (v) { try { u.voice = v; } catch (e) {} }
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95;
+  const v = voice(localOnly); if (v) { try { u.voice = v; } catch (e) {} }
+  // An online voice needs the internet; if it fails, say it again with a voice on this device.
+  u.onerror = (e) => { if (v && !v.localService && !localOnly && !/interrupted|canceled/.test(e.error || '')) speak(text, true); };
   synth.speak(u);
 }
 const stopSpeech = () => { if (synth) synth.cancel(); };

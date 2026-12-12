@@ -64,6 +64,15 @@ try {
   expect(/0 of 7 prizes/.test(await text()), 'the sundae starts empty');
   await shot('menu');
 
+  // ---------- 1b. Read aloud picks the most natural voice on the device ----------
+  const pickFrom = (list) => b.js(`window.speechSynthesis.getVoices = () => ${JSON.stringify(list)}; const v = voice(); return v && v.name;`);
+  const V = (name, lang, local) => ({ name, lang, localService: local });
+  eq(await pickFrom([V('Microsoft David - English (United States)', 'en-US', true), V('Microsoft Jenny Online (Natural) - English (United States)', 'en-US', false), V('Microsoft Zira - English (United States)', 'en-US', true)]), 'Microsoft Jenny Online (Natural) - English (United States)', 'Edge: a Natural voice beats the robotic ones');
+  eq(await pickFrom([V('Chrome OS US English', 'en-US', true), V('Google UK English Male', 'en-GB', false), V('Google US English', 'en-US', false)]), 'Google US English', 'Chrome: Google US English');
+  eq(await pickFrom([V('Fred', 'en-US', true), V('Samantha (Enhanced)', 'en-US', true), V('Albert', 'en-US', true)]), 'Samantha (Enhanced)', 'Mac: an Enhanced voice, never a novelty voice');
+  eq(await pickFrom([V('Google Deutsch', 'de-DE', false), V('Microsoft Zira', 'en-US', true)]), 'Microsoft Zira', 'only English voices');
+  await b.js('window.speechSynthesis.getVoices = () => [];');
+
   // ---------- 2. Every generator against an independent answer key ----------
   const oracle = await b.js(`
     const val = (s) => { const [a, b] = String(s).split('/').map(Number); return a / b; }; const same = (x, y) => Math.abs(x - y) < 1e-9;
