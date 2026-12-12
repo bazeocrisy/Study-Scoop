@@ -531,7 +531,8 @@ try {
       const over = await b.js('return document.documentElement.scrollWidth - document.documentElement.clientWidth;');
       const wide = over > 1 ? await b.js('const W=document.documentElement.clientWidth; return [...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-4).map(e=>e.tagName+"."+e.className+":"+Math.round(e.getBoundingClientRect().right)).join(" ");') : '';
       expect(over <= 1, `${w}px ${route}: no sideways scrolling (${over}) ${wide}`);
-      const small = await b.js('return [...document.querySelectorAll("button,a.btn,.choice,.phase")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.height<44)}).map(e=>e.textContent.trim().slice(0,20));');
+      // Measured once the page has settled (fonts loaded, two frames painted), so a mid-render frame is not mistaken for the layout.
+      const small = await b.js('await document.fonts.ready; await new Promise((r)=>requestAnimationFrame(()=>requestAnimationFrame(r))); return [...document.querySelectorAll("button,a.btn,.choice,.phase")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.height<44)}).map(e=>e.textContent.trim().slice(0,20)+" "+e.getBoundingClientRect().height.toFixed(1)+"px");');
       eq(small, [], `${w}px ${route}: touch targets at least 44px`);
     }
     if (w === 390 || w === 768 || w === 1920) for (const r of ['#/', '#/s2/practice', '#/final/results']) { await open(page + r); await shot(`${r.replace(/[#/]+/g, '-')}-${w}`); }
