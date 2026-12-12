@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fraction Flavors · Study Scoop</title>
+<meta name="claude:search" content="A colorful, ice-cream-themed fractions study guide for third grade. A child picks a flavor, then flips vocabulary cards, works through tap-and-drag lessons that slice and color cakes, practices with hints, and takes a short test for a star.">
 <meta name="description" content="Topic 8 test prep: learn fractions step by step with pictures, practice and short tests.">
 <style>
 @font-face{font-family:"Fredoka";font-weight:500;font-display:swap;src:url("../fonts/fredoka-500.woff2") format("woff2")}
@@ -307,7 +308,7 @@ let cleanup = null;
 function show(...nodes) { stopSpeech(); if (cleanup) { cleanup(); cleanup = null; } app.replaceChildren(...nodes); window.scrollTo(0, 0); const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
 function topbar(back) {
   return el('div', { class: 'top' },
-    el('a', { class: 'brand', href: '#/' }, el('span', { class: 'cone', 'aria-hidden': 'true' }, '🍦'), el('h1', {}, 'Fraction Flavors')),
+    el('a', { class: 'brand', href: '#home' }, el('span', { class: 'cone', 'aria-hidden': 'true' }, '🍦'), el('h1', {}, 'Fraction Flavors')),
     back ? el('a', { class: 'pill', href: back.href }, '← ', back.text) : el('a', { class: 'pill', href: 'chapter-8-review.html' }, '← Chapter 8 Review'),
     el('span', { class: 'date' }, 'Topic 8 test · Mon Dec 14'));
 }
@@ -323,7 +324,7 @@ function menu() {
         const st = ['words', 'learn', 'test'].map((p) => (starOf(x.id, p) ? '⭐' : '☆')).join('');
         const inner = [el('span', { class: 'num' }, x.n), el('span', { class: 'em', 'aria-hidden': 'true' }, x.em), el('h3', {}, x.name), el('span', {}, x.sub),
           x.ready ? el('span', { class: 'st', 'aria-label': `${st.split('⭐').length - 1} of 3 stars` }, st) : el('span', { class: 'soon-tag' }, 'Coming next')];
-        return x.ready ? el('a', { class: 'flavor', href: '#/' + x.id, style: `--c:${x.c};--c-l:${x.cl}` }, ...inner)
+        return x.ready ? el('a', { class: 'flavor', href: '#' + x.id, style: `--c:${x.c};--c-l:${x.cl}` }, ...inner)
           : el('div', { class: 'flavor soon', style: `--c:${x.c};--c-l:${x.cl}`, 'aria-disabled': 'true' }, ...inner);
       }),
       el('div', { class: 'flavor bigtest soon', 'aria-disabled': 'true' }, el('span', { class: 'em', 'aria-hidden': 'true' }, '🏆'),
@@ -335,11 +336,11 @@ function menu() {
 }
 
 function hub(cid) {
-  const x = byId(cid); if (!x || !x.ready) { location.replace('#/'); return; }
+  const x = byId(cid); if (!x || !x.ready) { location.replace('#home'); return; }
   document.title = `${x.name} · Fraction Flavors`;
-  const part = (p, em, name, desc, status) => el('a', { class: 'step', href: `#/${cid}/${p}` }, el('span', { class: 'em', 'aria-hidden': 'true' }, em), el('h3', {}, name), el('p', {}, desc), status);
+  const part = (p, em, name, desc, status) => el('a', { class: 'step', href: `#${cid}-${p}` }, el('span', { class: 'em', 'aria-hidden': 'true' }, em), el('h3', {}, name), el('p', {}, desc), status);
   const done = (p) => (starOf(cid, p) ? el('span', { class: 'done yes' }, '⭐ done') : el('span', { class: 'done' }, 'not yet'));
-  show(topbar({ href: '#/', text: 'Menu' }),
+  show(topbar({ href: '#home', text: 'Menu' }),
     el('div', { class: 'hub-head' }, el('span', { class: 'em', 'aria-hidden': 'true' }, x.em), el('div', {}, el('h2', {}, `${x.n} · ${x.name}`), el('p', {}, x.sub))),
     el('div', { class: 'steps' },
       part('words', '📖', 'Words', 'Flip the cards. Learn the words.', done('words')),
@@ -364,7 +365,7 @@ function words(cid) {
   document.title = `Words · ${x.name}`;
   const seen = new Set();
   const msg = el('span', { class: 'msg' }, `Flip all ${list.length} cards to earn a star.`);
-  const next = el('a', { class: 'btn', href: `#/${cid}/learn`, style: 'visibility:hidden' }, 'Next: Learn ➜');
+  const next = el('a', { class: 'btn', href: `#${cid}-learn`, style: 'visibility:hidden' }, 'Next: Learn ➜');
   const cards = list.map((c, i) => {
     const b = el('button', { class: 'wcard', type: 'button', 'aria-label': `${c.w}. Flip the card.` },
       el('div', { class: 'in' }, el('div', { class: 'f' }, c.pic(), el('span', { class: 'w' }, c.w), el('small', {}, 'tap to flip')),
@@ -380,7 +381,7 @@ function words(cid) {
     });
     return b;
   });
-  show(topbar({ href: `#/${cid}`, text: x.name }),
+  show(topbar({ href: `#${cid}`, text: x.name }),
     el('div', { class: 'card' },
       el('div', { class: 'say-row' }, el('div', { class: 'txt' }, el('h2', {}, `📖 Words: ${x.name}`), el('p', {}, 'Tap each card to flip it and hear the word.')), spk('Tap each card to flip it and hear the word.')),
       el('div', { class: 'words' }, ...cards),
@@ -395,7 +396,7 @@ function learn(cid) {
   let i = 0;
   const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
   const card = el('div', { class: 'card', style: `--c:${x.c}` });
-  const frame = [topbar({ href: `#/${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `🎬 Learn: ${x.name}`), prog), card];
+  const frame = [topbar({ href: `#${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `🎬 Learn: ${x.name}`), prog), card];
   show(...frame);
   function draw() {
     prog.replaceChildren(...steps.map((_, k) => el('i', { class: k < i ? 'ok' : k === i ? 'on' : '' })));
@@ -414,7 +415,7 @@ function learn(cid) {
       const fresh = giveStar(cid, 'learn'); sfx.star(); confetti(90);
       card.replaceChildren(el('div', { class: 'result' }, el('div', { class: 'starbig' }, '⭐'), el('h2', {}, fresh ? 'You finished Learn!' : 'Learn finished again!'),
         el('p', {}, 'Now try some Practice questions.'), el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center' },
-          el('a', { class: 'btn', href: `#/${cid}/practice` }, 'Practice ➜'), el('button', { class: 'btn alt', type: 'button', onclick: () => { i = 0; draw(); } }, 'Watch again'))));
+          el('a', { class: 'btn', href: `#${cid}-practice` }, 'Practice ➜'), el('button', { class: 'btn alt', type: 'button', onclick: () => { i = 0; draw(); } }, 'Watch again'))));
       announce('You finished Learn. Star earned.');
     });
     card.replaceChildren(
@@ -639,14 +640,14 @@ function practice(cid) {
   const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
   const card = el('div', { class: 'card', style: `--c:${x.c}` });
   const results = [];
-  show(topbar({ href: `#/${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `✏️ Practice: ${x.name}`), prog), card);
+  show(topbar({ href: `#${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `✏️ Practice: ${x.name}`), prog), card);
   function draw() {
     prog.replaceChildren(...set.map((_, k) => el('i', { class: k < i ? (results[k] ? 'ok' : 'bad') : k === i ? 'on' : '' })));
     if (i >= set.length) {
       sfx.star(); confetti();
       card.replaceChildren(el('div', { class: 'result' }, el('div', { class: 'starbig' }, '🍦'), el('h2', {}, 'Practice done!'),
         el('p', { class: 'score' }, `${firstTry} / ${set.length}`), el('p', {}, 'right on the first try'),
-        el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center' }, el('button', { class: 'btn alt', type: 'button', onclick: () => practice(cid) }, '↻ New practice'), el('a', { class: 'btn', href: `#/${cid}/test` }, 'Take the Test ⭐'))));
+        el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center' }, el('button', { class: 'btn alt', type: 'button', onclick: () => practice(cid) }, '↻ New practice'), el('a', { class: 'btn', href: `#${cid}-test` }, 'Take the Test ⭐'))));
       return;
     }
     const q = set[i]; let tries = 0;
@@ -672,7 +673,7 @@ function test(cid) {
   const set = makeSet(cid, 5); let i = 0; const answers = [];
   const prog = el('div', { class: 'prog', 'aria-hidden': 'true' });
   const card = el('div', { class: 'card', style: `--c:${x.c}` });
-  show(topbar({ href: `#/${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `⭐ Test: ${x.name}`), prog), card);
+  show(topbar({ href: `#${cid}`, text: x.name }), el('div', { class: 'bar' }, el('span', { class: 'title' }, `⭐ Test: ${x.name}`), prog), card);
   function draw() {
     prog.replaceChildren(...set.map((_, k) => el('i', { class: k < i ? 'on' : '' })));
     if (i >= set.length) return finish();
@@ -697,7 +698,7 @@ function test(cid) {
           el('button', { class: 'btn alt', type: 'button', style: 'margin-top:6px;font-size:18px;min-height:44px;padding:4px 16px', onclick: (e) => { e.currentTarget.remove(); slot.replaceChildren(showMe(m.q)); } }, '👀 Show me'), slot);
       })) : el('p', {}, 'Perfect score! Every answer was right.'),
       el('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px' },
-        el('button', { class: 'btn alt', type: 'button', onclick: () => test(cid) }, '↻ New test'), el('a', { class: 'btn', href: '#/' }, 'Back to the menu'))));
+        el('button', { class: 'btn alt', type: 'button', onclick: () => test(cid) }, '↻ New test'), el('a', { class: 'btn', href: '#home' }, 'Back to the menu'))));
     announce(`Score ${score} out of ${set.length}.`);
   }
   draw();
@@ -705,16 +706,16 @@ function test(cid) {
 
 /* ---------- router ---------- */
 function route() {
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const parts = location.hash.replace(/^#\/?/, '').split(/[\/-]/).filter(Boolean);
   const [cid, part] = parts;
-  if (!cid) return menu();
-  const x = byId(cid); if (!x || !x.ready) { location.replace('#/'); return; }
+  if (!cid || cid === 'home') return menu();
+  const x = byId(cid); if (!x || !x.ready) { location.replace('#home'); return; }
   if (!part) return hub(cid);
   if (part === 'words') return words(cid);
   if (part === 'learn') return learn(cid);
   if (part === 'practice') return practice(cid);
   if (part === 'test') return test(cid);
-  location.replace('#/' + cid);
+  location.replace('#' + cid);
 }
 window.addEventListener('hashchange', route);
 route();
