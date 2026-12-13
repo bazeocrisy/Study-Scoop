@@ -69,6 +69,13 @@ try {
   eq(await b.js('return [...document.querySelectorAll(".flavor")].filter((a) => /^#c\\d$/.test(a.getAttribute("href"))).length;'), 6, 'six flavors on the menu');
   expect(await b.js('return !!document.querySelector("a[href=\'#big\']");'), 'the Big Test is on the menu');
   expect(await b.js('return !!document.querySelector("a.ss-home[href=\'../index.html#week\']") && !!document.querySelector("a[href=\'chapter-8-review.html\']");'), 'links to Study Scoop Home and Chapter 8 Review');
+  eq(await b.js('return [...document.querySelectorAll(".paper a")].map((a) => [a.getAttribute("href"), a.target]);'), [['fraction-flavors/paper-practice.pdf', '_blank'], ['fraction-flavors/answer-key.pdf', '_blank']], 'Paper Practice: the worksheet and the answer key open from the menu (D57)');
+  expect(await b.js('return !/\\bnull\\b|undefined/.test(document.querySelector("#app").textContent);'), 'the menu shows no stray "null" or "undefined" text');
+  for (const f of ['paper-practice', 'answer-key']) {
+    const r = await fetch(server.origin + BASE + `games/fraction-flavors/${f}.pdf`);
+    const head = Buffer.from(await r.arrayBuffer()).subarray(0, 5).toString('latin1');
+    expect(r.ok && head === '%PDF-', `${f}.pdf is served as a real PDF`);
+  }
   expect(/0 of 7 prizes/.test(await text()), 'the sundae starts empty');
   await shot('menu');
 
