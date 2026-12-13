@@ -71,6 +71,8 @@ try {
   expect(await b.js('return !!document.querySelector("a.ss-home[href=\'../index.html#week\']") && !!document.querySelector("a[href=\'chapter-8-review.html\']");'), 'links to Study Scoop Home and Chapter 8 Review');
   eq(await b.js('return [...document.querySelectorAll(".paper a")].map((a) => [a.getAttribute("href"), a.target]);'), [['fraction-flavors/paper-practice.pdf', '_blank'], ['fraction-flavors/answer-key.pdf', '_blank']], 'Paper Practice: the worksheet and the answer key open from the menu (D57)');
   expect(await b.js('return !/\\bnull\\b|undefined/.test(document.querySelector("#app").textContent);'), 'the menu shows no stray "null" or "undefined" text');
+  eq(await b.js('return ["og:title","og:image","og:image:width","og:image:height"].map((k) => document.querySelector(`meta[property="${k}"]`)?.content);'), ['Fraction Flavors · Study Scoop', 'https://bazeocrisy.github.io/Study-Scoop/games/fraction-flavors/share.png', '1200', '630'], 'link previews: title and a 1200x630 thumbnail (D59)');
+  { const r = await fetch(server.origin + BASE + 'games/fraction-flavors/share.png'); const head = Buffer.from(await r.arrayBuffer()).subarray(1, 4).toString('latin1'); expect(r.ok && head === 'PNG', 'the share thumbnail is served as a PNG'); }
   for (const f of ['paper-practice', 'answer-key']) {
     const r = await fetch(server.origin + BASE + `games/fraction-flavors/${f}.pdf`);
     const head = Buffer.from(await r.arrayBuffer()).subarray(0, 5).toString('latin1');
