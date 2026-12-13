@@ -33,9 +33,9 @@ try{
   await open(site+'games/chapter-8.html');
   eq(await b.js('return document.querySelector("h1").textContent;'),'Chapter 8: Fraction Equivalence and Comparison','hub title');
   const tiles=await b.js('return [...document.querySelectorAll(".menu > .tile")].map(t=>[t.querySelector(".stepn").textContent,t.querySelector(".t").textContent,t.tagName,t.getAttribute("href"),t.classList.contains("soon")]);');
-  eq(tiles.map(t=>t[1]),['Vocabulary','Lessons 8-1 to 8-7','Homework','Test Tricks','Practice Questions','Chapter Test'],'six numbered category cards in Chapter 7’s order');
-  eq(tiles.map(t=>t[0]),['Step 1','Step 2','Step 3','Step 4','Step 5','Step 6'],'cards are numbered');
-  eq(tiles.map(t=>[t[1],t[2],t[3]]),[['Vocabulary','A','chapter-8-review.html#vocab'],['Lessons 8-1 to 8-7','A','#lessons'],['Homework','A','chapter-8-homework.html'],['Test Tricks','A','chapter-8-review.html#tricks'],['Practice Questions','A','chapter-8-review.html#practice'],['Chapter Test','A','chapter-8-review.html#test']],'all six cards are links to real content (D51)');
+  eq(tiles.map(t=>t[1]),['Vocabulary','Lessons 8-1 to 8-7','Homework','Test Tricks','Practice Questions','Chapter Test','Chapter 8 Topic Test Review: Fraction Flavors'],'six numbered category cards in Chapter 7’s order, then the Topic Test Review (D55)');
+  eq(tiles.map(t=>t[0]),['Step 1','Step 2','Step 3','Step 4','Step 5','Step 6','Step 7'],'cards are numbered');
+  eq(tiles.map(t=>[t[1],t[2],t[3]]),[['Vocabulary','A','chapter-8-review.html#vocab'],['Lessons 8-1 to 8-7','A','#lessons'],['Homework','A','chapter-8-homework.html'],['Test Tricks','A','chapter-8-review.html#tricks'],['Practice Questions','A','chapter-8-review.html#practice'],['Chapter Test','A','chapter-8-review.html#test'],['Chapter 8 Topic Test Review: Fraction Flavors','A','fraction-flavors.html']],'all seven cards are links to real content (D51, D55)');
   expect(tiles.every(t=>!t[4])&&!/Coming soon/i.test(await b.js('return document.body.innerText;')),'no “Coming soon” card or text is left (D51)');
   // Chapter 8 Review (D51): each of the four cards opens its section; the page links back to Chapter 8 and Study Scoop Home.
   for(const [card,title] of [['vocab','Vocabulary'],['tricks','Test Tricks'],['practice','Practice Questions'],['test','Chapter Test']]){

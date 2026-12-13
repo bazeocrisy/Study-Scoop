@@ -13,14 +13,14 @@
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("../fonts/atkinson-hyperlegible-700.woff2") format("woff2")}
 :root{
   --cream:#FFF8EE; --ink:#2B2340; --soft:#5E5578; --line:#E9DCCB;
-  --straw:#FF5C8D; --straw-l:#FFD3E1; --choc:#8A5A3B; --mint:#22C3A0; --mint-l:#CFF6EC;
+  --straw:#1E9BF0; --straw-l:#CDEBFF; --choc:#8A5A3B; --mint:#22C3A0; --mint-l:#CFF6EC;
   --lemon:#FFCF3F; --lemon-l:#FFF1C2; --blue:#5B6CFF; --blue-l:#DDE1FF; --orange:#FF8A3D; --grape:#9B5CFF;
   --ok:#0A7F58; --no:#D93B52; --r:18px;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font:400 19px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--cream);
-  background-image:radial-gradient(circle at 10% 15%,#FFE3EC 0 60px,transparent 61px),radial-gradient(circle at 92% 30%,#E2F7F1 0 80px,transparent 81px),radial-gradient(circle at 80% 90%,#FFF0C9 0 70px,transparent 71px);background-attachment:fixed;min-height:100vh}
+  background-image:radial-gradient(circle at 10% 15%,#D6ECFF 0 60px,transparent 61px),radial-gradient(circle at 92% 30%,#E2F7F1 0 80px,transparent 81px),radial-gradient(circle at 80% 90%,#FFF0C9 0 70px,transparent 71px);background-attachment:fixed;min-height:100vh}
 h1,h2,h3,.fred{font-family:"Fredoka",system-ui,sans-serif;font-weight:700;line-height:1.15;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
@@ -33,6 +33,17 @@ h2[tabindex="-1"]:focus{outline:none}
 .ss-home{background:#0b6e63;color:#fff!important;font:700 16px "Fredoka",sans-serif;padding:6px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:3px solid var(--ink);text-decoration:none}.ss-home:hover{background:#095a51}
 .top .date{margin-left:auto;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font:700 16px "Fredoka",sans-serif}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 17px "Fredoka",sans-serif;text-decoration:none;color:var(--ink);min-height:44px}
+.navrow{display:flex;gap:8px;flex-wrap:wrap}
+.pill.nav{cursor:pointer;font-size:17px}
+.pill.nav[disabled]{opacity:.45;cursor:not-allowed}
+.pill.home-pill{background:var(--lemon-l)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0 0 12px}
+.tab{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;font:700 17px "Fredoka",sans-serif}
+.tab:hover{background:var(--c-l)}
+.tab.on{background:var(--c-l);box-shadow:inset 0 -5px 0 var(--c)}
+.tab.name{flex:1;min-width:200px}
+.tab.side{min-width:64px;justify-content:center}
+.tab.ghost{visibility:hidden}
 .pill:hover{background:var(--lemon-l)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 .tools button{background:#fff;border:3px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font:700 16px "Fredoka",sans-serif}
@@ -93,7 +104,7 @@ h2[tabindex="-1"]:focus{outline:none}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 .btn[disabled]{background:#C9C2D6;cursor:not-allowed;box-shadow:0 5px 0 #8f86a3;border-color:#8f86a3}
 .btn.alt{background:#fff;color:var(--ink)}
-.btn.pink{background:#D62F67}
+.btn.pink{background:#C2410C}
 .btn.blue{background:var(--blue)}
 /* fraction */
 .frac{display:inline-flex;flex-direction:column;align-items:center;font:700 1em "Fredoka",sans-serif;line-height:1;vertical-align:middle;margin:0 .1em}
@@ -195,7 +206,7 @@ h2[tabindex="-1"]:focus{outline:none}
 .giftbox{font-size:96px;cursor:pointer;display:inline-block;animation:bounce 1s infinite;background:none;border:0}
 .prize-scoop{animation:pop .7s}
 .party-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
-.cert{border:8px double var(--grape);border-radius:24px;padding:20px;background:linear-gradient(135deg,#FFF3F8,#F1FFFA);text-align:center}
+.cert{border:8px double var(--grape);border-radius:24px;padding:20px;background:linear-gradient(135deg,#EEF7FF,#F1FFFA);text-align:center}
 .cert h2{font-size:40px;color:var(--grape)}
 .cert input{font:700 28px "Fredoka",sans-serif;text-align:center;border:0;border-bottom:4px solid var(--ink);background:transparent;width:80%;padding:4px}
 .balloon-field{position:relative;height:440px;overflow:hidden;border-radius:24px;background:linear-gradient(#BFE7FF,#EAF7FF);border:4px solid var(--ink)}
@@ -211,7 +222,7 @@ h2[tabindex="-1"]:focus{outline:none}
 @media print{body{background:#fff}.top,.say-row,.party-wrap>div:first-child,.cert button,.confetti{display:none!important}.card{border:0;box-shadow:none}.party-wrap{display:block}.cert{border-color:#000}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.showme li{opacity:1;transform:none}}
 @media (max-width:900px){.flavors{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.big-frac{font-size:64px}}
-@media (max-width:560px){.foot{flex-wrap:wrap}.card svg{max-width:100%;height:auto}.sb-row svg{max-width:calc(100vw - 130px)}.cmp-row{flex-wrap:wrap;justify-content:center;gap:12px}.cmp-row svg{max-width:40vw}.flavors,.steps{grid-template-columns:1fr}.card{padding:16px}.say-row h2{font-size:24px}.say-row p{font-size:18px}.ch{font-size:28px;min-width:96px}}
+@media (max-width:560px){.top .date{display:none}.foot{flex-wrap:wrap}.card svg{max-width:100%;height:auto}.sb-row svg{max-width:calc(100vw - 130px)}.cmp-row{flex-wrap:wrap;justify-content:center;gap:12px}.cmp-row svg{max-width:40vw}.flavors,.steps{grid-template-columns:1fr}.card{padding:16px}.say-row h2{font-size:24px}.say-row p{font-size:18px}.ch{font-size:28px;min-width:96px}}
 </style>
 </head>
 <body>
@@ -280,7 +291,7 @@ const sfx = { good: () => tone([660, 880, 1175], 0.14), bad: () => tone([300, 22
 function confetti(n = 60) {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = el('div', { class: 'confetti', 'aria-hidden': 'true' });
-  const cols = ['#FF5C8D', '#22C3A0', '#FFCF3F', '#5B6CFF', '#FF8A3D', '#9B5CFF'];
+  const cols = ['#1E9BF0', '#22C3A0', '#FFCF3F', '#5B6CFF', '#FF8A3D', '#9B5CFF'];
   for (let i = 0; i < n; i++) box.append(el('i', { style: `left:${rnd(100)}vw;background:${pick(cols)};animation-duration:${1.4 + Math.random() * 1.4}s;animation-delay:${Math.random() * 0.4}s` }));
   document.body.append(box); setTimeout(() => box.remove(), 3400);
 }
@@ -322,7 +333,7 @@ const NAMES = { 1: ['whole', 'wholes'], 2: ['half', 'halves'], 3: ['third', 'thi
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 const fracWords = (n, d) => (NAMES[d] && NUMW[n] ? `${NUMW[n]} ${n === 1 ? NAMES[d][0] : NAMES[d][1]}` : `${n} over ${d}`);
 function frac(n, d, cls) { return el('span', { class: 'frac ' + (cls || ''), role: 'img', 'aria-label': fracWords(n, d) }, el('span', { class: 'n', 'aria-hidden': 'true' }, n), el('span', { class: 'bar-l', 'aria-hidden': 'true' }), el('span', { class: 'd', 'aria-hidden': 'true' }, d)); }
-const FILL = { straw: '#FF5C8D', choc: '#8A5A3B', mint: '#22C3A0', lemon: '#FFCF3F', blue: '#5B6CFF', orange: '#FF8A3D' };
+const FILL = { straw: '#1E9BF0', choc: '#8A5A3B', mint: '#22C3A0', lemon: '#FFCF3F', blue: '#5B6CFF', orange: '#FF8A3D' };
 const EMPTY = '#FFF3DD';
 /** A round ice cream cake (top view) cut into slices. `angles` (degrees, summing 360) makes unequal parts. */
 function pie({ n = 4, shaded = [], size = 200, color = 'straw', angles = null, tap = null, label = null } = {}) {
@@ -401,7 +412,7 @@ const firstShaded = (k) => [...Array(k).keys()];
 
 /* ---------- concepts ---------- */
 const CONCEPTS = [
-  { id: 'c1', n: 1, em: '🍓', name: 'What Is a Fraction?', sub: 'Wholes, equal parts, numerator and denominator', c: 'var(--straw)', cl: '#FFD3E1', ready: true },
+  { id: 'c1', n: 1, em: '🍪', name: 'What Is a Fraction?', sub: 'Wholes, equal parts, numerator and denominator', c: 'var(--straw)', cl: '#CDEBFF', ready: true },
   { id: 'c2', n: 2, em: '🍫', name: 'Equivalent Fractions', sub: 'Different numbers, same amount', c: 'var(--choc)', cl: '#F1DFD2', ready: true },
   { id: 'c3', n: 3, em: '🍋', name: 'Number Lines', sub: 'Fractions as spots on a line', c: '#E0A800', cl: '#FFF1C2', ready: true },
   { id: 'c4', n: 4, em: '🫐', name: 'Same Top or Bottom', sub: 'Compare with one rule', c: 'var(--blue)', cl: '#DDE1FF', ready: true },
@@ -413,15 +424,50 @@ const byId = (id) => CONCEPTS.find((x) => x.id === id);
 /* ---------- screens ---------- */
 let cleanup = null;
 function show(...nodes) { stopSpeech(); if (cleanup) { cleanup(); cleanup = null; } app.replaceChildren(...nodes); window.scrollTo(0, 0); const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-function topbar(back) {
-  return el('div', { class: 'top' },
+/* ---------- navigation: Back, Forward and Flavors Home stay inside Fraction Flavors ---------- */
+const NAV = { list: [], i: -1, moving: false };
+const here = () => location.hash.replace(/^#\/?/, '') || 'home';
+/** One level up: a step goes to its flavor, a flavor (or the Big Test, the party) to the menu, Balloon Pop to the party. */
+function parentOf(h) { const [a, b] = h.split('-'); if (a === 'home') return 'home'; if (a === 'balloons') return 'party'; return b ? a : 'home'; }
+function track() {
+  const h = here();
+  if (NAV.moving) { NAV.moving = false; return; }
+  if (NAV.list[NAV.i - 1] === h) NAV.i--;
+  else if (NAV.list[NAV.i + 1] === h) NAV.i++;
+  else if (NAV.list[NAV.i] !== h) { NAV.list = NAV.list.slice(0, NAV.i + 1); NAV.list.push(h); NAV.i++; }
+}
+function navTo(h) { if ('#' + h === location.hash || (h === 'home' && !location.hash)) return route(); NAV.moving = true; location.hash = '#' + h; }
+function goBack() {
+  if (NAV.i > 0) { NAV.i--; return navTo(NAV.list[NAV.i]); }
+  const p = parentOf(here()); if (p === here()) return;
+  NAV.list.unshift(p); navTo(p); // the page we left is now "forward"
+}
+function goForward() { if (NAV.i < NAV.list.length - 1) { NAV.i++; navTo(NAV.list[NAV.i]); } }
+const STEP_TABS = [['words', '📖', 'Words'], ['learn', '🎬', 'Learn'], ['practice', '✏️', 'Practice'], ['test', '⭐', 'Test']];
+function topbar() {
+  const h = here(); const [cid, part] = h.split('-');
+  const canBack = NAV.i > 0 || parentOf(h) !== h, canFwd = NAV.i < NAV.list.length - 1;
+  const navBtn = (label, aria, on, fn) => el('button', { class: 'pill nav', type: 'button', 'aria-label': aria, disabled: !on, onclick: fn }, label);
+  const top = el('div', { class: 'top' },
     el('a', { class: 'brand', href: '#home' }, el('span', { class: 'cone', 'aria-hidden': 'true' }, '🍦'), el('h1', {}, 'Fraction Flavors')),
-    back ? el('a', { class: 'pill', href: back.href }, '← ', back.text) : el('a', { class: 'pill', href: 'chapter-8-review.html' }, '← Chapter 8 Review'),
+    el('nav', { class: 'navrow', 'aria-label': 'Fraction Flavors navigation' },
+      navBtn('◀ Back', 'Back', canBack, goBack), navBtn('Forward ▶', 'Forward', canFwd, goForward),
+      el('a', { class: 'pill nav home-pill', href: '#home', 'aria-current': h === 'home' ? 'page' : null }, '🍦 Flavors Home')),
+    h === 'home' ? el('a', { class: 'pill', href: 'chapter-8-review.html' }, '← Chapter 8 Review') : null,
     el('span', { class: 'date' }, 'Topic 8 test · Mon Dec 14'),
-    el('a', {class:'ss-home',href:'../index.html#week'}, '🏠 Home'));
+    el('a', {class:'ss-home',href:'../index.html#week'}, '🏠 Study Scoop'));
+  const x = byId(cid);
+  if (!x) return top;
+  const k = CONCEPTS.indexOf(x), prev = CONCEPTS[k - 1], next = CONCEPTS[k + 1];
+  const tabs = el('nav', { class: 'tabs', 'aria-label': `${x.name} steps`, style: `--c:${x.c};--c-l:${x.cl}` },
+    prev ? el('a', { class: 'tab side', href: '#' + prev.id, 'aria-label': `Previous flavor: ${prev.name}` }, '◀ ', prev.em) : el('span', { class: 'tab side ghost', 'aria-hidden': 'true' }),
+    el('a', { class: 'tab name' + (!part ? ' on' : ''), href: '#' + cid, 'aria-current': !part ? 'page' : null }, x.em, ' ', x.name),
+    ...STEP_TABS.map(([p, em, label]) => el('a', { class: 'tab' + (part === p ? ' on' : ''), href: `#${cid}-${p}`, 'aria-current': part === p ? 'page' : null }, el('span', { 'aria-hidden': 'true' }, em), ' ', label, starOf(cid, p) ? el('span', { class: 'tab-star', 'aria-label': ' (star earned)' }, ' ⭐') : null)),
+    next ? el('a', { class: 'tab side', href: '#' + next.id, 'aria-label': `Next flavor: ${next.name}` }, next.em, ' ▶') : el('a', { class: 'tab side', href: '#big', 'aria-label': 'Next: the Big Test' }, '🏆 ▶'));
+  return el('div', { class: 'topwrap' }, top, tabs);
 }
 
-const PRIZES = { c1: ['🍓', 'Strawberry scoop', '#FF5C8D'], c2: ['🍫', 'Chocolate scoop', '#8A5A3B'], c3: ['🍋', 'Lemon scoop', '#FFCF3F'], c4: ['🫐', 'Blueberry scoop', '#5B6CFF'], c5: ['🍊', 'Orange scoop', '#FF8A3D'], c6: ['🦋', 'Mint scoop with a butterfly', '#22C3A0'], big: ['🍒', 'The cherry on top', '#E0243C'] };
+const PRIZES = { c1: ['🍪', 'Cookies & cream scoop', '#1E9BF0'], c2: ['🍫', 'Chocolate scoop', '#8A5A3B'], c3: ['🍋', 'Lemon scoop', '#FFCF3F'], c4: ['🫐', 'Blueberry scoop', '#5B6CFF'], c5: ['🍊', 'Orange scoop', '#FF8A3D'], c6: ['🦋', 'Mint scoop with a butterfly', '#22C3A0'], big: ['🍒', 'The cherry on top', '#E0243C'] };
 const hasPrize = (k) => (k === 'big' ? SAVE.big : starOf(k, 'test'));
 const prizeCount = () => Object.keys(PRIZES).filter(hasPrize).length;
 const allPrizes = () => prizeCount() === Object.keys(PRIZES).length;
@@ -640,7 +686,7 @@ const LEARN = {
         holder.append(pie({ n: 1, shaded: [], size: 220 }));
         return el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:14px' }, el('div', { class: 'cuts' }, ...buttons), el('div', { style: 'display:flex;align-items:center;gap:30px;flex-wrap:wrap;justify-content:center' }, holder, f));
       } },
-    { title: 'Color some pieces 🍓', text: ['Tap pieces to put strawberry on them.', 'The number of colored pieces is the NUMERATOR, the top number.'],
+    { title: 'Color some pieces 🍪', text: ['Tap pieces to put cookies & cream on them.', 'The number of colored pieces is the NUMERATOR, the top number.'],
       build(api) {
         const n = 4; const on = new Set();
         const holder = el('div', {}); const fbox = el('div', {});
@@ -1236,7 +1282,7 @@ function practice(cid) {
     next.addEventListener('click', () => { i++; draw(); });
     const qnode = renderQuestion(q, { mode: 'practice', onAnswer(right) {
       tries++;
-      if (right) { if (tries === 1) firstTry++; results[i] = tries === 1; sfx.good(); confetti(25); msg.textContent = pick(['Yes! 🎉', 'You got it! 🍦', 'Awesome! ⭐', 'Sweet! 🍓']); msg.className = 'msg good'; next.style.visibility = 'visible'; next.focus(); announce('Correct'); return 'done'; }
+      if (right) { if (tries === 1) firstTry++; results[i] = tries === 1; sfx.good(); confetti(25); msg.textContent = pick(['Yes! 🎉', 'You got it! 🍦', 'Awesome! ⭐', 'Sweet! 🍪']); msg.className = 'msg good'; next.style.visibility = 'visible'; next.focus(); announce('Correct'); return 'done'; }
       sfx.bad(); results[i] = false;
       if (tries === 1) { msg.textContent = 'Not yet. Here is a hint:'; msg.className = 'msg bad'; help.replaceChildren(el('div', { class: 'hint' }, '💡 ', q.hint)); reveal(help); speak(q.hint); announce('Not yet. ' + q.hint); return 'retry'; }
       msg.textContent = 'Let’s look at it together:'; msg.className = 'msg bad'; help.replaceChildren(showMe(q)); next.style.visibility = 'visible'; reveal(help); return 'done';
@@ -1356,7 +1402,7 @@ function balloons() {
   const list = [];
   const target = () => ROUNDS[round];
   const setTitle = () => { const [n, d] = target(); title.replaceChildren(`Round ${round + 1}: pop the balloons equal to `, n === d ? '1 whole' : frac(n, d)); count.textContent = `${popped} of 5 popped`; };
-  const cols = ['#FF5C8D', '#FFCF3F', '#22C3A0', '#5B6CFF', '#FF8A3D', '#9B5CFF'];
+  const cols = ['#1E9BF0', '#FFCF3F', '#22C3A0', '#5B6CFF', '#FF8A3D', '#9B5CFF'];
   function spawn() {
     const [n, d] = target(); const eqs = equivs(n, d);
     let f; if (Math.random() < 0.45) f = pick(eqs); else { for (;;) { const dd = pick([2, 3, 4, 6, 8]); const nn = 1 + rnd(dd); if (!isEq(nn, dd, n, d)) { f = [nn, dd]; break; } } }
@@ -1385,6 +1431,7 @@ function balloons() {
 
 /* ---------- router ---------- */
 function route() {
+  track();
   const parts = location.hash.replace(/^#\/?/, '').split(/[\/-]/).filter(Boolean);
   const [cid, part] = parts;
   if (!cid || cid === 'home') return menu();

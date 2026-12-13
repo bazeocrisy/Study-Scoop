@@ -230,6 +230,7 @@ a.tile{text-decoration:none;cursor:pointer}
 .tile .soon-tag{font-size:14px;font-weight:900;color:#4d5b74;background:#eef1f6;border:2px solid #c9d1de;border-radius:999px;padding:1px 10px;align-self:flex-start;margin-top:4px}
 .tile .go{position:absolute;right:14px;bottom:10px;font-size:26px;font-weight:900;color:var(--fd)}
 .menu .tile .go{right:16px}
+.menu .tile[data-menu="flavors"]{grid-column:1/-1;border-width:4px}
 .lesson-list{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .lesson-list li{display:flex}
 .lesson-list .tile{width:100%;padding-right:44px}
@@ -289,7 +290,8 @@ const MENU=[
  {id:'homework',n:3,icon:'📝',flav:'orange',title:'Homework',sub:'Chapter 8 Homework Lean: learn it, then practice it.',href:'chapter-8-homework.html'},
  {id:'tricks',n:4,icon:'🎯',flav:'teal',title:'Test Tricks',sub:'Question styles from the book’s Unit Review.',href:'chapter-8-review.html#tricks'},
  {id:'practice',n:5,icon:'🍧',flav:'lime',title:'Practice Questions',sub:'50 mixed Chapter 8 problems with hints.',href:'chapter-8-review.html#practice'},
- {id:'test',n:6,icon:'✅',flav:'sky',title:'Chapter Test',sub:'25 questions like the real Chapter 8 test.',href:'chapter-8-review.html#test'}];
+ {id:'test',n:6,icon:'✅',flav:'sky',title:'Chapter Test',sub:'25 questions like the real Chapter 8 test.',href:'chapter-8-review.html#test'},
+ {id:'flavors',n:7,icon:'🍦',flav:'lemon',title:'Chapter 8 Topic Test Review: Fraction Flavors',sub:'Learn every Topic 8 skill step by step with pictures and read-aloud, then the Big Test, prizes and the Sundae Party.',href:'fraction-flavors.html'}];
 
 /* ============ views ============ */
 const app=document.getElementById('app');
@@ -310,7 +312,7 @@ function home(){
     banner('sky','Fraction Compare Shop','Chapter 8: Fraction Equivalence and Comparison','Pick a card. Go in order if you’re not sure where to start.','🍨'),
     el('nav',{class:'menu','aria-label':'Chapter 8 activities'},...MENU.map(menuTile)),
     el('div',{class:'ask gaps'},el('b',{class:'lbl'},'For grown-ups — what is ready'),
-      'Everything for Chapter 8 is ready: vocabulary, Lessons 8-1 to 8-7, Homework Lean, Test Tricks, Practice Questions and a Chapter Test. Chapter 7 is still open in Math for fractions review.'));
+      'Everything for Chapter 8 is ready: vocabulary, Lessons 8-1 to 8-7, Homework Lean, Test Tricks, Practice Questions, a Chapter Test and the Topic Test Review (Fraction Flavors). Chapter 7 is still open in Math for fractions review.'));
 }
 function lessonsPage(){
   document.title='Chapter 8 Lessons · Study Scoop';
