@@ -65,7 +65,7 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     'games/project-georgia-habitat.html', ...repoFiles('games/projects/georgia-habitat').filter((f) => /\.(webp|pdf)$/.test(f)),
     // Fraction Championship (D53): the page, its modules, styles and artwork manifest.
     // Fraction Flavors (D54).
-    'games/fraction-flavors.html', 'games/fraction-flavors/paper-practice.pdf', 'games/fraction-flavors/answer-key.pdf',
+    'games/fraction-flavors.html', 'games/fraction-flavors/paper-practice.pdf', 'games/fraction-flavors/answer-key.pdf', 'games/fraction-flavors/share.png',
     'games/fraction-championship.html', ...repoFiles('games/fraction-championship').filter((f) => /\.(js|css|json|webp|png)$/.test(f)),
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());
@@ -120,7 +120,7 @@ test('development files are absent from the built site, not merely unlinked', ()
   }
   // The only PDFs are homework packets Study Scoop printed from its own page (checked by the verifier), and the
   // Georgia Habitat teacher packet and easy-read copy the Product Owner approved for publishing (D52).
-  for (const rel of PUBLISHED.filter((f) => !/^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$|^games\/projects\/georgia-habitat\/teacher-(?:packet|recreated)\.pdf$|^games\/fraction-flavors\/(?:paper-practice|answer-key)\.pdf$/.test(f))) assert.doesNotMatch(rel, /\.(md|jpe?g|png|heic|pdf|txt|mjs|cjs|ts|map|yml)$|^\.|\/\./, rel);
+  for (const rel of PUBLISHED.filter((f) => !/^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$|^games\/projects\/georgia-habitat\/teacher-(?:packet|recreated)\.pdf$|^games\/fraction-flavors\/(?:paper-practice|answer-key)\.pdf$|^games\/fraction-flavors\/share\.png$/.test(f))) assert.doesNotMatch(rel, /\.(md|jpe?g|png|heic|pdf|txt|mjs|cjs|ts|map|yml)$|^\.|\/\./, rel);
 });
 
 test('the build leaves out anything not on the allowlist, even inside approved folders', () => {

@@ -58,6 +58,8 @@ export const ALLOW = [
   /^games\/fraction-flavors\.html$/,
   // Fraction Flavors paper practice (D57): the printable worksheet and its answer key, made by Study Scoop (no scans).
   /^games\/fraction-flavors\/(?:paper-practice|answer-key)\.pdf$/,
+  // Fraction Flavors share picture (D59): the thumbnail shown when the link is emailed or texted; drawn by Study Scoop, no photos.
+  /^games\/fraction-flavors\/share\.png$/,
   // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
   // The owner approved publishing the team's first names, the teacher packet, the easy-read copy and both guides (full name cropped out).
   /^games\/project-georgia-habitat\.html$/,
