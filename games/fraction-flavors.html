@@ -46,6 +46,11 @@ h2[tabindex="-1"]:focus{outline:none}
 .tab.ghost{visibility:hidden}
 .pill:hover{background:var(--lemon-l)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.paper{background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:18px;text-align:center}
+.paper h3{margin:0 0 4px;font:700 22px "Fredoka",sans-serif}
+.paper p{margin:0 0 12px}
+.paper-links{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.paper-links .btn{font-size:19px}
 .tools button{background:#fff;border:3px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font:700 16px "Fredoka",sans-serif}
 .tools button[aria-pressed="false"]{opacity:.6}
 /* menu */
@@ -479,7 +484,7 @@ const byId = (id) => CONCEPTS.find((x) => x.id === id);
 
 /* ---------- screens ---------- */
 let cleanup = null;
-function show(...nodes) { stopSpeech(); if (cleanup) { cleanup(); cleanup = null; } app.replaceChildren(...nodes); window.scrollTo(0, 0); const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+function show(...nodes) { stopSpeech(); if (cleanup) { cleanup(); cleanup = null; } app.replaceChildren(...nodes.filter((n) => n != null)); window.scrollTo(0, 0); const h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
 /* ---------- navigation: Back, Forward and Flavors Home stay inside Fraction Flavors ---------- */
 const NAV = { list: [], i: -1, moving: false };
 const here = () => location.hash.replace(/^#\/?/, '') || 'home';
@@ -577,6 +582,11 @@ function menu() {
         el('a', { class: 'flavor bigtest', href: '#big' }, el('span', { class: 'em', 'aria-hidden': 'true' }, '🏆'),
           el('div', {}, el('h3', {}, 'The Big Test'), el('span', {}, `15 mixed questions, just like Monday. ${SAVE.big ? '🍒 Passed!' : 'Get 12 right to win the cherry.'}`)))),
       card),
+    el('section', { class: 'paper', 'aria-label': 'Paper practice' }, el('h3', {}, '🖨️ Paper Practice'),
+      el('p', {}, 'Print it and use a pencil. Each flavor has one worked example and 10 problems to shade and solve.'),
+      el('div', { class: 'paper-links' },
+        el('a', { class: 'btn', href: 'fraction-flavors/paper-practice.pdf', target: '_blank', rel: 'noopener' }, '📝 Worksheet (PDF)'),
+        el('a', { class: 'btn alt', href: 'fraction-flavors/answer-key.pdf', target: '_blank', rel: 'noopener' }, '✅ Answer key for grown-ups'))),
     el('div', { class: 'tools' },
       el('button', { type: 'button', 'aria-pressed': String(SAVE.sound), onclick: (e) => { SAVE.sound = !SAVE.sound; persist(); e.currentTarget.setAttribute('aria-pressed', String(SAVE.sound)); e.currentTarget.textContent = SAVE.sound ? '🎵 Sounds: on' : '🎵 Sounds: off'; if (SAVE.sound) sfx.tap(); } }, SAVE.sound ? '🎵 Sounds: on' : '🎵 Sounds: off'),
       el('button', { type: 'button', 'aria-pressed': String(SAVE.talk !== false), onclick: (e) => { SAVE.talk = SAVE.talk === false; persist(); e.currentTarget.setAttribute('aria-pressed', String(SAVE.talk)); e.currentTarget.textContent = SAVE.talk ? '🗣️ Teacher voice: on' : '🗣️ Teacher voice: off'; if (!SAVE.talk) stopSpeech(); } }, SAVE.talk !== false ? '🗣️ Teacher voice: on' : '🗣️ Teacher voice: off'),
