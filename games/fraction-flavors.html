@@ -44,6 +44,7 @@ h2[tabindex="-1"]:focus{outline:none}
 .tab.name{flex:1;min-width:200px}
 .tab.side{min-width:64px;justify-content:center}
 .tab.ghost{visibility:hidden}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pill:hover{background:var(--lemon-l)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 .paper{background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:18px;text-align:center}
@@ -270,6 +271,75 @@ h2[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.showme li{opacity:1;transform:none}}
 @media (max-width:900px){.flavors{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.big-frac{font-size:64px}}
 @media (max-width:560px){.top .date{display:none}.foot{flex-wrap:wrap}.card svg{max-width:100%;height:auto}.sb-row svg{max-width:calc(100vw - 130px)}.cmp-row{flex-wrap:wrap;justify-content:center;gap:12px}.cmp-row svg{max-width:40vw}.flavors,.steps{grid-template-columns:1fr}.card{padding:16px}.say-row h2{font-size:24px}.say-row p{font-size:18px}.ch{font-size:28px;min-width:96px}}
+/* ---------- redesign (D58): purple header, one step bar, softer cards, purple Next ---------- */
+:root{--plum:#3B2163;--plum-2:#55308C;--purple:#6A35B8;--purple-d:#45207F;--lav:#EFE7FB;--lav-2:#DCCDF3;--sun:#FFC83D;--sun-l:#FFF1C9;--peach:#FFE3CC;--shadow:0 10px 28px rgba(59,33,99,.10),0 2px 6px rgba(59,33,99,.06)}
+body{background:#FFF8EE;background-image:radial-gradient(circle at 6% 18%,#F1E8FD 0 70px,transparent 71px),radial-gradient(circle at 96% 34%,#FFE8D2 0 110px,transparent 111px),radial-gradient(circle at 90% 94%,#EFE7FB 0 120px,transparent 121px),radial-gradient(circle at 4% 92%,#FFF0C9 0 90px,transparent 91px)}
+.topwrap{margin-bottom:6px}
+.top{background:linear-gradient(180deg,var(--plum-2),var(--plum));border-radius:22px;padding:10px 18px;box-shadow:var(--shadow);gap:12px;margin-bottom:16px}
+.top .brand{color:#fff}
+.top .brand h1{font-size:28px;color:#fff}
+.top .brand .mascot{width:44px;height:44px;flex:none}
+.top .ss-home{border:2px solid rgba(255,255,255,.55)}
+.top .pill{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.45);font-size:16px}
+.top .pill:hover{background:rgba(255,255,255,.24)}
+.top .date{background:#fff;color:var(--plum);border:0;box-shadow:0 2px 0 rgba(0,0,0,.12);padding:6px 16px;min-height:40px;display:inline-flex;align-items:center}
+.navbar{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.navbar .navrow{flex:none}
+.navbar .pill.nav{background:#fff;color:var(--plum);border:2px solid var(--lav-2);box-shadow:0 3px 10px rgba(59,33,99,.08);font-size:18px;padding:8px 20px;min-height:48px}
+.navbar .pill.nav:hover{background:var(--lav)}
+.navbar .pill.nav[aria-current="page"]{background:var(--lav)}
+.navbar .home-pill{margin-left:auto;flex:none}
+.stepper{flex:1;display:flex;align-items:center;gap:0;margin:0;background:#fff;border:2px solid var(--lav-2);border-radius:999px;padding:5px;box-shadow:var(--shadow);min-width:0;--c:var(--purple);--c-l:var(--lav)}
+.stepper .tab{flex:1 1 0;justify-content:center;border:0;border-radius:999px;background:transparent;color:var(--soft);min-height:46px;padding:4px 8px;gap:6px;font-size:16px;position:relative;white-space:nowrap}
+.stepper .tab + .tab::before{content:"";position:absolute;left:-6px;top:50%;width:12px;height:2px;background:var(--lav-2)}
+.stepper .tab:hover{background:var(--lav);color:var(--plum)}
+.stepper .tab .sn{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--lav);color:var(--plum);font-size:14px;flex:none}
+.stepper .tab.on{background:var(--sun);color:var(--plum);box-shadow:0 4px 0 #E0A400,0 6px 14px rgba(224,164,0,.25);font-size:17px}
+.stepper .tab.on .sn{background:#fff}
+.stepper .tab.done-step .sn{background:#D7F5EA;color:#06654D}
+.stepper .tab.name{flex:none;min-width:0;width:46px;padding:0;font-size:24px}
+.stepper .tab.name.on{background:var(--sun)}
+.hub-head{flex-wrap:wrap}
+.hub-head > div{min-width:0}
+.flavor-nav{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:700px){.flavor-nav{margin-left:0;flex-basis:100%}.flavor-nav .pill{font-size:15px}}
+.flavor-nav .pill{background:#fff;border:2px solid var(--lav-2);color:var(--plum);box-shadow:0 3px 10px rgba(59,33,99,.08)}
+.bar .title{font-size:30px;color:var(--plum);position:relative;padding-bottom:6px}
+.bar .title::after{content:"";position:absolute;left:0;bottom:0;width:90px;height:5px;border-radius:9px;background:var(--sun)}
+.bar .prog i{border:2px solid var(--lav-2)}
+.card{border:2px solid var(--lav-2);border-radius:30px;box-shadow:var(--shadow)}
+.say-row h2{color:var(--plum)}
+.spk{border:0;background:var(--sun);box-shadow:0 4px 0 #E0A400,0 6px 14px rgba(224,164,0,.3);width:58px;height:58px}
+.btn{border:0;background:var(--purple);box-shadow:0 5px 0 var(--purple-d),0 8px 18px rgba(69,32,127,.25);border-radius:999px;padding:10px 30px}
+.btn:hover{background:#7A43CC}
+.btn:active{box-shadow:0 2px 0 var(--purple-d)}
+.btn[disabled]{background:#D9D2E6;color:#fff;box-shadow:0 5px 0 #BDB2D1;border:0}
+.btn.alt{background:#fff;color:var(--plum);border:2px solid var(--lav-2);box-shadow:0 4px 0 var(--lav-2)}
+.btn.alt:hover{background:var(--lav)}
+.btn.pink{background:#C2410C;box-shadow:0 5px 0 #8A2E08}
+.btn.blue{background:var(--plum-2);box-shadow:0 5px 0 var(--plum)}
+.flavor{border:2px solid rgba(59,33,99,.14);box-shadow:var(--shadow)}
+.flavor:active{box-shadow:var(--shadow)}
+.flavor .num{border:0}
+.step{border:2px solid var(--lav-2);box-shadow:var(--shadow)}
+.step h3{color:var(--plum)}
+.hello h2,.hub-head h2{color:var(--plum)}
+.stars-total{background:var(--sun-l)}
+.sundae-card{border-width:2px!important;border-color:var(--lav-2)!important;box-shadow:var(--shadow)!important}
+.paper,.tools button{border-width:2px;border-color:var(--lav-2)}
+.howto{border-color:var(--lav-2)}
+.side-mascot{position:fixed;left:calc(50% - 700px);bottom:40px;width:120px;pointer-events:none;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+@media (max-width:1440px){.side-mascot{display:none}}
+@media (prefers-reduced-motion:reduce){.side-mascot{animation:none}}
+@media (max-width:900px){
+  .navbar{flex-wrap:wrap}
+  .stepper{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);border-radius:24px;gap:4px}
+  .stepper .tab.name{display:none}
+  .stepper .tab + .tab::before{display:none}
+  .stepper .tab{white-space:normal;text-align:center;font-size:15px}
+}
+@media (max-width:560px){.top{padding:8px 12px;gap:8px}.top .brand{flex-basis:100%}.top .brand h1{font-size:24px}.top .brand .mascot{width:36px;height:36px}.top .ss-home{font-size:14px;min-height:44px;padding:4px 10px}.top .pill{font-size:14px}.top .date{font-size:13px;padding:4px 10px;min-height:44px}.bar .title{font-size:24px}}
 </style>
 </head>
 <body>
@@ -300,6 +370,20 @@ function el(tag, attrs, ...kids) {
   return e;
 }
 const SVGNS = 'http://www.w3.org/2000/svg';
+/** The Fraction Flavors mascot: a smiling ice cream cone (decorative). */
+function mascot(cls) {
+  return sv('svg', { class: cls, viewBox: '0 0 120 150', 'aria-hidden': 'true', focusable: 'false' },
+    sv('path', { d: 'M30,70 L90,70 L62,144 Q60,148 58,144 Z', fill: '#F4B860', stroke: '#2B2340', 'stroke-width': 5, 'stroke-linejoin': 'round' }),
+    sv('path', { d: 'M40,80 L80,104 M38,96 L72,118 M78,80 L46,108 M82,92 L56,122', stroke: '#C98A2E', 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    sv('path', { d: 'M20,70 Q14,40 40,30 Q48,8 70,14 Q96,14 98,40 Q110,52 100,70 Z', fill: '#FFB3C7', stroke: '#2B2340', 'stroke-width': 5, 'stroke-linejoin': 'round' }),
+    sv('path', { d: 'M20,70 q8,10 16,0 q8,10 16,0 q8,10 16,0 q8,10 16,0 q8,10 16,0', fill: '#FFB3C7', stroke: '#2B2340', 'stroke-width': 5, 'stroke-linejoin': 'round' }),
+    sv('circle', { cx: 46, cy: 46, r: 5, fill: '#2B2340' }), sv('circle', { cx: 74, cy: 46, r: 5, fill: '#2B2340' }),
+    sv('circle', { cx: 48, cy: 44, r: 1.6, fill: '#fff' }), sv('circle', { cx: 76, cy: 44, r: 1.6, fill: '#fff' }),
+    sv('path', { d: 'M50,56 Q60,66 70,56', fill: 'none', stroke: '#2B2340', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+    sv('circle', { cx: 38, cy: 56, r: 5, fill: '#FF7AA0', opacity: .6 }), sv('circle', { cx: 82, cy: 56, r: 5, fill: '#FF7AA0', opacity: .6 }),
+    sv('path', { d: 'M56,22 l6,-4 M34,40 l5,-3 M84,30 l5,2', stroke: '#6A35B8', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+    sv('circle', { cx: 60, cy: 8, r: 8, fill: '#E0243C', stroke: '#2B2340', 'stroke-width': 4 }));
+}
 function sv(tag, attrs, ...kids) {
   const e = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs || {})) { if (v == null) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
@@ -507,25 +591,24 @@ function goForward() { if (NAV.i < NAV.list.length - 1) { NAV.i++; navTo(NAV.lis
 const STEP_TABS = [['words', '📖', 'Words'], ['learn', '🎬', 'Teach Me'], ['show', '👀', 'Show Me'], ['work', '🤝', 'Work With Me'], ['practice', '✏️', 'My Turn'], ['test', '⭐', 'Test']];
 function topbar() {
   const h = here(); const [cid, part] = h.split('-');
-  const canBack = NAV.i > 0 || parentOf(h) !== h, canFwd = NAV.i < NAV.list.length - 1;
-  const navBtn = (label, aria, on, fn) => el('button', { class: 'pill nav', type: 'button', 'aria-label': aria, disabled: !on, onclick: fn }, label);
-  const top = el('div', { class: 'top' },
-    el('a', { class: 'brand', href: '#home' }, el('span', { class: 'cone', 'aria-hidden': 'true' }, '🍦'), el('h1', {}, 'Fraction Flavors')),
-    el('nav', { class: 'navrow', 'aria-label': 'Fraction Flavors navigation' },
-      navBtn('◀ Back', 'Back', canBack, goBack), navBtn('Forward ▶', 'Forward', canFwd, goForward),
-      el('a', { class: 'pill nav home-pill', href: '#home', 'aria-current': h === 'home' ? 'page' : null }, '🍦 Flavors Home')),
+  const canBack = NAV.i > 0 || parentOf(h) !== h;
+  const top = el('header', { class: 'top' },
+    el('a', { class: 'brand', href: '#home' }, mascot('mascot'), el('h1', {}, 'Fraction Flavors')),
+    el('a', {class:'ss-home',href:'../index.html#week'}, '🏠 Study Scoop'),
     h === 'home' ? el('a', { class: 'pill', href: 'chapter-8-review.html' }, '← Chapter 8 Review') : null,
-    el('span', { class: 'date' }, 'Topic 8 test · Mon Dec 14'),
-    el('a', {class:'ss-home',href:'../index.html#week'}, '🏠 Study Scoop'));
+    el('span', { class: 'date' }, '📅 Topic 8 test · Mon Dec 14'));
   const x = byId(cid);
-  if (!x) return top;
-  const k = CONCEPTS.indexOf(x), prev = CONCEPTS[k - 1], next = CONCEPTS[k + 1];
-  const tabs = el('nav', { class: 'tabs', 'aria-label': `${x.name} steps`, style: `--c:${x.c};--c-l:${x.cl}` },
-    prev ? el('a', { class: 'tab side', href: '#' + prev.id, 'aria-label': `Previous flavor: ${prev.name}` }, '◀ ', prev.em) : el('span', { class: 'tab side ghost', 'aria-hidden': 'true' }),
-    el('a', { class: 'tab name' + (!part ? ' on' : ''), href: '#' + cid, 'aria-current': !part ? 'page' : null }, x.em, ' ', x.name),
-    ...STEP_TABS.map(([p, em, label]) => el('a', { class: 'tab' + (part === p ? ' on' : ''), href: `#${cid}-${p}`, 'aria-current': part === p ? 'page' : null }, el('span', { 'aria-hidden': 'true' }, em), ' ', label, starOf(cid, p) ? el('span', { class: 'tab-star', 'aria-label': ' (star earned)' }, ' ⭐') : null)),
-    next ? el('a', { class: 'tab side', href: '#' + next.id, 'aria-label': `Next flavor: ${next.name}` }, next.em, ' ▶') : el('a', { class: 'tab side', href: '#big', 'aria-label': 'Next: the Big Test' }, '🏆 ▶'));
-  return el('div', { class: 'topwrap' }, top, tabs);
+  const stepper = x ? el('nav', { class: 'tabs stepper', 'aria-label': `${x.name} steps` },
+    el('a', { class: 'tab name' + (!part ? ' on' : ''), href: '#' + cid, 'aria-current': !part ? 'page' : null, 'aria-label': `${x.name}: all steps`, title: x.name }, x.em),
+    ...STEP_TABS.map(([p, em, label], i) => el('a', { class: 'tab' + (part === p ? ' on' : '') + (starOf(cid, p) ? ' done-step' : ''), href: `#${cid}-${p}`, 'aria-current': part === p ? 'page' : null },
+      el('span', { class: 'sn', 'aria-hidden': 'true' }, starOf(cid, p) ? '⭐' : String(i + 1)), label, starOf(cid, p) ? el('span', { class: 'tab-star sr-only' }, ' (star earned)') : null)))
+    : el('span', { style: 'flex:1' });
+  return el('div', { class: 'topwrap' }, top,
+    el('div', { class: 'navbar' },
+      el('nav', { class: 'navrow', 'aria-label': 'Fraction Flavors navigation' }, el('button', { class: 'pill nav', type: 'button', 'aria-label': 'Back', disabled: !canBack, onclick: goBack }, '← Back')),
+      stepper,
+      el('a', { class: 'pill nav home-pill', href: '#home', 'aria-current': h === 'home' ? 'page' : null }, '🏠 Home')),
+    mascot('side-mascot'));
 }
 
 const PRIZES = { c1: ['🍪', 'Cookies & cream scoop', '#1E9BF0'], c2: ['🍫', 'Chocolate scoop', '#8A5A3B'], c3: ['🍋', 'Lemon scoop', '#FFCF3F'], c4: ['🫐', 'Blueberry scoop', '#5B6CFF'], c5: ['🍊', 'Orange scoop', '#FF8A3D'], c6: ['🦋', 'Mint scoop with a butterfly', '#22C3A0'], big: ['🍒', 'The cherry on top', '#E0243C'] };
@@ -600,7 +683,8 @@ function hub(cid) {
   const part = (p, em, name, desc, status) => el('a', { class: 'step', href: `#${cid}-${p}` }, el('span', { class: 'em', 'aria-hidden': 'true' }, em), el('h3', {}, name), el('p', {}, desc), status);
   const done = (p) => (starOf(cid, p) ? el('span', { class: 'done yes' }, '⭐ done') : el('span', { class: 'done' }, 'not yet'));
   show(topbar({ href: '#home', text: 'Menu' }),
-    el('div', { class: 'hub-head' }, el('span', { class: 'em', 'aria-hidden': 'true' }, x.em), el('div', {}, el('h2', {}, `${x.n} · ${x.name}`), el('p', {}, x.sub))),
+    el('div', { class: 'hub-head' }, el('span', { class: 'em', 'aria-hidden': 'true' }, x.em), el('div', {}, el('h2', {}, `${x.n} · ${x.name}`), el('p', {}, x.sub)),
+      el('nav', { class: 'flavor-nav', 'aria-label': 'Other flavors' }, ...(() => { const k = CONCEPTS.indexOf(x), prev = CONCEPTS[k - 1], next = CONCEPTS[k + 1]; return [prev ? el('a', { class: 'pill', href: '#' + prev.id, 'aria-label': `Previous flavor: ${prev.name}` }, '◀ ', prev.em, ' ', prev.name) : null, next ? el('a', { class: 'pill', href: '#' + next.id, 'aria-label': `Next flavor: ${next.name}` }, next.em, ' ', next.name, ' ▶') : el('a', { class: 'pill', href: '#big', 'aria-label': 'Next: the Big Test' }, '🏆 The Big Test ▶')]; })())),
     el('div', { class: 'steps' },
       part('words', '📖', 'Words', 'Flip the cards. Learn the words.', done('words')),
       part('learn', '🎬', 'Teach Me', 'The teacher explains the idea and WHY it works, with pictures you can tap.', done('learn')),

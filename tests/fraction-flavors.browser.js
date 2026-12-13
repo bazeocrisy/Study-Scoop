@@ -86,17 +86,21 @@ try {
   await go('#c1-learn'); expect(await b.js('return window.__speech[window.__speech.length - 1].startsWith("This is ONE whole cake");'), 'Teacher voice on: each Teach Me step is read aloud when it opens');
   await go('#home');
 
-  // ---------- 1a. Back, Forward and Flavors Home stay inside Fraction Flavors ----------
+  // ---------- 1a. Back and Home stay inside Fraction Flavors; one step bar per flavor (D58) ----------
   const navState = () => b.js('return [location.hash, ...[...document.querySelectorAll(".navrow button")].map((x) => x.disabled ? "off" : "on")].join(" ");');
   const navClick = async (label) => { await b.js(`[...document.querySelectorAll(".navrow button")].find((x) => x.textContent.includes(${JSON.stringify(label)})).click();`); await b.wait(120); };
   await go('#c3-practice'); await go('#c3-learn');
-  await navClick('Back'); eq(await navState(), '#c3-practice on on', 'Back returns to the last screen and Forward lights up');
-  await navClick('Forward'); eq(await navState(), '#c3-learn on off', 'Forward goes forward again');
-  await clickSel('.tabs a[aria-label^="Next flavor"]'); await b.wait(120); eq(await navState(), '#c4 on off', 'the tabs move to the next flavor');
-  await clickSel('a.home-pill'); await b.wait(120); eq(await navState(), '#home on off', 'Flavors Home opens the flavor menu, not Study Scoop');
+  await navClick('Back'); eq(await navState(), '#c3-practice on', 'Back returns to the last screen');
+  eq(await b.js('return [...document.querySelectorAll("button,a")].filter((x) => /Forward/.test(x.textContent)).length;'), 0, 'no Forward button: only Back and Home beside the step bar');
+  eq(await b.js('return document.querySelector(".stepper .tab.on").getAttribute("href") + " " + document.querySelector(".stepper .tab.on").getAttribute("aria-current");'), '#c3-practice page', 'the step bar marks the current step');
+  await go('#c3'); await clickSel('.flavor-nav a[aria-label^="Next flavor"]'); await b.wait(120); eq(await navState(), '#c4 on', 'a flavor page links to the next flavor');
+  await clickSel('a.home-pill'); await b.wait(120); eq(await navState(), '#home on', 'Home opens the flavor menu, not Study Scoop');
   eq(await b.js('return [...document.querySelectorAll(".tabs a")].length;'), 0, 'no step tabs on the menu');
-  await open('#c5-test'); await navClick('Back'); eq(await navState(), '#c5 on on', 'with no history, Back goes up one level inside the guide');
-  eq(await b.js('return [...document.querySelectorAll(".tabs a")].map((a) => a.getAttribute("href")).join(" ");'), '#c4 #c5 #c5-words #c5-learn #c5-show #c5-work #c5-practice #c5-test #c6', 'step tabs: previous flavor, the flavor, its six steps, next flavor');
+  expect(await b.js('return !!document.querySelector(".top svg.mascot");'), 'the ice cream cone mascot is in the header');
+  await open('#c5-test'); await navClick('Back'); eq(await navState(), '#c5 on', 'with no history, Back goes up one level inside the guide');
+  eq(await b.js('return [...document.querySelectorAll(".tabs a")].map((a) => a.getAttribute("href")).join(" ");'), '#c5 #c5-words #c5-learn #c5-show #c5-work #c5-practice #c5-test', 'step bar: the flavor, then its six steps');
+  eq(await b.js('return [...document.querySelectorAll(".flavor-nav a")].map((a) => a.getAttribute("href")).join(" ");'), '#c4 #c6', 'the flavor page links to the previous and next flavors');
+  await go('#c6'); eq(await b.js('return [...document.querySelectorAll(".flavor-nav a")].map((a) => a.getAttribute("href")).join(" ");'), '#c5 #big', 'the last flavor leads to the Big Test');
   await open();
 
   // ---------- 1b. Read aloud picks the most natural voice on the device ----------
