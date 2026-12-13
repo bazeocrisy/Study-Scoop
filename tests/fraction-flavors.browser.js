@@ -64,6 +64,28 @@ try {
   expect(/0 of 7 prizes/.test(await text()), 'the sundae starts empty');
   await shot('menu');
 
+  // ---------- 1a. Back, Forward and Flavors Home stay inside Fraction Flavors ----------
+  const navState = () => b.js('return [location.hash, ...[...document.querySelectorAll(".navrow button")].map((x) => x.disabled ? "off" : "on")].join(" ");');
+  const navClick = async (label) => { await b.js(`[...document.querySelectorAll(".navrow button")].find((x) => x.textContent.includes(${JSON.stringify(label)})).click();`); await b.wait(120); };
+  await go('#c3-practice'); await go('#c3-learn');
+  await navClick('Back'); eq(await navState(), '#c3-practice on on', 'Back returns to the last screen and Forward lights up');
+  await navClick('Forward'); eq(await navState(), '#c3-learn on off', 'Forward goes forward again');
+  await clickSel('.tabs a[aria-label^="Next flavor"]'); await b.wait(120); eq(await navState(), '#c4 on off', 'the tabs move to the next flavor');
+  await clickSel('a.home-pill'); await b.wait(120); eq(await navState(), '#home on off', 'Flavors Home opens the flavor menu, not Study Scoop');
+  eq(await b.js('return [...document.querySelectorAll(".tabs a")].length;'), 0, 'no step tabs on the menu');
+  await open('#c5-test'); await navClick('Back'); eq(await navState(), '#c5 on on', 'with no history, Back goes up one level inside the guide');
+  eq(await b.js('return [...document.querySelectorAll(".tabs a")].map((a) => a.getAttribute("href")).join(" ");'), '#c4 #c5 #c5-words #c5-learn #c5-practice #c5-test #c6', 'step tabs: previous flavor, the flavor, its four steps, next flavor');
+  await open();
+
+  // ---------- 1b. Read aloud picks the most natural voice on the device ----------
+  const pickFrom = (list) => b.js(`window.speechSynthesis.getVoices = () => ${JSON.stringify(list)}; const v = voice(); return v && v.name;`);
+  const V = (name, lang, local) => ({ name, lang, localService: local });
+  eq(await pickFrom([V('Microsoft David - English (United States)', 'en-US', true), V('Microsoft Jenny Online (Natural) - English (United States)', 'en-US', false), V('Microsoft Zira - English (United States)', 'en-US', true)]), 'Microsoft Jenny Online (Natural) - English (United States)', 'Edge: a Natural voice beats the robotic ones');
+  eq(await pickFrom([V('Chrome OS US English', 'en-US', true), V('Google UK English Male', 'en-GB', false), V('Google US English', 'en-US', false)]), 'Google US English', 'Chrome: Google US English');
+  eq(await pickFrom([V('Fred', 'en-US', true), V('Samantha (Enhanced)', 'en-US', true), V('Albert', 'en-US', true)]), 'Samantha (Enhanced)', 'Mac: an Enhanced voice, never a novelty voice');
+  eq(await pickFrom([V('Google Deutsch', 'de-DE', false), V('Microsoft Zira', 'en-US', true)]), 'Microsoft Zira', 'only English voices');
+  await b.js('window.speechSynthesis.getVoices = () => [];');
+
   // ---------- 2. Every generator against an independent answer key ----------
   const oracle = await b.js(`
     const val = (s) => { const [a, b] = String(s).split('/').map(Number); return a / b; }; const same = (x, y) => Math.abs(x - y) < 1e-9;

@@ -114,6 +114,18 @@ function walk(root, dir = '') {
 const readJSON = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 /** Copies allowed files from `src` into a fresh `out`. Returns what was copied and what was left out (and why). */
+// D55: every published page reads aloud with the most natural voice on the device. The build links js/natural-voice.js
+// as the first script in each page's <head>; the source pages (and their audited hashes) are unchanged. Pages with their
+// own voice design are left alone: the Fraction Championship keeps personal lines on device voices, and Fraction Flavors
+// already ranks voices the same way.
+export const OWN_VOICE = ['games/fraction-championship.html', 'games/fraction-flavors.html'];
+export function withNaturalVoice(html, rel) {
+  const up = '../'.repeat(rel.split('/').length - 1);
+  const tag = `<script src="${up}js/natural-voice.js"></script>`;
+  if (!/<head[^>]*>/i.test(html)) throw new Error(`${rel} has no <head> for the natural voice`);
+  return html.replace(/<head[^>]*>/i, (h) => `${h}\n${tag}`);
+}
+
 export function buildSite(out, src = REPO) {
   out = path.resolve(out);
   // The output folder is deleted first, so never let it be the repository, a source folder or anything above them.
@@ -146,7 +158,8 @@ export function buildSite(out, src = REPO) {
     else if (/^images\/(?:flyers|homework)\//.test(rel) && !flyers.has(rel)) why = 'not named in a published week\'s privacy-reviewed flyer';
     if (why) { skipped.push(`${rel} (${why})`); continue; }
     fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });
-    fs.copyFileSync(path.join(src, rel), path.join(out, rel));
+    if (rel.endsWith('.html') && !OWN_VOICE.includes(rel)) fs.writeFileSync(path.join(out, rel), withNaturalVoice(fs.readFileSync(path.join(src, rel), 'utf8'), rel));
+    else fs.copyFileSync(path.join(src, rel), path.join(out, rel));
     copied.push(rel);
   }
   return { copied, skipped };
