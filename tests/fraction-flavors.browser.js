@@ -1,4 +1,4 @@
-// D54: Fraction Flavors in a real browser. Every question generator is checked against an independent answer key
+// D54/D56: Fraction Flavors in a real browser. Every question generator is checked against an independent answer key
 // (thousands of fresh questions per flavor); then each flavor is played end to end (Words, every Learn step, Practice with
 // hint then "Show me", a failed and a passed Test with no feedback during it, and the prize); then the Big Test, the Sundae
 // Party (name never saved), Balloon Pop (stops when you leave), storage only under its own key, blocked storage, layouts
@@ -35,23 +35,31 @@ async function open(hash = '') {
   await b.send('Page.navigate', { url: 'about:blank' }); await b.wait(40);
   await b.send('Page.navigate', { url: page + hash });
   await b.waitFor('document.readyState==="complete" && !!document.querySelector("#app h1")', 10000);
-  await b.js('if (!window.__wrapped) { window.__wrapped = true; window.__sets = []; const m = window.makeSet; window.makeSet = (c, n) => { const s = m(c, n); window.__sets.push(s); return s; }; const g = window.bigSet; window.bigSet = () => { const s = g(); window.__sets.push(s); return s; }; }');
+  await b.js('if (!window.__wrapped) { window.__wrapped = true; window.__sets = []; window.__fix = []; window.__plans = []; const rp = window.runPlan; window.runPlan = (p, m, f) => { window.__plans.push(p); return rp(p, m, f); }; const sk = window.sameKind; window.sameKind = (c, q) => { const n = sk(c, q); window.__fix.push(n); return n; }; const m = window.makeSet; window.makeSet = (c, n) => { const s = m(c, n); window.__sets.push(s); return s; }; const g = window.bigSet; window.bigSet = () => { const s = g(); window.__sets.push(s); return s; }; }');
 }
 const go = async (h) => { await b.js(`location.hash=${JSON.stringify(h)};`); await b.wait(120); };
 const saved = () => b.js(`return JSON.parse(localStorage.getItem('${STORE}') || 'null');`);
 const text = (sel = '#app') => b.js(`return document.querySelector(${JSON.stringify(sel)})?.textContent || '';`);
 const clickSel = (sel) => b.js(`const e=document.querySelector(${JSON.stringify(sel)}); if(!e) throw new Error('missing ${sel.replace(/'/g, '')}'); e.click();`);
 const next = () => clickSel('.foot .btn:last-child');
-/** Answer question q of the last set: right, or a wrong answer not tried yet. Returns false if no wrong answer is left. */
-const answer = (q, right) => b.js(`
-  const Q = window.__sets[window.__sets.length - 1][${q}]; const right = ${right};
-  if (Q.tick) { const k = right ? Q.tick.k : [...Array(Q.tick.d - 1).keys()].map((i) => i + 1).find((k) => k !== Q.tick.k && !document.querySelector('.stage [data-tried="'+k+'"]'));
-    const hit = document.querySelector('.stage [aria-label="tick ' + k + '"]'); if (!hit) return false; hit.setAttribute('data-tried', k); hit.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }
-  if (Q.build) { const want = right ? Q.build.k : (Q.build.k === Q.build.n ? 1 : Q.build.k + 1); const pieces = [...document.querySelectorAll('.stage .slice[role=button]')];
+/** Follow the newest worked example to its end, then tap "Now I try a new one". */
+const watchExample = async () => { for (let t = 0; t < 16; t++) { const r = await b.js(`const h = [...document.querySelectorAll('.helpme')].pop(); const c = [...h.querySelectorAll('.tctl button')].find((x) => /Show step|Next step|Finish|Now I try/.test(x.textContent)); if (!c) return 'none'; const go = /Now I try/.test(c.textContent); c.click(); return go ? 'go' : 'step';`); await b.wait(25); if (r !== 'step') return r; } return 'stuck'; };
+/** Answer question q of the last set (or, with fix, the newest "solve a new one" problem): right, or a wrong answer not
+ *  tried yet. Returns false if no wrong answer is left. */
+const answer = (q, right, fix = false) => b.js(`
+  const fix = ${fix}; const Q = fix ? window.__fix[window.__fix.length - 1] : window.__sets[window.__sets.length - 1][${q}]; const right = ${right};
+  const root = fix ? [...document.querySelectorAll('.fix-stage')].pop() : document.querySelector('.stage');
+  if (Q.entry) { const ins = [...root.querySelectorAll('.abox input')]; if (!ins.length || ins[0].disabled) return false; const A = String(Q.entry.answer);
+    const tried = (root.dataset.tried || '').split('|'); let v = A;
+    if (!right) { const [a, d] = A.split('/'); const opts = Q.entry.kind === 'frac' ? [d + '/' + a, (+a + 1) + '/' + d, a + '/' + (+d + 1), (+a + 2) + '/' + d] : [+A + 1, +A + 2, +A + 3].map(String); v = opts.find((x) => x !== A && !tried.includes(x)); }
+    root.dataset.tried = tried.concat(v).join('|'); v.split('/').forEach((x, i) => { ins[i].value = x; }); root.querySelector('.abox button.btn').click(); return true; }
+  if (Q.tick) { const k = right ? Q.tick.k : [...Array(Q.tick.d - 1).keys()].map((i) => i + 1).find((k) => k !== Q.tick.k && !root.querySelector('[data-tried="'+k+'"]'));
+    const hit = root.querySelector('[aria-label="tick ' + k + '"]'); if (!hit) return false; hit.setAttribute('data-tried', k); hit.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }
+  if (Q.build) { const want = right ? Q.build.k : (Q.build.k === Q.build.n ? 1 : Q.build.k + 1); const pieces = [...root.querySelectorAll('.slice[role=button]')];
     pieces.filter((p) => p.getAttribute('fill') !== '#FFF3DD').forEach((p) => p.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    [...document.querySelectorAll('.stage .slice[role=button]')].slice(0, want).forEach((p) => p.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    document.querySelector('.stage button.btn.blue').click(); return true; }
-  const btns = [...document.querySelectorAll('.stage .choices > button')]; const i = Q.choices.findIndex((c, k) => !!c.right === right && !btns[k].disabled);
+    [...root.querySelectorAll('.slice[role=button]')].slice(0, want).forEach((p) => p.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    root.querySelector('button.btn.blue').click(); return true; }
+  const btns = [...root.querySelectorAll('.choices > button')]; const i = Q.choices.findIndex((c, k) => !!c.right === right && !btns[k].disabled);
   if (i < 0) return false; btns[i].click(); return true;`);
 
 try {
@@ -64,6 +72,13 @@ try {
   expect(/0 of 7 prizes/.test(await text()), 'the sundae starts empty');
   await shot('menu');
 
+  const said0 = await b.js('return window.__speech.length;');
+  await b.js('[...document.querySelectorAll(".tools button")].find((x) => /Teacher voice/.test(x.textContent)).click();');
+  await go('#c1-learn'); eq(await b.js('return window.__speech.length;'), said0, 'Teacher voice off: lessons are not read aloud by themselves');
+  await go('#home'); await b.js('[...document.querySelectorAll(".tools button")].find((x) => /Teacher voice/.test(x.textContent)).click();');
+  await go('#c1-learn'); expect(await b.js('return window.__speech[window.__speech.length - 1].startsWith("This is ONE whole cake");'), 'Teacher voice on: each Teach Me step is read aloud when it opens');
+  await go('#home');
+
   // ---------- 1a. Back, Forward and Flavors Home stay inside Fraction Flavors ----------
   const navState = () => b.js('return [location.hash, ...[...document.querySelectorAll(".navrow button")].map((x) => x.disabled ? "off" : "on")].join(" ");');
   const navClick = async (label) => { await b.js(`[...document.querySelectorAll(".navrow button")].find((x) => x.textContent.includes(${JSON.stringify(label)})).click();`); await b.wait(120); };
@@ -74,7 +89,7 @@ try {
   await clickSel('a.home-pill'); await b.wait(120); eq(await navState(), '#home on off', 'Flavors Home opens the flavor menu, not Study Scoop');
   eq(await b.js('return [...document.querySelectorAll(".tabs a")].length;'), 0, 'no step tabs on the menu');
   await open('#c5-test'); await navClick('Back'); eq(await navState(), '#c5 on on', 'with no history, Back goes up one level inside the guide');
-  eq(await b.js('return [...document.querySelectorAll(".tabs a")].map((a) => a.getAttribute("href")).join(" ");'), '#c4 #c5 #c5-words #c5-learn #c5-practice #c5-test #c6', 'step tabs: previous flavor, the flavor, its four steps, next flavor');
+  eq(await b.js('return [...document.querySelectorAll(".tabs a")].map((a) => a.getAttribute("href")).join(" ");'), '#c4 #c5 #c5-words #c5-learn #c5-show #c5-work #c5-practice #c5-test #c6', 'step tabs: previous flavor, the flavor, its six steps, next flavor');
   await open();
 
   // ---------- 1b. Read aloud picks the most natural voice on the device ----------
@@ -99,10 +114,19 @@ try {
     for (const cid of ${JSON.stringify(CIDS)}) for (let t = 0; t < 2500; t++) {
       const q = GEN[cid](); const c = q.check; n++; kinds.add(cid + ':' + q.type); const B = (w) => bad.push(cid + '/' + q.type + ': ' + w + ' ' + JSON.stringify(c));
       if (/undefined|NaN|null|\\[object/.test([txt(q.ask), q.say, q.hint, ...q.show.lines].join(' '))) B('bad text');
-      if (q.build) { const [a, d] = nd(q.ask[1]); if (q.build.k !== c.need || q.build.n !== c.parts || !same(a / d, c.need / c.parts) || c.need < 1 || c.need > c.parts) B('build'); continue; }
-      if (q.tick) { const [a, d] = nd(q.ask[1]); if (q.tick.k !== a || q.tick.d !== d || d < 3 || a < 1 || a >= d) B('tick'); continue; }
+      if (q.build) { const [a, d] = nd(q.ask[1]); if (q.build.k !== c.need || q.build.n !== c.parts || !same(a / d, c.need / c.parts) || c.need < 1 || c.need > c.parts) B('build'); const dg = diagnose(cid, q, c.need + 1); if (!dg || /undefined|NaN/.test(dg)) B('diagnose build'); continue; }
+      if (q.tick) { const [a, d] = nd(q.ask[1]); if (q.tick.k !== a || q.tick.d !== d || d < 3 || a < 1 || a >= d) B('tick'); const dg = diagnose(cid, q, a === 1 ? 2 : a - 1); if (!dg || /undefined|NaN/.test(dg)) B('diagnose tick'); continue; }
+      if (q.entry) { const A = String(q.entry.answer); let want;
+        if (c.kind === 'frac') want = c.n + '/' + c.d; else if (c.kind === 'missing') want = c.n * c.D / c.d; else if (c.kind === 'missingDen') want = c.d * c.N / c.n;
+        else if (c.kind === 'num') want = c.wing === 'left' ? c.p.a * c.p.d : c.wing === 'right' ? c.p.c * c.p.b : c.value; else B('entry kind ' + c.kind);
+        if (A !== String(want) || !/^\\d+(\\/\\d+)?$/.test(A) || (q.entry.kind === 'frac') !== A.includes('/')) B('entry ' + A + ' vs ' + want);
+        if (c.kind === 'missingDen' && (c.N / c.n !== +A / c.d || NAMES[+A] === undefined)) B('missingDen');
+        for (const w of q.entry.kind === 'frac' ? [A.split('/').reverse().join('/'), (+A.split('/')[0] + 1) + '/' + A.split('/')[1], A.split('/')[0] + '/' + (+A.split('/')[1] + 1)] : [+A + 1, +A - 1, +A + 5].map(String)) {
+          if (w === A) continue; const dg = diagnose(cid, q, w); if (!dg || /undefined|NaN/.test(dg) || (q.entry.kind === 'frac' && dg.includes(A))) B('diagnose ' + w + ': ' + dg); }
+        continue; }
       const right = q.choices.filter((x) => x.right); if (right.length !== 1) { B('right answers ' + right.length); continue; }
       if (new Set(q.choices.map((x) => x.key)).size !== q.choices.length || q.choices.length < 2) B('choices');
+      for (const x of q.choices) if (!x.right) { const dg = diagnose(cid, q, x.key); if (!dg || /undefined|NaN/.test(dg)) B('diagnose ' + x.key); }
       const R = right[0].key; const wrongEq = () => q.choices.forEach((x) => { if (!x.right && same(val(x.key), c.n / c.d)) B('a wrong choice is equivalent: ' + x.key); });
       if (c.kind === 'frac' || c.kind === 'pic') { if (R !== c.n + '/' + c.d) B('key'); wrongEq(); }
       else if (c.kind === 'equiv') { if (!same(val(R), c.n / c.d) || R === c.n + '/' + c.d) B('equiv'); wrongEq(); }
@@ -116,17 +140,63 @@ try {
     }
     const sets = []; for (const cid of ${JSON.stringify(CIDS)}) for (let t = 0; t < 200; t++) for (const k of [5, 8]) { const s = makeSet(cid, k); if (s.length !== k || s.some((q, i) => i && q.type === s[i - 1].type)) sets.push(cid); }
     const big = []; for (let t = 0; t < 200; t++) { const s = bigSet(); const m = {}; s.forEach((q) => (m[q.cid] = (m[q.cid] || 0) + 1)); if (s.length !== 15 || Object.entries(BIG_MIX).some(([k, v]) => m[k] !== v)) big.push(JSON.stringify(m)); }
-    window.__sets = [];
-    return { n, bad: bad.slice(0, 5), nbad: bad.length, kinds: kinds.size, sets: sets.slice(0, 3), big: big.slice(0, 3) };`);
+    const kind = []; let fresh = 0, tries = 0;
+    for (const cid of ${JSON.stringify(CIDS)}) for (let t = 0; t < 300; t++) { const q = GEN[cid](); const nq = sameKind(cid, q); tries++; if (nq.type !== q.type) kind.push(cid + ':' + q.type); if (qSig(nq) !== qSig(q)) fresh++; }
+    const rows = []; for (const [a, d, m] of [[1, 2, 2], [1, 2, 3], [1, 2, 4], [2, 3, 2], [3, 4, 2]]) { const r = eqRow(a, d, m); const nums = [...r.querySelectorAll('.eq-work .eq-n, .eq-work .eq-d')].map((x) => +x.textContent);
+      const want = [a, a * m, d, d * m]; const why = r.querySelector('.eq-why').textContent; const fr = [...r.querySelectorAll('.frac')].map((f) => f.getAttribute('aria-label'));
+      const w = [...r.querySelectorAll('svg')].map((g) => g.getAttribute('width'));
+      if (JSON.stringify(nums) !== JSON.stringify(want) || why !== 'Cut every piece into ' + m + '. Bottom: ' + d + ' × ' + m + ' = ' + (d * m) + ' pieces in the whole. Top: ' + a + ' × ' + m + ' = ' + (a * m) + ' pieces colored. So ' + a + '/' + d + ' = ' + (a * m) + '/' + (d * m) + '.'
+        || fr.length !== 2 || fr[0] !== fracWords(a, d) || fr[1] !== fracWords(a * m, d * m) || w.length !== 2 || w[0] !== w[1] || a * m * d !== a * d * m) rows.push([a, d, m, nums, why, w]); }
+    window.__sets = []; window.__fix = [];
+    return { n, bad: bad.slice(0, 5), nbad: bad.length, kinds: kinds.size, sets: sets.slice(0, 3), big: big.slice(0, 3), kind: kind.slice(0, 3), fresh: fresh / tries, rows,
+      cheat: /cheat/i.test(document.documentElement.outerHTML) };`);
   eq(oracle.bad, [], `${oracle.n} generated questions all match the independent answer key`);
   expect(oracle.kinds >= 24, `every question type was generated (${oracle.kinds})`);
   eq(oracle.sets, [], 'practice and test sets are full length with no kind twice in a row');
   eq(oracle.big, [], 'the Big Test always has 15 questions mixed like Monday (2, 3, 2, 3, 2, 3)');
+  eq(oracle.kind, [], 'after "Show me", the new problem is always the same kind as the missed one');
+  expect(oracle.fresh > 0.99, `after "Show me", the new problem has new numbers or words (${(oracle.fresh * 100).toFixed(1)}%)`);
+  eq(oracle.rows, [], 'equivalent-fraction rows: arrows, work, words and same-size bars all agree (1/2 to 2/4, 3/6, 4/8; 2/3 to 4/6; 3/4 to 6/8)');
+  eq(oracle.cheat, false, 'no "cheat code" wording anywhere');
+
+  // ---------- 2b. Every teaching plan (Show Me, Work With Me, Help Me Understand) against independent arithmetic ----------
+  const plans = await b.js(`
+    const bad = []; let n = 0; const F = (s) => (s.match(/\\d+\\/\\d+/g) || []).map((x) => x.split('/').map(Number));
+    const cmpN = (x, y) => (Math.abs(x - y) < 1e-9 ? '=' : x > y ? '>' : '<'); const int = (x) => Number.isInteger(x);
+    const all = (p) => [p.ask, p.say, p.done, ...p.steps.flatMap((s) => [s.ask, s.why, s.pre || '', s.post || '', ...(s.choices || []).map((c) => c.label)])].join(' ');
+    for (const [cid, list] of Object.entries(PLANS)) list.forEach((make, idx) => { for (let t = 0; t < 300; t++) {
+      const p = make(); n++; const A = p.steps.map((s) => String(s.answer)); const B = (w) => bad.push(cid + '#' + idx + ' ' + w + ' | ' + p.ask + ' ' + JSON.stringify(A));
+      const same = (want) => { if (JSON.stringify(A) !== JSON.stringify(want.map(String))) B('answers, want ' + JSON.stringify(want)); };
+      if (/undefined|NaN|null|\\[object/.test(all(p))) B('text');
+      for (const s of p.steps) {
+        if (s.kind === 'choice' && !s.choices.some((c) => c.key === s.answer)) B('answer is not a choice');
+        const ws = s.kind === 'frac' ? [String(s.answer).split('/').reverse().join('/')] : s.kind === 'choice' ? s.choices.filter((c) => c.key !== s.answer).map((c) => c.key) : s.kind === 'sym' ? ['<', '=', '>'].filter((x) => x !== s.answer) : [String(+s.answer + 1), String(Math.max(0, +s.answer - 1))];
+        for (const w of ws) { if (w === String(s.answer)) continue; const fb = s.wrong ? s.wrong(w) : ''; if (!fb || /undefined|NaN/.test(fb)) B('no feedback for ' + w); }
+      }
+      const v = p.board(); v.at(0, false); const lines = [...v.node.querySelectorAll('.nline')].map((x) => +x.getAttribute('aria-label').match(/into (\\d+)/)[1]);
+      const key = cid + '#' + idx;
+      if (key === 'c1#0') { const sl = [...v.node.querySelectorAll('.slice')]; const k = sl.filter((x) => x.getAttribute('fill') !== EMPTY).length; same(['yes', sl.length, k, k + '/' + sl.length]); if (!p.done.includes(k + '/' + sl.length)) B('done'); }
+      if (key === 'c1#1') { const [[k, d]] = F(p.ask); same([d, k, k]); }
+      if (key === 'c2#0') { const m = p.ask.match(/^(\\d+)\\/(\\d+) = \\?\\/(\\d+)$/); const [nn, d, D] = m.slice(1).map(Number); same([d, D, D / d, D / d, nn * D / d]); if (!int(D / d) || !p.done.includes(nn + '/' + d + ' = ' + (nn * D / d) + '/' + D)) B('equivalent'); }
+      if (key === 'c2#1') { const m = p.ask.match(/^(\\d+)\\/(\\d+) = (\\d+)\\/\\?$/); const [nn, d, N] = m.slice(1).map(Number); same([nn, N, N / nn, N / nn, d * N / nn]); if (!int(N / nn) || !NAMES[d * N / nn]) B('equivalent'); }
+      if (key === 'c2#2') { const [[nn, d], [c, D]] = F(p.ask); same([D / d, nn * D / d, nn * D === c * d ? 'yes' : 'no']); if (!int(D / d)) B('factor'); }
+      if (key === 'c3#0') { const k = +v.node.querySelector('.nline').getAttribute('aria-label').match(/dot at (\\d+)/)[1]; const d = lines[0]; same([d, k, k + '/' + d]); if (k < 1 || k >= d) B('dot'); }
+      if (key === 'c3#1') { const [[k, d]] = F(p.ask); same([d, d, k, k]); if (lines[0] !== d || k < 1 || k >= d) B('line'); }
+      if (key === 'c3#2') { const [[nn, d]] = F(p.ask); const D = lines[1]; same([d, D, D / d, nn * D / d]); if (lines[0] !== d || !int(D / d)) B('lines'); }
+      if (cid === 'c4') { const [[a, bb], [c, d]] = F(p.ask); const den = bb === d; if (idx === 0 ? !den : !(a === c && bb !== d)) B('rule'); same([den ? 'den' : 'num', den ? 'same' : 'count', den ? Math.max(a, c) : Math.min(bb, d), cmpN(a / bb, c / d)]); if (A[3] === '=') B('equal pair'); }
+      if (key === 'c5#0') { const kids = p.steps[2].choices.map((c) => c.key); const sizes = [...v.node.querySelectorAll('svg')].map((x) => +x.getAttribute('width')); const big = kids[sizes[0] > sizes[1] ? 0 : 1]; const [[a, bb], [c, d]] = F(p.ask.replace(/ of a cake/g, '')).concat(F(p.ask)); same(['yes', 'no', big, big]); if (sizes[0] === sizes[1]) B('sizes'); }
+      if (key === 'c5#1') { const kids = p.steps[2].choices.map((c) => c.key); const [[a, bb], [c, d]] = F(p.ask); const s = cmpN(a / bb, c / d); same(['yes', 'yes', s === '>' ? kids[0] : kids[1]]); if (s === '=') B('equal'); const sizes = [...v.node.querySelectorAll('svg')].map((x) => +x.getAttribute('width')); if (sizes[0] !== sizes[1]) B('sizes'); }
+      if (cid === 'c6') { const [[a, bb], [c, d]] = F(p.ask); same(['none', a * d, c * bb, cmpN(a * d, c * bb), cmpN(a / bb, c / d)]); if (a === c || bb === d) B('needs the butterfly'); if (!p.done.includes((a * d) + '/' + (bb * d)) || !p.done.includes((c * bb) + '/' + (bb * d))) B('why it works'); }
+    } });
+    const said = [spoken('2/3 = ?/6'), spoken('4 × 7 = 28'), spoken('3/8 ☐ 5/8'), spoken('1/2 = 2/?'), spoken('8/12 < 9/12')];
+    return { n, bad: bad.slice(0, 5), nbad: bad.length, said };`);
+  eq(plans.bad, [], `${plans.n} teaching problems: every step's answer and every "why it works" checked by separate arithmetic, and every wrong answer gets feedback`);
+  eq(plans.said, ['two thirds equals how many sixths', '4 times 7 equals 28', 'three eighths box five eighths', 'one half equals 2 over what', '8 over 12 is less than 9 over 12'], 'the teacher voice reads fractions and symbols as words');
 
   // ---------- 3. Each flavor end to end ----------
   for (const cid of CIDS) {
     await go('#' + cid);
-    eq(await b.js('return [...document.querySelectorAll(".step")].map((a) => a.getAttribute("href"));'), ['words', 'learn', 'practice', 'test'].map((s) => `#${cid}-${s}`), `${cid}: hub has Words, Learn, Practice, Test`);
+    eq(await b.js('return [...document.querySelectorAll(".step")].map((a) => a.getAttribute("href"));'), ['words', 'learn', 'show', 'work', 'practice', 'test'].map((s) => `#${cid}-${s}`), `${cid}: hub has Words, Teach Me, Show Me, Work With Me, My Turn, Test`);
     // Words: flip every card.
     await go(`#${cid}-words`);
     await b.js('for (const c of document.querySelectorAll(".wcard")) c.click();');
@@ -145,20 +215,86 @@ try {
         if (!done) await b.wait(60);
       }
       expect(done, `${cid} learn ${s + 1}: the step can be finished`);
+      if (cid === 'c2' && await b.js('return !!document.querySelector(".eq-rows");')) {
+        eq(await b.js('return [...document.querySelectorAll(".eq-row")].map((r) => [...r.querySelectorAll(".frac")].map((f) => f.getAttribute("aria-label")).join(" to "));'),
+          ['one half to two fourths', 'one half to three sixths', 'one half to four eighths'], 'c2 learn: each equivalent fraction is made from 1/2 on its own row, never chained');
+        if (SHOTS) { await b.js('document.querySelector(".eq-rows").scrollIntoView();'); await shot('equivalent-rows'); }
+      }
       await next(); await b.wait(60);
     }
-    expect((await saved()).stars[cid].learn, `${cid}: finishing Learn earns the Learn star`);
-    // Practice: wrong once gives a hint; wrong again shows "Show me" with the answer; the rest right.
+    expect((await saved()).stars[cid].learn, `${cid}: finishing Teach Me earns the Learn star`);
+
+    // Show Me: the teacher solves one problem of each kind, one step at a time, with the reason for every step.
+    await go(`#${cid}-show`);
+    const kinds = await b.js(`return PLANS.${cid}.filter((f, k, a) => a.indexOf(f) === k).length;`);
+    for (let e = 0; e < kinds; e++) {
+      expect(await b.js('return document.querySelectorAll(".tsteps li").length === 0 && !document.querySelector(".tans");'), `${cid} show ${e + 1}: nothing is shown until the child taps`);
+      let said = true;
+      for (let t = 0; t < 12; t++) {
+        const r = await b.js(`const c = [...document.querySelectorAll('.tctl button')].find((x) => /Show step|Next step|Finish/.test(x.textContent)); if (!c) return null; c.click();
+          const P = window.__plans[window.__plans.length - 1]; const li = [...document.querySelectorAll('.tsteps li')]; const st = P.steps[li.length - 1];
+          return st && document.querySelector('.tsteps li.now') ? window.__speech[window.__speech.length - 1].startsWith(spoken(st.ask)) : true;`);
+        if (r === null) break; said = said && r; await b.wait(20);
+      }
+      const st = await b.js('const P = window.__plans[window.__plans.length - 1]; return { steps: P.steps.length, lis: document.querySelectorAll(".tsteps li").length, ans: document.querySelectorAll(".tans").length, why: [...document.querySelectorAll(".twhy")].filter((x) => x.textContent.length > 12).length, done: !!document.querySelector(".tdone") };');
+      eq(st, { steps: st.steps, lis: st.steps, ans: st.steps, why: st.steps, done: true }, `${cid} show ${e + 1}: every step is shown with its answer and why (${st.steps} steps)`);
+      expect(said, `${cid} show ${e + 1}: the teacher reads each step as it appears`);
+      if (cid === 'c2' && e === 0) await shot('show-me');
+      await b.js('[...document.querySelectorAll(".foot button")].find((x) => /example/.test(x.textContent)).click();'); await b.wait(60);
+    }
+    // Work With Me: the child does every step; a wrong step gets feedback about that mistake, and Next waits.
+    await go(`#${cid}-work`);
+    const probs = await b.js(`return PLANS.${cid}.length;`);
+    for (let pi = 0; pi < probs; pi++) {
+      const n = await b.js('return window.__plans[window.__plans.length - 1].steps.length;');
+      for (let k = 0; k < n; k++) {
+        for (const right of [false, true]) {
+          const r = await b.js(`const right = ${right}; const P = window.__plans[window.__plans.length - 1]; const li = document.querySelector('.tsteps li.now'); const st = P.steps[${k}]; const A = String(st.answer); let v;
+            if (st.kind === 'num') { v = right ? A : String(+A + 1); li.querySelector('input').value = v; li.querySelector('.abox button').click(); }
+            else if (st.kind === 'frac') { v = right ? A : A.split('/').reverse().join('/') === A ? (+A.split('/')[0] + 1) + '/' + A.split('/')[1] : A.split('/').reverse().join('/'); const ins = li.querySelectorAll('input'); v.split('/').forEach((x, i) => (ins[i].value = x)); li.querySelector('.abox button.btn').click(); }
+            else if (st.kind === 'choice' || st.kind === 'sym') { const keys = st.kind === 'sym' ? ['<', '=', '>'] : st.choices.map((c) => c.key); const bt = [...li.querySelectorAll('.choices button')]; const i = right ? keys.indexOf(A) : keys.findIndex((x, j) => x !== A && !bt[j].disabled); v = keys[i]; bt[i].click(); }
+            else if (st.kind === 'tick') { const t = right ? +A : (+A === 1 ? 2 : +A - 1); v = t; li.querySelector('[aria-label="tick ' + t + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+            else { const want = right ? +A : +A + 1; v = want; const sl = () => [...li.querySelectorAll('.slice[role=button]')]; sl().filter((p) => p.getAttribute('fill') !== EMPTY).forEach((p) => p.dispatchEvent(new MouseEvent('click', { bubbles: true }))); sl().slice(0, want).forEach((p) => p.dispatchEvent(new MouseEvent('click', { bubbles: true }))); li.querySelector('.abox button.btn').click(); }
+            const fb = li.querySelector('.tfb').textContent; const nextOn = [...document.querySelectorAll('.tctl button')].some((x) => /Next step|Finish/.test(x.textContent));
+            return { fb, nextOn, why: li.querySelector('.twhy').textContent, expected: right ? '' : st.wrong(String(v)) };`);
+          if (right) expect(/Yes/.test(r.fb) && r.why.length > 12 && r.nextOn, `${cid} work ${pi + 1} step ${k + 1}: a right answer explains why and moves on`);
+          else expect(r.fb.replace(/[^a-z]/gi, '').includes(r.expected.replace(/[^a-z]/gi, '').slice(0, 24)) && !r.nextOn && !r.why, `${cid} work ${pi + 1} step ${k + 1}: a wrong answer gets feedback about that mistake and a retry`);
+          await b.wait(20);
+        }
+        if (cid === 'c2' && pi === 0 && k === 2) await shot('work-with-me');
+        await b.js('[...document.querySelectorAll(".tctl button")].find((x) => /Next step|Finish/.test(x.textContent)).click();'); await b.wait(20);
+      }
+      expect(await b.js('return !!document.querySelector(".tdone");'), `${cid} work ${pi + 1}: the problem ends with what it means`);
+      await b.js('[...document.querySelectorAll(".foot button")].find((x) => /Next problem|Finish/.test(x.textContent)).click();'); await b.wait(60);
+    }
+    expect(await b.js('return /Great teamwork/.test(document.body.textContent) && !!document.querySelector(".result a[href$=\'-practice\']");'), `${cid} work: finishes and sends the child to My Turn`);
+
+    // My Turn: a miss never shows the answer. The first names the mistake; then Help Me Understand: a worked example of
+    // a similar problem, then a NEW problem solved alone before Next.
     await go(`#${cid}-practice`);
-    expect(await answer(0, false), `${cid} practice: a wrong answer`);
-    expect(await b.js('return !!document.querySelector(".hint") && !document.querySelector(".showme");'), `${cid} practice: first miss gives a hint, not the answer`);
-    if (await answer(0, false)) { await b.wait(60); expect(await b.js('return !!document.querySelector(".showme li");'), `${cid} practice: second miss shows the answer step by step`); }
-    else await answer(0, true);
+    const two = await b.js('const Q = window.__sets[window.__sets.length - 1][0]; return !!(Q.choices && Q.choices.length <= 2);');
+    const noAnswer = () => b.js('return document.querySelectorAll(".stage .ch.right, .stage circle[fill=\'#22C3A0\']").length === 0;');
+    const hidden = () => b.js('return getComputedStyle(document.querySelector(".foot .btn")).visibility === "hidden";');
+    expect(await answer(0, false), `${cid} my turn: a wrong answer`); await b.wait(60);
+    if (!two) {
+      expect(await b.js('return !!document.querySelector(".hint") && !document.querySelector(".helpme");') && await noAnswer(), `${cid} my turn: the first miss names the mistake, with no answer`);
+      expect(await answer(0, false), `${cid} my turn: a second wrong answer`); await b.wait(60);
+    }
+    expect(await b.js('return !!document.querySelector(".helpme .mis") && !!document.querySelector(".helpme .tutor[data-mode=show]");') && await noAnswer() && await hidden(), `${cid} my turn: Help Me Understand names the mistake and solves a similar problem, never this one`);
+    eq(await watchExample(), 'go', `${cid} my turn: the worked example can be followed to the end`);
+    expect(await b.js('return !!document.querySelector(".helpme .fix-stage");') && await hidden(), `${cid} my turn: then a NEW problem, and Next still waits`);
+    await answer(0, false, true); await b.wait(60);
+    expect(await b.js('return !!document.querySelector(".fixit .mis") && [...document.querySelectorAll(".fixit button")].some((x) => /Watch another example/.test(x.textContent));') && await hidden(), `${cid} my turn: missing the new problem explains the mistake and offers another example`);
+    await b.js('[...document.querySelectorAll(".fixit button")].find((x) => /Try another new one/.test(x.textContent)).click();'); await b.wait(60);
+    if (cid === 'c1') await shot('help-me-understand');
+    await answer(0, true, true); await b.wait(60);
+    expect(await b.js('return !!document.querySelector(".fixit.fixed");') && !(await hidden()), `${cid} my turn: solving the new problem alone unlocks Next`);
     if (cid === 'c1') await shot('practice-showme');
     for (let q = 0; q < 8; q++) { if (q) await answer(q, true); await b.wait(40); expect(await b.js('return getComputedStyle(document.querySelector(".foot .btn")).visibility === "visible";'), `${cid} practice ${q + 1}: Next appears once answered`); await next(); }
     eq((await text('.score')).trim(), '7 / 8', `${cid} practice: counts first-try answers`);
-    // Test: no feedback while answering; 3 of 5 earns no prize; 5 of 5 earns the star and the prize.
-    for (const plan of [[1, 1, 1, 0, 0], [1, 1, 1, 1, 1]]) {
+    // Test: no feedback while answering; 3 of 5 earns no prize; 4 of 5 earns the star and prize only after the miss is
+    // fixed with a new problem; 5 of 5 keeps the star.
+    for (const plan of [[1, 1, 1, 0, 0], [1, 1, 1, 1, 0], [1, 1, 1, 1, 1]]) {
       await go('#home'); await go(`#${cid}-test`);
       for (let q = 0; q < 5; q++) {
         await answer(q, !!plan[q]); await b.wait(30);
@@ -171,13 +307,26 @@ try {
       eq((await text('.score')).trim(), `${want} / 5`, `${cid} test: scored ${want} of 5`);
       await b.wait(1000);
       const modal = await b.js('return !!document.querySelector(".giftbox");');
-      if (want === 5) {
-        expect(modal && (await saved()).stars[cid].test, `${cid} test: passing earns the star and opens the prize`);
+      if (want === 4) {
+        expect(!modal && !(await saved()).stars[cid]?.test && /Fix your miss/.test(await text('.result h2')), `${cid} test: 4 of 5 passes, but the star waits for the miss to be fixed`);
+        await b.js('document.querySelector(".miss button").click();'); await b.wait(60);
+        expect(await b.js('return !!document.querySelector(".miss .helpme .mis") && !!document.querySelector(".miss .tutor");'), `${cid} test: Help Me Understand names the mistake and works a similar problem`);
+        eq(await watchExample(), 'go', `${cid} test: the example can be followed`);
+        if (cid === 'c1') await shot('test-fixit');
+        await answer(0, true, true); await b.wait(1000);
+        expect(/The answer to this test question was/.test(await text('.miss')), `${cid} test: once fixed, the test question's answer is shown`);
+        expect((await saved()).stars[cid].test && await b.js('return !!document.querySelector(".giftbox");'), `${cid} test: solving the new problem alone earns the star and opens the prize`);
         await b.js('document.querySelector(".giftbox").click();'); await b.wait(200);
         if (cid === 'c1') await shot('prize');
         await b.js('document.querySelector(".modal .btn").click();');
-      } else expect(!modal && !(await saved()).stars[cid]?.test, `${cid} test: 3 of 5 shows the misses, no prize`);
-      if (want === 3) expect(await b.js('return document.querySelectorAll(".miss").length === 2;'), `${cid} test: lists the two misses with "Show me"`);
+      } else if (want === 5) {
+        expect(!modal && (await saved()).stars[cid].test && /Star flavor, again/.test(await text('.result h2')), `${cid} test: 5 of 5 keeps the star`);
+      } else {
+        expect(!modal && !(await saved()).stars[cid]?.test, `${cid} test: 3 of 5 shows the misses, no prize`);
+        expect(await b.js('return document.querySelectorAll(".miss").length === 2;'), `${cid} test: lists the two misses with "Show me"`);
+        await b.js('document.querySelector(".miss button").click();'); await b.wait(60); await watchExample(); await answer(0, true, true); await b.wait(300);
+        expect(!(await saved()).stars[cid]?.test && !(await b.js('return !!document.querySelector(".giftbox");')), `${cid} test: fixing a miss on a failed test teaches, but earns no star`);
+      }
     }
   }
   await go('#home'); expect(/6 of 7 prizes/.test(await text()), 'six scoops on the sundae');
@@ -189,8 +338,16 @@ try {
     for (let q = 0; q < 15; q++) { await answer(q, q < right); await b.wait(20); await next(); }
     eq((await text('.score')).trim(), `${right} / 15`, `Big Test scored ${right} of 15`);
     await b.wait(1000);
-    eq(await b.js('return !!document.querySelector(".giftbox");'), right >= 12, `Big Test: ${right} of 15 ${right >= 12 ? 'wins' : 'does not win'} the cherry`);
+    expect(!(await b.js('return !!document.querySelector(".giftbox");')) && !(await saved()).big, `Big Test: ${right} of 15 does not win the cherry yet`);
     if (right < 12) expect(await b.js('return [...document.querySelectorAll(".result a.pill")].length >= 1;'), 'Big Test: points to the flavors to practice');
+    else {
+      expect(/Fix your misses/.test(await text('.result h2')), 'Big Test: 12 of 15 passes, and the cherry waits for the 3 misses to be fixed');
+      for (let k = 0; k < 3; k++) {
+        await b.js(`document.querySelectorAll(".miss")[${k}].querySelector("button").click();`); await b.wait(60);
+        await watchExample(); await answer(0, true, true); await b.wait(k < 2 ? 200 : 1000);
+        eq(await b.js('return !!document.querySelector(".giftbox");'), k === 2, `Big Test: ${k + 1} of 3 misses fixed ${k === 2 ? 'wins' : 'does not win yet'} the cherry`);
+      }
+    }
   }
   await b.js('document.querySelector(".giftbox").click();'); await b.wait(200);
   expect(await b.js('return !!document.querySelector(".modal a[href=\'#party\']");'), 'the seventh prize opens the Sundae Party');
@@ -221,7 +378,7 @@ try {
   // ---------- 6. Layouts and touch targets ----------
   for (const [w, h] of [[1366, 650], [768, 1024], [360, 740]]) {
     await b.viewport(w, h, w < 1024);
-    for (const r of ['#home', '#c1', '#c3-practice', '#c6-learn', '#c4-test', '#big', '#party']) {
+    for (const r of ['#home', '#c1', '#c2-show', '#c3-work', '#c6-work', '#c3-practice', '#c6-learn', '#c4-test', '#big', '#party']) {
       await open(r); await b.wait(150);
       const over = await b.js('return document.documentElement.scrollWidth - document.documentElement.clientWidth;');
       expect(over <= 1, `${w}px ${r}: no sideways scrolling (${over})`);
