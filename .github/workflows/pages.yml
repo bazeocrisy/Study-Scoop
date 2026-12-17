@@ -67,6 +67,8 @@ jobs:
           retention-days: 7
       - name: Focused learning checks (built site)
         run: node tests/simple-learning.browser.js --site _site
+      - name: Math Arcade (built site)
+        run: node tests/math-arcade.browser.js --site _site
 
   build:
     name: Test and build production
@@ -104,6 +106,9 @@ jobs:
       - name: Focused learning checks (production build)
         working-directory: main
         run: node tests/simple-learning.browser.js --site "$GITHUB_WORKSPACE/_site"
+      - name: Math Arcade (production build)
+        working-directory: main
+        run: node tests/math-arcade.browser.js --site "$GITHUB_WORKSPACE/_site"
       - name: Production only (no /preview/, D45)
         run: |
           test -f "$GITHUB_WORKSPACE/_site/index.html"

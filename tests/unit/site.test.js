@@ -38,7 +38,7 @@ test('the built site passes verification', () => {
   // Only the full-size study-card originals (PNG; the site uses small WebP copies, DECISIONS D13, D14, D16)
   // and the font licence note are left out.
   // Retired source kept only for its tests (Lesson 7-1 journey) is also left out.
-  assert.deepEqual(skipped.sort(), [...repoFiles('images/words').filter((f) => f.endsWith('.png')), 'fonts/README.md']
+  assert.deepEqual(skipped.sort(), [...repoFiles('images/words').filter((f) => f.endsWith('.png')), 'fonts/README.md', 'games/math-arcade/art/README.md']
     .map((f) => `${f} (not on the allowlist)`).concat(RETIRED.map((f) => `${f} (retired: kept in the repository for its tests, not used by the site)`))
     .concat(WITHHELD.map((f) => `${f} (withheld: kept in the repository, not used by the site)`)).sort());
   assert.deepEqual([...copied].sort(), PUBLISHED);
@@ -66,6 +66,8 @@ test('the built site is exactly the page, styles, modules, fonts, listed weeks, 
     // Fraction Championship (D53): the page, its modules, styles and artwork manifest.
     // Fraction Flavors (D54).
     'games/fraction-flavors.html', 'games/fraction-flavors/paper-practice.pdf', 'games/fraction-flavors/answer-key.pdf', 'games/fraction-flavors/share.png',
+    // Math Arcade (D60): the page, its modules, styles and artwork manifest.
+    'games/math-arcade.html', ...repoFiles('games/math-arcade').filter((f) => /\.(js|css|json|webp|png)$/.test(f)),
     'games/fraction-championship.html', ...repoFiles('games/fraction-championship').filter((f) => /\.(js|css|json|webp|png)$/.test(f)),
     'flashcards/2026-11-30/index.html'];
   assert.deepEqual(PUBLISHED, expected.sort());

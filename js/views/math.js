@@ -89,8 +89,8 @@ function chooseChapter(ctx) {
     ${testsNote(ctx, 'Every weekly practice test')}
     <section class="math-games" aria-labelledby="h-games">
       <h2 id="h-games">Math Fact Games</h2>
-      <p class="intro">Practice multiplication and division facts with these two games.</p>
-      <p class="menu-foot"><a class="btn btn-primary" href="games/multiplication-mastery-8.html">⚾ Play Multiplication Mastery</a> <a class="btn btn-primary" href="games/galaxy-flash-cards.html">🌌 Math Galaxy</a></p>
+      <p class="intro">Practice multiplication and division facts with these games.</p>
+      <p class="menu-foot"><a class="btn btn-primary" href="games/math-arcade.html">🕹️ Math Arcade</a> <a class="btn btn-primary" href="games/multiplication-mastery-8.html">⚾ Play Multiplication Mastery</a> <a class="btn btn-primary" href="games/galaxy-flash-cards.html">🌌 Math Galaxy</a></p>
     </section>`;
 }
 
