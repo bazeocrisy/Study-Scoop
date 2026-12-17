@@ -9,7 +9,7 @@ Product Owner's approval of the pull request (CLAUDE.md, docs/DEPLOYMENT.md).
 |---|---|
 | Live URL after the pull request is merged | https://bazeocrisy.github.io/Study-Scoop/games/math-arcade.html |
 | Entry in Study Scoop | Math > Math Fact Games > Math Arcade (first button) |
-| Repository and branch | `bazeocrisy/Study-Scoop`, branch `feature/math-arcade` (commit: see the pull request) |
+| Repository and branch | `bazeocrisy/Study-Scoop`, branch `feature/math-arcade` (commit `caa2578`, pull request https://github.com/bazeocrisy/Study-Scoop/pull/109) |
 | Run it now, before merging | `git checkout feature/math-arcade`, `npm run serve`, open the printed address, then `games/math-arcade.html` |
 
 Nothing is live until the merge: this project publishes only from `main`, and only the owner merges.
