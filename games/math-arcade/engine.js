@@ -32,6 +32,17 @@ export const CONFIG = {
   responseCapMs: 60000,
   // The order new facts are introduced: easier tables first.
   tableOrder: [1, 2, 10, 5, 11, 3, 4, 6, 9, 7, 8, 12],
+  // The mastery plan. `days` is the length of the plan; every fact should have been introduced by `introduceByDay`
+  // (so the last days are for finishing mastery and checking that it lasts). `retentionShare` is the part of mixed
+  // practice kept for re-checking mastered facts. A grown-up can choose another length (saved as state.goal.days).
+  plan: { days: 14, introduceByDay: 8, retentionShare: 0.15 },
+  // Fluency (automatic recall) is tracked apart from accuracy and never changes mastery. A fact is "automatic" when its
+  // last `run` answers were all independent and recalled within `goalMs`. Recall time is the time until the first digit
+  // was typed; where that was not recorded it is the whole answer time less `inputMsPerKey` for each key pressed.
+  fluency: { goalMs: 3000, goalChoicesMs: [2000, 3000, 4000, 5000], inputMsPerKey: 350, run: 3 },
+  // Coaching that was interrupted (a refresh, a closed tab) stays open this long: the next correct answer to that fact
+  // inside the window counts as assisted, wherever it is asked.
+  helpWindowMs: 30 * 60000,
 };
 
 const DAY = 86400000;
@@ -86,24 +97,61 @@ export function blankRecord(id) {
     masteredAt: 0,
     lapses: 0,              // times a mastered fact was missed
     lastKind: '',           // 'independent' | 'assisted' | 'incorrect'
-    history: [],            // newest last: [time, kind code, ms, game code, mixed 0/1, answer given]
+    recallCount: 0, recallTotal: 0, recallLast: 0,   // recall time of independent correct answers (ms, typing taken out)
+    openHelp: 0,            // when coaching was opened and not yet finished (0 = none)
+    history: [],            // newest last: [time, kind code, ms, game code, mixed 0/1, answer given, recall ms]
   };
 }
+const BLANK = blankRecord('');
+/** Records saved by an earlier version gain the newer fields (as zeros) the first time they are read. */
+function upgrade(r) { for (const k in BLANK) if (r[k] === undefined) r[k] = Array.isArray(BLANK[k]) ? [] : BLANK[k]; return r; }
 
 export function blankState() {
-  return { schema: 1, facts: {}, days: {}, sessions: [], current: null, assessments: [], plan: null, assessRun: null };
+  return { schema: 1, facts: {}, days: {}, sessions: [], current: null, assessments: [], plan: null, assessRun: null, goal: null, freeRun: null };
 }
 
 export function record(state, id) {
   if (!getFact(id)) throw new Error(`unknown fact ${id}`);
-  return state.facts[id] || (state.facts[id] = blankRecord(id));
+  return state.facts[id] ? upgrade(state.facts[id]) : (state.facts[id] = blankRecord(id));
 }
-const peek = (state, id) => state.facts[id] || blankRecord(id);
+const peek = (state, id) => (state.facts[id] ? upgrade(state.facts[id]) : blankRecord(id));
 
 export function blankDay() {
-  return { attempts: 0, firstCorrect: 0, independent: 0, assisted: 0, incorrect: 0, rtTotal: 0, rtCount: 0, activeMs: 0, mastered: 0, sessions: 0 };
+  // fast: independent answers recalled within the fluency goal. retChecks / retKept: mastered facts asked again, and
+  // how many were still answered alone. seen: facts practiced at least once by the end of the day (null on older saves).
+  return { attempts: 0, firstCorrect: 0, independent: 0, assisted: 0, incorrect: 0, rtTotal: 0, rtCount: 0, activeMs: 0, mastered: 0, sessions: 0, fast: 0, recallTotal: 0, retChecks: 0, retKept: 0, seen: null };
 }
-export function dayLog(state, now) { const k = dayKey(now); return state.days[k] || (state.days[k] = blankDay()); }
+export function dayLog(state, now) {
+  const k = dayKey(now), d = state.days[k] || (state.days[k] = blankDay());
+  for (const f of ['fast', 'recallTotal', 'retChecks', 'retKept']) if (d[f] === undefined) d[f] = 0;
+  if (d.seen === undefined) d.seen = null;
+  return d;
+}
+
+// ---- Fluency (kept apart from accuracy) ----------------------------------------------------------------------------
+export const fluencyGoal = (state, cfg = CONFIG) => {
+  const g = Number(state && state.settings && state.settings.fluencyGoalMs);
+  return Number.isFinite(g) && g >= 500 && g <= 20000 ? g : cfg.fluency.goalMs;
+};
+const keysFor = (given) => (given >= 0 ? String(given).length : 0) + 1;   // the digits and GO
+/** Recall time of one answer: the time to the first digit when known, else the whole time less an allowance for typing. */
+export function recallMs(ms, given, keyMs, cfg = CONFIG) {
+  if (Number.isFinite(keyMs) && keyMs > 0) return Math.min(ms, Math.round(keyMs));
+  return Math.max(0, ms - cfg.fluency.inputMsPerKey * keysFor(given));
+}
+const recallOf = (entry, cfg) => (Number.isFinite(entry[6]) ? entry[6] : recallMs(entry[2], entry[5], NaN, cfg));
+/** Automatic: the last few answers were all independent and each recalled within the goal. Read from the history, so a new goal applies to old answers too. */
+export function isFluent(r, goalMs = CONFIG.fluency.goalMs, cfg = CONFIG) {
+  if (!r || !r.history || r.history.length < cfg.fluency.run) return false;
+  return r.history.slice(-cfg.fluency.run).every((e) => e[1] === 'i' && recallOf(e, cfg) <= goalMs);
+}
+export function fluentCount(state, cfg = CONFIG) { const g = fluencyGoal(state, cfg); let n = 0; for (const id in state.facts) if (isFluent(state.facts[id], g, cfg)) n++; return n; }
+export const seenCount = (state) => { let n = 0; for (const id in state.facts) if (state.facts[id].attempts > 0) n++; return n; };
+/** True while coaching for this fact was opened and not finished (see CONFIG.helpWindowMs). */
+export function helpOpen(state, id, now, cfg = CONFIG) {
+  const r = state.facts[id];
+  return !!(r && r.openHelp && now >= r.openHelp && now - r.openHelp <= cfg.helpWindowMs);
+}
 
 const KIND = { independent: 'i', assisted: 'a', incorrect: 'x' };
 export const KIND_NAME = { i: 'independent', a: 'assisted', x: 'incorrect' };
@@ -126,10 +174,12 @@ export function parseAnswer(text) {
  *   helped   true once coaching was shown for this presentation; a correct answer then counts as assisted, never independent
  *   mixed    true when the fact was asked among other facts (mixed practice, a check or an assessment)
  *   ms       time taken; game a short code for where it happened
+ *   keyMs    time until the first digit was typed (optional; used for fluency only)
+ *   coached  true where a miss opens the coach (the games); false where it does not (the checks and assessments)
  *   blank    an assessment question skipped on purpose
  * Returns { ok, valid, kind, correctAnswer, newlyMastered, lostMastery }. An answer that is not a whole number changes nothing.
  */
-export function submit(state, id, { answer, first = true, helped = false, mixed = false, ms = 0, game = '', now, blank = false }, cfg = CONFIG) {
+export function submit(state, id, { answer, first = true, helped = false, mixed = false, ms = 0, keyMs = NaN, coached = false, game = '', now, blank = false }, cfg = CONFIG) {
   const fact = getFact(id);
   if (!fact) throw new Error(`unknown fact ${id}`);
   if (!Number.isFinite(now)) throw new Error('submit needs the time');
@@ -138,9 +188,14 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
   if (given === null) return { ok: false, valid: false, kind: null, correctAnswer: fact.answer, newlyMastered: false, lostMastery: false };
   const r = record(state, id), day = dayLog(state, now), today = dayKey(now);
   const ok = given === fact.answer;
-  const kind = !ok ? 'incorrect' : helped || !first ? 'assisted' : 'independent';
+  // Coaching that was opened for this fact and never finished (the page was refreshed or closed) still counts as help.
+  const open = helpOpen(state, id, now, cfg);
+  const kind = !ok ? 'incorrect' : helped || !first || open ? 'assisted' : 'independent';
   const time = Math.max(0, Math.min(cfg.responseCapMs, Math.round(ms) || 0));
-  const wasNew = r.attempts === 0;
+  const recall = blank ? time : recallMs(time, given, keyMs, cfg);
+  const wasNew = r.attempts === 0, wasMastered = r.mastered;
+  if (first && wasMastered) { day.retChecks++; if (kind === 'independent') day.retKept++; }
+  if (ok) r.openHelp = 0; else if (coached) r.openHelp = now;
   let newlyMastered = false, lostMastery = false;
   if (first) { r.attempts++; day.attempts++; if (ok) { r.firstCorrect++; day.firstCorrect++; } }
   r.lastPracticed = now;
@@ -153,6 +208,8 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
     if (mixed) { r.runMixed++; r.mixedCorrect++; }
     r.rtCount++; r.rtTotal += time; r.rtLast = time; r.rtBest = r.rtBest ? Math.min(r.rtBest, time) : time;
     day.rtCount++; day.rtTotal += time;
+    r.recallCount++; r.recallTotal += recall; r.recallLast = recall;
+    day.recallTotal += recall; if (recall <= fluencyGoal(state, cfg)) day.fast++;
     const top = cfg.intervalsDays.length - 1;
     r.level = wasNew && time <= cfg.knownOnSightMs ? Math.min(top, cfg.knownOnSightLevel) : Math.min(top, r.level + 1);
     r.nextReview = cfg.intervalsDays[r.level] > 0 ? addDays(now, cfg.intervalsDays[r.level]) : now;
@@ -165,9 +222,10 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
     r.nextReview = now;   // due again: it returns later in this session and stays due until answered independently
     if (r.mastered) { r.mastered = false; r.masteredAt = 0; r.lapses++; lostMastery = true; }
   }
-  r.history.push([now, KIND[kind], time, game, mixed ? 1 : 0, given]);
+  r.history.push([now, KIND[kind], time, game, mixed ? 1 : 0, given, recall]);
   if (r.history.length > cfg.historyCap) r.history.splice(0, r.history.length - cfg.historyCap);
   day.mastered = masteredCount(state);
+  day.seen = seenCount(state);
   return { ok, valid: true, kind, correctAnswer: fact.answer, newlyMastered, lostMastery };
 }
 
@@ -212,23 +270,33 @@ export function introOrder(cfg = CONFIG) {
  *   fresh     never asked (teaching order)
  *   mastered  mastered and not yet due (least recently practiced first)
  *   resting   answered alone, not mastered, review date not reached
+ *   advance   answered alone last time, not mastered, and not yet answered alone today: one more answer today moves it
+ *             toward mastery (closest to mastery first). It overlaps `due` and `resting`.
+ *   masteredDue  mastered facts whose review date has come (a retention check). It overlaps `due`.
  */
 export function groups(state, now, cfg = CONFIG) {
-  const missed = [], due = [], fresh = [], mastered = [], resting = [];
+  const missed = [], due = [], fresh = [], mastered = [], resting = [], advance = [], masteredDue = [];
+  const today = dayKey(now);
   for (const id of introOrder(cfg)) {
     const r = peek(state, id);
     if (r.attempts === 0) fresh.push(id);
     else if (!r.mastered && (r.level === 0 || r.lastKind !== 'independent')) missed.push(id);
-    else if (r.nextReview <= now) due.push(id);
-    else if (r.mastered) mastered.push(id);
-    else resting.push(id);
+    else {
+      if (!r.mastered && !r.runDays.includes(today)) advance.push(id);
+      if (r.mastered && r.nextReview <= now) masteredDue.push(id);
+      if (r.nextReview <= now) due.push(id);
+      else if (r.mastered) mastered.push(id);
+      else resting.push(id);
+    }
   }
   const rec = (id) => peek(state, id);
+  advance.sort((p, q) => rec(q).streak - rec(p).streak || rec(p).nextReview - rec(q).nextReview);
+  masteredDue.sort((p, q) => rec(p).nextReview - rec(q).nextReview);
   missed.sort((p, q) => (rec(q).incorrect + rec(q).assisted) - (rec(p).incorrect + rec(p).assisted) || rec(p).lastPracticed - rec(q).lastPracticed);
   due.sort((p, q) => rec(p).nextReview - rec(q).nextReview);
   mastered.sort((p, q) => rec(p).lastPracticed - rec(q).lastPracticed);
   resting.sort((p, q) => rec(p).nextReview - rec(q).nextReview);
-  return { missed, due, fresh, mastered, resting };
+  return { missed, due, fresh, mastered, resting, advance, masteredDue };
 }
 
 function noNeighbors(list, rand) {
@@ -242,44 +310,118 @@ function noNeighbors(list, rand) {
   return a;
 }
 
+// ---- The mastery plan ---------------------------------------------------------------------------------------------
+
+function daysBetween(dayA, dayB) { return Math.round((new Date(`${dayB}T12:00:00`) - new Date(`${dayA}T12:00:00`)) / DAY); }
+/** The plan in force: saved by a grown-up (state.goal) or the default, starting on the first day of practice. */
+export function goalOf(state, now, cfg = CONFIG) {
+  const first = Object.keys(state.days || {}).sort()[0];
+  const g = state.goal || {};
+  const days = Number.isInteger(g.days) && g.days >= 5 && g.days <= 60 ? g.days : cfg.plan.days;
+  return { startDay: g.startDay || first || dayKey(now), days, introduceByDay: Math.max(1, Math.round(days * cfg.plan.introduceByDay / cfg.plan.days)) };
+}
+/** Fix the plan's first day (called when the first daily challenge is made, or when a grown-up restarts the plan). */
+export function ensureGoal(state, now, cfg = CONFIG) {
+  if (!state.goal || !state.goal.startDay) { const g = goalOf(state, now, cfg); state.goal = { startDay: g.startDay, days: g.days }; }
+  return state.goal;
+}
+export function planDay(state, now, cfg = CONFIG) { return Math.max(1, daysBetween(goalOf(state, now, cfg).startDay, dayKey(now)) + 1); }
+/** Where the learner should be by the end of plan day d: every fact introduced by `introduceByDay`, every fact mastered by the last day. */
+export function planTargets(d, goal) {
+  const n = FACTS.length;
+  return {
+    seen: Math.min(n, Math.ceil((n * d) / goal.introduceByDay)),
+    mastered: d <= 1 ? 0 : Math.min(n, Math.ceil((n * (d - 1)) / Math.max(1, goal.days - 1))),
+  };
+}
+/**
+ * Progress against the plan, for the daily report: today's plan day, coverage and mastery against their targets,
+ * retention checks (mastered facts asked again), and one row for every day of the plan.
+ */
+export function planStatus(state, now, cfg = CONFIG) {
+  const goal = goalOf(state, now, cfg), day = planDay(state, now, cfg);
+  const start = new Date(`${goal.startDay}T12:00:00`).getTime();
+  const rows = [];
+  let checks = 0, kept = 0, practiced = 0;
+  for (let i = 0; i < goal.days; i++) {
+    const key = dayKey(addDays(start, i)), d = state.days[key], t = planTargets(i + 1, goal);
+    const row = { n: i + 1, day: key, future: i + 1 > day, practiced: !!(d && d.attempts), sessions: d ? d.sessions : 0, questions: d ? d.attempts : 0,
+      seen: d && d.attempts ? (d.seen ?? null) : null, mastered: d && d.attempts ? d.mastered : null, targetSeen: t.seen, targetMastered: t.mastered,
+      retChecks: d ? d.retChecks || 0 : 0, retKept: d ? d.retKept || 0 : 0, minutes: d ? Math.round(d.activeMs / 6000) / 10 : 0 };
+    if (row.practiced) practiced++;
+    checks += row.retChecks; kept += row.retKept;
+    rows.push(row);
+  }
+  const seen = seenCount(state), mastered = masteredCount(state), t = planTargets(Math.min(day, goal.days), goal);
+  // "On track" compares with where yesterday should have ended, so a day that has not been played yet is not "behind".
+  const before = day <= 1 ? { seen: 0, mastered: 0 } : planTargets(Math.min(day - 1, goal.days), goal);
+  return {
+    startDay: goal.startDay, days: goal.days, introduceByDay: goal.introduceByDay, day, daysLeft: Math.max(0, goal.days - day),
+    finished: mastered >= FACTS.length, over: day > goal.days,
+    seen, mastered, fluent: fluentCount(state, cfg), targetSeen: t.seen, targetMastered: t.mastered,
+    onTrack: seen >= before.seen && mastered >= before.mastered,
+    retention: { checks, kept, percent: checks ? Math.round((kept / checks) * 100) : null },
+    daysPracticed: practiced, rows,
+  };
+}
+
 /**
  * Today's personalized challenge. Parts, in order:
- *   warmup  facts the learner is strongest on (a confident start)
+ *   warmup  facts that are close to mastery (a confident start that also finishes them off)
  *   missed  facts missed or helped before
- *   fresh   new or not-yet-assessed facts
- *   mixed   due reviews, a second look at today's missed and new facts, and some mastered facts, shuffled together
+ *   fresh   new facts, at the pace the plan needs
+ *   mixed   everything else, shuffled together: facts approaching mastery, overdue reviews, retention checks on
+ *           mastered facts, and a second look at today's new and missed facts
  *   check   a short independent check (no hints) on today's facts
+ * The four practice parts always add up to the same number of questions while there is anything left to practice:
+ * room that a short part leaves goes to the facts that most need it, never to a shorter session.
  */
 export function buildSession(state, now, { size = 'standard', seed } = {}, cfg = CONFIG) {
   const n = cfg.session[size] || cfg.session.standard;
+  const budget = n.warmup + n.missed + n.fresh + n.mixed;
   const rand = rng(seed);
   const g = groups(state, now, cfg);
+  const goal = goalOf(state, now, cfg), day = planDay(state, now, cfg);
   const used = new Set();
   const take = (list, count) => { const out = []; for (const id of list) { if (out.length >= count) break; if (!used.has(id)) { used.add(id); out.push(id); } } return out; };
 
-  const strongest = [...g.mastered, ...g.resting].sort((p, q) => peek(state, q).level - peek(state, p).level || peek(state, q).streak - peek(state, p).streak);
-  let warmup = take(shuffle(strongest.slice(0, n.warmup * 3), rand), n.warmup);
   const missed = take(g.missed, n.missed);
-  // Room left by a short "missed" list goes to new facts, so early days cover more ground.
-  const fresh = take(g.fresh, n.fresh + (n.missed - missed.length));
-  if (warmup.length < n.warmup) warmup = warmup.concat(take([...g.due, ...g.fresh], n.warmup - warmup.length));
+  let warmup = take(g.advance, n.warmup);
+  // The pace the plan needs: what is left to introduce, spread over the days left for introducing.
+  const pace = Math.ceil(g.fresh.length / Math.max(1, goal.introduceByDay - day + 1));
+  const freshMost = n.fresh + (n.missed - missed.length);   // room a short "missed" list leaves
+  if (warmup.length < n.warmup) warmup = warmup.concat(take([...g.masteredDue, ...g.mastered, ...g.fresh], n.warmup - warmup.length));
+  const fresh = take(g.fresh, Math.min(Math.max(n.fresh, pace), freshMost));
 
-  const masteredShare = Math.round(n.mixed * cfg.masteredReviewShare);
-  const mixedPool = [...take(g.due, n.mixed - masteredShare), ...take(g.mastered, masteredShare)];
-  // Second look, mixed together: this is where a fact can earn its "mixed practice" success.
-  const again = shuffle([...missed, ...fresh, ...warmup], rand);
-  let mixed = mixedPool.slice();
-  for (const id of again) { if (mixed.length >= n.mixed) break; if (!mixed.includes(id)) mixed.push(id); }
-  if (mixed.length < n.mixed) mixed = mixed.concat(take([...g.due, ...g.resting, ...g.mastered], n.mixed - mixed.length));
+  const room = () => budget - warmup.length - missed.length - fresh.length - mixed.length;
+  const mixed = [];
+  const add = (ids) => { for (const id of ids) { if (room() <= 0) break; if (!mixed.includes(id)) mixed.push(id); } };
+  // 1. Retention checks: a share of the mixed part re-asks mastered facts (those due first, then the longest unseen).
+  const retention = Math.round(Math.max(n.mixed, room()) * cfg.plan.retentionShare);
+  add(take([...g.masteredDue, ...g.mastered], Math.min(retention, room())));
+  // 2. Facts approaching mastery and overdue reviews: one more independent answer today moves each one on.
+  add(take(g.advance, room()));
+  // 3. A second look at today's new and missed facts, among other facts (this is where a fact earns its mixed-practice answer).
+  add(shuffle([...fresh, ...missed], rand));
+  // 4. Still room: bring in more new facts, each with its second look.
+  while (room() >= 2) { const extra = take(g.fresh, 1); if (!extra.length) break; fresh.push(extra[0]); mixed.push(extra[0]); }
+  // 5. Then more retention checks, and last a second look at the warm-up or anything else already practiced.
+  add(take([...g.masteredDue, ...g.mastered], room()));
+  add(shuffle(warmup, rand));
+  add(take([...g.due, ...g.resting], room()));
 
+  // The check prefers facts that are not mastered and were asked only once today, so its answers also count for something.
   const todays = [...new Set([...missed, ...fresh, ...mixed, ...warmup])];
-  const check = shuffle(todays, rand).slice(0, n.check);
+  const times = (id) => [warmup, missed, fresh, mixed].filter((l) => l.includes(id)).length;
+  const done = (id) => { const r = peek(state, id); return r.mastered || (r.streak + times(id) >= cfg.mastery.independentCorrect && r.attempts > 0); };
+  const rank = (id) => (done(id) ? 2 : times(id) > 1 ? 1 : 0);
+  const check = shuffle(todays, rand).sort((p, q) => rank(p) - rank(q)).slice(0, n.check);
 
   const part = (key, ids, isMixed) => ({ key, items: noNeighbors(ids, rand).map((id) => ({ id, part: key, mixed: isMixed })) });
   // Warm-up and "missed" are drawn across tables, so they count as mixed; a block of brand-new facts from one table does not.
   const parts = [part('warmup', warmup, true), part('missed', missed, true), part('fresh', fresh, false), part('mixed', mixed, true)].filter((p) => p.items.length);
   return {
-    id: `s${now}`, day: dayKey(now), size, game: '', startedAt: now, finishedAt: 0, activeMs: 0,
+    id: `s${now}`, day: dayKey(now), size, game: '', startedAt: now, finishedAt: 0, activeMs: 0, planDay: day,
     queue: parts.flatMap((p) => p.items), index: 0, requeues: {},
     check: noNeighbors(check, rand), checkIndex: 0, checkAnswers: [],
     tally: { asked: 0, firstCorrect: 0, assisted: 0, incorrect: 0, checkCorrect: 0 },
@@ -304,12 +446,14 @@ export function pickNext(state, now, { recent = [], rand = Math.random } = {}, c
   const g = groups(state, now, cfg);
   const skip = new Set(recent.flatMap((id) => [id, turnaround(id)]));
   const ok = (list) => list.filter((id) => !skip.has(id));
-  const missed = ok(g.missed), due = ok(g.due), fresh = ok(g.fresh), mastered = ok(g.mastered), resting = ok(g.resting);
+  const missed = ok(g.missed), due = ok(g.due), fresh = ok(g.fresh), mastered = ok(g.mastered), resting = ok(g.resting), advance = ok(g.advance);
   const roll = rand();
   if (mastered.length && roll < 0.1) return { id: mastered[0], why: 'mastered-review' };
   if (missed.length && roll < 0.6) return { id: missed[Math.floor(rand() * Math.min(4, missed.length))], why: 'missed' };
   if (due.length) return { id: due[0], why: 'due' };
   if (missed.length) return { id: missed[0], why: 'missed' };
+  // Facts one answer away from moving on (answered alone before, not yet today) share the time with new facts.
+  if (advance.length && (!fresh.length || roll < 0.8)) return { id: advance[Math.floor(rand() * Math.min(4, advance.length))], why: 'advance' };
   if (fresh.length) return { id: fresh[Math.floor(rand() * Math.min(4, fresh.length))], why: 'new' };
   const rest = [...resting, ...mastered];
   if (rest.length) return { id: rest[Math.floor(rand() * rest.length)], why: 'review' };
@@ -345,7 +489,19 @@ export function latestAssessed(state) {
 
 // ---- Numbers for the dashboard -------------------------------------------------------------------------------------
 
-export function summary(state, now) {
+function fluencyNumbers(state, cfg) {
+  const goalMs = fluencyGoal(state, cfg);
+  let total = 0, count = 0, fluent = 0, accurate = 0;
+  for (const f of FACTS) {
+    const r = peek(state, f.id);
+    total += r.recallTotal; count += r.recallCount;
+    if (isFluent(r, goalMs, cfg)) fluent++;
+    if (r.attempts > 0 && r.lastKind === 'independent') accurate++;
+  }
+  return { goalMs, avgRecallMs: count ? Math.round(total / count) : null, fluent, fluentPercent: Math.round((fluent / FACTS.length) * 100), accurate, accuratePercent: Math.round((accurate / FACTS.length) * 100) };
+}
+
+export function summary(state, now, cfg = CONFIG) {
   const counts = { new: 0, learning: 0, practicing: 0, mastered: 0 };
   let attempts = 0, firstCorrect = 0, independent = 0, assisted = 0, incorrect = 0, rtTotal = 0, rtCount = 0, dueNow = 0;
   for (const f of FACTS) {
@@ -361,6 +517,8 @@ export function summary(state, now) {
     seenPercent: Math.round(((FACTS.length - counts.new) / FACTS.length) * 100),
     firstTryPercent: attempts ? Math.round((firstCorrect / attempts) * 100) : null,
     avgMs: rtCount ? Math.round(rtTotal / rtCount) : null,
+    // Fluency, apart from accuracy: recall time with typing taken out, and how many facts are automatic at the goal.
+    ...fluencyNumbers(state, cfg),
   };
 }
 
@@ -377,7 +535,7 @@ export function dayRows(state, fromMs, toMs) {
   const rows = [];
   for (let t = startOfDay(fromMs), i = 0; t <= toMs && i < 400; t = addDays(t, 1), i++) {
     const key = dayKey(t), d = state.days[key] || blankDay();
-    rows.push({ day: key, ...d, accuracy: d.attempts ? Math.round((d.firstCorrect / d.attempts) * 100) : null, avgMs: d.rtCount ? Math.round(d.rtTotal / d.rtCount) : null, minutes: Math.round(d.activeMs / 6000) / 10 });
+    rows.push({ day: key, ...d, fastPercent: d.independent && d.fast !== undefined ? Math.round((d.fast / d.independent) * 100) : null, avgRecallMs: d.rtCount && d.recallTotal ? Math.round(d.recallTotal / d.rtCount) : null, accuracy: d.attempts ? Math.round((d.firstCorrect / d.attempts) * 100) : null, avgMs: d.rtCount ? Math.round(d.rtTotal / d.rtCount) : null, minutes: Math.round(d.activeMs / 6000) / 10 });
   }
   return rows;
 }

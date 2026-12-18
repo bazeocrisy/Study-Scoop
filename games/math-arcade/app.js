@@ -32,14 +32,30 @@ const today = () => E.dayKey(now());
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
 const shut = () => { if (active) { active.close(); active = null; } };
 
+// Another tab took over the saved progress: this one stops (it would overwrite the newer progress) and offers a reload.
+store.onStale(() => {
+  shut();
+  document.body.dataset.screen = 'menu'; document.body.dataset.stale = 'true';
+  clear(root).append(h('section', { class: 'done stale' },
+    h('h1', {}, 'Math Arcade is open in another tab'),
+    h('p', {}, 'Your progress is being saved there. To keep it safe, this tab has stopped.'),
+    h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'use-here' }, onclick: () => location.reload() }, 'Play here instead')));
+});
+
 function screen(...kids) { shut(); document.body.dataset.screen = 'menu'; clear(root).append(...kids); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 function topbar(title, back = '#/') {
   return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, '‹ Back'), h('h1', {}, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
 }
 
 // ---- home ----------------------------------------------------------------------------------------------------------
+function planLine(ps) {
+  if (ps.finished) return 'All 144 facts mastered. Keep them strong with a little practice!';
+  if (!ps.seen) return `Your ${ps.days}-day plan starts with your first challenge.`;
+  return `Day ${Math.min(ps.day, ps.days)} of ${ps.days} · ${ps.seen} of 144 facts started${ps.over ? '' : ps.onTrack ? ' · right on track' : ' · a little extra practice will catch you up'}`;
+}
 function home() {
-  const sum = E.summary(db, now());
+  settleFree();
+  const sum = E.summary(db, now()), ps = E.planStatus(db, now());
   const cur = db.current && db.current.day === today() && !db.current.done ? db.current : null;
   const doneToday = db.sessions.some((s) => s.type === 'daily' && s.day === today());
   const name = db.profile.nickname;
@@ -49,12 +65,13 @@ function home() {
       h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', dataset: { act: 'settings' }, onclick: settingsDialog }, '⚙')),
     h('div', { class: `hero${hero ? ' has-art' : ''}` },
-      hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900' }) : null,
+      hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900', onerror: (e) => { e.target.closest('.hero').classList.remove('has-art'); e.target.remove(); } }) : null,
       h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : 'Multiplication facts 1 to 12'),
       h('h1', { class: 'hero-title' }, 'Math ', h('b', {}, 'Arcade')),
       h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'daily' }, onclick: () => { audio.unlock(); go('#/daily'); } }, cur ? 'Keep Going: Today\'s Challenge' : doneToday ? 'Play a Bonus Challenge' : 'Start Today\'s Challenge'),
       h('p', { class: 'hero-note' }, cur ? `You are on question ${Math.min(cur.index + 1, cur.queue.length)} of ${cur.queue.length}.` : doneToday ? 'Today\'s challenge is done. Great work!' : `About ${db.settings.size === 'short' ? '8' : '15 to 20'} minutes. You pick the game.`),
-      h('div', { class: 'meter', role: 'img', 'aria-label': `${sum.counts.mastered} of 144 facts mastered` }, h('i', { dataset: { pct: String(sum.masteryPercent) } }), h('span', {}, `${sum.counts.mastered} of 144 facts mastered`))),
+      h('div', { class: 'meter', role: 'img', 'aria-label': `${sum.counts.mastered} of 144 facts mastered` }, h('i', { dataset: { pct: String(sum.masteryPercent) } }), h('span', {}, `${sum.counts.mastered} of 144 facts mastered`)),
+      h('p', { class: 'hero-plan', dataset: { planDay: String(ps.day), onTrack: String(ps.onTrack) } }, planLine(ps))),
     store.persistent ? null : h('p', { class: 'warn' }, 'This browser is not saving progress (private mode or a blocked setting). You can still play, but progress will be gone when you close the page.'),
     h('h2', { class: 'section-title' }, 'Free play'),
     h('div', { class: 'game-cards' }, GAMES.map((gm) => gameCard(gm, `#/play/${gm.id}`))),
@@ -66,7 +83,11 @@ function home() {
 }
 function gameCard(gm, href, onPick) {
   const pic = art.url(`card-${gm.id}`);
-  const inner = [pic ? h('img', { class: 'game-pic', src: pic, alt: '', width: '800', height: '600' }) : h('span', { class: 'game-pic', 'aria-hidden': 'true', html: gm.icon }), h('strong', {}, gm.name), h('span', {}, gm.tag)];
+  const drawn = () => h('span', { class: 'game-pic', 'aria-hidden': 'true', html: gm.icon });
+  const img = pic ? h('img', { class: 'game-pic', src: pic, alt: '', width: '800', height: '600' }) : null;
+  // if the picture cannot be loaded, the drawn card picture takes its place
+  if (img) img.onerror = () => img.replaceWith(drawn());
+  const inner = [img || drawn(), h('strong', {}, gm.name), h('span', {}, gm.tag)];
   return onPick ? h('button', { class: `game-card game-${gm.id}`, type: 'button', dataset: { game: gm.id }, onclick: () => { audio.unlock(); onPick(gm.id); } }, inner)
     : h('a', { class: `game-card game-${gm.id}`, href, dataset: { game: gm.id }, onclick: () => audio.unlock() }, inner);
 }
@@ -98,6 +119,8 @@ function settingsDialog() {
 function daily() {
   let s = db.current;
   if (!s || s.day !== today() || s.done) {
+    settleFree(true);
+    E.ensureGoal(db, now());
     s = db.current = E.buildSession(db, now(), { size: db.settings.size });
     s.intros = {}; s.pending = null;
     store.save();
@@ -121,7 +144,7 @@ function dailySource(s) {
       const item = s.queue[s.index], part = PART[item.part] || PART.mixed;
       const intro = part.title && !s.intros[item.part] ? { ...part, first: s.index === 0 } : null;
       shown = item;
-      return { id: item.id, mixed: item.mixed, part: item.part, label: part.label, n: s.index + 1, total: s.queue.length, helped: s.pending === `${s.index}:${item.id}`, intro };
+      return { id: item.id, mixed: item.mixed, part: item.part, label: part.label, n: s.index + 1, total: s.queue.length, helped: s.pending === `${s.index}:${item.id}` || E.helpOpen(db, item.id, now()), intro };
     },
     introShown() { s.intros[s.queue[s.index].part] = 1; store.save(); },
     miss(id) {
@@ -138,6 +161,10 @@ function dailySource(s) {
       s.index++; s.pending = null;
     },
     active(ms) { s.activeMs += ms; },
+    missionSeed: () => Number(String(s.startedAt).slice(-4)) || 0,
+    round: () => s.round || (s.round = { solo: 0, best: 0, saves: 0, answered: 0 }),
+    missionDone: () => !!s.missionMet,
+    missionMet() { s.missionMet = true; },
   };
 }
 function playDaily(s) {
@@ -151,7 +178,7 @@ function playDaily(s) {
 }
 function dailyCheck() {
   const s = db.current;
-  if (!s.checkRun) s.checkRun = { kind: 'check', items: s.check, answers: [], elapsed: 0 };
+  if (!s.checkRun) s.checkRun = { kind: 'check', items: s.check, answers: [], elapsed: 0, qMs: 0 };
   const run = s.checkRun;
   if (run.answers.length >= run.items.length) { dailyDone(); return; }
   const begin = () => { shut(); document.body.dataset.screen = 'quiz'; active = runQuiz(root, { title: 'Quick Check', run, persist: store.save, onDone: () => { active = null; dailyDone(); }, onExit: () => { active = null; go('#/'); } }); };
@@ -184,6 +211,7 @@ function dailyDone() {
       h('div', { class: 'tile' }, h('small', {}, 'Right on the first try'), h('b', {}, s.tally.firstCorrect)),
       h('div', { class: 'tile' }, h('small', {}, 'Quick Check'), h('b', {}, `${s.tally.checkCorrect} of ${s.check.length}`)),
       h('div', { class: 'tile' }, h('small', {}, 'Facts mastered'), h('b', {}, `${sum.counts.mastered} of 144`))),
+    h('p', { class: 'done-plan', dataset: { planDay: String(E.planStatus(db, now()).day) } }, planLine(E.planStatus(db, now()))),
     h('p', { class: 'done-stars' }, '+50 ⭐ challenge bonus', s.trophies && s.trophies.length ? ` · 🏆 ${s.trophies.join(', ')}` : ''),
     a && a.missed.length ? h('p', {}, 'To practice next time: ', a.missed.map((id) => { const f = E.getFact(id); return `${f.a} × ${f.b}`; }).join(', '), '.') : h('p', {}, 'A perfect Quick Check. Wow!'),
     h('div', { class: 'row' }, h('a', { class: 'btn btn-go', href: '#/' }, 'Back to the arcade'), h('a', { class: 'btn', href: '#/rewards' }, 'Spend my stars'))));
@@ -191,9 +219,27 @@ function dailyDone() {
 
 // ---- free play -----------------------------------------------------------------------------------------------------
 const ROUND = 10;
-function freeSource(game, first = []) {
+const FREE_RESUME_MS = 30 * 60000;
+function logFree(st) {
+  if (!st || !st.tally.asked) return;
+  db.sessions.push({ id: `f${st.startedAt}`, type: 'free', day: st.day, at: st.at, game: st.game, asked: st.tally.asked, firstCorrect: st.tally.firstCorrect, assisted: st.tally.assisted, incorrect: st.tally.incorrect, check: null, activeMs: Math.round(st.activeMs) });
+  E.dayLog(db, st.at).sessions++;
+}
+/** A free-play round that was interrupted (a refresh, a closed tab) is kept in db.freeRun. Close it once it is too old to resume, or always with `force`. */
+function settleFree(force = false) {
+  const st = db.freeRun;
+  if (!st) return;
+  if (!force && st.day === today() && now() - st.at < FREE_RESUME_MS && now() >= st.at) return;
+  logFree(st); db.freeRun = null; store.save();
+}
+function freeSource(game, first = [], query = '') {
   // `first`: facts to ask first, in order (from the address, e.g. #/play/derby?facts=7x8,6x7), for teaching one fact or for testing.
-  const st = { n: 0, cur: null, first: first.slice(), recent: [], returns: [], tally: { asked: 0, firstCorrect: 0, assisted: 0, incorrect: 0 }, activeMs: 0, missed: false };
+  // The round lives in db.freeRun and is saved with every answer, so a refresh comes back to the same question. An address
+  // that names facts always starts a new round with those facts (coaching left open still carries over: see E.helpOpen).
+  const old = db.freeRun;
+  let st = null;
+  if (old && old.game === game && !first.length && old.n < ROUND && old.day === today() && now() - old.at < FREE_RESUME_MS && now() >= old.at) st = old;
+  else { settleFree(true); st = db.freeRun = { game, query, startedAt: now(), at: now(), day: today(), n: 0, cur: null, first: first.slice(), recent: [], returns: [], tally: { asked: 0, firstCorrect: 0, assisted: 0, incorrect: 0 }, activeMs: 0, missed: false, missionMet: false, seed: Math.floor(Math.random() * 1000) }; }
   return {
     st,
     peek() {
@@ -203,23 +249,28 @@ function freeSource(game, first = []) {
         const id = due >= 0 ? st.returns.splice(due, 1)[0].id : st.first.length ? st.first.shift() : E.pickNext(db, now(), { recent: st.recent }).id;
         st.cur = id; st.missed = false;
       }
-      return { id: st.cur, mixed: true, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: false, intro: null };
+      return { id: st.cur, mixed: true, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
     },
-    miss(id) { if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
+    miss(id) { st.at = now(); if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
     done(id, kind) {
       if (st.cur !== id) return;
       st.tally.asked++; if (kind === 'independent') st.tally.firstCorrect++; else st.tally.assisted++;
-      st.recent = [id, ...st.recent].slice(0, 5); st.cur = null; st.n++;
+      st.recent = [id, ...st.recent].slice(0, 5); st.cur = null; st.n++; st.at = now();
     },
     active(ms) { st.activeMs += ms; },
+    missionSeed: () => st.seed,
+    round: () => st.round || (st.round = { solo: 0, best: 0, saves: 0, answered: 0 }),
+    missionDone: () => !!st.missionMet,
+    missionMet() { st.missionMet = true; },
   };
 }
 function freePlay(game, query = '') {
   if (!GAME_NAMES[game]) { go('#/'); return; }
   shut(); document.body.dataset.screen = 'play';
   const first = (/(?:^|&)facts=([0-9x,]+)/.exec(query) || [, ''])[1].split(',').filter((id) => E.getFact(id));
-  const src = freeSource(game, first);
-  const log = () => { if (src.st.tally.asked) { db.sessions.push({ id: `f${now()}`, type: 'free', day: today(), at: now(), game, asked: src.st.tally.asked, firstCorrect: src.st.tally.firstCorrect, assisted: src.st.tally.assisted, incorrect: src.st.tally.incorrect, check: null, activeMs: Math.round(src.st.activeMs) }); E.dayLog(db, now()).sessions++; store.save(); } };
+  const src = freeSource(game, first, query);
+  store.save();
+  const log = () => { if (db.freeRun === src.st) { src.st.at = now(); logFree(src.st); db.freeRun = null; store.save(); } };
   active = startPlay(root, {
     game, source: src, mode: 'free',
     onExit: () => { active = null; log(); go('#/'); },
@@ -244,7 +295,14 @@ function swatch(it) {
     paint: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><circle cx="40" cy="28" r="18" fill="${c[0]}"/>`,
     track: `<rect width="80" height="56" rx="8" fill="${c[0]}"/><path d="M0 30h80v26H0z" fill="${c[1]}"/><path d="M0 38h80v12H0z" fill="${c[2]}"/>`,
     car: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><rect x="14" y="26" width="52" height="14" rx="7" fill="#ef4444"/><rect x="${it.shape === 'truck' ? 40 : 26}" y="${it.shape === 'formula' ? 20 : 14}" width="26" height="16" rx="7" fill="#ef4444"/><circle cx="26" cy="42" r="7" fill="#111"/><circle cx="56" cy="42" r="7" fill="#111"/>` };
-  return h('span', { class: 'swatch', 'aria-hidden': 'true', html: `<svg viewBox="0 0 80 56">${shapes[it.slot]}</svg>` });
+  // With the artwork installed the shop shows the real picture (the first frame of a batter sheet, the start of a track).
+  const ART = { stadium: 'derby-stadium-', bat: 'derby-bat-', jersey: 'derby-batter-', ship: 'galaxy-ship-', car: 'racers-car-', track: 'racers-bg-' };
+  const pic = ART[it.slot] ? art.url(ART[it.slot] + it.id.slice(it.slot.length + 1)) : '';
+  const drawn = h('span', { class: 'swatch', 'aria-hidden': 'true', html: `<svg viewBox="0 0 80 56">${shapes[it.slot]}</svg>` });
+  if (!pic) return drawn;
+  const img = h('img', { class: `swatch swatch-art swatch-${it.slot}`, src: pic, alt: '', loading: 'lazy', width: '160', height: '112' });
+  img.onerror = () => img.replaceWith(drawn);
+  return img;
 }
 function rewards() {
   const p = db.profile;
@@ -269,12 +327,13 @@ function assess() {
   const plan = db.plan, run = db.assessRun;
   const covered = E.planCoverage(plan), latest = E.latestAssessed(db);
   const start = (r) => { db.assessRun = r; store.save(); playAssess(); };
-  const begin = (i) => start({ kind: 'part', part: i, items: plan.parts[i].items, answers: [], elapsed: 0 });
+  const begin = (i) => start({ kind: 'part', part: i, items: plan.parts[i].items, answers: [], elapsed: 0, qMs: 0 });
   const nextPart = plan.parts.findIndex((p) => !p.assessmentId);
   const known = Object.values(latest).filter((x) => x.ok).length, weak = Object.entries(latest).filter(([, x]) => !x.ok).map(([id]) => id);
   screen(topbar('Show What You Know'), h('section', { class: 'assess' },
     h('p', {}, 'This is the on-your-own test. No hints and no game: just you and the facts. It has no clock unless you pick the timed round.'),
-    run ? h('div', { class: 'card' }, h('h2', {}, 'You have a test in progress'), h('p', {}, `${run.answers.length} of ${run.kind === 'fluency' ? 'your timed round' : run.items.length} answered.`), h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'resume' }, onclick: playAssess }, 'Keep going')) : null,
+    run ? h('div', { class: 'card' }, h('h2', {}, 'You have a test in progress'), h('p', { dataset: { run: run.kind } }, run.kind === 'fluency' ? `Timed round: ${run.answers.length} answered, ${Math.max(0, Math.ceil(run.seconds - (run.elapsed || 0) / 1000))} seconds left. The clock is stopped until you come back.` : `${run.answers.length} of ${run.items.length} answered.`), h('div', { class: 'row' }, h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'resume' }, onclick: playAssess }, 'Keep going'),
+        run.kind === 'fluency' ? h('button', { class: 'btn', type: 'button', dataset: { act: 'end-run' }, onclick: () => endAssess() }, 'End the round now') : null)) : null,
     h('h2', {}, 'Full assessment: all 144 facts'),
     h('p', { dataset: { coverage: String(covered) } }, `${plan.parts.length} parts of ${plan.parts[0].items.length} questions. Finished: ${covered} of 144 facts.`),
     h('ol', { class: 'parts' }, plan.parts.map((p, i) => {
@@ -289,7 +348,7 @@ function assess() {
       h('button', { class: 'btn btn-small', type: 'button', disabled: !!run, dataset: { act: 'new-plan' }, onclick: () => { db.plan = E.buildPlan(now(), { parts: Number(root.querySelector('[data-act="plan-parts"]').value) }); store.save(); assess(); } }, 'Start a new plan')),
     h('h2', {}, 'Timed fluency round (optional)'),
     h('p', {}, `Answer as many as you can in ${E.CONFIG.assessment.fluencySeconds / 60} minutes. Speed comes after accuracy, so try this once the facts feel easy.`),
-    h('button', { class: 'btn', type: 'button', disabled: !!run, dataset: { act: 'fluency' }, onclick: () => start({ kind: 'fluency', items: E.shuffle(E.FACTS.map((f) => f.id)), answers: [], elapsed: 0, seconds: E.CONFIG.assessment.fluencySeconds }) }, 'Start the timed round'),
+    h('button', { class: 'btn', type: 'button', disabled: !!run, dataset: { act: 'fluency' }, onclick: () => start({ kind: 'fluency', items: E.shuffle(E.FACTS.map((f) => f.id)), answers: [], elapsed: 0, qMs: 0, seconds: E.CONFIG.assessment.fluencySeconds }) }, 'Start the timed round'),
     h('h2', {}, 'Report'),
     Object.keys(latest).length ? h('div', { class: 'assess-report' },
       h('p', {}, h('b', {}, `${known}`), ` of ${Object.keys(latest).length} assessed facts were answered correctly the last time they were tested. `, h('b', {}, `${E.masteredCount(db)}`), ' facts are mastered in practice.'),
@@ -297,20 +356,25 @@ function assess() {
       h('table', { class: 'grid mini', 'aria-label': 'Latest assessment result for each fact' }, h('tbody', {}, Array.from({ length: 12 }, (_, i) => h('tr', {}, h('th', { scope: 'row' }, i + 1), Array.from({ length: 12 }, (_, j) => { const x = latest[E.factId(i + 1, j + 1)]; return h('td', { class: x ? (x.ok ? 'ok' : 'no') : '', 'aria-label': `${i + 1} times ${j + 1}: ${x ? (x.ok ? 'correct' : 'missed') : 'not tested yet'}` }, x ? (x.ok ? '✓' : '✗') : '·'); }))))))
       : h('p', { class: 'muted' }, 'No results yet.')));
 }
+const assessLabel = (run) => (run.kind === 'fluency' ? 'Timed fluency round' : `Full assessment, part ${run.part + 1}`);
+/** Close the assessment in progress and show its result. A timed round's result is scored on the time actually used. */
+function endAssess() {
+  const run = db.assessRun;
+  if (!run) { assess(); return; }
+  shut();
+  if (run.kind === 'fluency') run.items = run.answers.map((x) => x.id);
+  const a = run.answers.length ? finishRun(db, run, assessLabel(run)) : null;
+  if (a && run.kind === 'part' && db.plan.parts[run.part]) db.plan.parts[run.part].assessmentId = a.id;
+  db.assessRun = null; store.save();
+  if (!a) { assess(); return; }
+  audio.sfx('fanfare');
+  screen(topbar('Results', '#/assess'), resultView(a, { onBack: () => go('#/assess'), backLabel: 'Back to the tests' }));
+}
 function playAssess() {
   const run = db.assessRun;
   if (!run) { assess(); return; }
-  const label = run.kind === 'fluency' ? 'Timed fluency round' : `Full assessment, part ${run.part + 1}`;
-  const done = () => {
-    active = null;
-    if (run.kind === 'fluency') run.items = run.answers.map((x) => x.id);
-    const a = run.answers.length ? finishRun(db, run, label) : null;
-    if (a && run.kind === 'part' && db.plan.parts[run.part]) db.plan.parts[run.part].assessmentId = a.id;
-    db.assessRun = null; store.save();
-    if (!a) { assess(); return; }
-    audio.sfx('fanfare');
-    screen(topbar('Results', '#/assess'), resultView(a, { onBack: () => go('#/assess'), backLabel: 'Back to the tests' }));
-  };
+  const label = assessLabel(run);
+  const done = () => { active = null; endAssess(); };
   shut(); document.body.dataset.screen = 'quiz';
   active = runQuiz(root, { title: label, run, persist: store.save, onDone: done, onExit: () => { active = null; go('#/'); } });
 }
@@ -329,7 +393,7 @@ function route() {
   document.body.dataset.ready = String((Number(document.body.dataset.ready) || 0) + 1);
 }
 // For testers and auditors: read-only views of the sound log and the saved data (docs/MATH-ARCADE.md).
-window.__arcade = { audio: audio.state, audioLog: audio.log, data: () => JSON.parse(JSON.stringify(db)) };
+window.__arcade = { audio: audio.state, audioLog: audio.log, data: () => JSON.parse(JSON.stringify(db)), plan: () => E.planStatus(db, now()), stale: store.isStale };
 window.addEventListener('hashchange', route);
 window.addEventListener('pagehide', () => store.save());
 art.loadManifest().then(route);

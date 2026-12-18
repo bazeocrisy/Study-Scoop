@@ -202,11 +202,14 @@ test('adaptive practice puts missed, due and new facts first and still reviews m
   assert.deepEqual(ids('missed').sort(), ['6x7', '7x8']);
   assert.equal(ids('warmup').length, 6);
   assert.ok(ids('warmup').every((id) => s.facts[id] && s.facts[id].independentCorrect > 0), 'warm-up uses facts already answered alone');
-  assert.equal(ids('fresh').length, 20 + 10, 'room left by a short missed list goes to new facts');
+  assert.ok(ids('fresh').length >= 20, 'new facts come at least at the daily pace');
+  assert.equal(sess.queue.length, 6 + 12 + 20 + 16, 'room left by a short part goes to other practice: the session keeps its full length');
   assert.ok(ids('fresh').every((id) => !s.facts[id]), 'new facts were never asked before');
   const mixed = ids('mixed');
-  assert.equal(mixed.length, 16);
-  assert.ok(mixed.includes('3x4'), 'a due review is in mixed practice');
+  assert.equal(mixed.length, 54 - 6 - 2 - ids('fresh').length);
+  assert.ok(ids('fresh').filter((id) => mixed.includes(id)).length >= 16, 'new facts get a second look in mixed practice');
+  assert.ok(ids('fresh').filter((id) => !mixed.includes(id)).every((id) => sess.check.includes(id)), 'and the rest are in the check');
+  assert.ok(sess.queue.some((q) => q.id === '3x4' && q.mixed), 'a due review is asked among other facts');
   assert.ok(mixed.some((id) => s.facts[id]?.mastered), 'a mastered fact is reviewed');
   assert.ok(mixed.includes('7x8') || mixed.includes('6x7'), 'missed facts get a second, mixed look');
   assert.ok(sess.queue.filter((q) => q.part === 'mixed').every((q) => q.mixed));
@@ -218,7 +221,7 @@ test('adaptive practice puts missed, due and new facts first and still reviews m
   for (let i = 1; i < sess.queue.length; i++) if (sess.queue[i].part === sess.queue[i - 1].part) assert.notEqual(sess.queue[i].id, sess.queue[i - 1].id, 'no fact twice in a row');
 
   // Free play follows the same priorities.
-  const seen = { missed: 0, due: 0, new: 0, 'mastered-review': 0, review: 0 };
+  const seen = { missed: 0, due: 0, new: 0, advance: 0, 'mastered-review': 0, review: 0 };
   const rand = E.rng(11);
   for (let i = 0; i < 400; i++) seen[E.pickNext(s, T0, { rand }).why]++;
   assert.ok(seen.missed > seen.due && seen.missed > 150, JSON.stringify(seen));
@@ -313,7 +316,7 @@ test('history is capped and the engine is ready for another operation', () => {
   assert.equal(JSON.parse(JSON.stringify(s)).facts['2x2'].attempts, 60, 'state is plain data (it can be saved as JSON)');
 });
 
-test('Math Arcade keeps to Study Scoop rules: one storage key, no network, no personal names', () => {
+test('Math Arcade keeps to Study Scoop rules: one progress key, no network, no personal names', () => {
   const dir = path.join(ROOT, 'games/math-arcade');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
   const NAMES = /\bChris\b|Chris's|Christopher|Bazemore/;
@@ -328,12 +331,28 @@ test('Math Arcade keeps to Study Scoop rules: one storage key, no network, no pe
   }
   const store = fs.readFileSync(path.join(dir, 'store.js'), 'utf8');
   assert.deepEqual([...new Set(store.match(/'studyscoop-math-arcade[^']*'/g))], ["'studyscoop-math-arcade-v1'"]);
+  // Besides the progress itself, store.js writes two tiny markers under the same name: "-probe" (can this browser save?)
+  // and "-tab" (which tab owns the progress, a random id). Neither holds anything about the learner.
+  assert.deepEqual([...new Set(store.match(/KEY \+ '[^']*'/g))].sort(), ["KEY + '-probe'", "KEY + '-tab'"]);
+  assert.match(store, /localStorage\.setItem\(TAB_KEY, TAB\)/);
   for (const f of ['engine.js', 'strategies.js']) assert.ok(!/document\.|window\./.test(fs.readFileSync(path.join(dir, f), 'utf8')), `${f} is pure`);
 });
 
 test('the artwork manifest names every picture slot with a path, size, ratio and transparency', () => {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'games/math-arcade/asset-manifest.json'), 'utf8'));
-  assert.ok(m.assets.length >= 30);
+  assert.equal(m.assets.length, 40, 'the 40 slots are kept');
+  const size = (file) => {
+    const b = fs.readFileSync(file);
+    if (b.toString('latin1', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20), b[25] === 6 || b[25] === 4];
+    const kind = b.toString('latin1', 12, 16);
+    if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff, false];
+    if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1, !!((v >> 28) & 1)]; }
+    return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, !!(b[20] & 0x10)];
+  };
+  const onDisk = fs.readdirSync(path.join(ROOT, 'games/math-arcade/art')).filter((f) => f !== 'README.md').sort();
+  assert.deepEqual(onDisk, m.assets.filter((a) => a.status === 'installed').map((a) => a.file.replace('art/', '')).sort(), 'every picture in art/ is an installed slot, and every installed slot has its picture');
+  assert.equal(onDisk.length, 40, 'all 40 pictures are delivered');
+  assert.ok(m.assets.every((x) => x.status === 'installed'), 'every slot is installed');
   const ids = new Set();
   for (const a of m.assets) {
     assert.ok(!ids.has(a.id), a.id); ids.add(a.id);
@@ -343,7 +362,12 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
     const [rw, rh] = a.ratio.split(':').map(Number);
     assert.ok(Math.abs(a.width / a.height - rw / rh) < 0.02, `${a.id} ratio matches its size`);
     assert.ok(['pending', 'installed'].includes(a.status), a.id);
-    if (a.status === 'installed') assert.ok(fs.existsSync(path.join(ROOT, 'games/math-arcade', a.file)), `${a.file} exists`);
+    if (a.status === 'installed') {
+      const [w, h, alpha] = size(path.join(ROOT, 'games/math-arcade', a.file));
+      assert.deepEqual([w, h], [a.width, a.height], `${a.file} is the size the manifest gives`);
+      assert.equal(alpha, a.transparent, `${a.file} transparency matches the manifest`);
+    }
+    if (a.noTint) assert.ok(a.noTint.every((b) => b.length === 4 && b[0] + b[2] <= a.width && b[1] + b[3] <= a.height), `${a.id} no-paint boxes are inside the picture`);
     if (a.frames) assert.ok(a.frames.count > 1 && a.frames.frameWidth * a.frames.count === a.width, `${a.id} sprite sheet adds up`);
   }
 });

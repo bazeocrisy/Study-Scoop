@@ -87,3 +87,20 @@ export function equip(profile, id) {
   if (!it || !profile.owned.includes(id)) return false;
   profile.equipped[it.slot] = id; return true;
 }
+
+// Round goals: a small target for each round, met only by answering facts (never by speed). `count` reads the round so
+// far: solo = answered alone, best = longest run alone, saves = worked out with the coach, answered = questions done.
+export const MISSION_STARS = 15;
+const MISSIONS = {
+  free: [
+    { id: 'solo-7', text: 'Answer 7 on your own', goal: 7, count: (r) => r.solo },
+    { id: 'streak-4', text: 'Get 4 right in a row', goal: 4, count: (r) => r.best },
+    { id: 'finish-10', text: 'Finish all 10 questions', goal: 10, count: (r) => r.answered },
+  ],
+  daily: [
+    { id: 'solo-12', text: 'Answer 12 on your own', goal: 12, count: (r) => r.solo },
+    { id: 'streak-6', text: 'Get 6 right in a row', goal: 6, count: (r) => r.best },
+    { id: 'steady-15', text: 'Answer 15 questions', goal: 15, count: (r) => r.answered },
+  ],
+};
+export function pickMission(mode, seed = 0) { const list = MISSIONS[mode] || MISSIONS.free; return list[Math.abs(Math.floor(seed)) % list.length]; }

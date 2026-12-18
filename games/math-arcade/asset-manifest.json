@@ -18,7 +18,7 @@
       "purpose": "Sets the arcade mood: Black children playing baseball, flying a spaceship and racing. Keep the center calm; the title sits there.",
       "safeTextArea": "center 60% (title and button)",
       "fallback": "Purple gradient with pink and blue glows.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "card-derby",
@@ -31,7 +31,7 @@
       "placement": "Game card picture for derby on the home screen and the pick-your-game screen (top of the card, rounded corners).",
       "purpose": "Thumbnail: a Black child batter mid-swing in a sunny ballpark. No words or numbers.",
       "fallback": "Small drawn icon of the game.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "card-galaxy",
@@ -44,7 +44,7 @@
       "placement": "Game card picture for galaxy on the home screen and the pick-your-game screen (top of the card, rounded corners).",
       "purpose": "Thumbnail: a Black child pilot in a small spaceship facing an asteroid. No words or numbers.",
       "fallback": "Small drawn icon of the game.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "card-racers",
@@ -57,7 +57,7 @@
       "placement": "Game card picture for racers on the home screen and the pick-your-game screen (top of the card, rounded corners).",
       "purpose": "Thumbnail: a Black child driver in a red race car on a track. No words or numbers.",
       "fallback": "Small drawn icon of the game.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "coach",
@@ -70,7 +70,7 @@
       "placement": "Coach panel after a missed fact: round portrait, top left, shown at 64 px.",
       "purpose": "Friendly Black adult coach, head and shoulders, green cap, warm smile, facing the viewer. No text.",
       "fallback": "Drawn round face with a green cap.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-stadium-sandlot",
@@ -84,7 +84,7 @@
       "purpose": "Sunny neighborhood sandlot, day. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-stadium-city",
@@ -98,7 +98,7 @@
       "purpose": "City park ballfield at sunset, skyline behind. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-stadium-night",
@@ -112,7 +112,7 @@
       "purpose": "Stadium under night lights. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-stadium-dome",
@@ -126,7 +126,7 @@
       "purpose": "Championship dome with banners. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-batter-blue",
@@ -144,7 +144,7 @@
         "order": "ready, swing start, contact, follow-through"
       },
       "fallback": "Drawn child batter in the jersey colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-batter-red",
@@ -162,7 +162,7 @@
         "order": "ready, swing start, contact, follow-through"
       },
       "fallback": "Drawn child batter in the jersey colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-batter-green",
@@ -180,7 +180,7 @@
         "order": "ready, swing start, contact, follow-through"
       },
       "fallback": "Drawn child batter in the jersey colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-batter-gold",
@@ -198,7 +198,7 @@
         "order": "ready, swing start, contact, follow-through"
       },
       "fallback": "Drawn child batter in the jersey colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-pitcher",
@@ -216,7 +216,7 @@
         "order": "wind-up, release, follow-through"
       },
       "fallback": "Drawn child pitcher.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-ball",
@@ -229,7 +229,7 @@
       "placement": "Home Run Derby: the pitched and batted ball (28 to 92 px across; the fact is shown on a sign above it).",
       "purpose": "Baseball with red stitches, filling the square.",
       "fallback": "Drawn white ball with red stitches.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-bat-wood",
@@ -242,7 +242,7 @@
       "placement": "Home Run Derby: the bat, rotated about the batter's hands. Handle knob at the left edge, barrel to the right.",
       "purpose": "A classic wooden bat, lying flat, pointing right.",
       "fallback": "Drawn bat in the bat's color.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-bat-bolt",
@@ -255,7 +255,7 @@
       "placement": "Home Run Derby: the bat, rotated about the batter's hands. Handle knob at the left edge, barrel to the right.",
       "purpose": "A blue bat with a lightning bolt, lying flat, pointing right.",
       "fallback": "Drawn bat in the bat's color.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-bat-flame",
@@ -268,7 +268,7 @@
       "placement": "Home Run Derby: the bat, rotated about the batter's hands. Handle knob at the left edge, barrel to the right.",
       "purpose": "A red-orange bat with flames, lying flat, pointing right.",
       "fallback": "Drawn bat in the bat's color.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "derby-bat-gold",
@@ -281,7 +281,7 @@
       "placement": "Home Run Derby: the bat, rotated about the batter's hands. Handle knob at the left edge, barrel to the right.",
       "purpose": "A shiny golden bat, lying flat, pointing right.",
       "fallback": "Drawn bat in the bat's color.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-bg-sector-1",
@@ -295,7 +295,7 @@
       "purpose": "Moon Orbit: deep blue space with a large gray moon. No ships, asteroids, text or numbers.",
       "layoutNotes": "Keep x 40 to 510, y 30 to 114 dark (the sector sign). The ship sits at x 150 to 510, y 335 to 605; asteroids travel along y 330 to 570.",
       "fallback": "Drawn gradient sky with a planet.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-bg-sector-2",
@@ -309,7 +309,7 @@
       "purpose": "Asteroid Belt: purple space with an orange planet and distant rocks. No ships, asteroids, text or numbers.",
       "layoutNotes": "Keep x 40 to 510, y 30 to 114 dark (the sector sign). The ship sits at x 150 to 510, y 335 to 605; asteroids travel along y 330 to 570.",
       "fallback": "Drawn gradient sky with a planet.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-bg-sector-3",
@@ -323,7 +323,7 @@
       "purpose": "Ice Nebula: teal glowing clouds and an icy planet. No ships, asteroids, text or numbers.",
       "layoutNotes": "Keep x 40 to 510, y 30 to 114 dark (the sector sign). The ship sits at x 150 to 510, y 335 to 605; asteroids travel along y 330 to 570.",
       "fallback": "Drawn gradient sky with a planet.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-bg-sector-4",
@@ -337,7 +337,7 @@
       "purpose": "Crystal Field: magenta space with crystal shards. No ships, asteroids, text or numbers.",
       "layoutNotes": "Keep x 40 to 510, y 30 to 114 dark (the sector sign). The ship sits at x 150 to 510, y 335 to 605; asteroids travel along y 330 to 570.",
       "fallback": "Drawn gradient sky with a planet.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-bg-sector-5",
@@ -351,7 +351,7 @@
       "purpose": "Black Hole Edge: near-black space with a glowing orange ring. No ships, asteroids, text or numbers.",
       "layoutNotes": "Keep x 40 to 510, y 30 to 114 dark (the sector sign). The ship sits at x 150 to 510, y 335 to 605; asteroids travel along y 330 to 570.",
       "fallback": "Drawn gradient sky with a planet.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-ship-comet",
@@ -364,7 +364,7 @@
       "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
       "purpose": "A small light-blue starter ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-ship-falcon",
@@ -377,7 +377,7 @@
       "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
       "purpose": "A orange and yellow fast ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-ship-viper",
@@ -390,7 +390,7 @@
       "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
       "purpose": "A green neon ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-ship-titan",
@@ -403,7 +403,7 @@
       "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
       "purpose": "A purple and gold royal ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "galaxy-asteroid",
@@ -416,7 +416,7 @@
       "placement": "Math Galaxy: the target asteroid (236 px across, slowly spinning). The fact is drawn on a dark plate over its center.",
       "purpose": "Roughly round gray rock with craters, even lighting so it can spin.",
       "fallback": "Drawn rock in the sector's color.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-bg-meadow",
@@ -431,7 +431,7 @@
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-bg-desert",
@@ -446,7 +446,7 @@
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-bg-city",
@@ -461,7 +461,7 @@
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-bg-rainbow",
@@ -476,7 +476,7 @@
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-car-zip",
@@ -490,7 +490,8 @@
       "purpose": "A small hatchback with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "status": "pending"
+      "noTint": [[200, 40, 140, 95]],
+      "status": "installed"
     },
     {
       "id": "racers-car-bolt",
@@ -504,7 +505,8 @@
       "purpose": "A sleek sports car with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "status": "pending"
+      "noTint": [[245, 30, 100, 95]],
+      "status": "installed"
     },
     {
       "id": "racers-car-rumble",
@@ -518,7 +520,8 @@
       "purpose": "A chunky monster-style truck with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "status": "pending"
+      "noTint": [[240, 55, 88, 80]],
+      "status": "installed"
     },
     {
       "id": "racers-car-rocket",
@@ -532,7 +535,8 @@
       "purpose": "A open-wheel formula racer with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "status": "pending"
+      "noTint": [[205, 22, 122, 100]],
+      "status": "installed"
     },
     {
       "id": "racers-rival-1",
@@ -545,7 +549,7 @@
       "placement": "Multiplication Racers: rival car 1, same box and wheel positions as the player's car.",
       "purpose": "A purple sports car with a child driver, already in its final color. Leave the two wheel wells empty.",
       "fallback": "Drawn car shape.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-rival-2",
@@ -558,7 +562,7 @@
       "placement": "Multiplication Racers: rival car 2, same box and wheel positions as the player's car.",
       "purpose": "A teal hatchback with a child driver, already in its final color. Leave the two wheel wells empty.",
       "fallback": "Drawn car shape.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "racers-rival-3",
@@ -571,7 +575,7 @@
       "placement": "Multiplication Racers: rival car 3, same box and wheel positions as the player's car.",
       "purpose": "A orange truck with a child driver, already in its final color. Leave the two wheel wells empty.",
       "fallback": "Drawn car shape.",
-      "status": "pending"
+      "status": "installed"
     }
   ]
 }
