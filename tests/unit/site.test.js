@@ -120,9 +120,11 @@ test('development files are absent from the built site, not merely unlinked', ()
   for (const rel of ['reference/vocabulary-prototype.html', 'tests/browser.test.js', 'docs/STUDY-SCOOP-AUDIT-REPORT.md']) {
     assert.ok(fs.existsSync(path.join(REPO, rel)), `${rel} exists in the repository`);
   }
+  // The only PNGs are the Fraction Flavors share picture and the Math Arcade's transparent character artwork, each
+  // one a slot named in games/math-arcade/asset-manifest.json (D60, D61; checked in tests/unit/math-arcade.test.js).
   // The only PDFs are homework packets Study Scoop printed from its own page (checked by the verifier), and the
   // Georgia Habitat teacher packet and easy-read copy the Product Owner approved for publishing (D52).
-  for (const rel of PUBLISHED.filter((f) => !/^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$|^games\/projects\/georgia-habitat\/teacher-(?:packet|recreated)\.pdf$|^games\/fraction-flavors\/(?:paper-practice|answer-key)\.pdf$|^games\/fraction-flavors\/share\.png$/.test(f))) assert.doesNotMatch(rel, /\.(md|jpe?g|png|heic|pdf|txt|mjs|cjs|ts|map|yml)$|^\.|\/\./, rel);
+  for (const rel of PUBLISHED.filter((f) => !/^downloads\/homework-\d{4}-\d{2}-\d{2}\.pdf$|^games\/projects\/georgia-habitat\/teacher-(?:packet|recreated)\.pdf$|^games\/fraction-flavors\/(?:paper-practice|answer-key)\.pdf$|^games\/fraction-flavors\/share\.png$|^games\/math-arcade\/art\/[a-z0-9-]+\.png$/.test(f))) assert.doesNotMatch(rel, /\.(md|jpe?g|png|heic|pdf|txt|mjs|cjs|ts|map|yml)$|^\.|\/\./, rel);
 });
 
 test('the build leaves out anything not on the allowlist, even inside approved folders', () => {

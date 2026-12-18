@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { ROOT, BASE, startServer, startBrowser } from './lib/harness.js';
 import * as E from '../games/math-arcade/engine.js';
+import { simulate } from './lib/arcade-sim.js';
 
 const arg = process.argv.indexOf('--site');
 const server = await startServer({ root: arg < 0 ? ROOT : path.resolve(process.argv[arg + 1]) });
@@ -376,20 +377,89 @@ try {
   await b.js('document.querySelector(\'[data-act="plan-parts"]\').value = "12";');
   await click('[data-act="new-plan"]');
   eq(await count('.parts li'), 12, 'the assessment plan is configurable');
-  // timed fluency (the three-minute clock is shortened here)
+  // the untimed part's clock: time on screen, question by question
+  {
+    const sum = a0.items.reduce((n, i) => n + i.ms, 0);
+    expect(a0.elapsedMs >= sum - 24 && a0.elapsedMs <= sum + 24 * 400 + 1500, `an untimed part's time is the time its questions were on screen (${a0.elapsedMs} ms for ${sum} ms of answers)`);
+    eq([a0.seconds, a0.answered, a0.skipped, a0.unanswered], [Math.round(a0.elapsedMs / 1000), 23, 1, 0], 'time, answered and skipped are stored with the result');
+    eq(a0.perMinute, a0.elapsedMs >= 5000 ? Math.round((20 / (a0.elapsedMs / 60000)) * 10) / 10 : null, 'correct per minute is worked out from that time');
+  }
+  // ---- H2. Timed round: the clock (audit correction, priority 3) --------------------------------------------------
+  const quizState = () => b.js('return window.__arcadeQuiz ? __arcadeQuiz.state() : null;');
   await click('[data-act="fluency"]');
   await b.waitFor('document.querySelector(".quiz-clock")');
-  expect(/^\d:\d\d$/.test(await text('.quiz-clock')), 'the timed round shows a clock');
+  eq([await text('.quiz-clock'), await b.js('return document.querySelector(".quiz").dataset.clock;'), await count('[data-act="start-clock"]')], ['3:00', 'stopped', 1], 'the timed round waits at 3:00 until the learner starts the clock');
+  await b.wait(700);
+  eq((await quizState()).elapsed, 0, 'no time passes before the clock is started');
+  await tap('7'); eq((await b.js('return document.querySelector(".q-ans").textContent.trim();')), '', 'and nothing can be answered before it starts');
+  let wall = Date.now();
+  await click('[data-act="start-clock"]');
   for (let i = 0; i < 3; i++) { const id = await b.js('return document.querySelector(".quiz").dataset.fact;'); await tap(product(id)); await go(); await b.waitFor(`document.querySelector('.quiz-count').textContent === 'Answered: ${i + 1}'`); }
-  await seed((db) => { db.assessRun.seconds = 1; db.assessRun.elapsed = 0; });
+  await b.wait(900);   // the fourth question is on screen, unanswered
+  let q = await quizState(); wall = Date.now() - wall;
+  expect(q.running && Math.abs(q.elapsed - wall) < 450, `the clock follows real time while a question is showing (${Math.round(q.elapsed)} ms of ${wall} ms)`);
+  expect(q.qMs >= 700, 'time on the unanswered question is counted');
+  // refresh in the middle of a question: the time already used is kept, and time away is not counted
+  await open('#/assess');
+  db = await saved();
+  expect(db.assessRun.elapsed >= q.elapsed - 50 && db.assessRun.elapsed <= q.elapsed + 600, `a refresh keeps the time used, including the unanswered question (${Math.round(db.assessRun.elapsed)} of ${Math.round(q.elapsed)} ms)`);
+  expect(/Timed round: 3 answered, \d+ seconds left\. The clock is stopped/.test(await text('.assess .card p')), 'the test page says the clock is stopped');
+  const kept = db.assessRun.elapsed;
+  await b.wait(1300);
+  await click('[data-act="resume"]');
+  await b.waitFor('document.querySelector("[data-act=\\"start-clock\\"]")');
+  await b.wait(500);
+  q = await quizState();
+  eq([Math.round(q.elapsed), q.running, q.answered], [Math.round(kept), false, 3], 'coming back does not restart, extend or run the clock by itself');
+  eq(await text('.overlay:not([hidden]) h2'), 'Ready to keep going?', 'the learner restarts the clock');
+  expect(Math.abs(q.left - (180000 - kept)) < 2, 'time left = three minutes less the time used');
+  await click('[data-act="start-clock"]');
+  await b.waitFor('__arcadeQuiz.state().running');
+  // another tab or app covers the page: the clock stops, and waits for the learner
+  await b.wait(300);
+  await b.js('Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange"));');
+  const hid = await quizState();
+  await b.wait(700);
+  eq([(await quizState()).elapsed, (await quizState()).running], [hid.elapsed, false], 'time away from the page is not assessment time');
+  await b.js('Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange"));');
+  eq([await count('.overlay:not([hidden]) [data-act="start-clock"]'), (await quizState()).running], [1, false], 'back on the page, the round waits for "Keep going"');
+  db = await saved();
+  expect(Math.abs(db.assessRun.elapsed - hid.elapsed) < 2, 'the stopped time is saved');
+  // time runs out with a question unanswered (the three-minute clock is shortened here)
+  const limit = Math.ceil(hid.elapsed / 1000) + 4;
+  await seed((db) => { db.assessRun.seconds = Math.ceil(db.assessRun.elapsed / 1000) + 4; });
   await open('#/assess'); await click('[data-act="resume"]');
-  await b.waitFor('document.querySelector(".result")', 6000);
-  expect((await text('.result-score')).startsWith('3 of 3 correct (100%)'), 'the timed round is scored when time is up');
+  await b.waitFor('document.querySelector("[data-act=\\"start-clock\\"]")');
+  await click('[data-act="start-clock"]');
+  await tap('1');   // typed but never entered
+  await b.waitFor('document.querySelector(".result")', 8000);
+  expect((await text('.result-score')).startsWith('3 of 3 correct (100%)'), 'when time is up, the unanswered question is not counted');
+  db = await saved();
+  const fl = db.assessments[db.assessments.length - 1];
+  eq([fl.kind, fl.total, fl.correct, fl.limitSeconds, fl.seconds, db.assessRun], ['fluency', 3, 3, limit, limit, null], 'the result records the whole time allowed');
+  expect(fl.elapsedMs <= limit * 1000 && fl.elapsedMs > limit * 1000 - 300, `the clock stopped at the limit (${fl.elapsedMs} ms)`);
+  eq(fl.perMinute, Math.round((3 / (fl.elapsedMs / 60000)) * 10) / 10, 'correct per minute = correct answers / minutes on the clock');
+  expect((await text('.result-time')).includes(`${fl.perMinute} correct per minute`) && (await text('.result-time')).includes('Time: 0:'), 'the result shows the time and the rate');
+  // a round ended early is scored on the time actually used
+  await open('#/assess');
+  await click('[data-act="fluency"]'); await click('[data-act="start-clock"]');
+  { const id = await b.js('return document.querySelector(".quiz").dataset.fact;'); await tap(product(id)); await go(); await b.waitFor('document.querySelector(".quiz-count").textContent === "Answered: 1"'); }
+  await click('.quiz [data-act="skip"]'); await b.waitFor('document.querySelector(".quiz-count").textContent === "Answered: 2"');
+  await b.wait(5200);
+  await click('.quiz [data-act="leave"]');
+  await open('#/assess'); await click('[data-act="end-run"]');
+  await b.waitFor('document.querySelector(".result")');
+  db = await saved();
+  const early = db.assessments[db.assessments.length - 1];
+  eq([early.total, early.correct, early.skipped, early.answered, db.assessRun], [2, 1, 1, 1, null], 'ended early: one right, one skipped');
+  expect(early.elapsedMs > 5200 && early.elapsedMs < 9000 && early.seconds < 10, `its time is the time used, not three minutes (${early.elapsedMs} ms)`);
+  eq(early.perMinute, Math.round((1 / (early.elapsedMs / 60000)) * 10) / 10, 'and so is its rate');
+  expect((await text('.result-time')).includes('1 skipped'), 'skipped questions are shown');
 
   // ---- I. Rewards ---------------------------------------------------------------------------------------------------
   await seed((db) => { db.profile.stars = 160; });
   await open('#/rewards');
-  expect(await b.js('return document.querySelector(\'[data-item="stadium-night"] button\').disabled && !document.querySelector(\'[data-item="stadium-city"] button\').disabled;'), 'only things he can afford can be unlocked');
+  expect(await b.js('return document.querySelector(\'[data-item="stadium-night"] button\').disabled && !document.querySelector(\'[data-item="stadium-city"] button\').disabled;'), 'only things the learner can afford can be unlocked');
   await click('[data-item="stadium-city"] button');
   db = await saved();
   eq([db.profile.stars, db.profile.owned.includes('stadium-city'), db.profile.equipped.stadium], [10, true, 'stadium-city'], 'unlocking spends stars and equips the stadium');
@@ -461,7 +531,7 @@ try {
   eq(await count('[data-table="sessions"] tbody tr'), db.sessions.length, 'session history lists every session');
   eq(await count('[data-table="assessments"] tbody tr'), db.assessments.length, 'assessment scores list every assessment');
   expect((await text('[data-table="assessments"]')).includes('20 of 24'), 'including the 20 of 24');
-  eq(await count('.chart'), 4, 'four trend charts');
+  eq(await count('.chart'), 5, 'five trend charts');
   expect((await count('.review-list li')) >= 4, 'facts needing review are listed');
   await shot('dashboard');
   // print
@@ -529,6 +599,7 @@ try {
         expect(await b.js('const r = document.querySelector(".coach-card").getBoundingClientRect(), s = document.querySelector(".stage").getBoundingClientRect(); const k = document.querySelector(".pad .key-go").getBoundingClientRect(); return r.width > 200 && r.left >= s.left - 1 && r.right <= s.right + 1 && k.bottom <= window.innerHeight + 1;'), `${name}: the coach fits beside the number pad`);
         eq(await count('.coach-viz svg .dot'), 144, `${name}: the 12 by 12 array is drawn`);
         await shot(`${name}-coach`);
+        await tap(144); await go(); await b.wait(250);   // finish the coaching, or the next game would rightly reopen it
       }
     }
     await open('#/grownups');
@@ -556,6 +627,238 @@ try {
   eq(outside, [], 'nothing is requested from another site');
   eq(b.errors, [], 'no script or console errors');
   eq(b.failures, [], 'no failed requests');
+  // ==== Audit corrections (D61) =====================================================================================
+  // Replace everything saved (from a page of this site that is not running the arcade).
+  const setData = async (state) => {
+    for (const url of ['about:blank', server.origin + BASE + 'games/math-arcade/asset-manifest.json']) await b.send('Page.navigate', { url });
+    await b.waitFor('document.readyState === "complete" && location.pathname.endsWith(".json")');
+    await b.js(`localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(JSON.stringify(state))}); try { sessionStorage.removeItem(${JSON.stringify(CLOCK)}); } catch {}`);
+  };
+  await b.viewport(1366, 768);
+
+  // ---- Q. The 14-day plan: full sessions, targets and the daily report (priority 1) -----------------------------------
+  {
+    const morning = new Date(); morning.setHours(8, 0, 0, 0);
+    const sim = simulate({ size: 'standard', days: 3, seed: 6, start: morning.getTime() - 3 * DAY });
+    await setData(sim.state);
+    await open();
+    db = await saved();
+    let sum;
+    let ps = E.planStatus(db, Date.now());
+    eq([ps.day, ps.days, ps.onTrack, ps.seen, ps.mastered], [4, 14, true, sim.seen, sim.mastered], 'three perfect days: day 4 of the plan, on track');
+    eq(await text('.hero-plan'), `Day 4 of 14 · ${ps.seen} of 144 facts started · right on track`, 'home shows the plan day and progress');
+    const live = await b.js('return __arcade.plan();');
+    eq([live.day, live.seen, live.mastered, live.targetSeen, live.targetMastered, live.retention.checks], [ps.day, ps.seen, ps.mastered, ps.targetSeen, ps.targetMastered, ps.retention.checks], 'the page reports the same plan numbers as the engine');
+    const before = E.groups(db, Date.now());
+    await open('#/daily');
+    db = await saved();
+    eq([db.current.queue.length, db.current.check.length, db.current.planDay], [54, 10, 4], 'day 4 is a full session (54 questions and a 10-question check), not a short one');
+    expect(before.advance.length > 10 && before.advance.every((id) => db.current.queue.some((x) => x.id === id && x.mixed)), `all ${before.advance.length} facts one day from mastery are in today's session`);
+    expect(db.current.queue.filter((x) => x.part === 'fresh').length >= 20, 'with new facts at the planned pace');
+    expect(db.current.queue.some((x) => x.part === 'mixed' && db.facts[x.id] && db.facts[x.id].mastered), 'and retention checks on mastered facts');
+    eq(db.goal, { startDay: ps.startDay, days: 14 }, 'the plan start is fixed when the challenge is made');
+    await seed((db) => { db.current = null; });
+    await open('#/grownups');
+    db = await saved(); ps = E.planStatus(db, Date.now()); sum = E.summary(db, Date.now());
+    expect((await text('.plan-status')).startsWith(`Day 4 of 14. Facts started: ${ps.seen} of 144 (target by today ${ps.targetSeen}). Mastered: ${ps.mastered} of 144 (target by today ${ps.targetMastered}). On track.`), 'the dashboard states the plan day, coverage and mastery against targets');
+    const planRows = await b.js('return [...document.querySelectorAll(\'[data-table="plan"] tbody tr\')].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent));');
+    eq(planRows.length, 14, 'one row for each day of the plan');
+    for (let i = 0; i < 3; i++) eq(planRows[i].slice(1, 6), [String(ps.rows[i].seen), String(ps.rows[i].targetSeen), String(ps.rows[i].mastered), String(ps.rows[i].targetMastered), ps.rows[i].retChecks ? `${ps.rows[i].retKept} of ${ps.rows[i].retChecks} kept` : '–'], `plan day ${i + 1} matches the day log`);
+    expect(planRows[0][0].startsWith('64 questions') && planRows[2][0].startsWith('64 questions') && planRows[5][0] === '', 'each practiced day shows its 64 questions; days to come are blank');
+    eq(await b.js('return document.querySelector(\'[data-table="plan"] tr.is-today\').dataset.planRow;'), '4', 'today is marked');
+    expect(ps.retention.checks > 0, 'retention checks happened');
+    eq((await tile('retention'))[1], `${ps.retention.kept} of ${ps.retention.checks}`, 'retention checks are reported');
+    await shot('dashboard-plan');
+
+    // ---- R. Accuracy and fluency are reported apart (priority 2) -------------------------------------------------------
+    eq((await tile('mastery'))[1], `${sum.masteryPercent}%`, 'mastery tile');
+    eq((await tile('accuracy')).slice(1), [`${sum.accuratePercent}%`, `${sum.accurate} of 144 facts answered alone the last time`], 'recall accuracy has its own tile');
+    eq((await tile('fluent')).slice(1), [`${sum.fluent} of 144`, 'recalled within 3 s, 3 times running'], 'automatic facts have their own tile');
+    eq((await tile('recall'))[1], `${(sum.avgRecallMs / 1000).toFixed(1)} s`, 'average recall time (typing taken out)');
+    expect(sum.fluent > 20 && sum.avgRecallMs < sum.avgMs, 'the simulated learner is automatic on many facts; recall time is shorter than answer time');
+    eq(await count('.grid .cell[data-fluent="true"]'), sum.fluent, 'the grid marks exactly the automatic facts');
+    const mastBefore = sum.counts.mastered;
+    await b.js('const s = document.querySelector(\'[data-act="goal"]\'); s.value = "2000"; s.dispatchEvent(new Event("change", { bubbles: true }));');
+    db = await saved(); sum = E.summary(db, Date.now());
+    eq([db.settings.fluencyGoalMs, sum.goalMs, sum.fluent, sum.counts.mastered], [2000, 2000, 0, mastBefore], 'a stricter goal changes the fluency count and leaves mastery alone');
+    eq((await tile('fluent')).slice(1), ['0 of 144', 'recalled within 2 s, 3 times running'], 'the tile follows the chosen goal');
+    eq([await count('.grid .cell[data-fluent="true"]'), await count('.grid .cell[data-status="mastered"]')], [0, mastBefore], 'and so does the grid');
+    await b.js('const s = document.querySelector(\'[data-act="goal"]\'); s.value = "3000"; s.dispatchEvent(new Event("change", { bubbles: true }));');
+    // plan length is a setting
+    await b.js('const s = document.querySelector(\'[data-act="plan-days"]\'); s.value = "21"; s.dispatchEvent(new Event("change", { bubbles: true }));');
+    db = await saved();
+    eq([db.goal.days, await count('[data-table="plan"] tbody tr'), E.planStatus(db, Date.now()).introduceByDay], [21, 21, 12], 'the plan length can be changed');
+    await click('[data-act="plan-restart"]');
+    db = await saved();
+    eq([db.goal.startDay, E.planStatus(db, Date.now()).day, Object.keys(db.facts).length], [E.dayKey(Date.now()), 1, sim.seen], 'the plan can be restarted today and progress is kept');
+  }
+  // recall time is measured in play, and practice stays untimed
+  await setData(E.blankState());
+  await open('#/play/derby?facts=3x4,9x9');
+  await asking();
+  eq(await count('.play [role="timer"], .play .quiz-clock'), 0, 'no clock in practice');
+  await b.wait(700);
+  await tap('1'); await b.wait(600); await tap('2'); await go();
+  db = await saved();
+  {
+    const e = db.facts['3x4'].history[0];
+    eq([e[1], e[5], e.length], ['i', 12, 7], 'the answer is stored with its recall time');
+    expect(e[6] >= 600 && e[6] <= e[2] - 500, `recall time (${e[6]} ms) is the time to the first digit, without the typing (${e[2]} ms in all)`);
+    eq(db.facts['3x4'].recallLast, e[6], 'and kept on the fact record');
+    expect(db.days[E.dayKey(Date.now())].fast === 1, 'an answer within the goal is counted for the day');
+  }
+
+  // ---- S. Free play after an interruption (priority 4) ---------------------------------------------------------------
+  await setData(E.blankState());
+  await open('#/play/derby?facts=7x8');
+  await asking();
+  await tap(55); await go(); await b.waitFor('__arcadePlay.state().phase === "retry"', 8000);
+  await tap(57); await go(); await b.waitFor('__arcadePlay.state().misses === 2 && document.querySelector(".coach").dataset.reveal === "true"', 8000);
+  expect((await text('.coach-try')).includes('7 × 8 = 56'), 'after two misses the coach shows the answer');
+  await open('#/play/derby?facts=7x8');   // refresh with the answer on screen
+  await b.waitFor('window.__arcadePlay && __arcadePlay.state().phase === "retry"', 8000);
+  s = await st();
+  eq([s.fact, s.helped], ['7x8', true], 'restarting the same question in free play brings back the coach, still marked as helped');
+  eq(await text('.coach-kind'), 'Welcome back. Let\'s finish this one together.', 'the coach says so');
+  await tap(56); await go(); await b.wait(250);
+  db = await saved();
+  eq([db.facts['7x8'].independentCorrect, db.facts['7x8'].assisted, db.facts['7x8'].attempts, db.facts['7x8'].firstCorrect, db.facts['7x8'].streak, db.facts['7x8'].lastKind], [0, 1, 1, 0, 0, 'assisted'], 'the answer counts as assisted: it never became an independent success');
+  // the same holds when the question is restarted in another game
+  await open('#/play/derby?facts=6x7'); await asking();
+  await tap(41); await go(); await b.waitFor('__arcadePlay.state().phase === "retry"', 8000);
+  await open('#/play/galaxy?facts=6x7');
+  await b.waitFor('window.__arcadePlay && __arcadePlay.state().phase === "retry"', 8000);
+  await tap(42); await go(); await b.wait(250);
+  db = await saved();
+  eq([db.facts['6x7'].independentCorrect, db.facts['6x7'].assisted], [0, 1], 'another game cannot turn the helped fact into an independent answer either');
+  // a round interrupted by a refresh comes back to the same question, and is logged once
+  await setData(E.blankState());
+  await open('#/play/racers'); await asking();
+  for (let i = 0; i < 3; i++) await step();
+  await asking();
+  const at4 = await st();
+  eq(at4.n, 4, 'three answered');
+  await open('#/play/racers'); await asking();
+  s = await st();
+  eq([s.n, s.fact], [4, at4.fact], 'a refresh in free play returns to the same question of the same round');
+  await tap(product(s.fact) + 1); await go(); await b.waitFor('__arcadePlay.state().phase === "retry"', 8000);
+  await open('#/play/racers');
+  await b.waitFor('window.__arcadePlay && __arcadePlay.state().phase === "retry"', 8000);
+  s = await st();
+  eq([s.n, s.fact, s.helped], [4, at4.fact, true], 'a refresh during coaching returns to that fact, helped');
+  await tap(product(s.fact)); await go();
+  await b.waitFor('__arcadePlay.state().n === 5 && __arcadePlay.state().phase === "asking"', 12000);
+  db = await saved();
+  eq([db.freeRun.n, db.freeRun.tally.asked, db.freeRun.tally.firstCorrect, db.freeRun.tally.assisted, db.freeRun.tally.incorrect, db.facts[at4.fact].assisted, db.facts[at4.fact].independentCorrect], [4, 4, 3, 1, 1, 1, 0], 'the round kept its score: the miss is counted once and the answer is assisted');
+  for (let i = 0; i < 20 && await st(); i++) { await step(); await b.wait(60); }
+  await b.waitFor('document.querySelector(".done")', 15000);
+  db = await saved();
+  const frees = db.sessions.filter((x) => x.type === 'free');
+  eq([frees.length, frees[0].asked, db.freeRun, db.days[E.dayKey(Date.now())].sessions], [1, frees[0].asked, null, 1], 'the interrupted round is logged as one session');
+  expect(frees[0].asked >= 10 && frees[0].firstCorrect + frees[0].assisted === frees[0].asked, 'with every question of the round in it');
+  // a round that was abandoned is closed and logged the next time the arcade opens
+  await open('#/play/galaxy'); await asking();
+  await step(); await step(); await asking();
+  await seed((db) => { db.freeRun.at -= 31 * 60000; });
+  await open();
+  db = await saved();
+  eq([db.freeRun, db.sessions.filter((x) => x.type === 'free').length, db.sessions[db.sessions.length - 1].asked, db.sessions[db.sessions.length - 1].game], [null, 2, 2, 'galaxy'], 'an abandoned round is logged with what was answered');
+
+  // ---- T. Two tabs cannot overwrite each other (priority 4) -----------------------------------------------------------
+  await setData(E.blankState());
+  await open('#/play/derby?facts=3x3,4x4'); await asking();
+  await tap(9); await go(); await b.wait(300);
+  expect((await saved()).facts['3x3'].independentCorrect === 1, 'the first tab saved an answer');
+  // a second copy of the arcade opens (a second document sharing the same storage, as another tab does)
+  await b.js('const f = document.createElement("iframe"); f.id = "tab2"; f.src = location.pathname + "#/play/galaxy?facts=5x5"; f.style.cssText = "position:fixed;left:0;top:0;width:900px;height:600px;z-index:99"; document.body.append(f);');
+  await b.waitFor('document.body.dataset.stale === "true"', 10000);
+  eq([await text('.stale h1'), await count('[data-act="use-here"]'), await st(), await b.js('return __arcade.stale();')], ['Math Arcade is open in another tab', 1, null, true], 'the first tab stops and says the arcade is open elsewhere');
+  await b.waitFor('(() => { const w = document.getElementById("tab2").contentWindow; return w.__arcadePlay && w.__arcadePlay.state().phase === "asking"; })()', 10000);
+  await b.js('const d = document.getElementById("tab2").contentDocument; for (const k of ["2", "5", "go"]) d.querySelector(\'.pad [data-k="\' + k + \'"]\').click();');
+  await b.waitFor(`(() => { const o = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); return o.facts['5x5'] && o.facts['5x5'].independentCorrect === 1; })()`, 5000);
+  // the first tab tries to save its older copy: on a timer, and when it closes
+  await b.js('window.dispatchEvent(new Event("pagehide"));');
+  db = await saved();
+  eq([db.facts['3x3'].independentCorrect, db.facts['5x5'].independentCorrect], [1, 1], 'the stopped tab does not overwrite the newer progress');
+  await setData(db);   // leaving the page (its real pagehide) must not overwrite either
+  db = await saved();
+  eq(Object.keys(db.facts).sort(), ['3x3', '5x5'], 'both tabs\' answers are still saved after the first tab closes');
+  await open('#/play/derby?facts=4x4'); await asking();
+  eq(await b.js('return __arcade.stale();'), false, 'a reloaded tab reads the latest progress and plays on');
+  eq(Object.keys(await b.js('return __arcade.data().facts;')).sort(), ['3x3', '5x5'], 'with nothing lost');
+
+  // ---- U. Pacing and the round goal (priority 5) ---------------------------------------------------------------------
+  for (const gm of ['derby', 'galaxy', 'racers']) {
+    await setData(E.blankState());
+    await open(`#/play/${gm}?facts=2x2,2x3,2x4`); await asking();
+    const goal = await b.js('return __arcadePlay.state().mission;');
+    eq([await count('.chips [data-chip="mission"]'), goal.done, goal.count], [1, false, 0], `${gm}: the round has a goal`);
+    for (const k of ['4', 'Enter']) await key(k);
+    let t0 = Date.now();
+    await b.waitFor('__arcadePlay.state().count === 2 && __arcadePlay.state().phase === "asking"', 6000);
+    const gap = Date.now() - t0;
+    expect(gap < 2700, `${gm}: the next question arrives ${gap} ms after a correct answer`);
+    // typing the next answer cuts the celebration short
+    for (const k of ['6', 'Enter']) await key(k);
+    await b.wait(520);
+    t0 = Date.now(); await key('8');
+    s = await st();
+    eq([s.count, s.phase, s.input, s.fact], [3, 'asking', '8', '2x4'], `${gm}: typing during the celebration goes straight to the next question and keeps the digit`);
+    await key('Enter'); await b.wait(200);
+    db = await saved();
+    eq([db.facts['2x2'].independentCorrect, db.facts['2x3'].independentCorrect, db.facts['2x4'].independentCorrect, db.facts['2x4'].attempts], [1, 1, 1, 1], `${gm}: each answer is still scored once`);
+  }
+  // a whole round, answered at once: how often a math decision comes up, and the round goal's reward
+  await setData(E.blankState());
+  await open('#/play/derby'); await asking();
+  {
+    const t0 = Date.now();
+    for (let i = 0; i < 10; i++) {
+      const cur = await st();
+      await tap(product(cur.fact)); await go();
+      if (i === 5) { await b.wait(300); await open('#/play/derby'); await asking(); continue; }   // a refresh mid-round
+      if (i < 9) { await b.wait(520); await tap('1'); await b.waitFor(`__arcadePlay.state().count > ${cur.count} && __arcadePlay.state().phase === "asking"`, 6000); await b.js('document.querySelector(\'.pad [data-k="del"]\').click();'); }
+    }
+    await b.waitFor('document.querySelector(".done")', 15000);
+    const secs = (Date.now() - t0) / 1000;
+    expect(secs < 30, `ten facts answered in ${secs.toFixed(1)} s when the learner is ready: about one decision every ${(secs / 10).toFixed(1)} s`);
+    db = await saved();
+    eq([db.profile.counters.missions, db.sessions[0].asked, db.sessions[0].firstCorrect], [1, 10, 10], 'the round goal is met once, even across a refresh');
+    eq(db.profile.starsEarned, db.profile.stars, 'every star earned is still there');
+    expect(db.profile.stars >= 10 * 10 + 15, 'and its 15-star reward is paid');
+  }
+
+  // ---- V. The delivered artwork (18 of 40 slots) ---------------------------------------------------------------------
+  {
+    const manifest = JSON.parse(await b.js(`return await (await fetch(${JSON.stringify(server.origin + BASE + 'games/math-arcade/asset-manifest.json')})).text();`));
+    const installed = manifest.assets.filter((x) => x.status === 'installed'), pending = manifest.assets.filter((x) => x.status !== 'installed');
+    eq([manifest.assets.length, installed.length, pending.length], [40, 18, 22], 'the manifest keeps its 40 slots: 18 installed, 22 pending');
+    const mark = b.requests.length;
+    await setData(E.blankState());
+    await open(); await b.wait(500);
+    expect(await b.js('const i = document.querySelector(".hero-art"); return !!i && i.complete && i.naturalWidth === 1600;'), 'the home screen shows the hero picture');
+    eq(await b.js('return [...document.querySelectorAll("img.game-pic")].filter((i) => i.complete && i.naturalWidth === 800).length;'), 3, 'and the three game cards');
+    for (const gm of ['derby', 'galaxy', 'racers']) {
+      await open(`#/play/${gm}?facts=7x8`); await asking(); await b.wait(700);
+      await shot(`art-${gm}`);
+      const lit = await b.js('const c = document.querySelector(".stage-canvas"), g = c.getContext("2d"); const d = g.getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4 * 997) seen.add((d[i] >> 4) + "," + (d[i + 1] >> 4) + "," + (d[i + 2] >> 4)); return seen.size;');
+      expect(lit > 60, `${gm}: the scene is painted with artwork (${lit} color groups sampled)`);
+      await tap(55); await go(); await b.waitFor('__arcadePlay.state().phase === "retry"', 8000);
+      expect(await b.js('const i = document.querySelector("img.coach-face"); return !!i && i.complete && i.naturalWidth === 512;'), `${gm}: the coach portrait shows on a miss`);
+      if (gm === 'derby') await shot('art-coach');
+      await tap(56); await go(); await b.wait(300);
+    }
+    const asked = b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1]);
+    eq([...new Set(asked)].sort(), installed.map((x) => x.file.replace('art/', '')).sort(), 'every installed picture is loaded, and no pending one is asked for');
+    eq(b.failures.filter((f) => String(f.url || f).includes('/art/')), [], 'no picture failed to load');
+    eq(b.errors, [], 'no errors with the artwork');
+    // phone: the answer pad and scoreboard stay whole with artwork behind them
+    await b.viewport(390, 844); await open('#/play/racers?facts=7x8'); await asking(); await b.wait(500);
+    expect(await b.js('const r = document.querySelector(".pad").getBoundingClientRect(), h = document.querySelector(".hud").getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 && h.top >= 0;'), 'phone: the number pad and score bar are fully on screen');
+    await shot('art-phone-racers');
+    await b.viewport(1366, 768);
+  }
+
   // ---- P. Installing artwork: a slot marked "installed" shows the picture with no other change ------------------------
   if (arg < 0) {
     const pic = 'games/fraction-championship/art/coach-teaching.webp';
@@ -567,8 +870,9 @@ try {
       await tap(1); await go();
       await b.waitFor('__arcadePlay.state().phase === "retry"', 8000);
       expect(await b.js('const i = document.querySelector("img.coach-face"); return !!i && i.complete && i.naturalWidth > 0 && i.src.endsWith("/games/math-arcade/art/coach.png");'), 'an installed coach picture replaces the drawn one');
-      expect(b.requests.some((u) => u.endsWith('/art/derby-stadium-sandlot.webp')) && b.requests.some((u) => u.endsWith('/art/derby-ball.png')), 'installed scene pictures are loaded');
-      expect(!b.requests.some((u) => u.endsWith('/art/derby-pitcher.png')), 'pending slots are never requested');
+      const mine = b.requests.filter((u) => u.startsWith(withArt.origin));
+      expect(mine.some((u) => u.endsWith('/art/derby-stadium-sandlot.webp')) && mine.some((u) => u.endsWith('/art/derby-ball.png')), 'installed scene pictures are loaded');
+      expect(!mine.some((u) => u.endsWith('/art/derby-pitcher.png')), 'pending slots are never requested');
       eq(b.errors, [], 'no errors with artwork installed');
       await shot('art-installed');
     } finally { withArt.close(); }

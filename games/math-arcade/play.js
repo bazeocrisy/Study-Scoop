@@ -11,7 +11,7 @@ import { now } from './clock.js';
 import { h, clear } from './dom.js';
 import { strategiesFor, ENCOURAGE, PRAISE } from './strategies.js';
 import { visualSvg } from './visuals.js';
-import { starsFor, tier, checkTrophies, GAME_NAMES } from './rewards.js';
+import { starsFor, tier, checkTrophies, GAME_NAMES, pickMission, MISSION_STARS } from './rewards.js';
 import { W, H } from './draw.js';
 import { createDerby } from './scene-derby.js';
 import { createGalaxy } from './scene-galaxy.js';
@@ -20,6 +20,7 @@ import { createRacers } from './scene-racers.js';
 const SCENES = { derby: createDerby, galaxy: createGalaxy, racers: createRacers };
 const THINK_SECONDS = 20;   // arcade pace: how long the ball, asteroid or rivals take to close in (never a penalty to the record)
 const FAST_MS = 5000;
+const SKIP_AFTER_MS = 450;  // a correct answer's celebration can be cut short by typing the next answer, after this long
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export function reducedMotion(settings) {
@@ -36,7 +37,12 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const db = store.load(), profile = db.profile, settings = db.settings;
   const reduced = reducedMotion(settings);
   const scene = SCENES[game]({ profile, art, reduced });
-  const S = { phase: 'loading', q: null, fact: null, input: '', askedAt: 0, pausedAt: 0, pausedTotal: 0, helped: false, first: true, misses: 0, streak: 0, strategy: 0, count: 0, paused: false, timers: new Set(), closed: false, lastTick: 0, sinceSave: 0, sessionCorrect: 0, sessionAsked: 0 };
+  const S = { phase: 'loading', q: null, fact: null, input: '', askedAt: 0, pausedAt: 0, pausedTotal: 0, helped: false, first: true, misses: 0, streak: 0, strategy: 0, count: 0, paused: false, timers: new Set(), closed: false, lastTick: 0, sinceSave: 0, sessionCorrect: 0, sessionAsked: 0, keyMs: NaN, nextTimer: 0, judgedAt: 0, canSkip: false, solo: 0, best: 0, saves: 0, answered: 0, startedAt: performance.now() };
+  // A small goal for this round, met only by answering facts (never by speed): see rewards.js.
+  const mission = pickMission(mode, source.missionSeed ? source.missionSeed() : Math.floor(Math.random() * 1000));
+  let missionDone = !!(source.missionDone && source.missionDone());
+  // The round's counts live with the round (saved by the source), so a refresh does not lose progress toward the goal.
+  const R = (source.round && source.round()) || { solo: 0, best: 0, saves: 0, answered: 0 };
 
   // ---- page ----
   const canvas = h('canvas', { class: 'stage-canvas', 'aria-hidden': 'true' });
@@ -69,7 +75,11 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
 
   function paintSound() { soundBtn.textContent = settings.muted ? '🔇' : '🔊'; soundBtn.setAttribute('aria-pressed', String(!settings.muted)); }
   function paintChips() {
-    clear(chips).append(chip('stars', 'Stars', profile.stars, '⭐'), chip('streak', 'Streak', S.streak, '🔥'), ...scene.stats().map(([l, v], i) => chip(`s${i}`, l, v)));
+    const m = Math.min(mission.goal, mission.count(R));
+    const goalChip = chip('mission', `Round goal: ${mission.text}`, missionDone ? '✓' : `${m}/${mission.goal}`, '🎯');
+    goalChip.title = mission.text; if (missionDone) goalChip.classList.add('met');
+    clear(chips).append(chip('stars', 'Stars', profile.stars, '⭐'), chip('streak', 'Streak', S.streak, '🔥'), goalChip, ...scene.stats().map(([l, v], i) => chip(`s${i}`, l, v)));
+    chips.dataset.tier = String(tier(S.streak));
   }
   function paintProgress() {
     const q = S.q;
@@ -102,9 +112,11 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (q.intro && !S.paused) { intro(q); return; }
     S.q = q; S.fact = E.getFact(q.id);
     S.count++;
-    S.input = ''; S.misses = 0; S.strategy = 0;
-    // A refresh in the middle of coaching resumes as a helped question, so it can never become an independent answer.
-    S.helped = !!q.helped; S.first = !q.helped;
+    S.input = ''; S.misses = 0; S.strategy = 0; S.keyMs = NaN; S.canSkip = false;
+    // Coaching that was interrupted (a refresh, a closed tab, another game) resumes as a helped question, in every mode,
+    // so restarting the question can never turn it into an independent answer. The engine enforces the same rule.
+    const open = !!q.helped || E.helpOpen(db, q.id, now());
+    S.helped = open; S.first = !open;
     coach.hidden = true; clear(coach); showBanner('');
     qFact.textContent = `${S.fact.a} × ${S.fact.b}`;
     qLine.setAttribute('aria-label', `${S.fact.a} times ${S.fact.b} equals`);
@@ -131,10 +143,20 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
 
   function press(k) {
     audio.unlock();
+    // Typing during a correct answer's celebration moves straight on to the next question (the key is kept).
+    if (!S.paused && S.phase === 'judging' && S.canSkip && /^[0-9]$/.test(k) && performance.now() - S.judgedAt >= SKIP_AFTER_MS) {
+      clearTimeout(S.nextTimer); S.timers.delete(S.nextTimer); S.canSkip = false;
+      next();
+      if (S.phase !== 'asking') return;
+    }
     if (S.paused || !(S.phase === 'asking' || S.phase === 'retry')) return;
     if (k === 'go') { submit(); return; }
     if (k === 'del') S.input = S.input.slice(0, -1);
-    else if (S.input.length < 3) S.input = S.input === '0' ? k : S.input + k;
+    else if (S.input.length < 3) {
+      // Recall time (for fluency only): when the first digit of a first answer was typed.
+      if (S.phase === 'asking' && !S.input && Number.isNaN(S.keyMs)) S.keyMs = performance.now() - S.askedAt - S.pausedTotal;
+      S.input = S.input === '0' ? k : S.input + k;
+    }
     audio.sfx('tap');
     paintInput();
   }
@@ -148,7 +170,8 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     const wasRetry = S.phase === 'retry';
     setPhase('judging');
     const ms = performance.now() - S.askedAt - S.pausedTotal;
-    const res = E.submit(db, S.fact.id, { answer, first: S.first, helped: S.helped, mixed: !!S.q.mixed, ms, game, now: now() });
+    const res = E.submit(db, S.fact.id, { answer, first: S.first, helped: S.helped, mixed: !!S.q.mixed, ms, keyMs: wasRetry ? NaN : S.keyMs, coached: true, game, now: now() });
+    S.judgedAt = performance.now();
     S.first = false;
     if (res.ok) correct(res, ms); else wrong(wasRetry);
     store.save();
@@ -174,10 +197,17 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (res.newlyMastered) later(500, () => { showToast(`⭐ ${S.fact.a} × ${S.fact.b} mastered!`); audio.sfx('star'); });
     const trophies = checkTrophies(profile, E.masteredCount(db), now());
     if (trophies.length) later(900, () => { showToast(`🏆 Trophy: ${trophies[0].name}`); audio.sfx('unlock'); });
-    S.sessionCorrect++;
+    S.sessionCorrect++; S.answered++; R.answered++;
+    if (independent) { R.solo++; R.best = Math.max(R.best, S.streak); } else R.saves++;
+    if (!missionDone && mission.count(R) >= mission.goal) {
+      missionDone = true; source.missionMet && source.missionMet();
+      profile.stars += MISSION_STARS; profile.starsEarned += MISSION_STARS; c.missions = (c.missions || 0) + 1;
+      later(1300, () => { showToast(`🎯 Round goal met: ${mission.text}. +${MISSION_STARS} ⭐`); audio.sfx('unlock'); paintChips(); });
+    }
     source.done(S.fact.id, res.kind);
     paintChips();
-    later(Math.max(500, out.ms), next);
+    S.canSkip = true;
+    S.nextTimer = later(Math.max(500, out.ms), next);
   }
 
   function wrong(wasRetry) {
@@ -312,7 +342,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   }
 
   paintSound(); paintChips();
-  window.__arcadePlay = { state: () => ({ phase: S.phase, fact: S.fact && S.fact.id, input: S.input, streak: S.streak, helped: S.helped, paused: S.paused, count: S.count, misses: S.misses, n: S.q && S.q.n, total: S.q && S.q.total, part: S.q && S.q.part, scene: scene.state(), reduced, pace: settings.pace, canvas: [cw, ch] }) };
+  window.__arcadePlay = { state: () => ({ mission: { id: mission.id, goal: mission.goal, count: mission.count(R), done: missionDone }, keyMs: S.keyMs, answered: S.answered, playMs: performance.now() - S.startedAt, phase: S.phase, fact: S.fact && S.fact.id, input: S.input, streak: S.streak, helped: S.helped, paused: S.paused, count: S.count, misses: S.misses, n: S.q && S.q.n, total: S.q && S.q.total, part: S.q && S.q.part, scene: scene.state(), reduced, pace: settings.pace, canvas: [cw, ch] }) };
   raf = requestAnimationFrame(frame);
   next();
   return { close, pause };

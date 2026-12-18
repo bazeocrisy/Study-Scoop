@@ -288,3 +288,19 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
   .chart rect, .chart polyline, .chart circle { fill: #000; stroke: #000; } .chart polyline { fill: none; }
   a, .linkish { color: #000; text-decoration: none; }
 }
+
+/* ---- audit corrections: plan, fluency, round goal, timed-round card, second-tab notice ---- */
+.hero-plan { margin: 10px 0 0; font-size: 17px; font-weight: 700; }
+.done-plan { font-weight: 700; }
+.chip[data-chip="mission"] b { font-size: 18px; }
+.chip.met { background: #166534; border-color: #bbf7d0; }
+.chips[data-tier="2"] .chip[data-chip="streak"], .chips[data-tier="3"] .chip[data-chip="streak"] { border-color: var(--sun); box-shadow: 0 0 0 3px rgba(253, 224, 71, .35); }
+.plan-status { font-size: 18px; font-weight: 700; padding: 10px 14px; border-left: 6px solid #2563eb; background: #eff6ff; border-radius: 8px; }
+.plan-status[data-on-track="false"] { border-left-color: #b45309; background: #fffbeb; }
+.plan-status[data-finished="true"] { border-left-color: #166534; background: #f0fdf4; }
+.table tr.is-today th, .table tr.is-today td { background: #fef9c3; font-weight: 700; }
+.cell.is-fluent { outline: 2px dashed #0f172a; outline-offset: -4px; }
+.result-time { font-size: 18px; margin: 4px 0 12px; }
+.quiz[data-gate="true"] .quiz-card, .quiz[data-gate="true"] .pad, .quiz[data-gate="true"] [data-act="skip"] { visibility: hidden; }
+.stale h1 { font-size: clamp(26px, 5vw, 40px); }
+@media print { .plan-status { background: none; border: 2px solid #000; } .table tr.is-today th, .table tr.is-today td { background: none; } }

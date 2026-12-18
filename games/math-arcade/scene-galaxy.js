@@ -76,7 +76,7 @@ export function createGalaxy({ profile, art, reduced }) {
 
   function draw(g, view = { x0: 0, x1: W }) {
     const sec = SECTORS[st.sector];
-    if (!art.draw(g, `galaxy-bg-sector-${st.sector + 1}`, 0, 0, W, H)) {
+    if (!art.drawWide(g, `galaxy-bg-sector-${st.sector + 1}`, W, H, view)) {
       // the sky gradient is the backdrop (it fills the whole screen); a planet for each sector
       g.fillStyle = sec.planet; g.beginPath(); g.arc(1320, 190, 130, 0, 7); g.fill();
       g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(1360, 220, 130, -1.2, 2.2); g.fill();

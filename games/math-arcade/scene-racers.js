@@ -7,6 +7,15 @@ export const RACE = { questions: 10, unit: 100, rivals: [0.72, 0.8, 0.88], corre
 const RIVALS = [{ name: 'Dash', color: '#a855f7', shape: 'sport' }, { name: 'Pepper', color: '#14b8a6', shape: 'hatch' }, { name: 'Rex', color: '#f97316', shape: 'truck' }];
 const PLACE = ['1st', '2nd', '3rd', '4th'];
 
+// Wheel centers in the car's own drawing space (the picture box is 280 x 140 at -140, -120). `drawn` is the code-drawn car.
+const WHEELS = {
+  drawn: { x: [-74, 76], y: -10, r: 26 },
+  'racers-car-zip': { x: [-70, 72], y: -4, r: 27 },
+  'racers-rival-1': { x: [-70, 67], y: -2, r: 27 },
+  'racers-rival-2': { x: [-75, 70], y: -4, r: 27 },
+  'racers-rival-3': { x: [-76, 76], y: -3, r: 27 },
+};
+
 export function createRacers({ profile, art, reduced }) {
   const car = item(profile.equipped.car) || item('car-zip');
   const paint = item(profile.equipped.paint) || item('paint-red');
@@ -82,11 +91,12 @@ export function createRacers({ profile, art, reduced }) {
       g.fillStyle = mine ? color : HAIR; g.beginPath(); g.arc(wx, wy - 3, 16, Math.PI, 0); g.fill();
       g.fillStyle = 'rgba(255,255,255,.3)'; rr(g, -100, -52, 190, 8, 4); g.fill();
     }
-    // wheels (always drawn so they can spin)
-    for (const wxx of [-74, 76]) {
-      g.fillStyle = '#111827'; g.beginPath(); g.arc(wxx, -10, 26, 0, 7); g.fill();
-      g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(wxx, -10, 11, 0, 7); g.fill();
-      g.strokeStyle = '#475569'; g.lineWidth = 4; const a = reduced ? 0 : st.scroll / 26; g.beginPath(); g.moveTo(wxx - Math.cos(a) * 11, -10 - Math.sin(a) * 11); g.lineTo(wxx + Math.cos(a) * 11, -10 + Math.sin(a) * 11); g.stroke();
+    // wheels (always drawn so they can spin); with artwork they sit in that picture's wheel wells
+    const wh = art.has(id) && WHEELS[id] ? WHEELS[id] : WHEELS.drawn;
+    for (const wxx of wh.x) {
+      g.fillStyle = '#111827'; g.beginPath(); g.arc(wxx, wh.y, wh.r, 0, 7); g.fill();
+      g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(wxx, wh.y, 11, 0, 7); g.fill();
+      g.strokeStyle = '#475569'; g.lineWidth = 4; const a = reduced ? 0 : st.scroll / 26; g.beginPath(); g.moveTo(wxx - Math.cos(a) * 11, wh.y - Math.sin(a) * 11); g.lineTo(wxx + Math.cos(a) * 11, wh.y + Math.sin(a) * 11); g.stroke();
     }
     g.restore();
   }
@@ -95,7 +105,10 @@ export function createRacers({ profile, art, reduced }) {
     const X0 = view.x0, XW = view.x1 - view.x0;
     const bg = track.id.replace('track-', 'racers-bg-');
     const off = st.scroll * 0.25 % 3200;
-    if (!(art.draw(g, bg, -off, 0, 3200, H) && art.draw(g, bg, 3200 - off, 0, 3200, H))) {
+    let tiled = art.has(bg);
+    // The background repeats across everything visible, including the space beside the scene on wide screens.
+    if (tiled) for (let x = -off - Math.ceil((-off - X0) / 3200) * 3200; x < view.x1; x += 3200) art.draw(g, bg, x, 0, 3200, H);
+    if (!tiled) {
       const sky = g.createLinearGradient(0, 0, 0, 500); sky.addColorStop(0, track.colors[0]); sky.addColorStop(1, dark ? '#4c1d95' : '#ffffff');
       g.fillStyle = sky; g.fillRect(X0, 0, XW, 520);
       if (dark) { g.fillStyle = '#fff'; for (let i = 0; i < 50; i++) g.fillRect((i * 211) % W, (i * 67) % 260, 3, 3); }
