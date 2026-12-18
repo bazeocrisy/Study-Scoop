@@ -16,7 +16,7 @@ Status, two parts:
 | Live URL (production, commit `7f4149c`, without the D61 corrections) | https://bazeocrisy.github.io/Study-Scoop/games/math-arcade.html |
 | Entry in Study Scoop | Math > Math Fact Games > Math Arcade (first button) |
 | First version | Pull request https://github.com/bazeocrisy/Study-Scoop/pull/109, merged as `7f4149c` |
-| Corrections | `bazeocrisy/Study-Scoop`, branch `feature/math-arcade-audit-corrections` (the pull request is named in the owner's report) |
+| Corrections | `bazeocrisy/Study-Scoop`, branch `feature/math-arcade-audit-corrections` (pull request https://github.com/bazeocrisy/Study-Scoop/pull/110) |
 | Run the corrections now, before merging | `git checkout feature/math-arcade-audit-corrections`, `npm run serve`, open the printed address, then `games/math-arcade.html` |
 
 The corrections are not live until the merge: this project publishes only from `main`, and only the owner merges.
