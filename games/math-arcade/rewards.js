@@ -1,0 +1,89 @@
+// Rewards: stars earned by correct answers, things to unlock with them, and trophies for milestones.
+// Pure data and rules; the screens are in app.js.
+
+export const SHOP = [
+  // Home Run Derby
+  { id: 'stadium-sandlot', game: 'derby', slot: 'stadium', name: 'Sunny Sandlot', cost: 0, colors: ['#7fd4ff', '#4fb96a', '#c98a4b'] },
+  { id: 'stadium-city', game: 'derby', slot: 'stadium', name: 'City Park', cost: 150, colors: ['#ffb36b', '#3fa35c', '#b97a45'] },
+  { id: 'stadium-night', game: 'derby', slot: 'stadium', name: 'Friday Night Lights', cost: 400, colors: ['#1b2a5c', '#2f8f57', '#a96c3d'] },
+  { id: 'stadium-dome', game: 'derby', slot: 'stadium', name: 'Champions Dome', cost: 900, colors: ['#5b3fa8', '#35a06b', '#c08a52'] },
+  { id: 'bat-wood', game: 'derby', slot: 'bat', name: 'Classic Wood', cost: 0, colors: ['#d9a25e'] },
+  { id: 'bat-bolt', game: 'derby', slot: 'bat', name: 'Blue Bolt', cost: 120, colors: ['#2f8cff'] },
+  { id: 'bat-flame', game: 'derby', slot: 'bat', name: 'Flame Thrower', cost: 300, colors: ['#ff5a36'] },
+  { id: 'bat-gold', game: 'derby', slot: 'bat', name: 'Golden Slugger', cost: 700, colors: ['#ffd23f'] },
+  { id: 'jersey-blue', game: 'derby', slot: 'jersey', name: 'Blue Jays', cost: 0, colors: ['#2563eb', '#ffffff'] },
+  { id: 'jersey-red', game: 'derby', slot: 'jersey', name: 'Red Rockets', cost: 100, colors: ['#e11d48', '#ffffff'] },
+  { id: 'jersey-green', game: 'derby', slot: 'jersey', name: 'Green Machine', cost: 100, colors: ['#16a34a', '#fde047'] },
+  { id: 'jersey-gold', game: 'derby', slot: 'jersey', name: 'All-Star Gold', cost: 500, colors: ['#f59e0b', '#1e293b'] },
+  // Math Galaxy
+  { id: 'ship-comet', game: 'galaxy', slot: 'ship', name: 'Comet', cost: 0, colors: ['#38bdf8', '#e2e8f0'] },
+  { id: 'ship-falcon', game: 'galaxy', slot: 'ship', name: 'Star Falcon', cost: 150, colors: ['#f97316', '#fde68a'] },
+  { id: 'ship-viper', game: 'galaxy', slot: 'ship', name: 'Neon Viper', cost: 400, colors: ['#22c55e', '#bbf7d0'] },
+  { id: 'ship-titan', game: 'galaxy', slot: 'ship', name: 'Royal Titan', cost: 900, colors: ['#a855f7', '#fde047'] },
+  { id: 'blaster-spark', game: 'galaxy', slot: 'blaster', name: 'Spark Blaster', cost: 0, colors: ['#7dd3fc'] },
+  { id: 'blaster-plasma', game: 'galaxy', slot: 'blaster', name: 'Plasma Beam', cost: 200, colors: ['#f472b6'] },
+  { id: 'blaster-sun', game: 'galaxy', slot: 'blaster', name: 'Sun Cannon', cost: 500, colors: ['#fde047'] },
+  // Multiplication Racers
+  { id: 'car-zip', game: 'racers', slot: 'car', name: 'Zip', cost: 0, shape: 'hatch' },
+  { id: 'car-bolt', game: 'racers', slot: 'car', name: 'Thunderbolt', cost: 150, shape: 'sport' },
+  { id: 'car-rumble', game: 'racers', slot: 'car', name: 'Rumble Truck', cost: 400, shape: 'truck' },
+  { id: 'car-rocket', game: 'racers', slot: 'car', name: 'Rocket Racer', cost: 900, shape: 'formula' },
+  { id: 'paint-red', game: 'racers', slot: 'paint', name: 'Racing Red', cost: 0, colors: ['#ef4444'] },
+  { id: 'paint-blue', game: 'racers', slot: 'paint', name: 'Electric Blue', cost: 80, colors: ['#3b82f6'] },
+  { id: 'paint-lime', game: 'racers', slot: 'paint', name: 'Lime Zoom', cost: 80, colors: ['#84cc16'] },
+  { id: 'paint-gold', game: 'racers', slot: 'paint', name: 'Champion Gold', cost: 500, colors: ['#fbbf24'] },
+  { id: 'track-meadow', game: 'racers', slot: 'track', name: 'Meadow Loop', cost: 0, colors: ['#8fd3ff', '#5cc46b', '#59606e'] },
+  { id: 'track-desert', game: 'racers', slot: 'track', name: 'Desert Dash', cost: 200, colors: ['#ffc680', '#e7b56a', '#6b5a4c'] },
+  { id: 'track-city', game: 'racers', slot: 'track', name: 'Midnight City', cost: 450, colors: ['#1f2452', '#2b3566', '#3a3f58'] },
+  { id: 'track-rainbow', game: 'racers', slot: 'track', name: 'Rainbow Speedway', cost: 900, colors: ['#3b1d6e', '#6d28d9', '#312e81'] },
+];
+export const SLOT_NAMES = { stadium: 'Stadiums', bat: 'Bats', jersey: 'Jerseys', ship: 'Ships', blaster: 'Blasters', car: 'Cars', paint: 'Paint', track: 'Tracks' };
+export const GAME_NAMES = { derby: 'Home Run Derby', galaxy: 'Math Galaxy', racers: 'Multiplication Racers' };
+export const item = (id) => SHOP.find((i) => i.id === id);
+
+export const TROPHIES = [
+  { id: 'first-hit', name: 'First Hit', how: 'Answer your first fact correctly.', test: (c) => c.correct >= 1 },
+  { id: 'streak-5', name: 'On Fire', how: 'Get 5 right in a row.', test: (c) => c.bestStreak >= 5 },
+  { id: 'streak-10', name: 'Unstoppable', how: 'Get 10 right in a row.', test: (c) => c.bestStreak >= 10 },
+  { id: 'streak-20', name: 'Legend Streak', how: 'Get 20 right in a row.', test: (c) => c.bestStreak >= 20 },
+  { id: 'hundred', name: 'Century Club', how: 'Answer 100 facts correctly.', test: (c) => c.correct >= 100 },
+  { id: 'five-hundred', name: 'Fact Machine', how: 'Answer 500 facts correctly.', test: (c) => c.correct >= 500 },
+  { id: 'slugger', name: 'Slugger', how: 'Hit 25 home runs.', test: (c) => c.homeRuns >= 25 },
+  { id: 'space-ace', name: 'Space Ace', how: 'Blast 50 asteroids.', test: (c) => c.asteroids >= 50 },
+  { id: 'explorer', name: 'Galaxy Explorer', how: 'Reach the fourth space sector.', test: (c) => c.sectors >= 3 },
+  { id: 'checkered', name: 'Checkered Flag', how: 'Win a race.', test: (c) => c.wins >= 1 },
+  { id: 'champion', name: 'Racing Champion', how: 'Win 10 races.', test: (c) => c.wins >= 10 },
+  { id: 'daily-1', name: 'Challenge Accepted', how: 'Finish a daily challenge.', test: (c) => c.challenges >= 1 },
+  { id: 'daily-5', name: 'Five-Day Star', how: 'Finish 5 daily challenges.', test: (c) => c.challenges >= 5 },
+  { id: 'daily-10', name: 'Winter Break Hero', how: 'Finish 10 daily challenges.', test: (c) => c.challenges >= 10 },
+  { id: 'master-12', name: 'Dozen Master', how: 'Master 12 facts.', test: (c, m) => m >= 12 },
+  { id: 'master-72', name: 'Halfway Hero', how: 'Master 72 facts.', test: (c, m) => m >= 72 },
+  { id: 'master-144', name: 'Multiplication Master', how: 'Master all 144 facts.', test: (c, m) => m >= 144 },
+];
+
+/** Stars for one correct answer: more for an independent answer, a growing streak bonus, a little for a helped answer. */
+export function starsFor({ kind, streak }) {
+  if (kind === 'assisted') return 2;
+  if (kind !== 'independent') return 0;
+  return 10 + Math.min(10, Math.floor(streak / 3) * 2);
+}
+/** Streak bonus tier (0 none, 1 at 3 in a row, 2 at 5, 3 at 10): the games show bigger effects as it grows. */
+export const tier = (streak) => (streak >= 10 ? 3 : streak >= 5 ? 2 : streak >= 3 ? 1 : 0);
+
+/** Award any trophies now earned. Returns the new ones. */
+export function checkTrophies(profile, masteredCount, when) {
+  const fresh = [];
+  for (const t of TROPHIES) if (!profile.trophies[t.id] && t.test(profile.counters, masteredCount)) { profile.trophies[t.id] = when; fresh.push(t); }
+  return fresh;
+}
+export function buy(profile, id) {
+  const it = item(id);
+  if (!it || profile.owned.includes(id) || profile.stars < it.cost) return false;
+  profile.stars -= it.cost; profile.owned.push(id); profile.equipped[it.slot] = id;
+  return true;
+}
+export function equip(profile, id) {
+  const it = item(id);
+  if (!it || !profile.owned.includes(id)) return false;
+  profile.equipped[it.slot] = id; return true;
+}

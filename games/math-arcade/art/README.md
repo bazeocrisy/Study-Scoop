@@ -1,0 +1,7 @@
+# Math Arcade artwork
+
+Final artwork goes in this folder. Every slot (file name, size, ratio, transparency, placement, sprite frames) is listed in
+`../asset-manifest.json` and explained in `docs/MATH-ARCADE.md`.
+
+To install a picture: save it here with the exact file name and size from the manifest, then change that entry's
+`"status"` from `"pending"` to `"installed"`. Until then the game draws its own temporary picture in the same place.

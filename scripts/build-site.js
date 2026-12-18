@@ -60,6 +60,12 @@ export const ALLOW = [
   /^games\/fraction-flavors\/(?:paper-practice|answer-key)\.pdf$/,
   // Fraction Flavors share picture (D59): the thumbnail shown when the link is emailed or texted; drawn by Study Scoop, no photos.
   /^games\/fraction-flavors\/share\.png$/,
+  // Math Arcade (D60, awaiting owner approval to publish): multiplication facts 1 to 12 in three arcade games, with one shared
+  // learning engine, a daily challenge, an assessment and a grown-up dashboard. Its own modules, styles, artwork manifest and
+  // (once supplied) artwork; progress only in this browser.
+  /^games\/math-arcade\.html$/,
+  /^games\/math-arcade\/[a-z0-9-]+\.(?:js|css|json)$/,
+  /^games\/math-arcade\/art\/[a-z0-9-]+\.(?:webp|png)$/,
   // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
   // The owner approved publishing the team's first names, the teacher packet, the easy-read copy and both guides (full name cropped out).
   /^games\/project-georgia-habitat\.html$/,
