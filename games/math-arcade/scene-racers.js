@@ -7,14 +7,29 @@ export const RACE = { questions: 10, unit: 100, rivals: [0.72, 0.8, 0.88], corre
 const RIVALS = [{ name: 'Dash', color: '#a855f7', shape: 'sport' }, { name: 'Pepper', color: '#14b8a6', shape: 'hatch' }, { name: 'Rex', color: '#f97316', shape: 'truck' }];
 const PLACE = ['1st', '2nd', '3rd', '4th'];
 
-// Wheel centers in the car's own drawing space (the picture box is 280 x 140 at -140, -120). `drawn` is the code-drawn car.
+// Wheel centers in the car's own drawing space (the picture box is 280 x 140 at -140, -120), measured from each
+// picture's wheel wells. `drawn` is the code-drawn car. Every car is then set down so its tires touch the road.
 const WHEELS = {
   drawn: { x: [-74, 76], y: -10, r: 26 },
   'racers-car-zip': { x: [-70, 72], y: -4, r: 27 },
+  'racers-car-bolt': { x: [-68, 75], y: -16, r: 29 },
+  'racers-car-rumble': { x: [-61, 71], y: -1, r: 30 },
+  'racers-car-rocket': { x: [-69, 71], y: -19, r: 26 },
   'racers-rival-1': { x: [-70, 67], y: -2, r: 27 },
   'racers-rival-2': { x: [-75, 70], y: -4, r: 27 },
   'racers-rival-3': { x: [-76, 76], y: -3, r: 27 },
 };
+const TIRE_LINE = 23;   // where the bottom of every tire sits, in the car's drawing space
+// Scrolling backgrounds: `ground` is the picture row where the scenery ends (the game's own road starts there), and
+// `period` how many picture pixels pass before the scenery repeats. `once` is a sun or moon ([x, y, radius]) that is
+// taken out of every second copy, so two are never on screen together.
+const TRACKS = {
+  'track-meadow': { ground: 545, period: 3200 },
+  'track-desert': { ground: 672, period: 1600, once: [952, 348, 112] },
+  'track-city': { ground: 690, period: 1600, once: [1410, 172, 100] },
+  'track-rainbow': { ground: 612, period: 1600 },
+};
+const ROAD_TOP = 545;
 
 export function createRacers({ profile, art, reduced }) {
   const car = item(profile.equipped.car) || item('car-zip');
@@ -75,9 +90,12 @@ export function createRacers({ profile, art, reduced }) {
 
   function drawCar(g, x, y, color, shape, mine, boost) {
     g.save(); g.translate(x, y); g.scale(0.86, 0.86);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, TIRE_LINE - 2, 130, 12, 0, 0, 7); g.fill();
     if (boost > 0 && !reduced) { g.fillStyle = '#fb923c'; g.beginPath(); g.moveTo(-118, -34); g.lineTo(-170 - boost * 130 - Math.random() * 40, -22); g.lineTo(-118, -8); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.moveTo(-118, -28); g.lineTo(-150 - boost * 60, -22); g.lineTo(-118, -14); g.fill(); }
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 8, 130, 14, 0, 0, 7); g.fill();
+    
     const id = mine ? car.id.replace('car-', 'racers-car-') : `racers-rival-${RIVALS.findIndex((r) => r.color === color) + 1}`;
+    const wh = art.has(id) && WHEELS[id] ? WHEELS[id] : WHEELS.drawn;
+    g.translate(0, TIRE_LINE - (wh.y + wh.r));
     if (!art.draw(g, id, -140, -120, 280, 140, mine ? { tint: color } : {})) {
       g.fillStyle = color;
       if (shape === 'truck') { rr(g, -120, -74, 236, 58, 12); g.fill(); rr(g, 6, -118, 96, 56, 14); g.fill(); }
@@ -92,22 +110,27 @@ export function createRacers({ profile, art, reduced }) {
       g.fillStyle = 'rgba(255,255,255,.3)'; rr(g, -100, -52, 190, 8, 4); g.fill();
     }
     // wheels (always drawn so they can spin); with artwork they sit in that picture's wheel wells
-    const wh = art.has(id) && WHEELS[id] ? WHEELS[id] : WHEELS.drawn;
     for (const wxx of wh.x) {
+      const hub = wh.r * 0.44, a = reduced ? 0 : st.scroll / wh.r;
       g.fillStyle = '#111827'; g.beginPath(); g.arc(wxx, wh.y, wh.r, 0, 7); g.fill();
-      g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(wxx, wh.y, 11, 0, 7); g.fill();
-      g.strokeStyle = '#475569'; g.lineWidth = 4; const a = reduced ? 0 : st.scroll / 26; g.beginPath(); g.moveTo(wxx - Math.cos(a) * 11, wh.y - Math.sin(a) * 11); g.lineTo(wxx + Math.cos(a) * 11, wh.y + Math.sin(a) * 11); g.stroke();
+      g.strokeStyle = '#374151'; g.lineWidth = 3; g.beginPath(); g.arc(wxx, wh.y, wh.r - 5, 0, 7); g.stroke();
+      g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(wxx, wh.y, hub, 0, 7); g.fill();
+      // three spokes, so the spin is easy to see
+      g.strokeStyle = '#475569'; g.lineWidth = 4; g.beginPath();
+      for (let k = 0; k < 3; k++) { const b = a + (k * Math.PI * 2) / 3; g.moveTo(wxx, wh.y); g.lineTo(wxx + Math.cos(b) * hub, wh.y + Math.sin(b) * hub); }
+      g.stroke();
     }
     g.restore();
   }
 
-  function draw(g, view = { x0: 0, x1: W }) {
+  function draw(g, view = { x0: 0, x1: W, y0: 0 }) {
     const X0 = view.x0, XW = view.x1 - view.x0;
     const bg = track.id.replace('track-', 'racers-bg-');
-    const off = st.scroll * 0.25 % 3200;
-    let tiled = art.has(bg);
-    // The background repeats across everything visible, including the space beside the scene on wide screens.
-    if (tiled) for (let x = -off - Math.ceil((-off - X0) / 3200) * 3200; x < view.x1; x += 3200) art.draw(g, bg, x, 0, 3200, H);
+    // The scenery is sized so it ends where the road begins, and repeats (with its joins blended) across everything
+    // visible, including the space beside the scene on wide screens.
+    const T = TRACKS[track.id] || TRACKS['track-meadow'];
+    const tiled = art.drawStrip(g, bg, { period: T.period, scale: ROAD_TOP / T.ground, offset: st.scroll * 0.25, once: T.once }, view);
+    if (tiled) { g.fillStyle = track.colors[2]; g.fillRect(X0, ROAD_TOP - 6, XW, H - ROAD_TOP + 6); }
     if (!tiled) {
       const sky = g.createLinearGradient(0, 0, 0, 500); sky.addColorStop(0, track.colors[0]); sky.addColorStop(1, dark ? '#4c1d95' : '#ffffff');
       g.fillStyle = sky; g.fillRect(X0, 0, XW, 520);
@@ -124,7 +147,8 @@ export function createRacers({ profile, art, reduced }) {
       if (track.id === 'track-rainbow') { const cols = ['#f43f5e', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#a78bfa']; cols.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 16; g.beginPath(); g.arc(800, 560, 520 - i * 16, Math.PI, 0); g.stroke(); }); }
       g.fillStyle = track.colors[1]; g.fillRect(X0, 520, XW, 380);
     }
-    // road with four lanes
+    // road with four lanes, and the verge below it
+    g.fillStyle = dark ? '#0f172a' : '#3f6212'; g.fillRect(X0, 878, XW, 22);
     g.fillStyle = track.colors[2]; g.fillRect(X0, 560, XW, 318);
     g.fillStyle = '#fff'; g.fillRect(X0, 560, XW, 8); g.fillRect(X0, 870, XW, 8);
     const dash = st.scroll % 160;
@@ -142,7 +166,8 @@ export function createRacers({ profile, art, reduced }) {
       rr(g, fxLine - 60, 270, 180, 70, 12); g.fillStyle = '#0f172a'; g.fill(); label(g, 'FINISH', fxLine + 30, 306, 40, '#fde047');
     }
     // start lights
-    if (st.light > 0 && st.me.shown < 60) { rr(g, 700, 250, 200, 80, 20); g.fillStyle = '#0f172a'; g.fill(); ['#ef4444', '#fde047', '#22c55e'].forEach((c, i) => { g.fillStyle = st.light < 0.75 - i * 0.25 ? c : '#334155'; g.beginPath(); g.arc(745 + i * 55, 290, 20, 0, 7); g.fill(); }); }
+    const narrow = view.x1 < 1500, mid = narrow ? view.x0 + 150 : 800;
+    if (st.light > 0 && st.me.shown < 60) { rr(g, mid - 100, 330, 200, 80, 20); g.fillStyle = '#0f172a'; g.fill(); ['#ef4444', '#fde047', '#22c55e'].forEach((c, i) => { g.fillStyle = st.light < 0.75 - i * 0.25 ? c : '#334155'; g.beginPath(); g.arc(mid - 55 + i * 55, 370, 20, 0, 7); g.fill(); }); }
 
     // cars, back lane first
     const lanes = [622, 700, 862], grid = [80, -60, 130];
@@ -154,18 +179,21 @@ export function createRacers({ profile, art, reduced }) {
     fx.draw(g);
 
     // gate sign carrying the fact, and the race map
-    if (st.fact && !st.over) { g.fillStyle = '#334155'; g.fillRect(1090, 130, 14, 430); g.fillRect(1436, 130, 14, 430); factTag(g, `${st.fact.a} × ${st.fact.b}`, 1270, 190, 100, '#fde047', '#0f172a', '#0f172a'); }
-    rr(g, 40, 30, 620, 96, 22); g.fillStyle = 'rgba(15,23,42,.72)'; g.fill();
-    label(g, `Race ${st.race}`, 64, 58, 30, '#e2e8f0', '', 'left');
-    g.fillStyle = 'rgba(255,255,255,.25)'; rr(g, 64, 86, 540, 14, 7); g.fill();
-    label(g, '🏁', 626, 92, 28, '#fff');
-    st.rivals.forEach((r) => { g.fillStyle = r.color; g.beginPath(); g.arc(64 + clamp(r.shown / finish) * 540, 93, 11, 0, 7); g.fill(); });
-    g.fillStyle = paint.colors[0]; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(64 + clamp(st.me.shown / finish) * 540, 93, 15, 0, 7); g.fill(); g.stroke();
+    // (on a narrow screen the sign and the map move to where they can be seen)
+    const sx = narrow ? view.x1 - 215 : 1270, sy = narrow ? 300 : 190;
+    if (st.fact && !st.over) { g.fillStyle = '#334155'; g.fillRect(sx - 180, sy - 60, 14, ROAD_TOP - sy + 60); g.fillRect(sx + 166, sy - 60, 14, ROAD_TOP - sy + 60); factTag(g, `${st.fact.a} × ${st.fact.b}`, sx, sy, 100, '#fde047', '#0f172a', '#0f172a'); }
+    const mx = Math.max(40, view.x0 + 24);
+    rr(g, mx, 30, 620, 96, 22); g.fillStyle = 'rgba(15,23,42,.72)'; g.fill();
+    label(g, `Race ${st.race}`, mx + 24, 58, 30, '#e2e8f0', '', 'left');
+    g.fillStyle = 'rgba(255,255,255,.25)'; rr(g, mx + 24, 86, 540, 14, 7); g.fill();
+    label(g, '🏁', mx + 586, 92, 28, '#fff');
+    st.rivals.forEach((r) => { g.fillStyle = r.color; g.beginPath(); g.arc(mx + 24 + clamp(r.shown / finish) * 540, 93, 11, 0, 7); g.fill(); });
+    g.fillStyle = paint.colors[0]; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(mx + 24 + clamp(st.me.shown / finish) * 540, 93, 15, 0, 7); g.fill(); g.stroke();
   }
 
   return {
-    name: 'racers', ask, resolve, update, draw, backdrop,
+    name: 'racers', ask, resolve, update, draw, backdrop, focus: { x: 540, min: 800 },
     stats: () => [['Place', PLACE[placeNow() - 1]], ['Wins', st.wins]],
-    state: () => ({ race: st.race, me: Math.round(st.me.m), rivals: st.rivals.map((r) => Math.round(r.m)), place: placeNow(), over: st.over, wins: st.wins, finish, turbo: st.turbo, car: car.id, paint: paint.id, track: track.id }),
+    state: () => ({ race: st.race, me: Math.round(st.me.m), rivals: st.rivals.map((r) => Math.round(r.m)), place: placeNow(), over: st.over, wins: st.wins, finish, turbo: st.turbo, car: car.id, paint: paint.id, track: track.id, scroll: st.scroll, art: { car: art.has(car.id.replace('car-', 'racers-car-')), track: art.has(track.id.replace('track-', 'racers-bg-')), rivals: [1, 2, 3].every((n) => art.has(`racers-rival-${n}`)) } }),
   };
 }

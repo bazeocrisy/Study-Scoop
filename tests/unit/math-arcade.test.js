@@ -351,7 +351,8 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
   };
   const onDisk = fs.readdirSync(path.join(ROOT, 'games/math-arcade/art')).filter((f) => f !== 'README.md').sort();
   assert.deepEqual(onDisk, m.assets.filter((a) => a.status === 'installed').map((a) => a.file.replace('art/', '')).sort(), 'every picture in art/ is an installed slot, and every installed slot has its picture');
-  assert.equal(onDisk.length, 18, '18 of the 40 pictures are delivered');
+  assert.equal(onDisk.length, 40, 'all 40 pictures are delivered');
+  assert.ok(m.assets.every((x) => x.status === 'installed'), 'every slot is installed');
   const ids = new Set();
   for (const a of m.assets) {
     assert.ok(!ids.has(a.id), a.id); ids.add(a.id);

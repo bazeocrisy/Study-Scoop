@@ -83,7 +83,11 @@ function home() {
 }
 function gameCard(gm, href, onPick) {
   const pic = art.url(`card-${gm.id}`);
-  const inner = [pic ? h('img', { class: 'game-pic', src: pic, alt: '', width: '800', height: '600' }) : h('span', { class: 'game-pic', 'aria-hidden': 'true', html: gm.icon }), h('strong', {}, gm.name), h('span', {}, gm.tag)];
+  const drawn = () => h('span', { class: 'game-pic', 'aria-hidden': 'true', html: gm.icon });
+  const img = pic ? h('img', { class: 'game-pic', src: pic, alt: '', width: '800', height: '600' }) : null;
+  // if the picture cannot be loaded, the drawn card picture takes its place
+  if (img) img.onerror = () => img.replaceWith(drawn());
+  const inner = [img || drawn(), h('strong', {}, gm.name), h('span', {}, gm.tag)];
   return onPick ? h('button', { class: `game-card game-${gm.id}`, type: 'button', dataset: { game: gm.id }, onclick: () => { audio.unlock(); onPick(gm.id); } }, inner)
     : h('a', { class: `game-card game-${gm.id}`, href, dataset: { game: gm.id }, onclick: () => audio.unlock() }, inner);
 }
@@ -291,7 +295,14 @@ function swatch(it) {
     paint: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><circle cx="40" cy="28" r="18" fill="${c[0]}"/>`,
     track: `<rect width="80" height="56" rx="8" fill="${c[0]}"/><path d="M0 30h80v26H0z" fill="${c[1]}"/><path d="M0 38h80v12H0z" fill="${c[2]}"/>`,
     car: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><rect x="14" y="26" width="52" height="14" rx="7" fill="#ef4444"/><rect x="${it.shape === 'truck' ? 40 : 26}" y="${it.shape === 'formula' ? 20 : 14}" width="26" height="16" rx="7" fill="#ef4444"/><circle cx="26" cy="42" r="7" fill="#111"/><circle cx="56" cy="42" r="7" fill="#111"/>` };
-  return h('span', { class: 'swatch', 'aria-hidden': 'true', html: `<svg viewBox="0 0 80 56">${shapes[it.slot]}</svg>` });
+  // With the artwork installed the shop shows the real picture (the first frame of a batter sheet, the start of a track).
+  const ART = { stadium: 'derby-stadium-', bat: 'derby-bat-', jersey: 'derby-batter-', ship: 'galaxy-ship-', car: 'racers-car-', track: 'racers-bg-' };
+  const pic = ART[it.slot] ? art.url(ART[it.slot] + it.id.slice(it.slot.length + 1)) : '';
+  const drawn = h('span', { class: 'swatch', 'aria-hidden': 'true', html: `<svg viewBox="0 0 80 56">${shapes[it.slot]}</svg>` });
+  if (!pic) return drawn;
+  const img = h('img', { class: `swatch swatch-art swatch-${it.slot}`, src: pic, alt: '', loading: 'lazy', width: '160', height: '112' });
+  img.onerror = () => img.replaceWith(drawn);
+  return img;
 }
 function rewards() {
   const p = db.profile;

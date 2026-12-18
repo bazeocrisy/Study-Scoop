@@ -14,22 +14,37 @@ export async function loadManifest() {
   } catch { manifest = { assets: [] }; }
   for (const meta of manifest.assets) {
     if (meta.status !== 'installed') continue;
-    const img = new Image();
-    const entry = { img, meta, ready: false };
-    img.onload = () => { entry.ready = true; };
-    img.onerror = () => { entry.ready = false; entry.failed = true; };
-    img.src = new URL(`./${meta.file}`, import.meta.url).href;
-    images.set(meta.id, entry);
+    images.set(meta.id, { img: null, meta, ready: false, href: new URL(`./${meta.file}`, import.meta.url).href });
   }
   return manifest;
 }
-export const has = (id) => !!images.get(id)?.ready;
+let inFlight = 0;
+/**
+ * The entry for a picture. A picture is downloaded the first time something asks for it, so a learner's device only
+ * fetches what is on screen (the equipped stadium, not all four).
+ */
+function get(id) {
+  const e = images.get(id);
+  if (e && !e.img) {
+    const img = e.img = new Image();
+    inFlight++;
+    img.onload = () => { e.ready = true; inFlight--; };
+    img.onerror = () => { e.ready = false; e.failed = true; inFlight--; };
+    img.src = e.href;
+  }
+  return e;
+}
+/** Start fetching a picture that will be needed soon (the next sector's background). */
+export const want = (id) => { get(id); };
+/** True while a picture that was asked for is still on its way. */
+export const loading = () => inFlight > 0;
+export const has = (id) => !!get(id)?.ready;
 /** The address of an installed picture for an <img> (it need not have finished loading); '' while pending or if it failed. */
-export const url = (id) => { const e = images.get(id); return e && !e.failed ? e.img.src : ''; };
+export const url = (id) => { const e = images.get(id); return e && !e.failed ? e.href : ''; };
 
 /** Draw an installed picture into the box; returns false when the slot is still pending (the caller draws its own). */
 export function draw(g, id, x, y, w, h, { frame = 0, tint = '' } = {}) {
-  const e = images.get(id);
+  const e = get(id);
   if (!e || !e.ready) return false;
   let src = e.img;
   if (tint) src = tinted(id, tint) || src;
@@ -47,7 +62,7 @@ export function draw(g, id, x, y, w, h, { frame = 0, tint = '' } = {}) {
 function tinted(id, color) {
   const key = `${id}|${color}`;
   if (tints.has(key)) return tints.get(key);
-  const e = images.get(id);
+  const e = get(id);
   try {
     const c = document.createElement('canvas');
     c.width = e.img.naturalWidth; c.height = e.img.naturalHeight;
@@ -76,7 +91,7 @@ function tinted(id, color) {
 const trims = new Map();
 function trimOf(id) {
   if (trims.has(id)) return trims.get(id);
-  const e = images.get(id);
+  const e = get(id);
   let box = [0, 0, e.img.naturalWidth, e.img.naturalHeight];
   try {
     const c = document.createElement('canvas'); c.width = box[2]; c.height = box[3];
@@ -91,31 +106,116 @@ function trimOf(id) {
 }
 /** Draw only the filled part of a picture into the box (for a picture with empty margins, such as a bat). */
 export function drawTrim(g, id, x, y, w, h) {
-  const e = images.get(id);
+  const e = get(id);
   if (!e || !e.ready) return false;
   const [sx, sy, sw, sh] = trimOf(id);
   g.drawImage(e.img, sx, sy, sw, sh, x, y, w, h);
   return true;
 }
+/** The picture's own top edge, stretched upward, fills any space above the scene (a tall, narrow screen). */
+function skyAbove(g, img, x, w, view, srcW = img.naturalWidth) {
+  if (!(view.y0 < -1)) return;
+  g.drawImage(img, 0, 0, srcW, 2, x, view.y0, w, -view.y0 + 1);
+}
 /**
- * A 16:9 background on a screen that is wider than 16:9: the picture fills the scene, and the space on either side
- * shows the picture mirrored and dimmed, so there are no blank bars and the scene's landmarks stay where they are.
+ * A 16:9 background with landmarks the game draws on (a ball field). The picture fills the scene; on a screen wider
+ * than 16:9 the space on either side shows the picture mirrored and dimmed, so the landmarks stay where they are.
  */
 export function drawWide(g, id, W, H, view) {
-  const e = images.get(id);
+  const e = get(id);
   if (!e || !e.ready) return false;
   g.drawImage(e.img, 0, 0, W, H);
+  skyAbove(g, e.img, 0, W, view);
   for (const side of [-1, 1]) {
     const need = side < 0 ? -view.x0 : view.x1 - W;
     if (need <= 1) continue;
     g.save();
-    g.beginPath(); g.rect(side < 0 ? view.x0 : W, 0, need, H); g.clip();
+    g.beginPath(); g.rect(side < 0 ? view.x0 : W, view.y0 || 0, need, H - (view.y0 || 0)); g.clip();
     g.translate(side < 0 ? 0 : 2 * W, 0); g.scale(-1, 1);
     g.drawImage(e.img, 0, 0, W, H);
+    skyAbove(g, e.img, 0, W, view);
     g.restore();
     const edge = side < 0 ? 0 : W, far = side < 0 ? view.x0 : view.x1;
     const shade = g.createLinearGradient(edge, 0, far, 0); shade.addColorStop(0, 'rgba(8,12,30,0)'); shade.addColorStop(1, 'rgba(8,12,30,.45)');
-    g.fillStyle = shade; g.fillRect(Math.min(edge, far), 0, Math.abs(far - edge), H);
+    g.fillStyle = shade; g.fillRect(Math.min(edge, far), view.y0 || 0, Math.abs(far - edge), H - (view.y0 || 0));
   }
+  return true;
+}
+/**
+ * A background with no landmarks (open space): the picture is never mirrored or repeated. On a screen wider than the
+ * picture it is enlarged, keeping its shape, until it covers everything visible (its top and bottom edges are cropped).
+ */
+export function drawCover(g, id, W, H, view) {
+  const e = get(id);
+  if (!e || !e.ready) return false;
+  const top = Math.min(0, view.y0 || 0), vw = view.x1 - view.x0, vh = H - top;
+  const k = Math.max(1, vw / W, vh / H), w = W * k, h = H * k;
+  // centered on the scene's middle, but never leaving a gap at an edge of what is visible
+  const x = Math.min(view.x0, Math.max(view.x1 - w, W / 2 - w / 2)), y = Math.min(top, Math.max(H - h, H / 2 - h / 2));
+  g.drawImage(e.img, x, y, w, h);
+  return true;
+}
+/**
+ * A scrolling background that repeats every `period` picture pixels. The pictures do not join perfectly where they
+ * repeat, so the last `blend` pixels of one copy fade into the start of the next. The joined strip is made once.
+ * `once` ([x, y, radius] in picture pixels) names a sun or moon that should not appear in every copy.
+ * Draws the strip `scale` times its size, repeated from `offset` across everything visible; returns false while pending.
+ */
+const strips = new Map();
+/**
+ * Take one thing out of the sky (a sun or a moon): each row of the circle is refilled with the sky colors found at
+ * its two ends, fading out toward the rim. Used on every second copy of a repeating background, so that two suns or
+ * two moons are never on screen together.
+ */
+function eraseDisc(ctx, cx, cy, r) {
+  const x0 = Math.max(0, cx - r - 6), y0 = Math.max(0, cy - r), w = Math.min(ctx.canvas.width - x0, 2 * r + 12), hgt = Math.min(ctx.canvas.height - y0, 2 * r);
+  const data = ctx.getImageData(x0, y0, w, hgt), d = data.data;
+  const avg = (xa, y) => { const o = [0, 0, 0]; let n = 0; for (let k = -2; k <= 2; k++) { const x = xa + k; if (x < 0 || x >= w) continue; const i = (y * w + x) * 4; o[0] += d[i]; o[1] += d[i + 1]; o[2] += d[i + 2]; n++; } return o.map((v) => v / n); };
+  for (let y = 0; y < hgt; y++) {
+    const dy = y0 + y - cy, half = Math.sqrt(Math.max(0, r * r - dy * dy));
+    const a = Math.floor(cx - half - x0), b = Math.ceil(cx + half - x0);
+    if (b - a < 4) continue;
+    const ca = avg(a - 3, y), cb = avg(b + 3, y);
+    for (let x = Math.max(0, a); x <= Math.min(w - 1, b); x++) {
+      const t = (x - a) / (b - a), dist = Math.hypot(x0 + x - cx, dy) / r, al = dist < 0.8 ? 1 : Math.max(0, (1 - dist) / 0.2), i = (y * w + x) * 4;
+      for (let k = 0; k < 3; k++) d[i + k] = Math.round(d[i + k] * (1 - al) + (ca[k] * (1 - t) + cb[k] * t) * al);
+    }
+  }
+  ctx.putImageData(data, x0, y0);
+}
+function stripOf(id, period, blend, once) {
+  const key = `${id}|${period}|${blend}`;
+  if (strips.has(key)) return strips.get(key);
+  const e = get(id);
+  let strip = null;
+  try {
+    const hgt = e.img.naturalHeight, wid = period - blend, copies = once ? 2 : 1;
+    const c = document.createElement('canvas'); c.width = wid * copies; c.height = hgt;
+    const x = c.getContext('2d', { willReadFrequently: !!once });
+    x.drawImage(e.img, 0, 0, wid, hgt, 0, 0, wid, hgt);
+    // the end of the picture, fading out, laid over the start
+    const o = document.createElement('canvas'); o.width = blend; o.height = hgt;
+    const ox = o.getContext('2d');
+    ox.drawImage(e.img, wid, 0, blend, hgt, 0, 0, blend, hgt);
+    ox.globalCompositeOperation = 'destination-in';
+    const fade = ox.createLinearGradient(0, 0, blend, 0);
+    for (let i = 0; i <= 10; i++) { const t = i / 10, a = 1 - t * t * (3 - 2 * t); fade.addColorStop(t, `rgba(0,0,0,${a})`); }
+    ox.fillStyle = fade; ox.fillRect(0, 0, blend, hgt);
+    x.drawImage(o, 0, 0);
+    if (once) { x.drawImage(c, 0, 0, wid, hgt, wid, 0, wid, hgt); eraseDisc(x, wid + once[0], once[1], once[2]); }
+    strip = c;
+  } catch { strip = null; }
+  strips.set(key, strip);
+  return strip;
+}
+export function drawStrip(g, id, { period, blend = 160, scale = 1, offset = 0, once = null }, view) {
+  const e = get(id);
+  if (!e || !e.ready) return false;
+  const strip = stripOf(id, period, blend, once);
+  const src = strip || e.img, sw = strip ? strip.width : period, w = sw * scale, h = e.img.naturalHeight * scale;
+  let x = -(((offset % w) + w) % w);
+  x -= Math.ceil((x - view.x0) / w) * w;
+  // one pixel of overlap so no hairline shows between copies
+  for (; x < view.x1; x += w) { g.drawImage(src, 0, 0, sw, e.img.naturalHeight, x, 0, w + 1, h); if (view.y0 < -1) g.drawImage(src, 0, 0, sw, 2, x, view.y0, w + 1, -view.y0 + 1); }
   return true;
 }

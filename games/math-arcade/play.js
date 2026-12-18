@@ -247,8 +247,11 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   }
   function coachFace() {
     const url = art.url('coach');
-    return url ? h('img', { class: 'coach-face', src: url, alt: '', width: '72', height: '72' })
-      : h('span', { class: 'coach-face', 'aria-hidden': 'true', html: '<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="#fde68a"/><circle cx="36" cy="40" r="20" fill="#7a4a2a"/><path d="M15 34a21 21 0 0 1 42 0z" fill="#16a34a"/><rect x="34" y="27" width="30" height="7" rx="3.5" fill="#15803d"/><circle cx="29" cy="40" r="2.6" fill="#111"/><circle cx="43" cy="40" r="2.6" fill="#111"/><path d="M28 48q8 7 16 0" fill="none" stroke="#3b1d0f" stroke-width="2.6" stroke-linecap="round"/></svg>' });
+    const drawn = () => h('span', { class: 'coach-face', 'aria-hidden': 'true', html: '<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="#fde68a"/><circle cx="36" cy="40" r="20" fill="#7a4a2a"/><path d="M15 34a21 21 0 0 1 42 0z" fill="#16a34a"/><rect x="34" y="27" width="30" height="7" rx="3.5" fill="#15803d"/><circle cx="29" cy="40" r="2.6" fill="#111"/><circle cx="43" cy="40" r="2.6" fill="#111"/><path d="M28 48q8 7 16 0" fill="none" stroke="#3b1d0f" stroke-width="2.6" stroke-linecap="round"/></svg>' });
+    if (!url) return drawn();
+    const img = h('img', { class: 'coach-face', src: url, alt: '', width: '72', height: '72' });
+    img.onerror = () => img.replaceWith(drawn());
+    return img;
   }
 
   // ---- pause, finish, leave ----
@@ -313,6 +316,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
 
   // ---- drawing loop ----
   let raf = 0, last = performance.now(), cw = 0, ch = 0;
+  const t0 = last;
   function size() {
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     cw = Math.max(1, Math.round(r.width * dpr)); ch = Math.max(1, Math.round(r.height * dpr));
@@ -334,15 +338,26 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
     scene.backdrop(g, cw, ch);
-    // The scene keeps its 16:9 shape, centered and resting on the bottom edge. The backdrop (sky) fills any space above,
-    // and the scene draws its ground and sky bands across the whole visible width (`view`), so there are no side bars.
-    const k = Math.min(cw / W, ch / H), ox = (cw - W * k) / 2, oy = ch - H * k;
+    // The scene rests on the bottom edge. On a wide screen it is centered and draws its ground and sky across the whole
+    // visible width (`view`), so there are no side bars.
+    // On a narrow (upright) screen the scene is enlarged to fill the height and shows the part around its `focus`
+    // (the players and the question) instead of shrinking to a strip with empty space above it.
+    const F = scene.focus || { x: W / 2, min: W };
+    const kH = ch / H, k = cw / kH >= F.min ? kH : cw / F.min, seen = cw / k;
+    const left = seen >= W ? (W - seen) / 2 : Math.max(0, Math.min(W - seen, F.x - seen / 2));
+    const ox = -left * k, oy = ch - H * k;
     g.setTransform(k, 0, 0, k, ox, oy);
-    scene.draw(g, { x0: -ox / k - 2, x1: (cw - ox) / k + 2, y0: -oy / k - 2 });
+    S.view = { x0: left - 2, x1: left + seen + 2, y0: -oy / k - 2 };
+    scene.draw(g, S.view);
+    // Pictures are fetched when the scene first asks for them. For the first moments show the plain backdrop instead
+    // of the code-drawn stand-ins, so the scene does not change its look once the pictures arrive.
+    if (art.loading() && t - t0 < 1500) { g.setTransform(1, 0, 0, 1, 0, 0); scene.backdrop(g, cw, ch); }
   }
 
   paintSound(); paintChips();
-  window.__arcadePlay = { state: () => ({ mission: { id: mission.id, goal: mission.goal, count: mission.count(R), done: missionDone }, keyMs: S.keyMs, answered: S.answered, playMs: performance.now() - S.startedAt, phase: S.phase, fact: S.fact && S.fact.id, input: S.input, streak: S.streak, helped: S.helped, paused: S.paused, count: S.count, misses: S.misses, n: S.q && S.q.n, total: S.q && S.q.total, part: S.q && S.q.part, scene: scene.state(), reduced, pace: settings.pace, canvas: [cw, ch] }) };
+  window.__arcadePlay = { state: () => ({ mission: { id: mission.id, goal: mission.goal, count: mission.count(R), done: missionDone }, keyMs: S.keyMs, answered: S.answered, playMs: performance.now() - S.startedAt, view: S.view, phase: S.phase, fact: S.fact && S.fact.id, input: S.input, streak: S.streak, helped: S.helped, paused: S.paused, count: S.count, misses: S.misses, n: S.q && S.q.n, total: S.q && S.q.total, part: S.q && S.q.part, scene: scene.state(), reduced, pace: settings.pace, canvas: [cw, ch] }),
+    // For the picture tests: hold the scene in one pose (for example a swing frame) so it can be photographed.
+    pose: (p) => { S.paused = p != null; if (scene.pose) scene.pose(p); } };
   raf = requestAnimationFrame(frame);
   next();
   return { close, pause };
