@@ -18,9 +18,15 @@ import { createGalaxy } from './scene-galaxy.js';
 import { createRacers } from './scene-racers.js';
 
 const SCENES = { derby: createDerby, galaxy: createGalaxy, racers: createRacers };
+// Each game speaks its own language: no baseball words in space or on the race track.
+const GAME_WORDS = { derby: { start: 'Play ball!', miss: 'Nice swing at it.' }, galaxy: { start: 'Blast off!', miss: 'Nice shot.' }, racers: { start: 'Start your engine!', miss: 'Nice try.' } };
 const THINK_SECONDS = 20;   // arcade pace: how long the ball, asteroid or rivals take to close in (never a penalty to the record)
 const FAST_MS = 5000;
 const SKIP_AFTER_MS = 450;  // a correct answer's celebration can be cut short by typing the next answer, after this long
+const IDLE_MS = 60000;      // practice minutes stop counting after this long with no key press, click or tap (the tests
+                            // cap a question at the same 60 s: CONFIG.responseCapMs); the next key or tap counts again
+const MAX_GAP_MS = 1000;    // one gap between two frames longer than this is a sleeping device, not practice
+const MAX_CATCH_UP = 0.25;  // seconds of animation one slow frame may catch up, in steps of at most 0.05 s
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export function reducedMotion(settings) {
@@ -37,7 +43,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const db = store.load(), profile = db.profile, settings = db.settings;
   const reduced = reducedMotion(settings);
   const scene = SCENES[game]({ profile, art, reduced });
-  const S = { phase: 'loading', q: null, fact: null, input: '', askedAt: 0, pausedAt: 0, pausedTotal: 0, helped: false, first: true, misses: 0, streak: 0, strategy: 0, count: 0, paused: false, timers: new Set(), closed: false, lastTick: 0, sinceSave: 0, sessionCorrect: 0, sessionAsked: 0, keyMs: NaN, nextTimer: 0, judgedAt: 0, canSkip: false, solo: 0, best: 0, saves: 0, answered: 0, startedAt: performance.now() };
+  const S = { phase: 'loading', q: null, fact: null, input: '', askedT: 0, clock: 0, clockAt: 0, running: false, tasks: [], taskTimer: 0, lastT: 0, lastActive: 0, pendingNext: false, padPointer: false, focusBack: null, helped: false, first: true, misses: 0, streak: 0, strategy: 0, count: 0, paused: false, closed: false, lastTick: 0, sinceSave: 0, sessionCorrect: 0, sessionAsked: 0, keyMs: NaN, nextTimer: 0, judgedAt: 0, canSkip: false, solo: 0, best: 0, saves: 0, answered: 0, startedAt: performance.now() };
   // A small goal for this round, met only by answering facts (never by speed): see rewards.js.
   const mission = pickMission(mode, source.missionSeed ? source.missionSeed() : Math.floor(Math.random() * 1000));
   let missionDone = !!(source.missionDone && source.missionDone());
@@ -58,7 +64,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const qFact = h('span', { class: 'q-fact' });
   const qAns = h('output', { class: 'q-ans', 'aria-live': 'off' });
   const qLine = h('div', { class: 'q-line', role: 'group', 'aria-label': 'Question' }, qFact, h('span', { class: 'q-eq', 'aria-hidden': 'true' }, '='), qAns);
-  const hearBtn = h('button', { class: 'hear', type: 'button', 'aria-label': 'Hear the question', onclick: () => { audio.unlock(); if (S.fact) audio.say(audio.factWords(S.fact.a, S.fact.b), { force: true }); } }, '🔈');
+  const hearBtn = h('button', { class: 'hear', type: 'button', 'aria-label': 'Hear the question', onclick: () => { if (S.fact) hear(audio.factWords(S.fact.a, S.fact.b)); } }, '🔈');
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Number pad' });
   for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'go']) {
@@ -69,7 +75,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const stage = h('div', { class: 'stage' }, canvas, h('div', { class: 'hud-progress' }, partLabel, progress), banner, toast, coach);
   const hud = h('div', { class: 'hud' }, pauseBtn, chips, soundBtn);
   const dock = h('div', { class: 'dock' }, h('div', { class: 'q-wrap' }, qLine, hearBtn), pad);
-  const view = h('section', { class: `play play-${game}`, dataset: { game, phase: 'loading', pace: settings.pace } }, h('h1', { class: 'sr-only' }, GAME_NAMES[game]), hud, stage, dock, overlay, live);
+  const view = h('section', { class: `play play-${game}`, dataset: { game, phase: 'loading', pace: settings.pace, reduced: String(reduced) } }, h('h1', { class: 'sr-only' }, GAME_NAMES[game]), hud, stage, dock, overlay, live);
   clear(root).append(view);
   const g = canvas.getContext('2d');
 
@@ -95,21 +101,63 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     pad.querySelector('.key-go').disabled = !S.input || !(S.phase === 'asking' || S.phase === 'retry');
   }
   const setPhase = (p) => { S.phase = p; view.dataset.phase = p; paintInput(); };
-  const later = (ms, fn) => { const id = setTimeout(() => { S.timers.delete(id); if (!S.closed) fn(); }, ms); S.timers.add(id); return id; };
+
+  // ---- the game clock and its timers ----
+  // The game clock T() counts only time the game is on a visible page and not paused. Answer time, recall time,
+  // practice time and every delayed step (the next question, the coach, a toast) are measured on it, so nothing that
+  // was scheduled can happen behind the pause card or in a hidden tab, and time away is never counted in or out.
+  const T = () => S.clock + (S.running ? performance.now() - S.clockAt : 0);
+  function arm() {
+    clearTimeout(S.taskTimer); S.taskTimer = 0;
+    if (!S.running || !S.tasks.length) return;
+    S.taskTimer = setTimeout(runTasks, Math.max(0, Math.min(...S.tasks.map((x) => x.at)) - T()));
+  }
+  function runTasks() {
+    S.taskTimer = 0;
+    if (S.closed || !S.running) return;
+    const t = T() + 1;
+    const due = S.tasks.filter((x) => x.at <= t).sort((a, b) => a.at - b.at);
+    S.tasks = S.tasks.filter((x) => x.at > t);
+    for (const x of due) { if (S.closed) return; if (S.running) x.fn(); else S.tasks.push(x); }   // a step that pauses holds the rest
+    arm();
+  }
+  /** Start or stop the game clock to match what the learner can see. Stopping holds every delayed step where it is. */
+  function syncClock() {
+    const run = !S.paused && !S.closed && !document.hidden;
+    if (run === S.running) return;
+    if (run) { S.clockAt = performance.now(); S.running = true; arm(); }
+    else { S.clock = T(); S.running = false; clearTimeout(S.taskTimer); S.taskTimer = 0; }
+  }
+  const later = (ms, fn) => { const task = { at: T() + ms, fn }; S.tasks.push(task); arm(); return task; };
+  const cancel = (task) => { S.tasks = S.tasks.filter((x) => x !== task); arm(); };
+  /** While a card (part intro, pause) is open, the game behind it cannot be reached by Tab, click or a screen reader. */
+  const modal = (on) => { for (const el of [hud, stage, dock]) el.toggleAttribute('inert', on); };
+  /** Keyboard focus is never left on the page body: it goes back where it was, or to the arcade's main region. */
+  function focusGame(back) {
+    if (back && back.isConnected && view.contains(back) && !back.disabled && back.offsetParent !== null) { back.focus({ preventScroll: true }); return; }
+    if (!view.contains(document.activeElement) || document.activeElement.offsetParent === null) root.focus({ preventScroll: true });
+  }
   function showBanner(text, sub) {
     clear(banner);
     if (!text) return;
     banner.append(h('strong', {}, text), sub ? h('span', {}, sub) : null);
     banner.classList.remove('pop'); void banner.offsetWidth; banner.classList.add('pop');
   }
+  /** A "Hear" button: the child asked for this line, so it is spoken even with sound or narration off (that press only). */
+  function hear(text) {
+    audio.unlock();
+    if (!audio.say(text, { force: true })) showToast('This device has no voice. The words are on the screen.');
+  }
   function showToast(text) { clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); live.textContent = text; }
 
   // ---- asking ----
   function next() {
     if (S.closed) return;
+    if (S.paused) { S.pendingNext = true; return; }   // never behind the pause card: resume() asks
+    S.pendingNext = false;
     const q = source.peek();
     if (!q) { finish(); return; }
-    if (q.intro && !S.paused) { intro(q); return; }
+    if (q.intro) { intro(q); return; }
     S.q = q; S.fact = E.getFact(q.id);
     S.count++;
     S.input = ''; S.misses = 0; S.strategy = 0; S.keyMs = NaN; S.canSkip = false;
@@ -120,14 +168,16 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     coach.hidden = true; clear(coach); showBanner('');
     qFact.textContent = `${S.fact.a} × ${S.fact.b}`;
     qLine.setAttribute('aria-label', `${S.fact.a} times ${S.fact.b} equals`);
-    scene.ask(S.fact);
-    S.askedAt = performance.now(); S.pausedTotal = 0;
+    // Free play tells the scene how many questions follow this one, so Racers can end its race with the round.
+    scene.ask(S.fact, { left: mode === 'free' && q.total ? Math.max(0, q.total - q.n) : null });
+    S.askedT = T();   // the question is on the screen from here; only visible, unpaused time counts after this
     paintChips(); paintProgress();
     setPhase('asking');
     live.textContent = `${S.fact.a} times ${S.fact.b}`;
     audio.sfx(game === 'derby' ? 'pitch' : game === 'galaxy' ? 'whoosh' : 'engine');
     audio.say(audio.factWords(S.fact.a, S.fact.b));
     if (S.helped) teach(false);
+    focusGame();
   }
 
   function intro(q) {
@@ -135,26 +185,28 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     clear(overlay).append(h('div', { class: 'card intro-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': q.intro.title },
       h('p', { class: 'eyebrow' }, q.intro.eyebrow), h('h2', {}, q.intro.title), h('p', {}, q.intro.text),
       h('div', { class: 'row' },
-        h('button', { class: 'btn btn-go', type: 'button', onclick: () => { audio.unlock(); overlay.hidden = true; source.introShown(); next(); } }, q.intro.first ? 'Play ball!' : 'Keep going'),
+        h('button', { class: 'btn btn-go', type: 'button', onclick: () => { audio.unlock(); overlay.hidden = true; modal(false); source.introShown(); next(); } }, q.intro.first ? GAME_WORDS[game].start : 'Keep going'),
         q.intro.first ? null : h('button', { class: 'btn', type: 'button', onclick: () => { overlay.hidden = true; source.introShown(); pause(true); } }, 'Take a break'))));
-    overlay.hidden = false;
+    overlay.hidden = false; modal(true);
     overlay.querySelector('.btn-go').focus();
   }
 
   function press(k) {
     audio.unlock();
     // Typing during a correct answer's celebration moves straight on to the next question (the key is kept).
-    if (!S.paused && S.phase === 'judging' && S.canSkip && /^[0-9]$/.test(k) && performance.now() - S.judgedAt >= SKIP_AFTER_MS) {
-      clearTimeout(S.nextTimer); S.timers.delete(S.nextTimer); S.canSkip = false;
+    if (!S.paused && S.phase === 'judging' && S.canSkip && /^[0-9]$/.test(k) && T() - S.judgedAt >= SKIP_AFTER_MS) {
+      cancel(S.nextTimer); S.canSkip = false;
       next();
       if (S.phase !== 'asking') return;
     }
     if (S.paused || !(S.phase === 'asking' || S.phase === 'retry')) return;
     if (k === 'go') { submit(); return; }
-    if (k === 'del') S.input = S.input.slice(0, -1);
-    else if (S.input.length < 3) {
-      // Recall time (for fluency only): when the first digit of a first answer was typed.
-      if (S.phase === 'asking' && !S.input && Number.isNaN(S.keyMs)) S.keyMs = performance.now() - S.askedAt - S.pausedTotal;
+    if (k === 'del') {
+      S.input = S.input.slice(0, -1);
+      if (!S.input) S.keyMs = NaN;   // erased: the answer that is sent starts with the next digit typed
+    } else if (S.input.length < 3) {
+      // Recall time (for fluency only): when the first digit of the answer that is sent was typed.
+      if (S.phase === 'asking' && !S.input && Number.isNaN(S.keyMs)) S.keyMs = Math.max(1, T() - S.askedT);
       S.input = S.input === '0' ? k : S.input + k;
     }
     audio.sfx('tap');
@@ -169,9 +221,9 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (answer === null) return;
     const wasRetry = S.phase === 'retry';
     setPhase('judging');
-    const ms = performance.now() - S.askedAt - S.pausedTotal;
+    const ms = Math.max(1, T() - S.askedT);
     const res = E.submit(db, S.fact.id, { answer, first: S.first, helped: S.helped, mixed: !!S.q.mixed, ms, keyMs: wasRetry ? NaN : S.keyMs, coached: true, game, now: now() });
-    S.judgedAt = performance.now();
+    S.judgedAt = T();
     S.first = false;
     if (res.ok) correct(res, ms); else wrong(wasRetry);
     store.save();
@@ -179,12 +231,16 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
 
   function correct(res, ms) {
     const independent = res.kind === 'independent';
-    S.streak = independent ? S.streak + 1 : 0;
+    // A fact already answered alone earlier in this free-play round is a repeat (rewards.js, "Repeats"): it is still
+    // recorded for learning, but it earns the small star reward and does not add to streaks, goals or trophies.
+    const repeat = independent && !!S.q.repeat;
+    S.streak = !independent ? 0 : repeat ? S.streak : S.streak + 1;
     const t = independent ? tier(S.streak) : 0;
-    const stars = starsFor({ kind: res.kind, streak: S.streak });
+    const stars = starsFor({ kind: res.kind, streak: S.streak, repeat });
     profile.stars += stars; profile.starsEarned += stars;
     const c = profile.counters;
-    c.correct++; c.bestStreak = Math.max(c.bestStreak, S.streak);
+    if (independent && !repeat) c.correct++;   // trophies count answers given alone (rewards.js); a copied answer earns stars only
+    c.bestStreak = Math.max(c.bestStreak, S.streak);
     const out = scene.resolve({ type: independent ? 'hit' : 'assist', tier: t, fast: independent && ms < FAST_MS, ms, pace: settings.pace });
     if (game === 'derby' && out.homer) c.homeRuns++;
     if (game === 'galaxy') { c.asteroids++; c.sectors = Math.max(c.sectors, out.sector || 0); }
@@ -193,12 +249,13 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     coach.hidden = true;
     showBanner(out.banner, [out.sub, `+${stars} ⭐`].filter(Boolean).join('  ·  '));
     live.textContent = `Correct. ${S.fact.a} times ${S.fact.b} is ${S.fact.answer}.`;
-    if (independent && S.streak > 0 && S.streak % 3 === 0) audio.say(`${pick(PRAISE)} ${S.streak} in a row!`);
-    if (res.newlyMastered) later(500, () => { showToast(`⭐ ${S.fact.a} × ${S.fact.b} mastered!`); audio.sfx('star'); });
+    if (independent && !repeat && S.streak > 0 && S.streak % 3 === 0) audio.say(`${pick(PRAISE)} ${S.streak} in a row!`);
+    const done = S.fact;   // the fact just answered: by the time the toast shows, S.fact can be the next question
+    if (res.newlyMastered) later(500, () => { showToast(`⭐ ${done.a} × ${done.b} mastered!`); audio.sfx('star'); });
     const trophies = checkTrophies(profile, E.masteredCount(db), now());
     if (trophies.length) later(900, () => { showToast(`🏆 Trophy: ${trophies[0].name}`); audio.sfx('unlock'); });
     S.sessionCorrect++; S.answered++; R.answered++;
-    if (independent) { R.solo++; R.best = Math.max(R.best, S.streak); } else R.saves++;
+    if (independent) { if (!repeat) R.solo++; R.best = Math.max(R.best, S.streak); } else R.saves++;
     if (!missionDone && mission.count(R) >= mission.goal) {
       missionDone = true; source.missionMet && source.missionMet();
       profile.stars += MISSION_STARS; profile.starsEarned += MISSION_STARS; c.missions = (c.missions || 0) + 1;
@@ -228,20 +285,23 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     const s = list[Math.min(S.misses > 0 ? S.misses - 1 : 0, list.length - 1) % list.length];
     const f = S.fact;
     clear(coach).append(
-      h('div', { class: 'coach-card' },
-        h('div', { class: 'coach-head' }, coachFace(), h('div', {}, h('p', { class: 'coach-kind' }, afterMiss ? (S.misses >= 3 ? 'You can do this. Type the answer you see.' : ENCOURAGE[(f.a + f.b + S.misses) % ENCOURAGE.length]) : 'Welcome back. Let\'s finish this one together.'), h('h2', {}, s.title))),
+      h('div', { class: 'coach-card', tabindex: '0', role: 'group', 'aria-label': 'Coach steps' },
+        h('div', { class: 'coach-head' }, coachFace(), h('div', {}, h('p', { class: 'coach-kind' }, afterMiss ? (S.misses >= 3 ? 'You can do this. Type the answer you see.' : ENCOURAGE[(f.a + f.b + S.misses) % ENCOURAGE.length].replace('Nice swing at it.', GAME_WORDS[game].miss)) : 'Welcome back. Let\'s finish this one together.'), h('h2', {}, s.title))),
         h('div', { class: 'coach-body' },
           h('div', { class: 'coach-viz', html: visualSvg(s.visual, reveal) }),
           h('ol', { class: 'coach-steps' }, s.steps.map((st, i) => h('li', { class: !reveal && i === s.steps.length - 1 ? 'ask' : '' }, reveal && i === s.steps.length - 1 ? s.solved : st.text)), reveal ? h('li', { class: 'final' }, s.final) : null)),
         h('div', { class: 'coach-foot' },
-          h('button', { class: 'btn btn-small', type: 'button', onclick: () => { audio.unlock(); audio.say(reveal ? `${s.say} ${f.a} times ${f.b} equals ${f.answer}.` : s.say, { force: true }); } }, '🔈 Hear it'),
+          h('button', { class: 'btn btn-small', type: 'button', onclick: () => hear(reveal ? `${s.say} ${f.a} times ${f.b} equals ${f.answer}.` : s.say) }, '🔈 Hear it'),
           h('p', { class: 'coach-try' }, reveal ? `Now type it: ${f.a} × ${f.b} = ${f.answer}` : `Your turn: ${f.a} × ${f.b} = ?`))));
     coach.hidden = false;
     coach.dataset.reveal = String(reveal);
     coach.dataset.strategy = s.type;
     S.input = '';
     setPhase('retry');
-    live.textContent = `${s.title}. ${s.steps.map((x) => x.text).join(' ')}`;
+    // What a screen reader hears is what the card shows: with the answer once it is revealed, never before.
+    live.textContent = reveal
+      ? `${s.title}. ${[...s.steps.slice(0, -1).map((x) => x.text), s.solved, s.final].filter(Boolean).join(' ')} ${f.a} times ${f.b} equals ${f.answer}. Now type ${f.answer}.`
+      : `${s.title}. ${s.steps.map((x) => x.text).join(' ')}`;
     audio.sfx('oops');
     audio.say(reveal ? `${s.say} ${f.a} times ${f.b} equals ${f.answer}.` : s.say);
   }
@@ -257,7 +317,8 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   // ---- pause, finish, leave ----
   function pause(isBreak = false) {
     if (S.closed || S.paused) return;
-    S.paused = true; S.pausedAt = performance.now(); audio.hush();
+    S.focusBack = view.contains(document.activeElement) && !overlay.contains(document.activeElement) ? document.activeElement : null;
+    S.paused = true; syncClock(); audio.hush();
     view.dataset.paused = 'true';
     clear(overlay).append(h('div', { class: 'card pause-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Paused' },
       h('h2', {}, isBreak ? 'Break time!' : 'Paused'),
@@ -269,15 +330,18 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
         h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: settings.pace === 'relaxed', onchange: (e) => { settings.pace = e.target.checked ? 'relaxed' : 'arcade'; view.dataset.pace = settings.pace; store.save(); } }), ' Relaxed pace (no clock)'),
         h('label', { class: 'slider' }, 'Volume ', h('input', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.volume), 'aria-label': 'Volume', oninput: (e) => { settings.volume = Number(e.target.value); audio.configure(settings); store.save(); } })),
         h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { close(); onExit(); } }, 'Save and leave'))));
-    overlay.hidden = false;
+    overlay.hidden = false; modal(true);
     overlay.querySelector('.btn-go').focus();
   }
   function resume() {
-    if (!S.paused) return;
+    if (!S.paused || S.closed) return;
     S.paused = false; delete view.dataset.paused;
-    S.pausedTotal += performance.now() - S.pausedAt;
-    overlay.hidden = true;
-    if (S.phase === 'intro') next();
+    overlay.hidden = true; modal(false);
+    S.lastActive = T();
+    syncClock();   // delayed steps carry on from where they were held
+    if (S.phase === 'intro' || S.pendingNext) next();
+    if (overlay.hidden) focusGame(S.focusBack);
+    S.focusBack = null;
   }
   function finish() {
     setPhase('done');
@@ -288,9 +352,9 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   function close() {
     if (S.closed) return;
     S.closed = true;
-    for (const id of S.timers) clearTimeout(id);
+    S.tasks = []; syncClock();
     cancelAnimationFrame(raf);
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('visibilitychange', onVisible);
     ro.disconnect();
     audio.hush();
@@ -299,19 +363,46 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   }
 
   // ---- keyboard ----
+  /** Keep Tab inside the open card (part intro or pause). */
+  function trapTab(e) {
+    const els = [...overlay.querySelectorAll('button, input, select, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null);
+    if (!els.length) { e.preventDefault(); return; }
+    const first = els[0], last = els[els.length - 1], cur = document.activeElement;
+    if (!overlay.contains(cur)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && cur === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+  }
+  // Keys. Digits, Backspace and Enter work wherever focus is. Enter with an answer typed ALWAYS sends that answer, even
+  // when a helper button (Hear it, sound, pause) was clicked last and still has focus. A number-pad key reached with Tab
+  // works like any button: Space or Enter presses that key. A pad key that only has focus because it was clicked or
+  // tapped does not capture Enter (a child who clicks 5, 6 and then presses Enter means "send 56", not "56 and 6").
   function onKey(e) {
+    S.lastActive = T();
+    if (e.key === 'Tab') S.padPointer = false;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { e.preventDefault(); S.paused ? resume() : pause(); return; }
-    if (!overlay.hidden) return;                       // dialogs use their own buttons
-    if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) {
-      if (e.target.dataset.k) e.preventDefault(); else return;   // Enter on a pad key is handled once, below
+    if (!overlay.hidden) { if (e.key === 'Tab') trapTab(e); return; }   // dialogs use their own buttons
+    const t = e.target, button = t instanceof HTMLButtonElement, padKey = button && t.dataset.k;
+    if (padKey && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();   // handled here, once (the browser's own click for the key is cancelled)
+      if (!e.repeat) press(e.key === 'Enter' && S.padPointer ? 'go' : padKey);
+      return;
     }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
     else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); press('del'); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press('go'); }
+    else if (e.key === 'Enter') {
+      const open = !S.paused && (S.phase === 'asking' || S.phase === 'retry');
+      if (button && !(open && S.input)) return;   // nothing typed: Enter presses the focused button as usual
+      e.preventDefault(); if (!e.repeat) press('go');
+    }
   }
-  function onVisible() { if (document.hidden && !S.paused && S.phase !== 'intro') pause(); }
+  // Some browsers click a focused button when Space is let go: for a pad key that press was already handled on key down.
+  function onKeyUp(e) { if (e.key === ' ' && overlay.hidden && e.target instanceof HTMLButtonElement && e.target.dataset.k) e.preventDefault(); }
+  function onPointer(e) { S.lastActive = T(); S.padPointer = !!(e.target instanceof Element && e.target.closest('.pad')); }
+  function onVisible() { if (document.hidden && !S.paused && S.phase !== 'intro') pause(); syncClock(); }
   window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('pointerdown', onPointer, true);
   document.addEventListener('visibilitychange', onVisible);
 
   // ---- drawing loop ----
@@ -325,13 +416,19 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const ro = new ResizeObserver(size); ro.observe(canvas); size();
   function frame(t) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    last = t;
+    // Real time since the last frame, on the game clock (so paused and hidden time is already left out).
+    const tt = T(), gap = Math.max(0, tt - S.lastT); S.lastT = tt;
     if (!S.paused) {
-      const think = settings.pace === 'arcade' && S.phase === 'asking' ? Math.min(1, (performance.now() - S.askedAt - S.pausedTotal) / (THINK_SECONDS * 1000)) : null;
-      scene.update(dt, think);
-      // Practice time: counted only while a question or the coach is on screen and the page is visible.
+      const think = settings.pace === 'arcade' && S.phase === 'asking' ? Math.min(1, (tt - S.askedT) / (THINK_SECONDS * 1000)) : null;
+      // Animation moves in steps of at most 0.05 s. A slow frame takes several steps, so the scene keeps real-time pace
+      // and a celebration is finished when its (real-time) timer brings the next question.
+      let rem = Math.min(MAX_CATCH_UP, gap / 1000);
+      do { const dt = Math.min(0.05, rem); scene.update(dt, think); rem -= dt; } while (rem > 0.0005);
+      // Practice time: real time while a question or the coach is on a visible, unpaused screen, whatever the frame
+      // rate; it stops IDLE_MS after the last key press, click or tap.
       if (S.phase !== 'intro' && S.phase !== 'loading' && S.phase !== 'done') {
-        const add = dt * 1000;
+        const add = Math.max(0, Math.min(gap, MAX_GAP_MS, S.lastActive + IDLE_MS - (tt - gap)));
         E.dayLog(db, now()).activeMs += add; source.active && source.active(add);
         S.sinceSave += add; if (S.sinceSave > 10000) { S.sinceSave = 0; store.save(); }
       }
@@ -355,9 +452,10 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   }
 
   paintSound(); paintChips();
-  window.__arcadePlay = { state: () => ({ mission: { id: mission.id, goal: mission.goal, count: mission.count(R), done: missionDone }, keyMs: S.keyMs, answered: S.answered, playMs: performance.now() - S.startedAt, view: S.view, phase: S.phase, fact: S.fact && S.fact.id, input: S.input, streak: S.streak, helped: S.helped, paused: S.paused, count: S.count, misses: S.misses, n: S.q && S.q.n, total: S.q && S.q.total, part: S.q && S.q.part, scene: scene.state(), reduced, pace: settings.pace, canvas: [cw, ch] }),
+  window.__arcadePlay = { state: () => ({ mission: { id: mission.id, goal: mission.goal, count: mission.count(R), done: missionDone }, keyMs: S.keyMs, clock: T(), shownMs: T() - S.askedT, held: S.tasks.length, answered: S.answered, playMs: performance.now() - S.startedAt, view: S.view, phase: S.phase, fact: S.fact && S.fact.id, input: S.input, streak: S.streak, helped: S.helped, paused: S.paused, count: S.count, misses: S.misses, n: S.q && S.q.n, total: S.q && S.q.total, part: S.q && S.q.part, scene: scene.state(), reduced, pace: settings.pace, canvas: [cw, ch] }),
     // For the picture tests: hold the scene in one pose (for example a swing frame) so it can be photographed.
-    pose: (p) => { S.paused = p != null; if (scene.pose) scene.pose(p); } };
+    pose: (p) => { S.paused = p != null; syncClock(); if (scene.pose) scene.pose(p); } };
+  syncClock();
   raf = requestAnimationFrame(frame);
   next();
   return { close, pause };

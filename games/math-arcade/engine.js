@@ -12,7 +12,8 @@ export const CONFIG = {
   // many separate days, with at least this many of them answered during mixed practice. With `consecutive`, the answers
   // must be an unbroken run (a miss starts the count again).
   mastery: { independentCorrect: 3, distinctDays: 2, mixedCorrect: 1, consecutive: true },
-  // Spaced review: days until the next review after an independent correct answer, by review level (0 to 5).
+  // Spaced review: days until the next review after an independent correct answer, by review level (0 to 5). The level
+  // rises at most once a calendar day: answering the same fact again on the same day does not push its review further out.
   intervalsDays: [0, 1, 2, 4, 7, 14],
   // A brand-new fact answered correctly the first time it is ever seen starts higher (it is probably already known).
   knownOnSightLevel: 2,
@@ -35,7 +36,10 @@ export const CONFIG = {
   // The mastery plan. `days` is the length of the plan; every fact should have been introduced by `introduceByDay`
   // (so the last days are for finishing mastery and checking that it lasts). `retentionShare` is the part of mixed
   // practice kept for re-checking mastered facts. A grown-up can choose another length (saved as state.goal.days).
-  plan: { days: 14, introduceByDay: 8, retentionShare: 0.15 },
+  // `holdNewAbove`: no new facts are introduced in a daily challenge while more than this many facts are in the "missed"
+  // group (last answer wrong or helped), by session size: two sessions' worth of the "missed" part. The room goes to the
+  // missed facts instead. A learner with nothing in the missed group is never affected.
+  plan: { days: 14, introduceByDay: 8, retentionShare: 0.15, holdNewAbove: { standard: 24, short: 12 } },
   // Fluency (automatic recall) is tracked apart from accuracy and never changes mastery. A fact is "automatic" when its
   // last `run` answers were all independent and recalled within `goalMs`. Recall time is the time until the first digit
   // was typed; where that was not recorded it is the whole answer time less `inputMsPerKey` for each key pressed.
@@ -203,6 +207,7 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
   if (kind === 'independent') {
     r.independentCorrect++; day.independent++;
     r.streak++;
+    const sameDayRepeat = r.runDays.includes(today) && r.level > 0;
     if (!r.runDays.includes(today)) r.runDays.push(today);
     if (!r.indDays.includes(today)) r.indDays.push(today);
     if (mixed) { r.runMixed++; r.mixedCorrect++; }
@@ -210,9 +215,13 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
     day.rtCount++; day.rtTotal += time;
     r.recallCount++; r.recallTotal += recall; r.recallLast = recall;
     day.recallTotal += recall; if (recall <= fluencyGoal(state, cfg)) day.fast++;
-    const top = cfg.intervalsDays.length - 1;
-    r.level = wasNew && time <= cfg.knownOnSightMs ? Math.min(top, cfg.knownOnSightLevel) : Math.min(top, r.level + 1);
-    r.nextReview = cfg.intervalsDays[r.level] > 0 ? addDays(now, cfg.intervalsDays[r.level]) : now;
+    // Spacing: the review level rises once a day. A second independent answer on a day that is already in this run
+    // (the same fact again in one sitting) still counts toward the run, but leaves the level and the review date alone.
+    if (!sameDayRepeat) {
+      const top = cfg.intervalsDays.length - 1;
+      r.level = wasNew && time <= cfg.knownOnSightMs ? Math.min(top, cfg.knownOnSightLevel) : Math.min(top, r.level + 1);
+      r.nextReview = cfg.intervalsDays[r.level] > 0 ? addDays(now, cfg.intervalsDays[r.level]) : now;
+    }
     if (!r.mastered && meetsMastery(r, cfg)) { r.mastered = true; r.masteredAt = now; newlyMastered = true; }
   } else {
     if (kind === 'assisted') { r.assisted++; day.assisted++; } else { r.incorrect++; day.incorrect++; }
@@ -310,6 +319,61 @@ function noNeighbors(list, rand) {
   return a;
 }
 
+const clash = (p, q) => !!p && !!q && (p === q || p === turnaround(q));
+/**
+ * The same fact (or its turnaround partner) is never asked twice in a row across the whole challenge, part boundaries
+ * included. A clashing question trades places with another question of its own part, so every part keeps its facts.
+ * Where no trade is possible (a part made of one fact and its partner), the question moves to the nearest place that
+ * fits and joins the part it lands in. Nothing random is used. Only a list with no other fact at all is left as it is.
+ */
+function separate(queue) {
+  const q = queue.slice();
+  const at = (i) => (i >= 0 && i < q.length ? q[i].id : null);
+  const fine = (i) => !clash(at(i), at(i - 1)) && !clash(at(i), at(i + 1));
+  const trade = (i) => {
+    for (let j = 0; j < q.length; j++) {
+      if (j === i || q[j].part !== q[i].part) continue;
+      [q[i], q[j]] = [q[j], q[i]];
+      if (fine(i) && fine(j)) return true;
+      [q[i], q[j]] = [q[j], q[i]];
+    }
+    return false;
+  };
+  const move = (i) => {
+    const [item] = q.splice(i, 1);
+    // places in the shortened list, nearest later place first, then earlier ones
+    const places = [];
+    for (let j = i + 1; j <= q.length; j++) places.push(j);
+    for (let j = i - 1; j >= 0; j--) places.push(j);
+    const j = places.find((k) => !clash(at(k - 1), item.id) && !clash(at(k), item.id));
+    if (j === undefined) { q.splice(i, 0, item); return false; }
+    const host = q[j - 1] || q[j];
+    q.splice(j, 0, { ...item, part: host.part });   // it keeps its own mixed-practice flag
+    return true;
+  };
+  for (let i = 1, guard = 0; i < q.length; i++) {
+    if (!clash(at(i), at(i - 1)) || trade(i) || trade(i - 1)) continue;
+    if (move(i) && guard++ < q.length * 4) i = Math.max(0, i - 2);   // look again at the questions that are neighbors now
+  }
+  return q;
+}
+/** The Quick Check never opens with the fact that was asked last in practice (or its turnaround partner). */
+function openCheck(list, lastId) {
+  // First, no two neighbors inside the check itself (the shuffle cannot always mend its own last place).
+  const check = separate(list.map((id) => ({ id, part: 'check' }))).map((q) => q.id);
+  if (!check.length || !clash(check[0], lastId)) return check;
+  const c = check.slice();
+  for (let j = 1; j < c.length; j++) {
+    if (clash(c[j], lastId)) continue;
+    [c[0], c[j]] = [c[j], c[0]];
+    const ok = (i) => !clash(c[i], c[i - 1]) && !clash(c[i], c[i + 1]);
+    if (ok(0) && ok(j)) return c;
+    [c[0], c[j]] = [c[j], c[0]];
+  }
+  // No clean trade: turn the list around if that opens with another fact.
+  return clash(c[c.length - 1], lastId) ? c : c.reverse();
+}
+
 // ---- The mastery plan ---------------------------------------------------------------------------------------------
 
 function daysBetween(dayA, dayB) { return Math.round((new Date(`${dayB}T12:00:00`) - new Date(`${dayA}T12:00:00`)) / DAY); }
@@ -373,8 +437,9 @@ export function planStatus(state, now, cfg = CONFIG) {
  *   mixed   everything else, shuffled together: facts approaching mastery, overdue reviews, retention checks on
  *           mastered facts, and a second look at today's new and missed facts
  *   check   a short independent check (no hints) on today's facts
- * The four practice parts always add up to the same number of questions while there is anything left to practice:
- * room that a short part leaves goes to the facts that most need it, never to a shorter session.
+ * The four practice parts always add up to the same number of questions: room that a short part leaves goes to the
+ * facts that most need it (more missed facts first), never to a shorter session.
+ * While the missed group is larger than CONFIG.plan.holdNewAbove, no new facts are introduced: the room goes to missed facts.
  */
 export function buildSession(state, now, { size = 'standard', seed } = {}, cfg = CONFIG) {
   const n = cfg.session[size] || cfg.session.standard;
@@ -385,13 +450,16 @@ export function buildSession(state, now, { size = 'standard', seed } = {}, cfg =
   const used = new Set();
   const take = (list, count) => { const out = []; for (const id of list) { if (out.length >= count) break; if (!used.has(id)) { used.add(id); out.push(id); } } return out; };
 
+  // Too many facts are being missed: hold the new ones back until the backlog is worked down.
+  const holdAbove = (cfg.plan.holdNewAbove || {})[size];
+  const hold = Number.isFinite(holdAbove) && g.missed.length > holdAbove;
   const missed = take(g.missed, n.missed);
   let warmup = take(g.advance, n.warmup);
   // The pace the plan needs: what is left to introduce, spread over the days left for introducing.
   const pace = Math.ceil(g.fresh.length / Math.max(1, goal.introduceByDay - day + 1));
   const freshMost = n.fresh + (n.missed - missed.length);   // room a short "missed" list leaves
-  if (warmup.length < n.warmup) warmup = warmup.concat(take([...g.masteredDue, ...g.mastered, ...g.fresh], n.warmup - warmup.length));
-  const fresh = take(g.fresh, Math.min(Math.max(n.fresh, pace), freshMost));
+  if (warmup.length < n.warmup) warmup = warmup.concat(take([...g.masteredDue, ...g.mastered, ...(hold ? [] : g.fresh)], n.warmup - warmup.length));
+  const fresh = hold ? [] : take(g.fresh, Math.min(Math.max(n.fresh, pace), freshMost));
 
   const room = () => budget - warmup.length - missed.length - fresh.length - mixed.length;
   const mixed = [];
@@ -403,12 +471,18 @@ export function buildSession(state, now, { size = 'standard', seed } = {}, cfg =
   add(take(g.advance, room()));
   // 3. A second look at today's new and missed facts, among other facts (this is where a fact earns its mixed-practice answer).
   add(shuffle([...fresh, ...missed], rand));
-  // 4. Still room: bring in more new facts, each with its second look.
-  while (room() >= 2) { const extra = take(g.fresh, 1); if (!extra.length) break; fresh.push(extra[0]); mixed.push(extra[0]); }
-  // 5. Then more retention checks, and last a second look at the warm-up or anything else already practiced.
+  // 4. Still room: more of the missed facts (beyond the "missed" part), each with its second look.
+  while (room() >= 1) { const extra = take(g.missed, 1); if (!extra.length) break; missed.push(extra[0]); if (room() >= 1) mixed.push(extra[0]); }
+  // 5. Then more new facts, each with its second look (not while new facts are held back).
+  while (!hold && room() >= 2) { const extra = take(g.fresh, 1); if (!extra.length) break; fresh.push(extra[0]); mixed.push(extra[0]); }
+  // 6. Then more retention checks, and last a second look at the warm-up or anything else already practiced.
   add(take([...g.masteredDue, ...g.mastered], room()));
   add(shuffle(warmup, rand));
   add(take([...g.due, ...g.resting], room()));
+  // 7. The session is never short. One odd place left: a new fact (or, while new facts are held back, and when every
+  // fact is already in today's list, one more look at the facts missed most).
+  if (!hold) fresh.push(...take(g.fresh, room()));
+  for (let i = 0, again = [...missed, ...warmup, ...fresh]; room() > 0 && again.length; i++) mixed.push(again[i % again.length]);
 
   // The check prefers facts that are not mastered and were asked only once today, so its answers also count for something.
   const todays = [...new Set([...missed, ...fresh, ...mixed, ...warmup])];
@@ -420,10 +494,11 @@ export function buildSession(state, now, { size = 'standard', seed } = {}, cfg =
   const part = (key, ids, isMixed) => ({ key, items: noNeighbors(ids, rand).map((id) => ({ id, part: key, mixed: isMixed })) });
   // Warm-up and "missed" are drawn across tables, so they count as mixed; a block of brand-new facts from one table does not.
   const parts = [part('warmup', warmup, true), part('missed', missed, true), part('fresh', fresh, false), part('mixed', mixed, true)].filter((p) => p.items.length);
+  const queue = separate(parts.flatMap((p) => p.items));
   return {
     id: `s${now}`, day: dayKey(now), size, game: '', startedAt: now, finishedAt: 0, activeMs: 0, planDay: day,
-    queue: parts.flatMap((p) => p.items), index: 0, requeues: {},
-    check: noNeighbors(check, rand), checkIndex: 0, checkAnswers: [],
+    queue, index: 0, requeues: {},
+    check: openCheck(noNeighbors(check, rand), queue.length ? queue[queue.length - 1].id : null), checkIndex: 0, checkAnswers: [],
     tally: { asked: 0, firstCorrect: 0, assisted: 0, incorrect: 0, checkCorrect: 0 },
     done: false,
   };
@@ -433,12 +508,33 @@ export function buildSession(state, now, { size = 'standard', seed } = {}, cfg =
 export function requeue(session, id, rand = Math.random, cfg = CONFIG) {
   const count = session.requeues[id] || 0;
   if (count >= cfg.maxRequeues) return false;
-  session.requeues[id] = count + 1;
   const [lo, hi] = cfg.requeueGap;
   const gap = lo + Math.floor(rand() * (hi - lo + 1));
-  const at = Math.min(session.queue.length, session.index + 1 + gap);
-  session.queue.splice(at, 0, { id, part: 'again', mixed: true });
+  // Not right beside the same fact or its turnaround partner (a second look may already be waiting there): the nearest
+  // free place after the chosen one, or else before it, with at least one other question in between. When the miss was
+  // on the last question there is no such place: the fact is not echoed straight back (it stays in the missed group).
+  const q = session.queue, beside = (i) => (i > 0 && clash(q[i - 1].id, id)) || (i < q.length && clash(q[i].id, id));
+  const want = Math.min(q.length, session.index + 1 + gap), places = [];
+  for (let i = want; i <= q.length; i++) places.push(i);
+  for (let i = want - 1; i >= session.index + 2; i--) places.push(i);
+  const at = places.find((i) => i >= session.index + 2 && !beside(i));
+  if (at === undefined) return false;
+  session.requeues[id] = count + 1;
+  q.splice(at, 0, { id, part: 'again', mixed: true });
+  // If it became the last practice question, the Quick Check (not yet begun) must not open with it.
+  if (at === q.length - 1 && Array.isArray(session.check) && !session.checkIndex) session.check = openCheck(session.check, id);
   return true;
+}
+
+/**
+ * Does a free-play question earn mixed-practice credit? Only when it is asked among other facts: the question before
+ * it in this round was a different fact. The first question of a round counts when the engine chose it (other facts
+ * follow), and does not when the address named it (one fact asked on its own, or the same fact over and over).
+ *   recent   facts already answered in this round, newest first
+ *   named    the fact came from the address (#/play/derby?facts=7x8), not from pickNext
+ */
+export function freeMixed(id, recent = [], named = false) {
+  return recent.length ? recent[0] !== id : !named;
 }
 
 /** Free play: the next fact by the same priorities (missed, due, new, then mastered review), avoiding recent repeats. */

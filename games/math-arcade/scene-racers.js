@@ -1,5 +1,9 @@
 // Multiplication Racers: every correct answer is a turbo boost. The race is decided by the math: rivals move a steady
-// amount each question, so answering correctly (and keeping a streak) is the only way to pull ahead.
+// amount each question, so answering correctly (and keeping a streak) is the only way to pull ahead. Nothing random
+// touches a position (rivals only sway a little on screen).
+// A race lasts RACE.questions questions and ends when its last question is answered: whoever is in front then has won,
+// and the finish line is drawn there. In free play the round and the race end on the same question (play.js says how
+// many questions are left), so a round never stops in the middle of a race.
 import { W, H, clamp, lerp, rr, label, factTag, Particles, SKIN, HAIR } from './draw.js';
 import { item } from './rewards.js';
 
@@ -29,7 +33,7 @@ const TRACKS = {
   'track-city': { ground: 690, period: 1600, once: [1410, 172, 100] },
   'track-rainbow': { ground: 612, period: 1600 },
 };
-const ROAD_TOP = 545;
+const ROAD_TOP = 545, ME_X0 = 440;
 
 export function createRacers({ profile, art, reduced }) {
   const car = item(profile.equipped.car) || item('car-zip');
@@ -38,14 +42,22 @@ export function createRacers({ profile, art, reduced }) {
   const dark = track.id === 'track-city' || track.id === 'track-rainbow';
   const fx = new Particles(200);
   const speed = reduced ? 3 : 1;
-  const finish = RACE.questions * RACE.unit;
-  const st = { t: 0, fact: null, scroll: 0, race: 0, wins: 0, over: false, place: 0, turbo: 0, slow: 0, light: 0,
+  const st = { t: 0, fact: null, scroll: 0, race: 0, wins: 0, over: false, place: 0, turbo: 0, slow: 0, light: 0, left: RACE.questions, finish: RACE.questions * RACE.unit, line: RACE.questions * RACE.unit,
     me: { m: 0, shown: 0 }, rivals: RIVALS.map((r) => ({ ...r, m: 0, shown: 0 })), asked: 0 };
 
-  function newRace() { st.race++; st.over = false; st.me.m = st.me.shown = 0; st.rivals.forEach((r) => { r.m = r.shown = 0; }); st.asked = 0; st.light = 1; }
+  function newRace() { st.race++; st.over = false; st.me.m = st.me.shown = 0; st.rivals.forEach((r) => { r.m = r.shown = 0; }); st.asked = 0; st.light = 1; st.left = RACE.questions; st.finish = st.line = RACE.questions * RACE.unit; }
   newRace();
 
-  function ask(fact) { if (st.over) newRace(); st.fact = fact; st.asked++; }
+  const leaderNow = () => Math.max(st.me.m, ...st.rivals.map((r) => r.m));
+  /** `left`: how many questions come after this one in the round (free play), or null when the race keeps its own count. */
+  function ask(fact, { left = null } = {}) {
+    if (st.over) newRace();
+    st.fact = fact; st.asked++; st.answered = false;
+    const own = RACE.questions - st.asked;
+    st.left = Math.max(0, left === null ? own : Math.min(own, left));
+    // where the finish line is expected: the leader's place once the questions that are left have been answered
+    st.finish = Math.max(leaderNow() + (st.left + 1) * RACE.unit, RACE.unit);
+  }
   const placeNow = () => 1 + st.rivals.filter((r) => r.m > st.me.m).length;
 
   function resolve({ type, tier = 0, ms = 0, pace = 'relaxed' }) {
@@ -58,13 +70,15 @@ export function createRacers({ profile, art, reduced }) {
     }
     // Arcade pace: slow answers let the rivals gain a little more. Relaxed pace: thinking time never counts.
     const drag = pace === 'arcade' ? 0.9 + clamp(ms / 20000) * 0.4 : 1;
-    st.rivals.forEach((r, i) => { r.m += RACE.rivals[i] * RACE.unit * drag * (0.9 + Math.random() * 0.2); });
+    st.rivals.forEach((r, i) => { r.m += RACE.rivals[i] * RACE.unit * drag; });
+    st.answered = true;   // the gate sign comes down while the banner celebrates, so the two never cover each other
     st.turbo = type === 'hit' ? 1 + tier * 0.4 : 0.5;
     if (!reduced && type === 'hit') fx.emit(350, 760, 18 + tier * 10, { colors: ['#fde047', '#fb923c', '#fff'], speed: 520, life: 0.6, gravity: 0, size: 10, angle: Math.PI, spread: 0.7 });
     const names = ['TURBO BOOST!', 'DOUBLE TURBO!', 'MEGA TURBO!', 'HYPER DRIVE!'];
     let banner = type === 'assist' ? 'YOU WORKED IT OUT!' : names[tier], sub = `${PLACE[placeNow() - 1]} place`, sound = type === 'assist' ? ['engine'] : ['turbo'], won = false;
-    const leader = Math.max(st.me.m, ...st.rivals.map((r) => r.m));
-    if (leader >= finish) {
+    // The race ends with its last question: the finish line is where the leader is now.
+    st.finish = leaderNow() + st.left * RACE.unit;
+    if (st.left <= 0) {
       st.over = true; st.place = placeNow(); won = st.place === 1;
       if (won) { st.wins++; if (!reduced) fx.emit(800, 300, 90, { colors: ['#f43f5e', '#fde047', '#38bdf8', '#a3e635', '#fff'], speed: 620, life: 1.6, gravity: 300, size: 10, shape: 'star' }); }
       banner = won ? 'YOU WIN THE RACE!' : `${PLACE[st.place - 1].toUpperCase()} PLACE!`; sub = won ? 'Checkered flag!' : 'Great racing. Next race!';
@@ -79,6 +93,7 @@ export function createRacers({ profile, art, reduced }) {
     const k = Math.min(1, dt * 2.6 * speed);
     const before = st.me.shown;
     st.me.shown += (st.me.m - st.me.shown) * k; st.rivals.forEach((r) => { r.shown += (r.m - r.shown) * k; });
+    st.line += (st.finish - st.line) * k;
     st.scroll += (reduced ? 0 : dt * 150 * (1 - st.slow * 0.7)) + (st.me.shown - before) * 6;
   }
 
@@ -157,9 +172,9 @@ export function createRacers({ profile, art, reduced }) {
     // curb stripes
     for (let x = Math.floor(X0 / 80) * 80 - (st.scroll % 80); x < view.x1; x += 80) { g.fillStyle = '#ef4444'; g.fillRect(x, 540, 40, 20); g.fillStyle = '#fff'; g.fillRect(x + 40, 540, 40, 20); }
 
-    const ME_X = 440, PX = 3.4;
+    const ME_X = ME_X0, PX = 3.4;
     // finish line
-    const fxLine = ME_X + (finish - st.me.shown) * PX + 110;
+    const finish = Math.max(st.line, 1), fxLine = ME_X + (finish - st.me.shown) * PX + 110;
     if (fxLine < W + 100) {
       for (let r = 0; r < 12; r++) for (let c = 0; c < 2; c++) { g.fillStyle = (r + c) % 2 ? '#111' : '#fff'; g.fillRect(fxLine + c * 26, 566 + r * 26, 26, 26); }
       g.fillStyle = '#334155'; g.fillRect(fxLine - 6, 300, 12, 260); g.fillRect(fxLine + 50, 300, 12, 260);
@@ -171,17 +186,27 @@ export function createRacers({ profile, art, reduced }) {
 
     // cars, back lane first
     const lanes = [622, 700, 862], grid = [80, -60, 130];
-    const rivalX = (i) => clamp(ME_X + grid[i] + (st.rivals[i].shown - st.me.shown) * PX, view.x0 - 200, view.x1 + 200);
+    // Rivals sway a little so they look alive. The sway is only on screen: it never changes a position or the result.
+    const sway = (i) => (reduced || st.over ? 0 : Math.sin(st.t * (1.1 + i * 0.37) + i * 2.1) * 9);
+    // The starting grid is staggered for looks; it closes up as the race goes on, so at the finish each car is drawn
+    // exactly as far ahead or behind as it really is.
+    const stagger = clamp(1 - st.me.shown / (RACE.unit * 2));
+    const rivalX = (i) => clamp(ME_X + grid[i] * stagger + (st.rivals[i].shown - st.me.shown) * PX + sway(i), view.x0 - 200, view.x1 + 200);
     st.rivals.forEach((r, i) => { if (i < 2) drawCar(g, rivalX(i), lanes[i], r.color, r.shape, false, 0); });
     const bob = reduced ? 0 : Math.sin(st.t * 18) * 2;
     drawCar(g, ME_X - st.slow * 30, 782 + bob, paint.colors[0], car.shape, true, st.turbo);
     drawCar(g, rivalX(2), lanes[2], st.rivals[2].color, st.rivals[2].shape, false, 0);
+    // "YOU": a tag that points at the learner's own car, so it is never mistaken for a rival
+    const yx = ME_X - st.slow * 30, yy = 782 + bob - 142;
+    g.fillStyle = '#0f172a'; g.beginPath(); g.moveTo(yx - 16, yy + 18); g.lineTo(yx + 16, yy + 18); g.lineTo(yx, yy + 40); g.closePath(); g.fill();
+    rr(g, yx - 58, yy - 26, 116, 48, 16); g.fillStyle = '#fde047'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#0f172a'; g.stroke();
+    label(g, 'YOU', yx, yy, 34, '#0f172a');
     fx.draw(g);
 
     // gate sign carrying the fact, and the race map
     // (on a narrow screen the sign and the map move to where they can be seen)
-    const sx = narrow ? view.x1 - 215 : 1270, sy = narrow ? 300 : 190;
-    if (st.fact && !st.over) { g.fillStyle = '#334155'; g.fillRect(sx - 180, sy - 60, 14, ROAD_TOP - sy + 60); g.fillRect(sx + 166, sy - 60, 14, ROAD_TOP - sy + 60); factTag(g, `${st.fact.a} × ${st.fact.b}`, sx, sy, 100, '#fde047', '#0f172a', '#0f172a'); }
+    const sx = narrow ? view.x1 - 215 : 1270, sy = narrow ? 300 : 190; st.narrow = narrow;
+    if (st.fact && !st.over && !st.answered) { g.fillStyle = '#334155'; g.fillRect(sx - 180, sy - 60, 14, ROAD_TOP - sy + 60); g.fillRect(sx + 166, sy - 60, 14, ROAD_TOP - sy + 60); factTag(g, `${st.fact.a} × ${st.fact.b}`, sx, sy, 100, '#fde047', '#0f172a', '#0f172a'); }
     const mx = Math.max(40, view.x0 + 24);
     rr(g, mx, 30, 620, 96, 22); g.fillStyle = 'rgba(15,23,42,.72)'; g.fill();
     label(g, `Race ${st.race}`, mx + 24, 58, 30, '#e2e8f0', '', 'left');
@@ -194,6 +219,6 @@ export function createRacers({ profile, art, reduced }) {
   return {
     name: 'racers', ask, resolve, update, draw, backdrop, focus: { x: 540, min: 800 },
     stats: () => [['Place', PLACE[placeNow() - 1]], ['Wins', st.wins]],
-    state: () => ({ race: st.race, me: Math.round(st.me.m), rivals: st.rivals.map((r) => Math.round(r.m)), place: placeNow(), over: st.over, wins: st.wins, finish, turbo: st.turbo, car: car.id, paint: paint.id, track: track.id, scroll: st.scroll, art: { car: art.has(car.id.replace('car-', 'racers-car-')), track: art.has(track.id.replace('track-', 'racers-bg-')), rivals: [1, 2, 3].every((n) => art.has(`racers-rival-${n}`)) } }),
+    state: () => ({ you: [ME_X0 - st.slow * 30, 782 - 142], sign: st.fact && !st.over && !st.answered ? [st.narrow ? 'narrow' : 'wide'] : null, race: st.race, me: Math.round(st.me.m), rivals: st.rivals.map((r) => Math.round(r.m)), place: placeNow(), over: st.over, wins: st.wins, finish: Math.round(st.finish), left: st.left, asked: st.asked, turbo: st.turbo, car: car.id, paint: paint.id, track: track.id, scroll: st.scroll, art: { car: art.has(car.id.replace('car-', 'racers-car-')), track: art.has(track.id.replace('track-', 'racers-bg-')), rivals: [1, 2, 3].every((n) => art.has(`racers-rival-${n}`)) } }),
   };
 }

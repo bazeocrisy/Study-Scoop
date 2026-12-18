@@ -8,8 +8,8 @@ import { now } from './clock.js';
 import { h, clear } from './dom.js';
 import { startPlay } from './play.js';
 import { runQuiz, finishRun, resultView } from './assess.js';
-import { dashboardView } from './dashboard.js';
-import { SHOP, SLOT_NAMES, GAME_NAMES, TROPHIES, buy, equip, checkTrophies } from './rewards.js';
+import { dashboardView, restorePanel, resetButton, backupButton } from './dashboard.js';
+import { SHOP, SLOT_NAMES, GAME_NAMES, TROPHIES, buy, equip, checkTrophies, shopArtId } from './rewards.js';
 
 const root = document.getElementById('arcade');
 const db = store.load();
@@ -31,21 +31,49 @@ const PART = {
 const today = () => E.dayKey(now());
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
 const shut = () => { if (active) { active.close(); active = null; } };
+const isGame = (id) => typeof id === 'string' && Object.hasOwn(GAME_NAMES, id);
+/** The page title follows the screen (a screen reader and the tab strip both read it). */
+const setTitle = (name) => { document.title = name ? `${name} · Math Arcade · Study Scoop` : 'Math Arcade · Study Scoop'; };
 
 // Another tab took over the saved progress: this one stops (it would overwrite the newer progress) and offers a reload.
-store.onStale(() => {
-  shut();
+// It stays stopped: every route change, Back, Forward or typed address comes back to this screen (see route).
+function staleScreen() {
+  shut(); closeDialogs();
   document.body.dataset.screen = 'menu'; document.body.dataset.stale = 'true';
+  setTitle('Open in another tab');
+  if (root.querySelector('.stale')) return;
   clear(root).append(h('section', { class: 'done stale' },
     h('h1', {}, 'Math Arcade is open in another tab'),
     h('p', {}, 'Your progress is being saved there. To keep it safe, this tab has stopped.'),
     h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'use-here' }, onclick: () => location.reload() }, 'Play here instead')));
-});
-
-function screen(...kids) { shut(); document.body.dataset.screen = 'menu'; clear(root).append(...kids); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
-function topbar(title, back = '#/') {
-  return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, '‹ Back'), h('h1', {}, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
 }
+store.onStale(staleScreen);
+/** True (and the stopped screen is showing) when this tab may no longer play: checked before any screen or game starts. */
+const stopped = () => { if (store.checkOwner()) return false; staleScreen(); return true; };
+
+function screen(...kids) { if (stopped()) return; shut(); document.body.dataset.screen = 'menu'; clear(root).append(...kids); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+// `heading: false` where the screen below brings its own main heading (one h1 on every screen).
+function topbar(title, back = '#/', { heading = true } = {}) {
+  return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, '‹ Back'), heading ? h('h1', {}, title) : h('p', { class: 'topbar-title' }, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
+}
+/** A game or a test has just been drawn: put the keyboard and the screen reader inside it. */
+function focusPlay() { if (!root.contains(document.activeElement) || document.activeElement === root) root.focus({ preventScroll: true }); }
+
+// ---- saving trouble, shown on every screen ---------------------------------------------------------------------------
+const SAVE_TEXT = {
+  blocked: 'This browser is not saving progress (private mode or a blocked setting). You can still play, but progress will be gone when you close the page.',
+  full: 'This device is out of room, so new progress is not being saved. Ask a grown-up to free up some space. You can still play.',
+};
+const saveNote = () => (SAVE_TEXT[store.saveState()] ? h('p', { class: 'warn', dataset: { save: store.saveState() } }, SAVE_TEXT[store.saveState()]) : null);
+// Storage filling up in the middle of a game must be seen too: a thin strip over any screen, gone when saving works again.
+function paintSaveStrip() {
+  const state = store.saveState();
+  let strip = document.querySelector('.save-strip');
+  if (state !== 'full') { strip?.remove(); return; }
+  if (!strip) { strip = h('p', { class: 'save-strip', role: 'status', dataset: { save: 'full' } }); document.body.append(strip); }
+  strip.textContent = 'Not saving: this device is out of room. Tell a grown-up.';
+}
+store.onSaveState(paintSaveStrip);
 
 // ---- home ----------------------------------------------------------------------------------------------------------
 function planLine(ps) {
@@ -53,11 +81,20 @@ function planLine(ps) {
   if (!ps.seen) return `Your ${ps.days}-day plan starts with your first challenge.`;
   return `Day ${Math.min(ps.day, ps.days)} of ${ps.days} · ${ps.seen} of 144 facts started${ps.over ? '' : ps.onTrack ? ' · right on track' : ' · a little extra practice will catch you up'}`;
 }
+/** Where the challenge in progress is, for the home screen: practice questions first, then the Quick Check. */
+function dailyNote(cur) {
+  if (cur.index < cur.queue.length) return `You are on question ${cur.index + 1} of ${cur.queue.length}.`;
+  const answered = cur.checkRun ? cur.checkRun.answers.length : 0;
+  return `Practice is done. Next: Quick Check question ${Math.min(answered + 1, cur.check.length)} of ${cur.check.length}.`;
+}
 function home() {
-  settleFree();
+  settleFree(); settleDaily();
+  setTitle('');
   const sum = E.summary(db, now()), ps = E.planStatus(db, now());
-  const cur = db.current && db.current.day === today() && !db.current.done ? db.current : null;
-  const doneToday = db.sessions.some((s) => s.type === 'daily' && s.day === today());
+  // "Keep going" only for a challenge that was really begun (a game picked or a question answered), not one only looked at.
+  const open = db.current && db.current.day === today() && !db.current.done ? db.current : null;
+  const cur = open && (open.index > 0 || open.game || open.checkRun) ? open : null;
+  const doneToday = db.sessions.some((s) => s.type === 'daily' && s.day === today() && !s.unfinished);
   const name = db.profile.nickname;
   const hero = art.url('arcade-hero');
   screen(h('section', { class: 'home' },
@@ -68,11 +105,12 @@ function home() {
       hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900', onerror: (e) => { e.target.closest('.hero').classList.remove('has-art'); e.target.remove(); } }) : null,
       h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : 'Multiplication facts 1 to 12'),
       h('h1', { class: 'hero-title' }, 'Math ', h('b', {}, 'Arcade')),
-      h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'daily' }, onclick: () => { audio.unlock(); go('#/daily'); } }, cur ? 'Keep Going: Today\'s Challenge' : doneToday ? 'Play a Bonus Challenge' : 'Start Today\'s Challenge'),
-      h('p', { class: 'hero-note' }, cur ? `You are on question ${Math.min(cur.index + 1, cur.queue.length)} of ${cur.queue.length}.` : doneToday ? 'Today\'s challenge is done. Great work!' : `About ${db.settings.size === 'short' ? '8' : '15 to 20'} minutes. You pick the game.`),
+      h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'daily' }, onclick: () => { audio.unlock(); wantBonus = !cur && doneToday; go('#/daily'); } }, cur ? 'Keep Going: Today\'s Challenge' : doneToday ? 'Play a Bonus Challenge' : 'Start Today\'s Challenge'),
+      h('p', { class: 'hero-note' }, cur ? dailyNote(cur) : doneToday ? 'Today\'s challenge is done. Great work!' : `About ${db.settings.size === 'short' ? '8' : '15 to 20'} minutes. You pick the game.`),
       h('div', { class: 'meter', role: 'img', 'aria-label': `${sum.counts.mastered} of 144 facts mastered` }, h('i', { dataset: { pct: String(sum.masteryPercent) } }), h('span', {}, `${sum.counts.mastered} of 144 facts mastered`)),
       h('p', { class: 'hero-plan', dataset: { planDay: String(ps.day), onTrack: String(ps.onTrack) } }, planLine(ps))),
-    store.persistent ? null : h('p', { class: 'warn' }, 'This browser is not saving progress (private mode or a blocked setting). You can still play, but progress will be gone when you close the page.'),
+    saveNote(),
+    store.loadNotice() ? h('p', { class: 'warn', dataset: { notice: 'aside' } }, 'Some saved progress could not be read. A grown-up can look at this on the For Grown-ups page.') : null,
     h('h2', { class: 'section-title' }, 'Free play'),
     h('div', { class: 'game-cards' }, GAMES.map((gm) => gameCard(gm, `#/play/${gm.id}`))),
     h('nav', { class: 'home-links', 'aria-label': 'More' },
@@ -92,12 +130,45 @@ function gameCard(gm, href, onPick) {
     : h('a', { class: `game-card game-${gm.id}`, href, dataset: { game: gm.id }, onclick: () => audio.unlock() }, inner);
 }
 
+// ---- dialogs ---------------------------------------------------------------------------------------------------------
+// A dialog is truly modal: the rest of the page is inert, Tab stays inside, Escape closes it, it cannot be opened twice,
+// it closes when the screen changes, and focus goes back to the control that opened it.
+let dialog = null;
+function closeDialogs(refocus = false) {
+  if (!dialog) return;
+  const d = dialog; dialog = null;
+  window.removeEventListener('keydown', d.onKey, true);
+  for (const el of d.inert) el.inert = false;
+  d.node.remove();
+  if (refocus) { const back = d.opener && d.opener.isConnected ? d.opener : document.querySelector(d.openerSel); if (back) back.focus(); else root.focus({ preventScroll: true }); }
+}
+function openDialog(node, openerSel) {
+  if (dialog) return false;
+  const opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  const inert = [...document.body.children].filter((el) => !el.inert && el.tagName !== 'SCRIPT');
+  for (const el of inert) el.inert = true;
+  const focusables = () => [...node.querySelectorAll('button, input, select, a[href], [tabindex="0"]')].filter((el) => !el.disabled && el.offsetParent !== null);
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDialogs(true); return; }
+    if (e.key !== 'Tab') return;
+    const f = focusables(); if (!f.length) return;
+    const first = f[0], last = f[f.length - 1], at = document.activeElement;
+    if (!node.contains(at)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  };
+  window.addEventListener('keydown', onKey, true);
+  dialog = { node, inert, onKey, opener, openerSel };
+  document.body.append(node);
+  return true;
+}
 function settingsDialog() {
+  if (dialog) return;
   const s = db.settings;
   const apply = () => { audio.configure(s); store.save(); };
   const radio = (name, value, label, cur, set) => h('label', { class: 'toggle' }, h('input', { type: 'radio', name, value, checked: cur === value, onchange: () => { set(value); apply(); } }), ` ${label}`);
-  const dlg = h('div', { class: 'overlay', dataset: { dialog: 'settings' } }, h('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' },
-    h('h2', {}, 'Settings'),
+  const dlg = h('div', { class: 'overlay', dataset: { dialog: 'settings' } }, h('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' },
+    h('h2', { id: 'settings-title' }, 'Settings'),
     h('fieldset', {}, h('legend', {}, 'Sound'),
       h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: !s.muted, dataset: { act: 'sound' }, onchange: (e) => { s.muted = !e.target.checked; apply(); audio.unlock(); audio.sfx('correct'); } }), ' Sound on'),
       h('label', { class: 'slider' }, 'Volume ', h('input', { type: 'range', min: '0', max: '1', step: '0.1', value: String(s.volume), dataset: { act: 'volume' }, oninput: (e) => { s.volume = Number(e.target.value); apply(); audio.unlock(); audio.sfx('tap'); } })),
@@ -109,21 +180,43 @@ function settingsDialog() {
       radio('motion', 'auto', 'Follow this device', s.motion, (v) => { s.motion = v; }),
       radio('motion', 'on', 'Less motion (calmer screens)', s.motion, (v) => { s.motion = v; }),
       radio('motion', 'off', 'Full motion', s.motion, (v) => { s.motion = v; })),
-    h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'close' }, onclick: () => { dlg.remove(); document.querySelector('[data-act="settings"]')?.focus(); } }, 'Done')));
-  dlg.addEventListener('keydown', (e) => { if (e.key === 'Escape') dlg.querySelector('[data-act="close"]').click(); });
-  document.body.append(dlg);
+    h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'close' }, onclick: () => closeDialogs(true) }, 'Done')));
+  if (!openDialog(dlg, '[data-act="settings"]')) return;
   dlg.querySelector('input').focus();
 }
 
 // ---- today's challenge ---------------------------------------------------------------------------------------------
+let wantBonus = false;   // set only by the "Play a Bonus Challenge" button: a finished challenge is never replaced by a visit
+/**
+ * A challenge left unfinished on an earlier day is closed: what was answered goes into the session history (marked
+ * not finished, with no bonus), as an interrupted free-play round does. The answers themselves were saved as they were given.
+ */
+function settleDaily() {
+  const s = db.current;
+  if (!s || s.done || s.day === today()) return;
+  const checked = s.checkRun ? s.checkRun.answers.length : 0;
+  if (s.tally.asked || checked) {
+    const at = s.startedAt || now();
+    db.sessions.push({ id: s.id, type: 'daily', day: s.day, at, game: s.game, size: s.size, asked: s.tally.asked, firstCorrect: s.tally.firstCorrect, assisted: s.tally.assisted, incorrect: s.tally.incorrect,
+      check: checked ? { correct: E.scoreAssessment(s.checkRun.answers).correct, total: s.check.length, assessmentId: null } : null, activeMs: Math.round(s.activeMs + (s.checkRun ? s.checkRun.elapsed || 0 : 0)), unfinished: true });
+    E.dayLog(db, at).sessions++;
+  }
+  db.current = null; store.save();
+}
 function daily() {
+  setTitle('Today\'s Challenge');
+  settleDaily();
   let s = db.current;
-  if (!s || s.day !== today() || s.done) {
+  const bonus = wantBonus; wantBonus = false;
+  // Today's finished challenge stays finished: a reload, Back or a typed address shows its summary again.
+  if (s && s.done && s.day === today() && !bonus) { dailyDone(); return; }
+  if (!s || s.done) {
     settleFree(true);
     E.ensureGoal(db, now());
     s = db.current = E.buildSession(db, now(), { size: db.settings.size });
     s.intros = {}; s.pending = null;
     store.save();
+    if (stopped()) return;
   }
   if (s.index >= s.queue.length) { dailyCheck(); return; }
   if (!s.game) { chooseGame(s); return; }
@@ -168,6 +261,9 @@ function dailySource(s) {
   };
 }
 function playDaily(s) {
+  if (stopped()) return;
+  if (!isGame(s.game)) { s.game = ''; chooseGame(s); return; }
+  setTitle(`Today's Challenge: ${GAME_NAMES[s.game]}`);
   shut(); document.body.dataset.screen = 'play';
   active = startPlay(root, {
     game: s.game, source: dailySource(s), mode: 'daily',
@@ -175,20 +271,23 @@ function playDaily(s) {
     onExit: () => { active = null; go('#/'); },
     onSwitch: () => { active = null; s.game = ''; store.save(); chooseGame(s); },
   });
+  focusPlay();
 }
 function dailyCheck() {
   const s = db.current;
   if (!s.checkRun) s.checkRun = { kind: 'check', items: s.check, answers: [], elapsed: 0, qMs: 0 };
   const run = s.checkRun;
   if (run.answers.length >= run.items.length) { dailyDone(); return; }
-  const begin = () => { shut(); document.body.dataset.screen = 'quiz'; active = runQuiz(root, { title: 'Quick Check', run, persist: store.save, onDone: () => { active = null; dailyDone(); }, onExit: () => { active = null; go('#/'); } }); };
+  const begin = () => { if (stopped()) return; setTitle('Quick Check'); shut(); document.body.dataset.screen = 'quiz'; active = runQuiz(root, { title: 'Quick Check', run, persist: store.save, onDone: () => { active = null; dailyDone(); }, onExit: () => { active = null; go('#/'); } }); focusPlay(); };
   if (run.answers.length) { begin(); return; }
   screen(topbar('Today\'s Challenge'), h('section', { class: 'choose' }, h('h2', {}, 'Last part: Quick Check'),
     h('p', {}, `${run.items.length} questions, all on your own. No hints this time. Just do your best.`),
     h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'start-check' }, onclick: begin }, 'Start the Quick Check')));
 }
+const BONUS = 50;
 function dailyDone() {
   const s = db.current;
+  if (stopped()) return;
   if (!s.done) {
     s.done = true; s.finishedAt = now();
     const a = finishRun(db, s.checkRun, 'Daily check');
@@ -196,24 +295,35 @@ function dailyDone() {
     s.tally.checkCorrect = a.correct;
     db.sessions.push({ id: s.id, type: 'daily', day: s.day, at: s.finishedAt, game: s.game, size: s.size, asked: s.tally.asked, firstCorrect: s.tally.firstCorrect, assisted: s.tally.assisted, incorrect: s.tally.incorrect, check: { correct: a.correct, total: a.total, assessmentId: a.id }, activeMs: Math.round(s.activeMs) });
     E.dayLog(db, now()).sessions++;
-    db.profile.stars += 50; db.profile.starsEarned += 50; db.profile.counters.challenges++;
+    // The bonus is for showing a fact on your own: it is paid when at least one Quick Check answer is right. A check
+    // with nothing right (every question skipped or missed) still finishes the challenge, with no bonus stars.
+    s.bonus = a.correct > 0 ? BONUS : 0;
+    const c = db.profile.counters;
+    db.profile.stars += s.bonus; db.profile.starsEarned += s.bonus; c.challenges++;
+    // Day trophies count different days, so several challenges in one day count once.
+    if (c.lastChallengeDay !== s.day) { c.challengeDays = (c.challengeDays || 0) + 1; c.lastChallengeDay = s.day; }
     s.trophies = checkTrophies(db.profile, E.masteredCount(db), now()).map((t) => t.name);
     store.save();
     audio.sfx('fanfare');
   }
-  const a = db.assessments.find((x) => x.id === db.sessions.find((x2) => x2.id === s.id)?.check.assessmentId);
-  const sum = E.summary(db, now());
-  screen(h('section', { class: 'done' },
-    h('p', { class: 'done-burst', 'aria-hidden': 'true' }, '🎉'),
+  setTitle('Challenge complete');
+  const a = db.assessments.find((x) => x.id === db.sessions.find((x2) => x2.id === s.id)?.check?.assessmentId);
+  const sum = E.summary(db, now()), ps = E.planStatus(db, now());
+  const bonus = s.bonus ?? BONUS;
+  // A challenge where most first tries were missed does not end with "right on track": it ends with what happens next.
+  const tough = s.tally.asked > 0 && s.tally.firstCorrect * 2 < s.tally.asked;
+  screen(h('section', { class: 'done', dataset: { daily: 'done', tough: String(tough), bonus: String(bonus) } },
+    h('p', { class: 'done-burst', 'aria-hidden': 'true' }, tough ? '💪' : '🎉'),
     h('h1', {}, 'Challenge complete!'),
     h('div', { class: 'tiles' },
       h('div', { class: 'tile' }, h('small', {}, 'Questions'), h('b', {}, s.tally.asked)),
       h('div', { class: 'tile' }, h('small', {}, 'Right on the first try'), h('b', {}, s.tally.firstCorrect)),
       h('div', { class: 'tile' }, h('small', {}, 'Quick Check'), h('b', {}, `${s.tally.checkCorrect} of ${s.check.length}`)),
       h('div', { class: 'tile' }, h('small', {}, 'Facts mastered'), h('b', {}, `${sum.counts.mastered} of 144`))),
-    h('p', { class: 'done-plan', dataset: { planDay: String(E.planStatus(db, now()).day) } }, planLine(E.planStatus(db, now()))),
-    h('p', { class: 'done-stars' }, '+50 ⭐ challenge bonus', s.trophies && s.trophies.length ? ` · 🏆 ${s.trophies.join(', ')}` : ''),
-    a && a.missed.length ? h('p', {}, 'To practice next time: ', a.missed.map((id) => { const f = E.getFact(id); return `${f.a} × ${f.b}`; }).join(', '), '.') : h('p', {}, 'A perfect Quick Check. Wow!'),
+    tough ? h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, 'That was a tough one, and you kept going. These facts will come back, and the coach will help you with them.')
+      : h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, planLine(ps)),
+    h('p', { class: 'done-stars' }, bonus ? `+${bonus} ⭐ challenge bonus` : 'No bonus stars this time. Get one Quick Check answer right to earn the bonus.', s.trophies && s.trophies.length ? ` · 🏆 ${s.trophies.join(', ')}` : ''),
+    a && a.missed.length ? h('p', {}, 'To practice next time: ', a.missed.map((id) => { const f = E.getFact(id); return `${f.a} × ${f.b}`; }).join(', '), '.') : a ? h('p', {}, 'A perfect Quick Check. Wow!') : null,
     h('div', { class: 'row' }, h('a', { class: 'btn btn-go', href: '#/' }, 'Back to the arcade'), h('a', { class: 'btn', href: '#/rewards' }, 'Spend my stars'))));
 }
 
@@ -232,29 +342,33 @@ function settleFree(force = false) {
   if (!force && st.day === today() && now() - st.at < FREE_RESUME_MS && now() >= st.at) return;
   logFree(st); db.freeRun = null; store.save();
 }
-function freeSource(game, first = [], query = '') {
+function freeSource(game, first = []) {
   // `first`: facts to ask first, in order (from the address, e.g. #/play/derby?facts=7x8,6x7), for teaching one fact or for testing.
   // The round lives in db.freeRun and is saved with every answer, so a refresh comes back to the same question. An address
   // that names facts always starts a new round with those facts (coaching left open still carries over: see E.helpOpen).
   const old = db.freeRun;
   let st = null;
   if (old && old.game === game && !first.length && old.n < ROUND && old.day === today() && now() - old.at < FREE_RESUME_MS && now() >= old.at) st = old;
-  else { settleFree(true); st = db.freeRun = { game, query, startedAt: now(), at: now(), day: today(), n: 0, cur: null, first: first.slice(), recent: [], returns: [], tally: { asked: 0, firstCorrect: 0, assisted: 0, incorrect: 0 }, activeMs: 0, missed: false, missionMet: false, seed: Math.floor(Math.random() * 1000) }; }
+  else { settleFree(true); st = db.freeRun = { game, startedAt: now(), at: now(), day: today(), n: 0, cur: null, first: first.slice(), recent: [], returns: [], tally: { asked: 0, firstCorrect: 0, assisted: 0, incorrect: 0 }, activeMs: 0, missed: false, missionMet: false, seed: Math.floor(Math.random() * 1000) }; }
   return {
     st,
     peek() {
       if (st.n >= ROUND) return null;
       if (!st.cur) {
         const due = st.returns.findIndex((r) => r.at <= st.n);
+        const named = due < 0 && st.first.length > 0;   // asked for by the address, not chosen by the engine
         const id = due >= 0 ? st.returns.splice(due, 1)[0].id : st.first.length ? st.first.shift() : E.pickNext(db, now(), { recent: st.recent }).id;
-        st.cur = id; st.missed = false;
+        st.cur = id; st.missed = false; st.named = named;
       }
-      return { id: st.cur, mixed: true, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
+      // Mixed-practice credit only when the fact really is among other facts (see E.freeMixed).
+      return { id: st.cur, mixed: E.freeMixed(st.cur, st.recent, !!st.named), repeat: (st.solo || []).includes(st.cur), part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
     },
     miss(id) { st.at = now(); if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
     done(id, kind) {
       if (st.cur !== id) return;
       st.tally.asked++; if (kind === 'independent') st.tally.firstCorrect++; else st.tally.assisted++;
+      // facts answered alone in this round: the same fact again is a repeat for rewards (rewards.js, "Repeats")
+      if (kind === 'independent') { st.solo = st.solo || []; if (!st.solo.includes(id)) st.solo.push(id); }
       st.recent = [id, ...st.recent].slice(0, 5); st.cur = null; st.n++; st.at = now();
     },
     active(ms) { st.activeMs += ms; },
@@ -264,12 +378,17 @@ function freeSource(game, first = [], query = '') {
     missionMet() { st.missionMet = true; },
   };
 }
+const QUERY_MAX = 600;   // room for a long list of facts; nothing longer is read, and none of it is saved
 function freePlay(game, query = '') {
-  if (!GAME_NAMES[game]) { go('#/'); return; }
+  // Only the three games are games: "constructor", "toString" and the like are names every object has, not games.
+  if (!isGame(game)) { go('#/'); return; }
+  if (stopped()) return;
+  setTitle(GAME_NAMES[game]);
   shut(); document.body.dataset.screen = 'play';
-  const first = (/(?:^|&)facts=([0-9x,]+)/.exec(query) || [, ''])[1].split(',').filter((id) => E.getFact(id));
-  const src = freeSource(game, first, query);
+  const first = (/(?:^|&)facts=([0-9x,]+)/.exec(String(query).slice(0, QUERY_MAX)) || [, ''])[1].split(',').filter((id) => E.getFact(id)).slice(0, 144);
+  const src = freeSource(game, first);
   store.save();
+  if (stopped()) return;
   const log = () => { if (db.freeRun === src.st) { src.st.at = now(); logFree(src.st); db.freeRun = null; store.save(); } };
   active = startPlay(root, {
     game, source: src, mode: 'free',
@@ -277,16 +396,19 @@ function freePlay(game, query = '') {
     onFinish: ({ stats }) => {
       active = null; log();
       const t = src.st.tally;
+      setTitle('Round complete');
       screen(h('section', { class: 'done' }, h('h1', {}, 'Round complete!'),
         h('div', { class: 'tiles' }, h('div', { class: 'tile' }, h('small', {}, 'Right on the first try'), h('b', {}, `${t.firstCorrect} of ${t.asked}`)), ...stats.map(([l, v]) => h('div', { class: 'tile' }, h('small', {}, l), h('b', {}, v))), h('div', { class: 'tile' }, h('small', {}, 'Stars'), h('b', {}, `⭐ ${db.profile.stars}`))),
         h('div', { class: 'row' }, h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'again' }, onclick: () => freePlay(game) }, 'Play again'), h('a', { class: 'btn', href: '#/' }, 'Back to the arcade'))));
     },
   });
+  focusPlay();
 }
 
 // ---- rewards -------------------------------------------------------------------------------------------------------
 function swatch(it) {
-  const c = it.colors || ['#94a3b8'];
+  // Only plain color codes go into the drawing (they come from the shop list in rewards.js, never from saved data).
+  const c = (it.colors || ['#94a3b8']).map((x) => (/^#[0-9a-f]{3,8}$/i.test(x) ? x : '#94a3b8'));
   const shapes = { stadium: `<rect width="80" height="56" rx="8" fill="${c[0]}"/><path d="M0 34h80v22H0z" fill="${c[1]}"/><path d="M14 56a26 14 0 0 1 52 0z" fill="${c[2]}"/>`,
     bat: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><rect x="10" y="24" width="60" height="9" rx="4.5" transform="rotate(-24 40 28)" fill="${c[0]}"/>`,
     jersey: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><path d="M24 12l10 5h12l10-5 10 10-8 7v20H22V29l-8-7z" fill="${c[0]}"/><rect x="36" y="26" width="8" height="14" fill="${c[1] || '#fff'}"/>`,
@@ -295,16 +417,18 @@ function swatch(it) {
     paint: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><circle cx="40" cy="28" r="18" fill="${c[0]}"/>`,
     track: `<rect width="80" height="56" rx="8" fill="${c[0]}"/><path d="M0 30h80v26H0z" fill="${c[1]}"/><path d="M0 38h80v12H0z" fill="${c[2]}"/>`,
     car: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><rect x="14" y="26" width="52" height="14" rx="7" fill="#ef4444"/><rect x="${it.shape === 'truck' ? 40 : 26}" y="${it.shape === 'formula' ? 20 : 14}" width="26" height="16" rx="7" fill="#ef4444"/><circle cx="26" cy="42" r="7" fill="#111"/><circle cx="56" cy="42" r="7" fill="#111"/>` };
-  // With the artwork installed the shop shows the real picture (the first frame of a batter sheet, the start of a track).
-  const ART = { stadium: 'derby-stadium-', bat: 'derby-bat-', jersey: 'derby-batter-', ship: 'galaxy-ship-', car: 'racers-car-', track: 'racers-bg-' };
-  const pic = ART[it.slot] ? art.url(ART[it.slot] + it.id.slice(it.slot.length + 1)) : '';
+  // With the artwork installed the shop shows a small copy of the real picture (art/thumb-<picture>.webp, 160 x 112,
+  // made by scripts/make-arcade-thumbs.py): the full-size game pictures are never downloaded just to fill a swatch.
+  const full = shopArtId(it) ? art.url(shopArtId(it)) : '';
+  const pic = full.replace(/\/art\/([a-z0-9-]+)\.(?:webp|png)$/, '/art/thumb-$1.webp');
   const drawn = h('span', { class: 'swatch', 'aria-hidden': 'true', html: `<svg viewBox="0 0 80 56">${shapes[it.slot]}</svg>` });
-  if (!pic) return drawn;
+  if (!pic || pic === full) return drawn;
   const img = h('img', { class: `swatch swatch-art swatch-${it.slot}`, src: pic, alt: '', loading: 'lazy', width: '160', height: '112' });
   img.onerror = () => img.replaceWith(drawn);
   return img;
 }
 function rewards() {
+  setTitle('Rewards');
   const p = db.profile;
   const act = (fn, id, sound) => () => { audio.unlock(); if (fn(p, id)) { audio.sfx(sound); store.save(); rewards(); } };
   screen(topbar('Rewards'), h('section', { class: 'rewards' },
@@ -322,10 +446,22 @@ function rewards() {
 }
 
 // ---- assessment ----------------------------------------------------------------------------------------------------
+/** Facts the full assessment has covered: the finished parts of this plan, and those carried over from an earlier plan. */
+const coveredFacts = (plan) => new Set([...(plan.carried || []), ...plan.parts.filter((p) => p.assessmentId).flatMap((p) => p.items)]);
 function assess() {
+  setTitle('Show What You Know');
   if (!db.plan) { db.plan = E.buildPlan(now()); store.save(); }
   const plan = db.plan, run = db.assessRun;
-  const covered = E.planCoverage(plan), latest = E.latestAssessed(db);
+  const covered = coveredFacts(plan).size, carried = (plan.carried || []).length, latest = E.latestAssessed(db);
+  // A new plan asks first when parts are finished (one stray tap must not hide them), and it keeps what was covered.
+  const newPlan = () => { db.plan = { ...E.buildPlan(now(), { parts: Number(root.querySelector('[data-act="plan-parts"]').value) }), carried: [...coveredFacts(plan)] }; store.save(); assess(); root.querySelector('[data-coverage]')?.focus(); };
+  const askNewPlan = (e) => {
+    if (!plan.parts.some((p) => p.assessmentId)) { newPlan(); return; }
+    const btn = e.currentTarget, box = h('span', { class: 'confirm', role: 'group', 'aria-label': 'Start a new plan?' });
+    const keep = h('button', { class: 'btn btn-small', type: 'button', dataset: { act: 'new-plan-no' }, onclick: () => { box.replaceWith(btn); btn.focus(); } }, 'Keep this plan');
+    box.append(h('span', {}, 'Start a new plan? The finished parts stay in the report, and the facts they covered still count. '), h('button', { class: 'btn btn-small btn-danger', type: 'button', dataset: { act: 'new-plan-yes' }, onclick: newPlan }, 'Yes, start a new plan'), keep);
+    btn.replaceWith(box); keep.focus();
+  };
   const start = (r) => { db.assessRun = r; store.save(); playAssess(); };
   const begin = (i) => start({ kind: 'part', part: i, items: plan.parts[i].items, answers: [], elapsed: 0, qMs: 0 });
   const nextPart = plan.parts.findIndex((p) => !p.assessmentId);
@@ -335,17 +471,17 @@ function assess() {
     run ? h('div', { class: 'card' }, h('h2', {}, 'You have a test in progress'), h('p', { dataset: { run: run.kind } }, run.kind === 'fluency' ? `Timed round: ${run.answers.length} answered, ${Math.max(0, Math.ceil(run.seconds - (run.elapsed || 0) / 1000))} seconds left. The clock is stopped until you come back.` : `${run.answers.length} of ${run.items.length} answered.`), h('div', { class: 'row' }, h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'resume' }, onclick: playAssess }, 'Keep going'),
         run.kind === 'fluency' ? h('button', { class: 'btn', type: 'button', dataset: { act: 'end-run' }, onclick: () => endAssess() }, 'End the round now') : null)) : null,
     h('h2', {}, 'Full assessment: all 144 facts'),
-    h('p', { dataset: { coverage: String(covered) } }, `${plan.parts.length} parts of ${plan.parts[0].items.length} questions. Finished: ${covered} of 144 facts.`),
+    h('p', { tabindex: '-1', dataset: { coverage: String(covered) } }, `${plan.parts.length} parts of ${plan.parts[0].items.length} questions. Finished: ${covered} of 144 facts${carried ? ` (${carried} of them on an earlier plan)` : ''}.`),
     h('ol', { class: 'parts' }, plan.parts.map((p, i) => {
       const a = p.assessmentId && db.assessments.find((x) => x.id === p.assessmentId);
       return h('li', { class: a ? 'done' : '', dataset: { part: String(i) } }, h('strong', {}, `Part ${i + 1}`),
         a ? h('span', {}, ` ${a.correct} of ${a.total} (${a.percent}%) `) : h('span', {}, ` ${p.items.length} questions `),
-        a ? h('button', { class: 'btn btn-small', type: 'button', onclick: () => screen(topbar('Results', '#/assess'), resultView(a, { onBack: () => assess() })) }, 'See results')
+        a ? h('button', { class: 'btn btn-small', type: 'button', onclick: () => { setTitle('Results'); screen(topbar('Results', '#/assess', { heading: false }), resultView(a, { onBack: () => assess() })); } }, 'See results')
           : h('button', { class: `btn btn-small${i === nextPart ? ' btn-go' : ''}`, type: 'button', disabled: !!run, dataset: { act: `part-${i}` }, onclick: () => begin(i) }, 'Start'));
     })),
     h('div', { class: 'row' },
       h('label', {}, 'New plan with ', h('select', { dataset: { act: 'plan-parts' } }, [4, 6, 8, 12].map((n) => h('option', { value: String(n), selected: n === plan.parts.length }, `${n} parts of ${144 / n}`)))),
-      h('button', { class: 'btn btn-small', type: 'button', disabled: !!run, dataset: { act: 'new-plan' }, onclick: () => { db.plan = E.buildPlan(now(), { parts: Number(root.querySelector('[data-act="plan-parts"]').value) }); store.save(); assess(); } }, 'Start a new plan')),
+      h('button', { class: 'btn btn-small', type: 'button', disabled: !!run, dataset: { act: 'new-plan' }, onclick: askNewPlan }, 'Start a new plan')),
     h('h2', {}, 'Timed fluency round (optional)'),
     h('p', {}, `Answer as many as you can in ${E.CONFIG.assessment.fluencySeconds / 60} minutes. Speed comes after accuracy, so try this once the facts feel easy.`),
     h('button', { class: 'btn', type: 'button', disabled: !!run, dataset: { act: 'fluency' }, onclick: () => start({ kind: 'fluency', items: E.shuffle(E.FACTS.map((f) => f.id)), answers: [], elapsed: 0, qMs: 0, seconds: E.CONFIG.assessment.fluencySeconds }) }, 'Start the timed round'),
@@ -368,19 +504,69 @@ function endAssess() {
   db.assessRun = null; store.save();
   if (!a) { assess(); return; }
   audio.sfx('fanfare');
-  screen(topbar('Results', '#/assess'), resultView(a, { onBack: () => go('#/assess'), backLabel: 'Back to the tests' }));
+  setTitle('Results');
+  screen(topbar('Results', '#/assess', { heading: false }), resultView(a, { onBack: () => go('#/assess'), backLabel: 'Back to the tests' }));
 }
 function playAssess() {
   const run = db.assessRun;
   if (!run) { assess(); return; }
   const label = assessLabel(run);
   const done = () => { active = null; endAssess(); };
+  if (stopped()) return;
+  setTitle(label);
   shut(); document.body.dataset.screen = 'quiz';
   active = runQuiz(root, { title: label, run, persist: store.save, onDone: done, onExit: () => { active = null; go('#/'); } });
+  focusPlay();
+}
+
+// ---- when something is wrong ------------------------------------------------------------------------------------------
+/** The tools a grown-up needs when saved progress is the trouble: keep a copy, bring back a backup, or erase. */
+function repairTools(after) {
+  return h('details', { class: 'repair' }, h('summary', {}, 'For grown-ups: fix saved progress'),
+    h('p', {}, 'If this keeps happening, the saved progress on this device may be damaged. You can save a copy of it, restore a backup file, or erase it and start again.'),
+    h('div', { class: 'settings-grid' }, backupButton(), restorePanel({ onDone: after }), resetButton(after)));
+}
+/** A screen could not be drawn. Say so plainly, and leave a way home and a way to fix the saved progress. */
+function errorScreen() {
+  try { shut(); } catch { active = null; }
+  closeDialogs();
+  document.body.dataset.screen = 'menu'; document.body.dataset.error = 'true';
+  setTitle('Something went wrong');
+  const again = () => { delete document.body.dataset.error; go('#/'); };
+  clear(root).append(h('section', { class: 'done oops' },
+    h('h1', {}, 'Something went wrong'),
+    h('p', {}, 'This screen could not be shown. Your saved progress has not been changed.'),
+    h('div', { class: 'row' }, h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'error-home' }, onclick: again }, 'Back to the arcade'), h('a', { class: 'btn', href: '#/grownups', dataset: { act: 'error-grownups' } }, 'For Grown-ups')),
+    repairTools(again)));
+  root.focus({ preventScroll: true });
+}
+/** Saved data this page cannot read at all. Nothing is saved over it until a grown-up picks one of the ways on. */
+function recoverScreen(p) {
+  shut(); closeDialogs();
+  document.body.dataset.screen = 'menu'; document.body.dataset.recover = p.kind;
+  setTitle('Saved progress could not be read');
+  if (root.querySelector('.recover')) return;
+  const done = () => { delete document.body.dataset.recover; go('#/'); };
+  const keepFile = h('button', { class: 'btn', type: 'button', dataset: { act: 'aside-file' }, onclick: () => saveTextFile(store.asideText(), 'math-arcade-old-data.txt') }, 'Save the old data as a file');
+  clear(root).append(h('section', { class: 'done recover' },
+    h('h1', {}, 'Saved progress could not be read'),
+    h('p', {}, p.kind === 'newer' ? 'The progress saved on this device was made by a newer Math Arcade. This page cannot read it.' : 'The progress saved on this device is damaged. This page cannot read it.'),
+    h('p', {}, p.copied ? 'Nothing has been erased. A copy of the old data is kept on this device.' : 'Nothing has been erased. There was no room to keep a second copy, so save the old data as a file first if you want to keep it.'),
+    h('p', {}, 'Ask a grown-up to choose what to do.'),
+    h('div', { class: 'settings-grid' },
+      h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'start-fresh' }, onclick: () => { store.startFresh(); audio.configure(db.settings); done(); } }, 'Start fresh'),
+      restorePanel({ onDone: done }),
+      keepFile)));
+  root.focus({ preventScroll: true });
+}
+function saveTextFile(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ---- routes --------------------------------------------------------------------------------------------------------
-function route() {
+function draw() {
   const [path, query] = (location.hash.replace(/^#/, '') || '/').split('?');
   const parts = path.split('/').filter(Boolean);
   if (!parts.length) home();
@@ -388,12 +574,47 @@ function route() {
   else if (parts[0] === 'play') freePlay(parts[1], query);
   else if (parts[0] === 'rewards') rewards();
   else if (parts[0] === 'assess') assess();
-  else if (parts[0] === 'grownups') { shut(); document.body.dataset.screen = 'menu'; dashboardView(root, { onBack: () => go('#/'), tools: query === 'tools' }); window.scrollTo(0, 0); }
+  else if (parts[0] === 'grownups') { shut(); document.body.dataset.screen = 'menu'; setTitle('Grown-up Dashboard'); dashboardView(root, { onBack: () => go('#/'), tools: query === 'tools' }); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   else home();
+}
+let drawn = false;
+function route() {
+  // An address that is not a route (the skip link's "#arcade") changes nothing once a screen is showing.
+  if (drawn && location.hash && !location.hash.startsWith('#/')) return;
+  closeDialogs();
+  try {
+    const p = store.problem();
+    // A tab that lost the saved progress to another tab stays stopped, whatever the address says.
+    if (!store.checkOwner()) staleScreen();
+    else if (p) recoverScreen(p);
+    else { delete document.body.dataset.error; draw(); }
+  } catch (err) {
+    try { console.error(err); errorScreen(); } catch { clear(root).append(h('p', { class: 'loading', role: 'alert' }, 'Math Arcade could not show this screen. Please reload the page.')); }
+  }
+  drawn = true;
   document.body.dataset.ready = String((Number(document.body.dataset.ready) || 0) + 1);
 }
+// The skip link moves focus to the screen that is showing (a game too); it never changes the address or the screen.
+const skip = document.querySelector('a.skip');
+if (skip) {
+  const toMain = (e) => { e.preventDefault(); e.stopPropagation(); root.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start' }); };
+  skip.addEventListener('click', toMain);
+  skip.addEventListener('keydown', (e) => { if (e.key === 'Enter') toMain(e); });
+}
 // For testers and auditors: read-only views of the sound log and the saved data (docs/MATH-ARCADE.md).
-window.__arcade = { audio: audio.state, audioLog: audio.log, data: () => JSON.parse(JSON.stringify(db)), plan: () => E.planStatus(db, now()), stale: store.isStale };
+window.__arcade = { audio: audio.state, audioLog: audio.log, data: () => JSON.parse(JSON.stringify(db)), plan: () => E.planStatus(db, now()), stale: store.isStale, saveState: store.saveState };
 window.addEventListener('hashchange', route);
 window.addEventListener('pagehide', () => store.save());
-art.loadManifest().then(route);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) store.checkOwner(); });
+paintSaveStrip();
+// The picture list is a nicety: the arcade never waits long for it. If it is slow, hangs or cannot be read, the first
+// screen is drawn with the code-drawn pictures; pictures that arrive later are used by the screens opened after that.
+const MANIFEST_WAIT_MS = 2500;
+let listed = false;
+const pictures = Promise.resolve().then(() => art.loadManifest()).then(() => { listed = true; }, () => { /* no pictures: the games draw their own */ });
+Promise.race([pictures, new Promise((r) => setTimeout(r, MANIFEST_WAIT_MS))]).then(() => {
+  const late = !listed;
+  route();
+  // The list came after the first screen: show the home pictures if the learner is still on the untouched home screen.
+  if (late) pictures.then(() => { if (listed && !dialog && !store.isStale() && !store.problem() && document.body.dataset.screen === 'menu' && root.querySelector('.home') && (document.activeElement === root || document.activeElement === document.body)) route(); });
+});

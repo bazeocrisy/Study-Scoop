@@ -27,6 +27,17 @@ await b.initScript(`(() => {
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   let blocked = false; try { blocked = !!sessionStorage.getItem('block-storage'); } catch { /* about:blank has no storage */ }
   if (blocked) Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); }, configurable: true });
+  // A spy on real Web Audio (PERF-15): every sound source that is started, with the master gain at that moment.
+  window.__started = [];
+  const AC = window.AudioContext;
+  if (AC) {
+    const cg = AC.prototype.createGain;
+    AC.prototype.createGain = function () { const g = cg.call(this); if (!this.__first) { this.__first = g; window.__master = g; } return g; };
+    for (const make of ['createOscillator', 'createBufferSource']) {
+      const orig = AC.prototype[make];
+      AC.prototype[make] = function () { const n = orig.call(this); const start = n.start; n.start = function (...a) { window.__started.push({ kind: make, master: window.__master ? window.__master.gain.value : null }); return start.apply(this, a); }; return n; };
+    }
+  }
 })();`);
 
 const open = async (hash = '') => {
@@ -230,8 +241,13 @@ try {
   eq(s.scene.me, 100 + 20 + 50, 'a miss gives a small push and the helped answer half a boost');
   await shot('racers-ask', 200);
   let raced = 2, over = false;
+  // PERF-15: `over` used to be worked out and never checked. The race ends inside the last answer's celebration, so it
+  // is watched from the page while the round plays (after the round the game is gone and cannot be asked).
+  await b.js('window.__sawOver = false; const id = setInterval(() => { const z = window.__arcadePlay ? __arcadePlay.state() : null; if (!z) clearInterval(id); else if (z.scene.over) window.__sawOver = true; }, 10);');
   while (await st()) { await step(); raced++; const z = await st(); if (z && z.scene.over) over = true; }
+  over = over || await b.js('return !!window.__sawOver;');
   eq(raced, 10, 'ten questions');
+  expect(over, 'the race is finished when the ten-question round ends (R-28: it does not stop mid-race)');
   eq(await text('.done h1'), 'Round complete!', 'racers round plays to the end');
   // A perfect race is a win.
   await open('#/play/racers');
@@ -376,13 +392,16 @@ try {
   // new plan with 12 parts
   await b.js('document.querySelector(\'[data-act="plan-parts"]\').value = "12";');
   await click('[data-act="new-plan"]');
+  await click('[data-act="new-plan-yes"]'); // audit R-48: a started plan asks before it is replaced
   eq(await count('.parts li'), 12, 'the assessment plan is configurable');
   // the untimed part's clock: time on screen, question by question
   {
     const sum = a0.items.reduce((n, i) => n + i.ms, 0);
     expect(a0.elapsedMs >= sum - 24 && a0.elapsedMs <= sum + 24 * 400 + 1500, `an untimed part's time is the time its questions were on screen (${a0.elapsedMs} ms for ${sum} ms of answers)`);
     eq([a0.seconds, a0.answered, a0.skipped, a0.unanswered], [Math.round(a0.elapsedMs / 1000), 23, 1, 0], 'time, answered and skipped are stored with the result');
-    eq(a0.perMinute, a0.elapsedMs >= 5000 ? Math.round((20 / (a0.elapsedMs / 60000)) * 10) / 10 : null, 'correct per minute is worked out from that time');
+    // the page works from the unrounded time, so the last digit may differ by one from this whole-millisecond sum
+    if (a0.elapsedMs >= 5000) expect(Math.abs(a0.perMinute - 20 / (a0.elapsedMs / 60000)) <= 0.06, `correct per minute is worked out from that time (${a0.perMinute})`);
+    else eq(a0.perMinute, null, 'no rate for a part under five seconds');
   }
   // ---- H2. Timed round: the clock (audit correction, priority 3) --------------------------------------------------
   const quizState = () => b.js('return window.__arcadeQuiz ? __arcadeQuiz.state() : null;');
@@ -478,13 +497,18 @@ try {
   const fact = (await st()).fact, [fa, fb] = fact.split('x');
   expect((await b.js('return window.__speech.filter((x) => x.t === "speak").map((x) => x.text);')).includes(`${fa} times ${fb}`), 'the question is read aloud');
   expect((await b.js('return __arcade.audioLog.filter((x) => x.kind === "sfx" && !x.muted).map((x) => x.what);')).includes('tap'), 'effects play');
+  expect(await b.js('return window.__started.length > 0 && window.__started.every((x) => x.master > 0) && window.__master.gain.value > 0;'), 'effects play: real sound sources are started through an open master gain');
   await b.clickAt('.hud .icon-btn:last-child');
   eq((await saved()).settings.muted, true, 'the sound button mutes and the choice is saved');
   const spoken = await b.js('return window.__speech.filter((x) => x.t === "speak").length;');
+  const startedBefore = await b.js('return window.__started.length;');
   await b.clickAt('.pad [data-k="del"]');
   await step();
   eq(await b.js('return window.__speech.filter((x) => x.t === "speak").length;'), spoken, 'nothing is spoken while muted');
-  expect(await b.js('return __arcade.audioLog.slice(-3).every((x) => x.muted);'), 'and effects are silent');
+  // PERF-15: checked on the real audio nodes (not on the setting copied into the log): with sound off no source is
+  // started at all and the master gain is closed, although effects were asked for (a key tap, a pitch, a hit).
+  expect((await b.js('return __arcade.audioLog.length;')) > 3, '(effects were asked for while muted)');
+  eq(await b.js(`return [window.__started.length - ${startedBefore}, window.__master.gain.value];`), [0, 0], 'and effects are silent: no sound source is started and the master gain is 0');
   expect((await st()).phase === 'asking', 'the game plays on with sound off');
   await key('Escape');
   await b.waitFor('document.querySelector(".pause-card")');
@@ -579,6 +603,7 @@ try {
     eq(await b.js('return document.querySelector(\'[data-act="restore"]\').validationMessage;'), 'That file is not a Math Arcade backup.', 'a file that is not a backup is refused with a plain message');
     eq((await saved()).sessions.length, 0, 'and changes nothing');
     await choose(good); await b.wait(600);
+    await click('[data-act="restore-yes"]'); await b.wait(400); // audit R-12: restoring asks first
     const after = await saved();
     eq([Object.keys(after.facts).length, after.sessions.length, after.profile.stars, after.profile.owned.length], [Object.keys(before.facts).length, before.sessions.length, before.profile.stars, before.profile.owned.length], 'restoring brings back the facts, sessions, stars and rewards');
     eq(after.facts['12x12'], before.facts['12x12'], 'and each fact record exactly');
@@ -644,7 +669,7 @@ try {
       }
     }
     await open('#/grownups');
-    expect(await b.js('return document.querySelector(".grid").getBoundingClientRect().right <= document.documentElement.clientWidth + 1 || getComputedStyle(document.querySelector(".dash")).overflowX !== "visible";'), `${name}: the mastery grid is reachable`);
+    expect(await b.js('return document.querySelector(".grid").getBoundingClientRect().right <= document.documentElement.clientWidth + 1 || (() => { const box = document.querySelector(".grid").closest(".table-scroll"); return !!box && getComputedStyle(box).overflowX === "auto" && box.tabIndex === 0 && box.getBoundingClientRect().right <= document.documentElement.clientWidth + 1; })();'), `${name}: the mastery grid is reachable`);   // audit R-49: the grid scrolls in its own box, the page does not
     if (w === 360) await shot('dashboard-phone');
   }
   // touch: a real tap on the number pad
@@ -730,6 +755,7 @@ try {
     db = await saved();
     eq([db.goal.days, await count('[data-table="plan"] tbody tr'), E.planStatus(db, Date.now()).introduceByDay], [21, 21, 12], 'the plan length can be changed');
     await click('[data-act="plan-restart"]');
+    await click('[data-act="plan-restart-yes"]'); // audit R-48: restarting the plan asks first
     db = await saved();
     eq([db.goal.startDay, E.planStatus(db, Date.now()).day, Object.keys(db.facts).length], [E.dayKey(Date.now()), 1, sim.seen], 'the plan can be restarted today and progress is kept');
   }
@@ -1052,6 +1078,10 @@ try {
       eq(b.errors.slice(errs), [], 'no script errors when pictures are missing');
     } finally { broken.close(); }
   }
+  // PERF-14: script errors and failed requests are checked for the WHOLE run, not only up to section O. The only
+  // failures allowed are the pictures that section P leaves out on purpose (asked for from its own server).
+  eq(b.errors, [], 'no script or console errors in the whole run');
+  eq(b.failures.filter((f) => !/\/games\/math-arcade\/art\//.test(String(f))), [], 'no failed requests in the whole run (apart from the pictures left out on purpose)');
   console.log(`math-arcade.browser: ${checks} checks passed`);
 } finally {
   b.close(); server.close();
