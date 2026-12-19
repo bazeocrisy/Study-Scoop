@@ -46,6 +46,76 @@ const missTo = async (n) => {
 };
 const answer = async () => { const s = await st(); await tap(product(s.fact)); await go(); };
 const insets = (i) => b.send('Emulation.setSafeAreaInsetsOverride', { insets: i });
+/** Open the assessment quiz from the assessment screen: the test in progress if there is one, else the first part not done. */
+const startQuiz = async () => { await b.js('(document.querySelector(\'[data-act="resume"]\') || document.querySelector(\'[data-act^="part-"]:not(:disabled)\')).click();'); await b.waitFor('document.querySelector(".quiz .pad .key")'); };
+/** A brand-new learner: nothing saved at all. */
+const fresh = async () => {
+  for (const url of ['about:blank', server.origin + BASE + 'games/math-arcade/asset-manifest.json']) await b.send('Page.navigate', { url });
+  await b.waitFor('document.readyState === "complete" && location.pathname.endsWith(".json")');
+  await b.js('localStorage.clear();');
+};
+/** Put rules into the page for a negative test (the old CSS back), and take them out again. */
+const withCss = async (css) => b.js(`const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(css)}); document.adoptedStyleSheets = [s]; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`);
+const noCss = () => b.js('document.adoptedStyleSheets = []; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));');
+/** The pixels of a part of the screen, as the browser painted them (a real screenshot), kept in the page under `name`. */
+const grab = async (name, clip) => {
+  const r = await b.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } });
+  await b.js(`const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${r.result.data}'), (c) => c.charCodeAt(0))], { type: 'image/png' })); const c = new OffscreenCanvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); (window.__px || (window.__px = {}))[${JSON.stringify(name)}] = g.getImageData(0, 0, img.width, img.height);`);
+};
+/** The focusable controls on the screen (inside the open dialog, if there is one): one of each kind. */
+const FOCUSABLES = `(() => { const vis = (el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || p.inert) return false; } return true; };
+  const top = document.querySelector('.overlay:not([hidden])'), seen = new Set(), out = [];
+  for (const el of document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')) { if (el.disabled || !vis(el) || el.classList.contains('skip') || (top && !top.contains(el))) continue;
+    const kind = el.tagName + '.' + [...el.classList].filter((c) => !/^(st-|is-|on$|met$|key-\\d|game-(derby|galaxy|racers))/.test(c)).join('.') + (el.type && el.tagName === 'INPUT' ? ':' + el.type : '') + '@' + (el.closest('.coach-card, .card, .dash, .rewards, .assess, .hud, .dock, .quiz, .hero, .home-links, .ss-bar, .topbar, .choose') || document.body).className.split(' ')[0];
+    if (seen.has(kind)) continue; seen.add(kind); out.push(el); }
+  window.__els = out; return out.map((el) => (el.tagName.toLowerCase() + '.' + el.className + ' "' + (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 18) + '"')); })()`;
+/**
+ * The focus ring of control number `i`, measured from two screenshots (without and with keyboard focus). On each side
+ * of the control it counts the pixels that focus changed by at least 3:1: a yellow ring on a white card changes them by
+ * only 1.3:1 and counts for nothing; a ring with a dark band, or yellow on a dark screen, counts.
+ */
+const ringOf = async (i) => {
+  const box = await b.js(`const el = __els[${i}]; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); el.scrollIntoView({ block: 'center', inline: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const r = el.getBoundingClientRect(), P = 12, x = Math.max(0, Math.floor(r.left - P)), y = Math.max(0, Math.floor(r.top - P)); return { x, y, sx: scrollX, sy: scrollY, width: Math.min(innerWidth, Math.ceil(r.right + P)) - x, height: Math.min(innerHeight, Math.ceil(r.bottom + P)) - y, r: [r.left - x, r.top - y, r.right - x, r.bottom - y] };`);
+  const clip = { x: box.x + box.sx, y: box.y + box.sy, width: box.width, height: box.height };   // a screenshot clip is in page coordinates
+  await grab('off', clip);
+  const shown = await b.js(`const el = __els[${i}]; el.focus({ focusVisible: true, preventScroll: true }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return document.activeElement === el && el.matches(':focus-visible');`);
+  await grab('on', clip);
+  const sides = await b.js(`const A = __px.off, B = __px.on, [l, t, r, bt] = ${JSON.stringify(box.r)}, W = A.width, H = A.height;
+    const at = (I, x, y) => { const k = (Math.round(y) * W + Math.round(x)) * 4; return [I.data[k], I.data[k + 1], I.data[k + 2]]; };
+    const probe = (x0, y0, dx, dy) => { let n = 0, room = 0; for (let d = -10; d <= 9; d++) { const x = x0 - dx * d, y = y0 - dy * d; if (x < 0 || y < 0 || x > W - 1 || y > H - 1) continue; if (d < 0) room++; if (__m.ratio(at(A, x, y), at(B, x, y)) >= 3) n++; } return [n, room]; };
+    // three lines across each edge (a quarter, the middle, three quarters): the best one counts, so a neighbour that
+    // touches the control at one point does not hide the ring from the measurement
+    const best = (pts, dx, dy) => pts.map(([x, y]) => probe(x, y, dx, dy)).sort((a, c) => c[0] - a[0])[0];
+    const xs = [0.25, 0.5, 0.75].map((f) => l + (r - l) * f), ys = [0.25, 0.5, 0.75].map((f) => t + (bt - t) * f);
+    return { top: best(xs.map((x) => [x, t]), 0, -1), bottom: best(xs.map((x) => [x, bt - 1]), 0, 1), left: best(ys.map((y) => [l, y]), -1, 0), right: best(ys.map((y) => [r - 1, y]), 1, 0) };`);
+  await b.js('if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();');
+  // a side counts when it has at least 2 px that changed 3:1 (or it lies at the very edge of the screen: no room to draw)
+  const weak = Object.entries(sides).filter(([, [n, room]]) => n < 2 && room >= 6).map(([side, [n]]) => `${side}: ${n} px`);
+  return { shown, sides, weak, measured: Object.values(sides).filter(([, room]) => room >= 6).length };
+};
+/** Every kind of focusable control on the screen that is showing: which ones have a ring that cannot be seen? */
+const ringsOnScreen = async (screen) => {
+  await b.key('Tab');   // the keyboard is in use, so focus is shown
+  const names = await b.js(`return ${FOCUSABLES};`), bad = [];
+  let sidesMeasured = 0;
+  for (let i = 0; i < names.length; i++) { const r = await ringOf(i); sidesMeasured += r.measured; if (!r.shown || r.weak.length || r.measured < 2) bad.push(`${names[i]} (${r.shown ? r.weak.join(', ') || 'not measurable' : 'no keyboard focus'})`); }
+  return { screen, count: names.length, bad, names, sidesMeasured };
+};
+/** Draw calls for the Derby pictures, as the canvas received them: where the batter and the pitcher were really painted. */
+await b.initScript(`(() => { const P = CanvasRenderingContext2D.prototype, orig = P.drawImage; window.__draws = null;
+  P.drawImage = function (src, ...a) { if (window.__draws && this.canvas.classList.contains('stage-canvas')) { const who = /derby-(pitcher|batter|stadium)/.exec(src.currentSrc || src.src || ''); if (who) { const m = this.getTransform(), full = a.length === 8;
+    window.__draws.push({ who: who[1], src, sx: full ? a[0] : 0, sy: full ? a[1] : 0, sw: full ? a[2] : src.naturalWidth, sh: full ? a[3] : src.naturalHeight, dx: full ? a[4] : a[0], dy: full ? a[5] : a[1], dw: full ? a[6] : a.length > 2 ? a[2] : src.naturalWidth, dh: full ? a[7] : a.length > 2 ? a[3] : src.naturalHeight, m: [m.a, m.d, m.e, m.f] }); } } return orig.call(this, src, ...a); };
+  /** For \`ms\`, every painted frame: the box (CSS px inside the stage) around the solid pixels of each picture. */
+  window.__actors = async (ms) => { window.__draws = []; await new Promise((r) => setTimeout(r, ms)); const draws = window.__draws; window.__draws = null;
+    const cv = document.querySelector('.stage-canvas'), cr = cv.getBoundingClientRect(), k = cr.width / cv.width, cache = new Map(), out = {};
+    for (const d of draws) { const key = d.who + ':' + d.sx; let bb = cache.get(key);
+      if (!bb) { const c = document.createElement('canvas'); c.width = d.sw; c.height = d.sh; const g = c.getContext('2d'); orig.call(g, d.src, d.sx, d.sy, d.sw, d.sh, 0, 0, d.sw, d.sh); const p = g.getImageData(0, 0, d.sw, d.sh).data; let x0 = d.sw, x1 = -1, y0 = d.sh, y1 = -1;
+        for (let y = 0; y < d.sh; y++) for (let x = 0; x < d.sw; x++) if (p[(y * d.sw + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        bb = [x0 / d.sw, y0 / d.sh, (x1 + 1) / d.sw, (y1 + 1) / d.sh]; cache.set(key, bb); }
+      const X = (u) => (d.m[0] * (d.dx + u * d.dw) + d.m[2]) * k, Y = (v) => (d.m[1] * (d.dy + v * d.dh) + d.m[3]) * k, o = out[d.who] || (out[d.who] = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, n: 0 });
+      o.l = Math.min(o.l, X(bb[0])); o.t = Math.min(o.t, Y(bb[1])); o.r = Math.max(o.r, X(bb[2])); o.b = Math.max(o.b, Y(bb[3])); o.n++; }
+    const sr = document.querySelector('.stage').getBoundingClientRect(); out.stage = { w: sr.width, h: sr.height, canvas: [cr.left - sr.left, cr.top - sr.top, cr.width, cr.height] }; return out; }; })();`);
 
 // Geometry helpers that run in the page.
 await b.initScript(`window.__m = {
@@ -59,13 +129,16 @@ await b.initScript(`window.__m = {
   rgba(s) { const m = /rgba?\\(([^)]+)\\)/.exec(s); if (!m) return [0, 0, 0, 0]; const p = m[1].split(/[,/ ]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; },
   over(top, under) { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)); },
   /** What the coach looks like to a child: is every part on screen, or reachable by scrolling the card? */
-  coach() {
+  async coach() {
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const q = (s) => document.querySelector(s), card = q('.coach-card'), foot = q('.coach-foot'), out = { problems: [] };
     if (!card || q('.coach').hidden) return { problems: ['no coach'] };
     const cs = getComputedStyle(card), vis = this.box(card), footBox = this.box(foot);
     out.scrollable = card.scrollHeight > card.clientHeight + 1;
     out.scroll = [card.scrollHeight, card.clientHeight]; out.overflowY = cs.overflowY; out.tabIndex = card.tabIndex;
-    out.cue = getComputedStyle(foot, '::before').opacity;
+    const cueOn = getComputedStyle(foot, '::before').display !== 'none' ? [foot, '::before'] : [card, '::after'];
+    out.cue = getComputedStyle(...cueOn).opacity; out.pinned = getComputedStyle(foot).position === 'sticky';
+    const cueH = () => (cueOn[0] === foot && Number(getComputedStyle(foot, '::before').opacity) > 0.05 ? parseFloat(getComputedStyle(foot, '::before').height) || 0 : 0);
     if (!this.inView(card)) out.problems.push('card outside the viewport');
     if (!this.inside(card, this.box(q('.stage')))) out.problems.push('card outside the stage');
     for (const [name, el] of [['try line', q('.coach-try')], ['Hear', q('.coach-foot .btn')]]) {
@@ -74,15 +147,16 @@ await b.initScript(`window.__m = {
     }
     // every part above the foot: visible now, or reachable by scrolling the card
     const parts = [...card.querySelectorAll('.coach-kind, .coach-head h2, .viz, .coach-steps li')];
-    const seen = (el) => { const r = el.getBoundingClientRect(); return r.top >= vis.t - 0.5 && r.bottom <= Math.min(foot.getBoundingClientRect().top, vis.b) + 0.5 && r.left >= vis.l - 0.5 && r.right <= vis.r + 0.5; };
+    const seen = (el) => { const r = el.getBoundingClientRect(); return r.top >= vis.t - 0.5 && r.bottom <= Math.min(foot.getBoundingClientRect().top - cueH(), vis.b) + 0.5 && r.left >= vis.l - 0.5 && r.right <= vis.r + 0.5; };
     out.hiddenNow = parts.filter((el) => !seen(el)).length;
     const keep = card.scrollTop;
     for (const el of parts) {
       if (seen(el)) continue;
       const scrolls = out.scrollable && /auto|scroll/.test(cs.overflowY);
-      if (scrolls) { const r = el.getBoundingClientRect(); card.scrollTop += r.bottom - foot.getBoundingClientRect().top + 2; if (!seen(el)) { card.scrollTop = keep; card.scrollTop += r.top - vis.t - 6; } }
+      // (the "More" strip follows the scroll position one frame later, so each look waits for the next frames)
+      if (scrolls) { const r = el.getBoundingClientRect(); card.scrollTop += r.bottom - foot.getBoundingClientRect().top + cueH() + 2; await frames(); if (!seen(el)) { card.scrollTop = card.scrollHeight; await frames(); } if (!seen(el)) { card.scrollTop = keep; card.scrollTop += r.top - vis.t - 6; await frames(); } }
       if (!scrolls || !seen(el)) out.problems.push((el.className.baseVal || el.className || el.tagName) + ' cannot be seen: ' + el.textContent.slice(0, 30));
-      card.scrollTop = keep;
+      card.scrollTop = keep; await frames();
     }
     return out;
   },
@@ -131,6 +205,9 @@ try {
           expect(c.scrollable && c.scroll[0] > c.scroll[1] && /auto|scroll/.test(c.overflowY), `${name}: the card is measurably scrollable (${c.scroll}, overflow-y ${c.overflowY})`);
           eq(c.tabIndex, 0, `${name}: the scrolling card takes keyboard focus`);
           eq(Number(c.cue), 1, `${name}: the "More" cue shows while part of the card is below`);
+          // V1-06: the cue is a solid strip across the top of the pinned foot, so it never lies over part of a step
+          const cue = await b.js('const foot = document.querySelector(".coach-foot"), c = getComputedStyle(foot, "::before"), f = foot.getBoundingClientRect(); return { wide: parseFloat(c.width) + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight) >= f.width - 1, solid: __m.rgba(c.backgroundColor)[3] === 1, onFoot: c.position === "absolute" && (c.bottom === "100%" || Math.abs(parseFloat(c.bottom) - foot.clientHeight) < 1.5) };');
+          eq(cue, { wide: true, solid: true, onFoot: true }, `${name}: the cue is a full-width solid strip on the foot, not a pill over the text`);
           // a keyboard user can scroll it: focus the card and press the Down arrow / Page Down
           const moved = await b.js('const card = document.querySelector(".coach-card"); card.scrollTop = 0; card.focus(); return document.activeElement === card;');
           expect(moved, `${name}: the card can be focused`);
@@ -138,7 +215,7 @@ try {
           await b.waitFor('document.querySelector(".coach-card").scrollTop > 0', 3000);
           checks++;
           // at the end of the card the last step sits above the pinned foot and the cue is gone
-          const end = await b.js('const card = document.querySelector(".coach-card"); card.scrollTop = card.scrollHeight; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const last = [...card.querySelectorAll(".coach-steps li")].pop().getBoundingClientRect(), foot = card.querySelector(".coach-foot"); const out = { above: last.bottom <= foot.getBoundingClientRect().top + 0.5, cue: getComputedStyle(foot, "::before").opacity }; card.scrollTop = 0; document.activeElement.blur(); return out;');
+          const end = await b.js('const card = document.querySelector(".coach-card"); const foot = card.querySelector(".coach-foot"); for (let i = 0; i < 40; i++) { card.scrollTop = card.scrollHeight; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (card.scrollTop >= card.scrollHeight - card.clientHeight - 1 && getComputedStyle(foot, "::before").opacity === "0") break; } const last = [...card.querySelectorAll(".coach-steps li")].pop().getBoundingClientRect(); const out = { above: last.bottom <= foot.getBoundingClientRect().top + 0.5, cue: getComputedStyle(foot, "::before").opacity }; card.scrollTop = 0; document.activeElement.blur(); return out;');
           expect(end.above, `${name}: scrolled to the end, the last step is above the pinned foot`);
           eq(Number(end.cue), 0, `${name}: and the "More" cue is gone`);
         } else {
@@ -228,8 +305,55 @@ try {
     }
   }
 
+  // V1-05: the same bar on phones held sideways and at zoom-like sizes, for the largest pictures (12 x 12, 9 x 12 and
+  // the 12 x 11 turnaround), through every strategy the coach shows. The product is never in the picture before the reveal.
+  const picture = () => b.js(`const svg = document.querySelector(".coach .viz"), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width, texts = [...svg.querySelectorAll("text")];
+    return { w: r.width, h: r.height, text: Math.min(...texts.map((t) => Number(t.getAttribute("font-size")) * k)), dot: Math.min(...[...svg.querySelectorAll("circle")].map((c) => c.getBoundingClientRect().width), 99),
+      cut: texts.filter((t) => { const q = t.getBoundingClientRect(); const y = Number(t.getAttribute("y")); return q.left < r.left - 0.5 || q.right > r.right + 0.5 || y < Number(t.getAttribute("font-size")) * 0.7 || y > svg.viewBox.baseVal.height - 4; }).map((t) => t.textContent),
+      words: texts.map((t) => t.textContent), label: svg.getAttribute("aria-label"), kind: document.querySelector(".coach").dataset.strategy, reveal: document.querySelector(".coach").dataset.reveal };`);
+  const kinds = new Set();
+  for (const [w, h] of [[667, 375], [568, 320], [640, 360], [683, 384], [844, 390]]) {
+    await b.viewport(w, h, true);
+    for (const [fact, misses] of [['12x12', 2], ['9x12', 4], ['12x11', 2]]) {
+      await play('derby', fact);
+      for (let miss = 1; miss <= misses; miss++) {
+        await missTo(miss); await b.wait(100);
+        const v = await picture(), name = `${w}x${h} ${fact} miss ${miss} (${v.kind})`;
+        kinds.add(v.kind);
+        expect(v.text >= 11.5, `${name}: picture labels are ${v.text.toFixed(1)} px (they were 8.8 to 10.4 on a phone on its side)`);
+        expect(v.dot >= 8, `${name}: dots are ${v.dot.toFixed(1)} px across (they were 5.8 to 7.2)`);
+        eq(v.cut, [], `${name}: no label is cut off`);
+        if (v.reveal !== 'true') expect(!v.words.some((t) => new RegExp(`(^|\\D)${product(fact)}(\\D|$)`).test(t)) && !new RegExp(`(^|\\D)${product(fact)}(\\D|$)`).test(v.label), `${name}: the product ${product(fact)} is not in the picture before the reveal (${v.words.join(' | ')})`);
+        if (SHOTS && w !== 640 && w !== 683) await shot(`landscape-${w}x${h}-${fact}-miss${miss}`, 100);
+      }
+      await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+    }
+  }
+  expect(['distributive', 'skip', 'known', 'array', 'commutative'].every((k) => kinds.has(k)), `every kind of picture was measured on its side (${[...kinds]})`);
+  // Negative: with the old height limit back (120 px), the same measurement reports the small labels.
+  await b.viewport(667, 375, true); await play('derby', '12x12'); await missTo(1);
+  await withCss('.viz { max-height: 120px !important; }');
+  expect((await picture()).dot < 8.5, 'negative: a 120 px limit makes the 12 x 12 dots smaller again, and the measurement sees it');
+  await noCss(); await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+
+  // V3-04 + V3-06: 1 x n and n x 1. Singular words ("1 group", "1 row") and a turnaround label that is never cut off.
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390]]) {
+    await b.viewport(w, h, true);
+    for (const fact of ['1x7', '7x1', '1x12']) {
+      await play('derby', fact);
+      for (const miss of [1, 2, 3]) {
+        await missTo(miss); await b.wait(100);
+        const v = await picture(), name = `${w}x${h} ${fact} miss ${miss} (${v.kind})`;
+        eq(v.cut, [], `${name}: every label is whole inside the picture (the revealed "7 × 1 = 7" was cut off)`);
+        expect(!/\b1 (equal )?(groups|rows|hops)\b/.test(v.label + ' ' + v.words.join(' ')), `${name}: singular words (${v.label})`);
+        if (v.kind === 'commutative' && miss >= 2) expect(v.words.some((t) => t.endsWith(`= ${product(fact)}`)), `${name}: the revealed turnaround shows the answer in full (${v.words.join(' | ')})`);
+      }
+      await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+    }
+  }
+
   // ---- R-14 + R-72: short viewports (small phones on their side, heavy zoom) ---------------------------------------
-  for (const [w, h] of [[568, 320], [480, 320], [512, 384], [455, 256], [320, 256]]) {
+  for (const [w, h] of [[568, 320], [480, 320], [512, 384], [455, 256], [320, 256], [400, 480], [320, 480], [360, 480], [439, 300]]) {
     await b.viewport(w, h, true);
     await play('derby', '12x12');
     const name = `${w}x${h}`;
@@ -253,12 +377,26 @@ try {
     const c = await coachReport();
     const cardH = await b.js('return document.querySelector(".coach-card").getBoundingClientRect().height;');
     expect(cardH >= 150, `${name}: the coach card is ${Math.round(cardH)} px tall (it was 16 to 24 px)`);
-    if (m.pageScrolls || h <= 300) {
-      // the smallest screens: the card scrolls as a whole (nothing pinned); every part must still be reachable
-      expect(c.problems.every((p) => /not visible|outside the viewport/.test(p)) && c.scroll[0] >= c.scroll[1], `${name}: coach parts are reachable by scrolling (${c.problems.join('; ') || 'all visible'})`);
-      const reachable = await b.js('const card = document.querySelector(".coach-card"), hear = card.querySelector(".coach-foot .btn"); hear.scrollIntoView({ block: "nearest" }); const ok = __m.inView(hear) && __m.hit(hear); card.scrollTop = 0; scrollTo(0, 0); return ok;');
-      expect(reachable, `${name}: Hear can be scrolled into view and pressed`);
-    } else eq(c.problems, [], `${name}: coach usable`);
+    if (m.pageScrolls) {
+      // the page itself scrolls here: bring the foot of the card onto the screen, then everything must hold as elsewhere
+      await b.js('document.querySelector(".coach-foot").scrollIntoView({ block: "end" }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));');
+      const low = await coachReport();
+      eq(low.problems.filter((p) => !/outside the viewport/.test(p)), [], `${name}: with the page scrolled to the card's foot, the try line and Hear are pinned in view and every step is reachable`);
+      eq(low.pinned, true, `${name}: the foot is pinned (V4-01)`);
+      if (low.hiddenNow > 0) eq(Number(low.cue), 1, `${name}: steps are hidden, so the "More" cue shows`);
+      await b.js('scrollTo(0, 0);');
+    } else if (h <= 300) {
+      // 455 x 256: the card is under 200 px high, so the foot scrolls with the steps; the cue (stuck to the card's
+      // bottom edge) must show, and Hear and the try line must come into view by scrolling the card
+      expect(c.problems.every((p) => /not visible/.test(p)) && c.scroll[0] > c.scroll[1], `${name}: coach parts are reachable by scrolling the card (${c.problems.join('; ') || 'all visible'})`);
+      eq(Number(c.cue), 1, `${name}: with the foot scrolled away, the "More" cue shows (V4-01: there was none)`);
+      const low = await b.js('const card = document.querySelector(".coach-card"), hear = card.querySelector(".coach-foot .btn"), line = card.querySelector(".coach-try"); for (let i = 0; i < 40; i++) { card.scrollTop = card.scrollHeight; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (getComputedStyle(card, "::after").opacity === "0") break; } const out = { hear: __m.inView(hear) && __m.hit(hear), line: __m.inView(line), cue: getComputedStyle(card, "::after").opacity }; card.scrollTop = 0; return out;');
+      eq(low, { hear: true, line: true, cue: '0' }, `${name}: at the end of the card Hear and the try line are in view and the cue is gone`);
+    } else {
+      eq(c.problems, [], `${name}: coach usable, the try line and Hear pinned in view`);
+      eq(c.pinned, true, `${name}: the foot is pinned`);
+      if (c.hiddenNow > 0) eq(Number(c.cue), 1, `${name}: steps are hidden, so the "More" cue shows`);
+    }
     await shot(`short-${name}-coach`);
     // answering with the keyboard works at every size (a zoomed laptop has one)
     for (const d of '144') for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: d, code: `Digit${d}`, windowsVirtualKeyCode: 48 + Number(d), text: type === 'keyDown' ? d : undefined });
@@ -285,7 +423,7 @@ try {
     eq([zero.clipped, many.clipped], [0, 0], `${w}x${h}: no chip is cut off, even with 9999 stars`);
     expect(zero.label >= 14, `${w}x${h}: chip labels are ${zero.label} px (were 12 to 13)`);
     // the bar also keeps its height when a streak and the score grow during play
-    await answer(); await b.waitFor('__arcadePlay.state().streak === 1', 5000);
+    await answer(); await b.waitFor('__arcadePlay.state().count >= 2 && __arcadePlay.state().phase === "asking"', 9000);
     eq(await b.js('return Math.round(document.querySelector(".hud").getBoundingClientRect().height);'), many.hud, `${w}x${h}: and after a correct answer`);
   }
   await seed('(db) => { db.profile.stars = 40; db.freeRun = null; }');
@@ -369,35 +507,66 @@ try {
   const green = await b.js('const el = document.createElement("button"); el.className = "btn btn-small btn-go"; el.textContent = "150"; document.body.append(el); const c = getComputedStyle(el), r = __m.ratio(__m.rgba(c.color), __m.rgba(c.backgroundColor)); el.remove(); return r;');
   expect(green >= 4.5, `small green button rule: ${green.toFixed(2)}:1`);
 
-  // ---- R-20: the focus ring shows on light and on dark screens ------------------------------------------------------
-  await b.viewport(1024, 768, false);
-  for (const [hash, name, bg] of [['#/rewards', 'rewards (white)', [255, 255, 255]], ['#/', 'home (dark)', [30, 27, 75]]]) {
-    await open(hash);
-    await b.key('Tab'); await b.key('Tab'); await b.key('Tab');
-    const ring = await b.js(`const el = document.activeElement, c = getComputedStyle(el);
-      const colors = [__m.rgba(c.outlineColor), ...[...c.boxShadow.matchAll(/rgba?\\([^)]+\\)/g)].map((m) => __m.rgba(m[0]))];
-      return { tag: el.tagName, width: parseFloat(c.outlineWidth), style: c.outlineStyle, best: Math.max(...colors.map((x) => __m.ratio(x, ${JSON.stringify(bg)}))), colors: colors.length };`);
-    expect(ring.tag !== 'BODY' && ring.style === 'solid' && ring.width >= 3, `${name}: the focused ${ring.tag} has a ring`);
-    expect(ring.best >= 3, `${name}: a ring color stands out ${ring.best.toFixed(1)}:1 from the screen (yellow on white was 1.3)`);
-    expect(ring.colors >= 2, `${name}: the ring has two colors`);
+  // ---- R-20 + V4-02: the focus ring, measured from rendered pixels on every kind of control of every screen -------
+  // Two screenshots per control (without and with keyboard focus). On every side, focus must change at least 2 px by
+  // 3:1 or more. The button's own drop edge is in both screenshots, so it can no longer be mistaken for the ring.
+  const ringScreens = [];
+  const rings = async (screen) => { const r = await ringsOnScreen(screen); ringScreens.push(r); eq(r.bad, [], `${screen}: the focus ring is visible on all four sides of each of its ${r.count} kinds of control`); expect(r.count > 0 && r.sidesMeasured >= r.count * 2, `${screen}: controls were measured (${r.count})`); return r; };
+  await seed('(db) => { db.current = null; db.freeRun = null; db.profile.stars = 400; }');
+  for (const [w, h] of [[1024, 768], [390, 844]]) {
+    await b.viewport(w, h, w < 1000);
+    await open('#/'); await rings(`home ${w}`);
+    await click('[data-act="settings"]'); await b.waitFor('document.querySelector(".overlay:not([hidden]) input")'); await rings(`settings ${w}`);
+    await open('#/rewards'); const shop = await rings(`rewards ${w}`);
+    expect(shop.names.some((n) => /btn-small/.test(n)), 'the shop price buttons (white card) were among the controls measured');
+    await open('#/assess'); await rings(`assessment ${w}`);
+    await startQuiz(); await rings(`quiz ${w}`);
+    await click('.quiz-head .btn');
+    await open('#/grownups?tools'); await rings(`dashboard ${w}`);
+    await open('#/daily'); await b.waitFor('document.querySelector(".choose .game-card")', 5000); await rings(`daily game chooser ${w}`);
+    await click('.choose .game-card[data-game="derby"]'); await b.waitFor('document.querySelector(".intro-card .btn-go")', 8000); await rings(`daily intro ${w}`);
+    await seed('(db) => { db.current = null; db.freeRun = null; }');
+    await play('derby', '7x8'); await rings(`play ${w}`);
+    await missTo(1); const coachRings = await rings(`coach ${w}`);
+    expect(coachRings.names.some((n) => /coach-card/.test(n)) && coachRings.names.some((n) => /Hear/.test(n)), 'the coach card and its Hear button were measured');
+    await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000); await asking();
+    await click('.hud .icon-btn[aria-label="Pause"]'); await b.waitFor('document.querySelector(".pause-card")'); await rings(`pause ${w}`);
+    await click('.pause-card .btn-go');
   }
-  // inside the light quiz and on a white card (the coach's Hear button)
-  await b.viewport(390, 844, true);
-  await play('derby', '7x8'); await missTo(1);
-  const hearRing = await b.js('const el = document.querySelector(".coach-foot .btn"); el.focus({ focusVisible: true }); const c = getComputedStyle(el); const cols = [__m.rgba(c.outlineColor), ...[...c.boxShadow.matchAll(/rgba?\\([^)]+\\)/g)].map((m) => __m.rgba(m[0]))]; return Math.max(...cols.map((x) => __m.ratio(x, [255, 255, 255])));');
-  expect(hearRing >= 3, `focus on the white coach card: ${hearRing.toFixed(1)}:1`);
-  await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+  expect(ringScreens.reduce((n, r) => n + r.count, 0) >= 60, `kinds of control measured in all: ${ringScreens.reduce((n, r) => n + r.count, 0)}`);
+  // Negative: the round-1 state (a button's own shadow replaces the ring's dark bands) is caught on a white screen...
+  await b.viewport(1024, 768, false); await open('#/rewards');
+  await withCss('.btn:focus-visible { box-shadow: 0 5px 0 #0f172a !important; } .btn-small:focus-visible { box-shadow: 0 3px 0 #166534 !important; }');
+  const yellowOnly = await ringsOnScreen('rewards, old rule');
+  expect(yellowOnly.bad.some((n) => /btn/.test(n)), `negative: a yellow-only ring on a white card fails the measurement (${yellowOnly.bad.slice(0, 2).join('; ')})`);
+  // ...and so is no ring at all; with the rules gone the same screen passes again.
+  await withCss(':focus-visible { outline: none !important; box-shadow: none !important; }');
+  const none = await ringsOnScreen('rewards, no ring');
+  eq(none.bad.length, none.count, 'negative: with no ring every control fails');
+  await noCss();
+  eq((await ringsOnScreen('rewards')).bad, [], 'negative: without the injected rules the same screen passes');
+  // Edge: on a dark screen the yellow band alone carries the ring; it is still there with forced dark surroundings.
+  await open('#/'); await b.key('Tab');
+  const dark = await b.js('const el = document.querySelector(".ss-bar a"); el.focus({ focusVisible: true }); const c = getComputedStyle(el); return { w: parseFloat(c.outlineWidth), style: c.outlineStyle, yellow: __m.ratio(__m.rgba(c.outlineColor), [30, 27, 75]) };');
+  expect(dark.style === 'solid' && dark.w >= 3 && dark.yellow >= 3, `dark top bar: a ${dark.w} px yellow ring at ${dark.yellow.toFixed(1)}:1`);
 
   // ---- R-22: less motion is complete ---------------------------------------------------------------------------------
   // (a) the device setting: a toast leaves on time and nothing moves
   await b.media('', [{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await play('derby', '7x8');
   eq((await st()).reduced, true, 'the device asks for less motion');
-  let anim = await b.js('const t = document.querySelector(".toast"); t.innerHTML = "<span>Trophy</span>"; t.classList.add("pop"); const bn = document.querySelector(".banner"); bn.innerHTML = "<strong>HIT</strong>"; bn.classList.add("pop"); await new Promise((r) => setTimeout(r, 300)); return { toast: getComputedStyle(t).animationName, banner: getComputedStyle(bn).animationName, shown: getComputedStyle(t).opacity, move: getComputedStyle(bn).transform };');
-  eq([anim.toast, anim.banner, anim.shown, anim.move], ['show-still', 'show-still', '1', 'none'], 'toast and banner appear without moving');
-  await b.wait(2700);
-  eq(await b.js('return getComputedStyle(document.querySelector(".toast")).opacity;'), '0', 'the toast is gone after its 2.6 seconds (it used to stay for the rest of the round)');
-  eq(await b.js('return getComputedStyle(document.querySelector(".banner")).opacity;'), '0', 'and so is the banner');
+  // a real trophy, earned by a brand-new learner's first right answer (nothing is put into the page by the test)
+  await fresh(); await play('derby', '3x4,7x8');
+  eq((await st()).reduced, true, 'still less motion for the new learner');
+  await answer();
+  await b.waitFor('document.querySelector(".toast.pop span") && getComputedStyle(document.querySelector(".toast")).opacity === "1"', 6000);
+  const t0 = Date.now();
+  expect(/Trophy/.test(await text('.toast span')), `a real trophy toast is showing (${await text('.toast span')})`);
+  let anim = await b.js('const t = document.querySelector(".toast"), bn = document.querySelector(".banner"); const moves = []; for (let i = 0; i < 6; i++) { moves.push(getComputedStyle(t).transform + "/" + getComputedStyle(t).opacity); await new Promise((r) => setTimeout(r, 90)); } return { toast: getComputedStyle(t).animationName, banner: getComputedStyle(bn).animationName, moves: [...new Set(moves)] };');
+  eq([anim.toast, anim.banner, anim.moves], ['show-still', 'show-still', ['none/1']], 'the earned toast and the banner appear without moving');
+  await b.waitFor('getComputedStyle(document.querySelector(".toast")).opacity === "0"', 4000);
+  expect(Date.now() - t0 < 3300, `the toast is gone after its 2.6 seconds (${Date.now() - t0} ms after it was first seen; it used to stay for the rest of the round)`);
+  await b.waitFor('getComputedStyle(document.querySelector(".banner")).opacity === "0"', 3000); checks++;
   // (b) the arcade's own "Less motion" setting on a device that asks for nothing
   await b.media('', [{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   await seed('(db) => { db.settings.motion = "on"; db.freeRun = null; }');
@@ -417,16 +586,37 @@ try {
   await b.media('', []);
   await seed('(db) => { db.settings.motion = "auto"; db.freeRun = null; }');
 
-  // ---- R-53: a toast shows above the coach ---------------------------------------------------------------------------
-  for (const [w, h] of [[390, 844], [1366, 768], [844, 390]]) {
+  // ---- R-53 + V4-03: an earned toast while the coach is up: on top, and not on the coach's words -------------------
+  // A new learner's first right answer earns "First Hit"; the next question is missed at once, so the trophy toast and
+  // the coach are on screen together. Nothing is injected.
+  for (const [w, h] of [[390, 844], [320, 568], [844, 390], [568, 320], [1366, 768]]) {
     await b.viewport(w, h, w < 1000);
-    await play('galaxy', '7x8'); await missTo(1);
-    const t = await b.js('const t = document.querySelector(".toast"); t.innerHTML = "<span>Trophy: First Hit</span>"; t.classList.add("pop"); await new Promise((r) => setTimeout(r, 500)); const span = t.querySelector("span"), stage = __m.box(document.querySelector(".stage")); return { z: Number(getComputedStyle(t).zIndex), coach: Number(getComputedStyle(document.querySelector(".coach")).zIndex), inStage: __m.inside(span, stage), seen: getComputedStyle(t).opacity, foot: __m.overlap(span, document.querySelector(".coach-foot")), steps: __m.overlap(span, document.querySelector(".coach-steps")) };');
-    expect(t.z > t.coach, `${w}x${h}: the toast is stacked above the coach (${t.z} over ${t.coach}; it was behind)`);
-    expect(t.inStage && Number(t.seen) > 0.9, `${w}x${h}: and is on screen`);
-    eq([t.foot, t.steps], [false, false], `${w}x${h}: without covering the steps or the try-again line`);
+    await fresh(); await play('galaxy', '3x4,7x8,6x7');
+    await answer();
+    await b.waitFor('__arcadePlay.state().count >= 2 && __arcadePlay.state().phase === "asking"', 9000);
+    await tap(1); await go();
+    let t = null;
+    for (let i = 0; i < 50 && !t; i++) {
+      const r = await b.js(`const t = document.querySelector('.toast'), sp = t.querySelector('span'); if (!sp || __arcadePlay.state().phase !== 'retry' || Number(getComputedStyle(t).opacity) < 0.9) return null;
+        const over = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().width && __m.overlap(sp, el)).map((el) => el.className.baseVal || el.className || el.tagName);
+        const r = sp.getBoundingClientRect(), stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { text: sp.textContent, inView: __m.inView(sp), words: over('.coach-kind, .coach-head h2, .coach-face, .viz, .coach-steps li, .coach-foot'), card: over('.coach-card'), controls: over('.hud .icon-btn, .pad .key, .hear, .q-line'),
+          onTop: !stack.some((el) => el.closest && el.closest('.coach')) || stack.indexOf(sp) < stack.findIndex((el) => el.closest && el.closest('.coach')), z: [Number(getComputedStyle(t).zIndex), Number(getComputedStyle(document.querySelector('.coach')).zIndex)] };`);
+      if (r) t = r; else await b.wait(60);
+    }
+    expect(t, `${w}x${h}: the earned trophy toast and the coach were on screen together`);
+    expect(/Trophy/.test(t.text) && t.inView && t.onTop && t.z[0] > t.z[1], `${w}x${h}: the toast "${t.text}" is on screen and on top (it was behind the coach)`);
+    eq(t.words, [], `${w}x${h}: it covers none of the coach's words, picture, steps or foot (V4-03: it lay over the first line)`);
+    eq(t.card, [], `${w}x${h}: it does not touch the coach card at all`);
+    eq(t.controls, [], `${w}x${h}: nor Pause, Sound, the question or a key`);
+    await shot(`toast-coach-${w}x${h}`, 0);
     await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
   }
+  // Negative: with the round-1 rule back (the toast at the top of the stage), the same look reports the covered line.
+  await b.viewport(320, 568, true); await play('galaxy', '7x8'); await missTo(1);
+  await withCss('.play[data-phase="retry"] .toast { position: absolute !important; top: 6px !important; left: 0 !important; right: 0 !important; opacity: 1 !important; }');
+  expect(await b.js('const t = document.querySelector(".toast"); if (!t.querySelector("span")) t.append(Object.assign(document.createElement("span"), { textContent: "Trophy: First Hit" })); return __m.overlap(t.querySelector("span"), document.querySelector(".coach-card"));'), 'negative: the old place for the toast is on the coach card at 320 x 568');
+  await noCss(); await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
 
   // ---- R-51: each game uses its own words ----------------------------------------------------------------------------
   await b.viewport(390, 844, true);
@@ -511,6 +701,154 @@ try {
     await shot(`racers-end-${missEvery}`);
   }
 
+  // ---- V4-05 + V2-05: the dashboard on phones: tables scroll in their own box, numbers and words are never split ----
+  // A history is made first: a few answers (one helped) and a finished assessment part, so every table has rows.
+  await b.viewport(390, 844, true);
+  await seed('(db) => { db.current = null; db.freeRun = null; }');
+  await play('derby', '12x12,9x12,7x8,10x10');
+  for (let i = 0; i < 4; i++) { const c = (await st()).count; if (i === 1) await missTo(1); await answer(); await b.waitFor(`!window.__arcadePlay || __arcadePlay.state().count > ${c} && __arcadePlay.state().phase === "asking"`, 15000); }
+  /** Words (runs without a space) that the browser broke over two lines, per table; and how each table sits in its box. */
+  const TABLES = `(() => { const out = { split: [], tables: [], side: document.documentElement.scrollWidth - innerWidth };
+    for (const t of document.querySelectorAll('.dash table')) { const box = t.closest('.table-scroll'), name = t.dataset.table || t.className, w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const n = w.currentNode; if (n.parentElement.closest('.sr-only')) continue; for (const m of n.nodeValue.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const tops = new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))); if (tops.size > 1) out.split.push(name + ': ' + m[0]); } }
+      const cs = box ? getComputedStyle(box) : null;
+      out.tables.push({ name, table: Math.round(t.getBoundingClientRect().width), box: box ? box.clientWidth : null, scrolls: !!box && /auto|scroll/.test(cs.overflowX), over: !!box && box.scrollWidth > box.clientWidth + 1, focus: box ? box.tabIndex : null, role: box ? box.getAttribute('role') : null, label: box ? box.getAttribute('aria-label') : null, inPage: !box || (box.getBoundingClientRect().left >= -0.5 && box.getBoundingClientRect().right <= innerWidth + 0.5) }); }
+    return out; })()`;
+  let wideTables = 0;
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [414, 896], [768, 1024]]) {
+    await b.viewport(w, h, true);
+    await open('#/grownups');
+    await click('.cell[data-fact="12x12"], .grid td:last-child .cell').catch(() => {});
+    const d = await b.js(`return ${TABLES};`);
+    eq(d.split, [], `${w} px dashboard: no number or word in a table is split over two lines ("144" read "14 / 4", "Practiced" read "Prac / tice / d")`);
+    eq(d.side <= 1, true, `${w} px dashboard: the page itself does not scroll sideways (${d.side})`);
+    expect(d.tables.length >= 4 && ['plan', 'days'].every((n) => d.tables.some((t) => t.name === n)), `${w} px dashboard: the plan and day-by-day tables are there (${d.tables.map((t) => t.name)})`);
+    for (const t of d.tables.filter((t) => t.box !== null)) {
+      expect(t.inPage, `${w} px ${t.name}: the box is inside the page`);
+      if (t.over) { wideTables++; expect(t.scrolls && t.focus === 0 && t.role === 'region' && /Scroll sideways/.test(t.label), `${w} px ${t.name}: a table wider than the screen (${t.table} in ${t.box} px) scrolls inside a labelled box that takes keyboard focus`); }
+    }
+    expect(d.tables.every((t) => t.box !== null || t.table <= w), `${w} px dashboard: every table wider than the page is in a scrolling box`);
+    if (w <= 414) {
+      // the plan table really scrolls: by script and with the keyboard
+      const moved = await b.js('const box = document.querySelector(\'[data-table="plan"]\').closest(".table-scroll"); box.scrollIntoView({ block: "center" }); box.scrollLeft = 9999; const far = box.scrollLeft; box.scrollLeft = 0; box.focus(); return { far, focused: document.activeElement === box, last: (() => { box.scrollLeft = 9999; const c = [...box.querySelectorAll("thead th")].pop().getBoundingClientRect(), q = box.getBoundingClientRect(); box.scrollLeft = 0; return c.right <= q.right + 1; })() };');
+      expect(moved.far > 50 && moved.focused && moved.last, `${w} px: the plan table scrolls sideways to its last column (${moved.far} px) and takes focus`);
+      for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+      await b.waitFor('document.querySelector(\'[data-table="plan"]\').closest(".table-scroll").scrollLeft > 0', 3000); checks++;
+      // V2-05: row labels 10, 11 and 12 of the mastery grid stay on one line, as tall as the others
+      const rows = await b.js('return [...document.querySelectorAll(".grid tbody th")].map((th) => { const r = document.createRange(); r.selectNodeContents(th); return [th.textContent.trim(), new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size, Math.round(th.getBoundingClientRect().height)]; });');
+      eq(rows.filter((r) => r[1] !== 1).map((r) => r[0]), [], `${w} px: every row label of the mastery grid is on one line (10, 11 and 12 used to wrap)`);
+      eq(new Set(rows.map((r) => r[2])).size, 1, `${w} px: all twelve rows are the same height (${[...new Set(rows.map((r) => r[2]))]})`);
+      eq(rows.length, 12, 'twelve row labels');
+    }
+    await shot(`dash-${w}`, 100);
+  }
+  expect(wideTables >= 8, `tables wider than the phone were met and checked (${wideTables})`);
+  // Negative: with the round-1 rule back (break anywhere, inside tables too) the same measurement reports split numbers.
+  await b.viewport(320, 568, true); await open('#/grownups');
+  await withCss('.dash table { overflow-wrap: anywhere !important; } .table td, .table tbody th, .grid th, .grid td { white-space: normal !important; }');
+  const squeezed = await b.js(`return ${TABLES};`);
+  expect(squeezed.split.length > 5 && squeezed.split.some((x) => /\d/.test(x)), `negative: the squeezed tables are caught (${squeezed.split.slice(0, 4).join(', ')} ...)`);
+  await noCss();
+  eq((await b.js(`return ${TABLES};`)).split, [], 'negative: without the old rule nothing is split');
+
+  // ---- R-55 beyond the play screen: touch targets of at least 44 px on every screen ---------------------------------
+  // A control's target is its own box, or for a checkbox, radio button or slider the label that holds it (a tap on
+  // the label works the control: that is checked with a real tap below).
+  const SMALL = `(() => { const vis = (el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden') return false; } return true; };
+    const top = document.querySelector('.overlay:not([hidden])'), out = []; let n = 0;
+    for (const el of document.querySelectorAll('a[href], button, input, select, summary')) { if (el.disabled || !vis(el) || el.closest('.sr-only, .skip') || (top && !top.contains(el))) continue; n++;
+      const lab = el.tagName === 'INPUT' && el.closest('label'), r = (lab || el).getBoundingClientRect();
+      if (r.width < 43.5 || r.height < 43.5) out.push((el.className || el.tagName) + ' "' + (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 16) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+    return { n, small: [...new Set(out)] }; })()`;
+  let targets = 0;
+  const targetsOk = async (screen) => { const r = await b.js(`return ${SMALL};`); targets += r.n; eq(r.small, [], `${screen}: every control is a target of at least 44 x 44 px (${r.n} controls)`); };
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [768, 1024]]) {
+    await b.viewport(w, h, true);
+    for (const [hash, name] of [['#/', 'home'], ['#/rewards', 'rewards'], ['#/assess', 'assessment'], ['#/grownups?tools', 'dashboard'], ['#/daily', 'daily chooser']]) { await open(hash); await b.wait(150); await targetsOk(`${w}x${h} ${name}`); }
+    await open('#/grownups'); await click('.grid td .cell'); await b.wait(100); await targetsOk(`${w}x${h} dashboard with a fact open`);
+    await open('#/'); await click('[data-act="settings"]'); await b.waitFor('document.querySelector(".overlay:not([hidden]) input")'); await targetsOk(`${w}x${h} settings`);
+    await open('#/assess'); await startQuiz(); await targetsOk(`${w}x${h} quiz`); await click('.quiz-head .btn');
+    await seed('(db) => { db.current = null; db.freeRun = null; }');
+    await play('derby', '7x8'); await click('.hud .icon-btn[aria-label="Pause"]'); await b.waitFor('document.querySelector(".pause-card")'); await targetsOk(`${w}x${h} pause card`);
+    // a real tap at the far end of a checkbox's label (well away from the 26 px box) switches it
+    const cb = await b.js('const lab = document.querySelector(".pause-card label.toggle"), r = lab.getBoundingClientRect(), box = lab.querySelector("input"); return { x: Math.min(r.right - 12, box.getBoundingClientRect().right + 90), y: r.top + 4, was: box.checked };');
+    await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cb.x, y: cb.y }] }); await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await b.waitFor(`document.querySelector(".pause-card label.toggle input").checked === ${!cb.was}`, 3000); checks++;
+    await b.js('document.querySelector(".pause-card label.toggle input").click();');
+    await click('.pause-card .btn-go');
+  }
+  expect(targets > 800, `controls measured for size: ${targets}`);
+  // the named leftovers of round 1, each by itself: fact links, the plan select, the volume slider, grid cells on a phone
+  await b.viewport(390, 844, true); await open('#/grownups');
+  const named = await b.js('const hgt = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().height) : null; }; return { link: hgt(".review-list .linkish"), cell: hgt(".grid td .cell"), cellW: Math.round(document.querySelector(".grid td .cell").getBoundingClientRect().width), select: hgt(".dash select") };');
+  expect((named.link === null || named.link >= 44) && named.cell >= 44 && named.cellW >= 44 && named.select >= 44, `dashboard at 390 px: fact links ${named.link} px (were 22), grid cells ${named.cellW} x ${named.cell} (were 40), selects ${named.select}`);
+  await open('#/assess');
+  const sel = await b.js('const el = document.querySelector(".assess select"); return el ? Math.round(el.getBoundingClientRect().height) : null;');
+  expect(sel === null || sel >= 44, `the assessment plan select is ${sel} px high (was 26)`);
+  // Negative: the old sizes are caught by the same measurement.
+  await open('#/grownups');
+  await withCss('.grid-scroll .cell { width: 40px !important; height: 40px !important; } .linkish { min-height: 0 !important; display: inline !important; } select { min-height: 0 !important; }');
+  expect((await b.js(`return ${SMALL};`)).small.some((x) => /cell/.test(x)), 'negative: 40 px grid cells are reported');
+  await noCss();
+
+  // ---- V4-07: the "not saving" strip never covers a control ----------------------------------------------------------
+  const FULL = `const orig = Storage.prototype.setItem; window.__fill = true; Storage.prototype.setItem = function (k, v) { if (window.__fill && String(k).startsWith(${JSON.stringify(KEY)})) throw new DOMException('full', 'QuotaExceededError'); return orig.call(this, k, v); };`;
+  const UNDER = `(() => { const strip = document.querySelector('.save-strip'); if (!strip) return null; const s = strip.getBoundingClientRect(), top = document.querySelector('.overlay:not([hidden])');
+    const under = [...document.querySelectorAll('a[href], button, input, select, .chip, .q-line, .card, h1, h2')].filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.height && !el.classList.contains('skip') && r.top < s.bottom - 0.5 && r.bottom > s.top + 0.5; }).map((el) => (el.className || el.tagName) + ' ' + (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 14));
+    return { h: Math.round(s.height), top: s.top, whole: strip.scrollHeight <= strip.clientHeight + 1 && strip.scrollWidth <= strip.clientWidth + 1, under, text: strip.textContent, side: document.documentElement.scrollWidth - innerWidth }; })()`;
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [844, 390], [1366, 768], [320, 256]]) {
+    await b.viewport(w, h, w < 1000);
+    await seed('(db) => { db.current = null; db.freeRun = null; }');
+    await play('derby', '7x8,6x7');
+    const before = await b.js('return Math.round(document.querySelector(".hud").getBoundingClientRect().top);');
+    await b.js(FULL);
+    await answer();
+    await b.waitFor('document.querySelector(".save-strip")', 9000);
+    await b.waitFor('__arcadePlay.state().count >= 2 && __arcadePlay.state().phase === "asking"', 12000);
+    let u = await b.js(`return ${UNDER};`);
+    eq(u.under, [], `${w}x${h} play: the strip covers no control, chip or question (it covered Pause, Sound and the first row of chips)`);
+    expect(u.whole && u.top === 0 && /Not saving/.test(u.text), `${w}x${h} play: the whole message is readable in the strip (${u.h} px)`);
+    const lay = await b.js('const q = (s) => document.querySelector(s).getBoundingClientRect(); return { hud: q(".hud").top, dock: q(".dock").bottom, strip: q(".save-strip").bottom, scrolls: document.documentElement.scrollHeight > innerHeight + 1, keys: [...document.querySelectorAll(".pad .key")].every((k) => __m.inView(k) && __m.hit(k)), pause: __m.hit(document.querySelector(".hud .icon-btn")) };');
+    expect(lay.hud >= lay.strip - 0.5 && lay.pause, `${w}x${h} play: the score bar starts below the strip (${lay.hud} after ${lay.strip}; before the strip it started at ${before}) and Pause can be pressed`);
+    if (!lay.scrolls) expect(lay.dock <= h + 0.5 && lay.keys, `${w}x${h} play: the number pad is still whole and on screen`);
+    eq(u.side <= 1, true, `${w}x${h} play: no sideways scrolling`);
+    await shot(`strip-play-${w}x${h}`, 0);
+    await missTo(1);
+    u = await b.js(`return ${UNDER};`);
+    eq(u.under, [], `${w}x${h} coach: the strip covers nothing`);
+    if (!lay.scrolls) eq((await coachReport()).problems, [], `${w}x${h} coach under the strip: still usable`);
+    await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000); await asking();
+    await click('.hud .icon-btn[aria-label="Pause"]'); await b.waitFor('document.querySelector(".pause-card")');
+    u = await b.js(`return ${UNDER};`);
+    eq(u.under, [], `${w}x${h} pause: the strip does not cover the pause card or its buttons`);
+    await click('.pause-card .btn-go');
+    await b.js('location.hash = "#/";'); await b.waitFor('document.querySelector(".hero")', 5000); await b.js('scrollTo(0, 0);');
+    u = await b.js(`return ${UNDER};`);
+    expect(u && u.under.length === 0, `${w}x${h} home: the strip covers no link ("Math" and "Study Scoop Home" were under it): ${u && u.under}`);
+    // Edge: when saving works again the strip goes and the screens start at the top again
+    await b.js('window.__fill = false;');
+    await b.js('location.hash = "#/play/derby?facts=7x8";'); await b.waitFor('window.__arcadePlay && ["asking", "retry"].includes(__arcadePlay.state().phase)', 15000);
+    await answer();
+    await b.waitFor('!document.querySelector(".save-strip")', 9000);
+    eq(await b.js('return Math.round(document.querySelector(".hud").getBoundingClientRect().top);'), before, `${w}x${h}: with room again the strip is gone and the score bar is back at the top`);
+  }
+  // Negative: the round-1 strip (laid over the screen, pushing nothing) is caught.
+  await b.viewport(320, 568, true); await play('derby', '7x8,6x7'); await b.js(FULL); await answer(); await b.waitFor('document.querySelector(".save-strip")', 9000);
+  await withCss('body { padding-top: 0 !important; } .play { top: 0 !important; } .save-strip { height: auto !important; display: block !important; }');
+  expect((await b.js(`return ${UNDER};`)).under.length > 0, 'negative: a strip laid over the score bar is reported');
+  await noCss(); await b.js('window.__fill = false;');
+
+  // ---- V4-04: digits in running text are no bolder than the words around them ----------------------------------------
+  await b.viewport(390, 844, true); await open('#/');
+  const weight = await b.js(`const body = getComputedStyle(document.body).fontFamily;
+    for (const f of ['400 80px ' + body, '700 80px ' + body, '400 80px "Atkinson Hyperlegible"', '500 80px Fredoka']) await document.fonts.load(f, '0123456789');
+    const ink = (font, s) => { const c = document.createElement('canvas'); c.width = 640; c.height = 160; const g = c.getContext('2d'); g.font = font; g.fillText(s, 10, 120); const d = g.getImageData(0, 0, 640, 160).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++; return n; };
+    // the reading font's own digits (without the slashed zero) are the weight the words have
+    return { digits: ink('400 80px ' + body, '123456789'), words: ink('400 80px "Atkinson Hyperlegible"', '123456789'), old: ink('500 80px Fredoka', '123456789'), note: getComputedStyle(document.querySelector('.hero-note')).fontWeight };`);
+  expect(weight.digits / weight.words <= 1.15 && weight.digits / weight.words >= 0.85, `regular digits carry ${(weight.digits / weight.words).toFixed(2)} times the ink of the reading font's own (Fredoka 500 carried ${(weight.old / weight.words).toFixed(2)} times: "About 15 to 20 minutes" looked bold)`);
+  expect(weight.old / weight.words > 1.25, 'control: the measurement does see that the round-1 digit face is heavier');
+  eq(weight.note, '400', 'the sentence measured ("About 15 to 20 minutes") is regular weight');
+
   // ---- R-59 + R-61: Derby framing on phones and the bat in the hands -------------------------------------------------
   for (const stadium of ['sandlot', 'city', 'night', 'dome']) {
     await equip({ stadium: `stadium-${stadium}` });
@@ -524,6 +862,20 @@ try {
       expect(room[0] >= 15 && room[1] >= 15, `${stadium} ${w}px: the batter (${Math.round(room[0])} units of room) and the pitcher (${Math.round(room[1])}) are inside the view`);
       expect(Math.abs(room[0] - room[1]) <= 3, `${stadium} ${w}px: the view is centered on them (${room.map(Math.round)})`);
       expect(f.plate - 60 >= f.x0 && f.plate + 60 <= f.x1, `${stadium} ${w}px: the plate is in view`);
+      // A rendered fact (the check above compares the view with a span from the same formula, so it cannot fail alone): the
+      // draw calls the canvas received for 2.5 s (a whole wind-up and pitch), reduced to the box around the solid
+      // pixels of the batter and of the pitcher, in CSS px of the visible stage.
+      const a = await b.js('return __actors(2500);');
+      expect(a.batter && a.pitcher && a.batter.n > 20 && a.pitcher.n > 20, `${stadium} ${w}px: the batter and the pitcher were painted (${a.batter?.n}, ${a.pitcher?.n} draws)`);
+      eq(a.stage.canvas.map(Math.round), [0, 0, Math.round(a.stage.w), Math.round(a.stage.h)], `${stadium} ${w}px: the canvas fills the visible stage`);
+      for (const who of ['batter', 'pitcher']) {
+        const p = a[who];
+        expect(p.l >= 2 && p.r <= a.stage.w - 2 && p.t >= 2 && p.b <= a.stage.h - 2, `${stadium} ${w}px: every solid pixel of the ${who} is inside the visible stage, through the whole pitch (${[p.l, p.t, p.r, p.b].map(Math.round)} in ${Math.round(a.stage.w)} x ${Math.round(a.stage.h)})`);
+        expect(p.r - p.l >= 40 && p.b - p.t >= 60, `${stadium} ${w}px: the ${who} is large enough to see (${Math.round(p.r - p.l)} x ${Math.round(p.b - p.t)} px)`);
+      }
+      expect(a.batter.r < a.pitcher.l, `${stadium} ${w}px: the batter stands left of the pitcher`);
+      // control: the same measurement does see a picture that reaches past the edges (the stadium is wider than a phone)
+      expect(a.stadium.l < 0 || a.stadium.r > a.stage.w, `${stadium} ${w}px: control: the stadium picture is measured reaching past the screen (${Math.round(a.stadium.l)} to ${Math.round(a.stadium.r)})`);
       await shot(`derby-${stadium}-${w}`, 1500);
     }
   }

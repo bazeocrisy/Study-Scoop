@@ -149,9 +149,10 @@ test('R-10: new facts are held while the missed group is large, and a learner wh
     assert.ok(E.buildSession(over, now + 2 * 3600000, { size, seed: 1 }).queue.some((q) => q.part === 'fresh'));
   }
   // The audit's case: a learner who misses every first try no longer gets 20 new facts a day on top of 100 missed ones.
+  // (After two held days a trickle of 2 new facts is let through: V3-01, tested below.)
   const zero = simulate({ size: 'standard', seed: 1, accuracy: 0, days: 6 });
-  assert.ok(zero.daily.slice(1).every((d) => d.fresh === 0), JSON.stringify(zero.daily.map((d) => d.fresh)));
-  assert.ok(zero.seen <= 54);
+  assert.deepEqual(zero.daily.slice(1).map((d) => d.fresh), [0, 0, 2, 0, 0], JSON.stringify(zero.daily.map((d) => d.fresh)));
+  assert.ok(zero.seen <= 56);
   // A perfect learner: the same two weeks, question for question, with the hold switched off.
   const off = { ...E.CONFIG, plan: { ...E.CONFIG.plan, holdNewAbove: {} } };
   for (const size of ['standard', 'short']) for (const seed of [1, 2, 3]) {
@@ -165,6 +166,61 @@ test('R-10: new facts are held while the missed group is large, and a learner wh
     const r = simulate({ size: 'standard', seed, accuracy });
     assert.ok(Math.max(...r.daily.map((d) => d.missedAtStart)) <= 24, `${accuracy}`);
   }
+});
+
+test('V3-01: the hold on new facts is bounded: after 2 held practice days, 2 new facts are let through, then the count starts again', () => {
+  assert.deepEqual(E.CONFIG.plan.holdRelease, { afterDays: 2, facts: 2 });
+  // The verifier's learner: cannot yet answer 25 particular facts (13 in short sessions), perfect on everything else.
+  const stuckRun = (size, stuckN, days, cfg = E.CONFIG) => {
+    const state = E.blankState(), stuck = new Set(E.introOrder().slice(40, 40 + stuckN)), rows = [];
+    for (let d = 0; d < days; d++) {
+      let now = T0 + d * DAY;
+      const before = E.seenCount(state), hold = E.newFactHold(state, now, size, cfg);
+      const s = E.buildSession(state, now, { size, seed: d + 1 }, cfg);
+      const fresh = s.queue.filter((q) => !state.facts[q.id]).map((q) => q.id);
+      const ask = (id, mixed, coached) => {
+        now += 4000; const f = E.getFact(id), ok = !stuck.has(id);
+        E.submit(state, id, { answer: ok ? f.answer : f.answer + 1, mixed, ms: 2500, coached, now }, cfg);
+        if (!ok && coached) { now += 6000; E.submit(state, id, { answer: f.answer, first: false, helped: true, mixed, ms: 6000, coached, now }, cfg); }
+      };
+      for (const q of s.queue) ask(q.id, q.mixed, true);
+      for (const id of s.check) ask(id, true, false);
+      rows.push({ d: d + 1, held: hold.held, release: hold.release, waited: hold.waited, newFacts: new Set(fresh).size, started: E.seenCount(state) - before, len: s.queue.length });
+    }
+    return { state, rows };
+  };
+  for (const [size, stuckN, practice] of [['standard', 25, 54], ['short', 13, 28]]) {
+    const { state, rows } = stuckRun(size, stuckN, 60);
+    const held = rows.filter((r) => r.held);
+    assert.ok(held.length > 30, `${size}: this learner is held most days (${held.length})`);
+    assert.ok(rows.every((r) => r.len === practice), 'the session keeps its size on release days too');
+    // On a held day: nothing new, or exactly the trickle; and the trickle comes exactly every third held day.
+    for (const r of held) assert.ok(r.newFacts === 0 || (r.newFacts <= 2 && r.release === r.newFacts && r.waited >= 2), JSON.stringify(r));
+    let wait = 0;
+    for (const r of rows.slice(rows.findIndex((x) => x.held))) {
+      if (!r.held) { wait = 0; continue; }
+      if (r.newFacts) { assert.ok(wait >= 2, `a release only after two held days: ${JSON.stringify(r)}`); wait = 0; } else { wait++; assert.ok(wait <= 2, `never more than two held days without a release: ${JSON.stringify(r)}`); }
+    }
+    // Bounded: the learner keeps meeting new facts (before the fix: stuck at 50 / 36 facts for good).
+    const off = stuckRun(size, stuckN, 60, { ...E.CONFIG, plan: { ...E.CONFIG.plan, holdRelease: null } });
+    assert.ok(E.seenCount(off.state) < E.seenCount(state), `${size}: ${E.seenCount(off.state)} facts started without the release, ${E.seenCount(state)} with it`);
+    assert.ok(E.seenCount(state) >= E.seenCount(off.state) + 20);
+  }
+  // A second (bonus) challenge on a release day does not release again.
+  const b = stuckRun('standard', 25, 12), day = b.rows.findIndex((r) => r.held && r.newFacts === 2);
+  assert.ok(day > 0);
+  const again = stuckRun('standard', 25, day + 1).state;
+  assert.equal(E.newFactHold(again, T0 + day * DAY + 3600000, 'standard').release, 0);
+  assert.equal(E.buildSession(again, T0 + day * DAY + 3600000, { seed: 9 }).queue.filter((q) => !again.facts[q.id]).length, 0);
+  // Negative: a learner who is not held is never touched by the release (the same sessions with it switched off).
+  const noRel = { ...E.CONFIG, plan: { ...E.CONFIG.plan, holdRelease: null } };
+  for (const accuracy of [1, 0.95, 0.9, 0.8, 0.7]) for (const seed of [1, 2, 3]) {
+    const x = simulate({ seed, accuracy }), y = simulate({ seed, accuracy, cfg: noRel });
+    assert.deepEqual(x.daily, y.daily, `${accuracy} seed ${seed}`); assert.deepEqual(x.state.facts, y.state.facts);
+  }
+  // The dashboard's sentence reads the same function.
+  const fresh = E.newFactHold(E.blankState(), T0, 'standard');
+  assert.deepEqual([fresh.held, fresh.missed, fresh.release], [false, 0, 0]);
 });
 
 test('R-44: no fact or turnaround twice in a row across parts, after a miss comes back, or into the Quick Check', () => {
@@ -201,37 +257,114 @@ test('R-44: no fact or turnaround twice in a row across parts, after a miss come
   for (const q of s.queue) { const k = order.indexOf(q.part); assert.ok(k >= last, 'the parts stay in order'); last = k; }
 });
 
-test('R-40: the same fact again on the same day does not climb review levels, and mastery is as before', () => {
+test('R-40: in a round named by the address, the same fact again on the same day does not climb review levels', () => {
   const s = E.blankState();
-  // Ten answers to one fact in one sitting (the audit used the ?facts= address).
-  for (let i = 0; i < 10; i++) right(s, '7x8', T0 + i * 5000, { mixed: E.freeMixed('7x8', i ? ['7x8'] : [], true) });
+  // Ten answers to one fact in one sitting (the audit used the ?facts= address): play.js sends `named` for those.
+  for (let i = 0; i < 10; i++) right(s, '7x8', T0 + i * 5000, { mixed: false, named: true });
   const r = s.facts['7x8'];
   assert.equal(r.level, E.CONFIG.knownOnSightLevel, 'one step for the day (2: known on sight), not the 14-day level');
   assert.equal(r.nextReview, E.startOfDay(T0) + 2 * DAY);
   assert.deepEqual([r.streak, r.independentCorrect, r.mixedCorrect, r.runMixed], [10, 10, 0, 0], 'every answer is still counted; none of them was mixed practice');
-  right(s, '7x8', T0 + DAY);
+  right(s, '7x8', T0 + DAY, { named: true });
   assert.equal(r.mastered, false, 'a fact asked only on its own is not mastered the next day');
   assert.equal(r.level, 3, 'a new day: one more step');
-  right(s, '7x8', T0 + DAY + 5000, { mixed: true });
+  right(s, '7x8', T0 + DAY + 5000, { mixed: true, named: true });
   assert.equal(r.mastered, true, 'one answer among other facts completes the unchanged rule');
   assert.equal(r.level, 3);
-  // Normal daily play: three answers on day 1 (new facts, Mix-Up, Quick Check), one on day 2. Mastery arrives on the
-  // same answer as before; only the review date differs (2 days after day 1, then 4 days after day 2).
+  // Edge: a miss in a named round, then right again the same day: level 1 once, and no further that day by address.
+  wrong(s, '7x8', T0 + DAY + 9000, { named: true }); assert.equal(r.level, 0);
+  right(s, '7x8', T0 + DAY + 600000 + E.CONFIG.helpWindowMs, { named: true }); assert.equal(r.level, 1);
+  right(s, '7x8', T0 + DAY + 700000 + E.CONFIG.helpWindowMs, { named: true }); assert.equal(r.level, 1);
+  // Only `named: true` limits: anything else (missing, false, a truthy text) is ordinary play.
+  for (const named of [undefined, false, 'yes', 1]) {
+    const o = E.blankState(); for (let i = 0; i < 4; i++) right(o, '7x8', T0 + i * 5000, { named });
+    assert.equal(o.facts['7x8'].level, 5, `named: ${named}`);
+  }
+});
+
+// The frozen rule (owner): in ordinary play (daily challenge, ordinary free play, assessment) every independent answer
+// raises the review level by one, exactly as in 1fc7149. LEVEL_RULE is a frozen copy of that version's rule, kept here
+// on purpose apart from the engine; FROZEN_DIGEST was produced by 1fc7149's own engine.js from the same answer streams
+// (fix2-logic/frozen-digest.mjs in the audit record).
+const FROZEN_DIGEST = 'c593d96e6bee513c55f0398cc23a3b68b81ebe924c25bc6841d75e53a15222bf';
+function frozenStreams(submit, blankState, onAnswer) {
+  const pool = E.FACTS.filter((f, i) => i % 9 === 0).map((f) => f.id);
+  for (let seed = 1; seed <= 40; seed++) {
+    const rand = E.rng(seed * 104729), state = blankState();
+    let day = 0, clock = 10 * 3600000;
+    for (let n = 0; n < 300; n++) {
+      if (rand() < 0.06) { day += 1 + Math.floor(rand() * 3); clock = 9 * 3600000; }
+      clock += 3000 + Math.floor(rand() * 60000);
+      const now = new Date(2026, 11, 21 + day).getTime() + clock;
+      const id = pool[Math.floor(rand() * pool.length)], f = E.getFact(id), roll = rand();
+      const o = { now, ms: 800 + Math.floor(rand() * 12000), mixed: rand() < 0.6, game: 'derby', coached: rand() < 0.7 };
+      if (roll < 0.62) o.answer = f.answer;
+      else if (roll < 0.8) o.answer = f.answer + 1;
+      else if (roll < 0.9) { o.answer = f.answer; o.first = false; o.helped = true; }
+      else if (roll < 0.95) { o.answer = null; o.blank = true; }
+      else o.answer = 'abc';
+      const before = state.facts[id] ? JSON.parse(JSON.stringify(state.facts[id])) : null;
+      const res = submit(state, id, o);
+      onAnswer({ seed, n, id, o, res, before, r: state.facts[id] || null, t0: new Date(2026, 11, 21).getTime() });
+    }
+  }
+}
+// One line per answer, with every time written so that it does not depend on the time zone of the machine.
+function frozenLine({ id, o, res, r, t0 }) {
+  if (!r) return `${id}|none|${res.valid}`;
+  const when = (t) => (t === 0 ? '0' : t === o.now ? 'now' : t === E.startOfDay(t) ? E.dayKey(t) : `t${t - t0}`);
+  return [id, res.kind, res.newlyMastered, res.lostMastery, r.level, when(r.nextReview), r.streak, r.runDays.join(','), r.runMixed, r.indDays.join(','), r.mixedCorrect, r.mastered, when(r.masteredAt), r.lapses, r.lastKind,
+    r.attempts, r.firstCorrect, r.independentCorrect, r.incorrect, r.assisted, r.rtCount, r.rtTotal, r.rtLast, r.rtBest, r.recallCount, r.recallTotal, r.recallLast, r.history.length].join('|');
+}
+test('frozen rule: in ordinary play levels, review dates and mastery fields are exactly those of 1fc7149, answer by answer', async () => {
+  const { createHash } = await import('node:crypto');
+  const LEVEL_RULE = { top: 5, knownOnSight: 2, knownOnSightMs: 8000, days: [0, 1, 2, 4, 7, 14] };
+  const hash = createHash('sha256');
+  let answers = 0, rises = 0, sameDayRises = 0;
+  frozenStreams(E.submit, E.blankState, (x) => {
+    hash.update(frozenLine(x) + '\n'); answers++;
+    const { res, before, r, o } = x;
+    if (!res.valid) { assert.deepEqual(r, before, 'an answer that is not a number changes nothing'); return; }
+    const was = before || E.blankRecord(x.id), time = Math.min(60000, o.ms);
+    if (res.kind === 'independent') {
+      const level = was.attempts === 0 && time <= LEVEL_RULE.knownOnSightMs ? LEVEL_RULE.knownOnSight : Math.min(LEVEL_RULE.top, was.level + 1);
+      assert.equal(r.level, level, `seed ${x.seed} answer ${x.n} ${x.id}: every independent answer raises the level by one`);
+      const due = new Date(E.startOfDay(o.now)); due.setDate(due.getDate() + LEVEL_RULE.days[level]);
+      assert.equal(r.nextReview, due.getTime(), 'and the review date follows the interval table from today');
+      if (r.level > was.level) { rises++; if (was.runDays.includes(E.dayKey(o.now))) sameDayRises++; }
+    } else {
+      assert.deepEqual([r.level, r.nextReview, r.streak, r.runDays.length, r.runMixed], [0, o.now, 0, 0, 0], 'help or a miss: level 0, due now');
+    }
+    assert.equal(r.mastered, was.mastered && res.kind === 'independent' ? true : res.kind === 'independent' && r.streak >= 3 && r.runDays.length >= 2 && r.runMixed >= 1, 'mastery: 3 in a row, 2 days, 1 mixed');
+  });
+  assert.equal(answers, 12000);
+  assert.ok(sameDayRises > 500, `the streams do raise levels twice in a day (${sameDayRises} of ${rises} rises), which is what the frozen rule allows`);
+  assert.equal(hash.digest('hex'), FROZEN_DIGEST, 'the full record after every answer equals what 1fc7149 produced');
+});
+
+test('frozen rule: a daily challenge raises a fact once for every independent answer, the same day included', () => {
+  // Normal daily play: three answers on day 1 (new facts, Mix-Up, Quick Check), one on day 2 (as in 1fc7149: 2, 3, 4, then 5).
   const d = E.blankState();
   right(d, '6x7', T0); right(d, '6x7', T0 + 60000, { mixed: true }); right(d, '6x7', T0 + 120000, { mixed: true });
-  assert.deepEqual([d.facts['6x7'].mastered, d.facts['6x7'].streak, d.facts['6x7'].level], [false, 3, 2]);
+  assert.deepEqual([d.facts['6x7'].mastered, d.facts['6x7'].streak, d.facts['6x7'].level, d.facts['6x7'].nextReview], [false, 3, 4, E.startOfDay(T0) + 7 * DAY]);
   assert.ok(E.groups(d, T0 + DAY).advance.includes('6x7'), 'it is brought forward the next day whatever its review date');
   assert.equal(right(d, '6x7', T0 + DAY, { mixed: true }).newlyMastered, true);
-  assert.deepEqual([d.facts['6x7'].level, d.facts['6x7'].nextReview], [3, E.startOfDay(T0 + DAY) + 4 * DAY]);
+  assert.deepEqual([d.facts['6x7'].level, d.facts['6x7'].nextReview], [5, E.startOfDay(T0 + DAY) + 14 * DAY]);
   // One answer a day climbs exactly as documented: 1, 2, 4, 7, 14 days.
   const w = E.blankState(); let now = T0; const gaps = [];
   right(w, '9x9', now, { ms: 20000 }); gaps.push(Math.round((w.facts['9x9'].nextReview - E.startOfDay(now)) / DAY));
   for (let i = 0; i < 5; i++) { now = w.facts['9x9'].nextReview + 3600000; right(w, '9x9', now); gaps.push(Math.round((w.facts['9x9'].nextReview - E.startOfDay(now)) / DAY)); }
   assert.deepEqual(gaps, [1, 2, 4, 7, 14, 14]);
-  // A miss and a correct answer later the same day: back to level 1, due tomorrow (as before).
+  // A miss and correct answers later the same day: level 1, then 2 (ordinary play is not limited to one step a day).
   wrong(w, '9x9', now + 1000); assert.equal(w.facts['9x9'].level, 0);
   right(w, '9x9', now + 600000 + E.CONFIG.helpWindowMs); assert.equal(w.facts['9x9'].level, 1);
-  right(w, '9x9', now + 700000 + E.CONFIG.helpWindowMs); assert.equal(w.facts['9x9'].level, 1, 'and no further that day');
+  right(w, '9x9', now + 700000 + E.CONFIG.helpWindowMs); assert.equal(w.facts['9x9'].level, 2);
+  // The simulated learner's two weeks (the whole challenge, check included) never send `named`.
+  // Day 1 of a challenge: a new fact asked in New Facts, the Mix-Up or the Quick Check ends the day above level 2 (2, then 3, ...).
+  const sim = simulate({ size: 'short', seed: 3, days: 1 });
+  const levels = Object.values(sim.state.facts).map((r) => r.level - (r.streak - 1));
+  assert.ok(Object.values(sim.state.facts).some((r) => r.streak >= 2 && r.level === r.streak + 1), 'levels climb within a day in the daily challenge');
+  assert.ok(levels.every((x) => x === 2), 'known on sight (2), then one level for every further answer that day');
 });
 
 test('R-40: free play gives mixed-practice credit only among other facts', () => {

@@ -12,8 +12,10 @@ export const CONFIG = {
   // many separate days, with at least this many of them answered during mixed practice. With `consecutive`, the answers
   // must be an unbroken run (a miss starts the count again).
   mastery: { independentCorrect: 3, distinctDays: 2, mixedCorrect: 1, consecutive: true },
-  // Spaced review: days until the next review after an independent correct answer, by review level (0 to 5). The level
-  // rises at most once a calendar day: answering the same fact again on the same day does not push its review further out.
+  // Spaced review: days until the next review after an independent correct answer, by review level (0 to 5). Every
+  // independent answer raises the level by one (frozen rule). The one exception is a free-play round whose facts were
+  // named in the address (#/play/derby?facts=7x8,7x8): there the same fact is repeated on purpose, so its level rises at
+  // most once a calendar day (see `named` in submit).
   intervalsDays: [0, 1, 2, 4, 7, 14],
   // A brand-new fact answered correctly the first time it is ever seen starts higher (it is probably already known).
   knownOnSightLevel: 2,
@@ -39,7 +41,9 @@ export const CONFIG = {
   // `holdNewAbove`: no new facts are introduced in a daily challenge while more than this many facts are in the "missed"
   // group (last answer wrong or helped), by session size: two sessions' worth of the "missed" part. The room goes to the
   // missed facts instead. A learner with nothing in the missed group is never affected.
-  plan: { days: 14, introduceByDay: 8, retentionShare: 0.15, holdNewAbove: { standard: 24, short: 12 } },
+  // `holdRelease`: the hold never shuts new facts out for good. After `afterDays` practice days in a row on which no new
+  // fact was started, the next challenge introduces up to `facts` new facts, and the count starts again.
+  plan: { days: 14, introduceByDay: 8, retentionShare: 0.15, holdNewAbove: { standard: 24, short: 12 }, holdRelease: { afterDays: 2, facts: 2 } },
   // Fluency (automatic recall) is tracked apart from accuracy and never changes mastery. A fact is "automatic" when its
   // last `run` answers were all independent and recalled within `goalMs`. Recall time is the time until the first digit
   // was typed; where that was not recorded it is the whole answer time less `inputMsPerKey` for each key pressed.
@@ -181,9 +185,12 @@ export function parseAnswer(text) {
  *   keyMs    time until the first digit was typed (optional; used for fluency only)
  *   coached  true where a miss opens the coach (the games); false where it does not (the checks and assessments)
  *   blank    an assessment question skipped on purpose
+ *   named    true only for a free-play question that the address named (?facts=...), never in the daily challenge,
+ *            ordinary free play or an assessment. A named fact already answered alone today keeps its review level and
+ *            review date (it still counts toward the run). Without `named` every independent answer raises the level.
  * Returns { ok, valid, kind, correctAnswer, newlyMastered, lostMastery }. An answer that is not a whole number changes nothing.
  */
-export function submit(state, id, { answer, first = true, helped = false, mixed = false, ms = 0, keyMs = NaN, coached = false, game = '', now, blank = false }, cfg = CONFIG) {
+export function submit(state, id, { answer, first = true, helped = false, mixed = false, ms = 0, keyMs = NaN, coached = false, game = '', now, blank = false, named = false }, cfg = CONFIG) {
   const fact = getFact(id);
   if (!fact) throw new Error(`unknown fact ${id}`);
   if (!Number.isFinite(now)) throw new Error('submit needs the time');
@@ -207,7 +214,7 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
   if (kind === 'independent') {
     r.independentCorrect++; day.independent++;
     r.streak++;
-    const sameDayRepeat = r.runDays.includes(today) && r.level > 0;
+    const sameDayRepeat = named === true && r.runDays.includes(today) && r.level > 0;
     if (!r.runDays.includes(today)) r.runDays.push(today);
     if (!r.indDays.includes(today)) r.indDays.push(today);
     if (mixed) { r.runMixed++; r.mixedCorrect++; }
@@ -215,8 +222,9 @@ export function submit(state, id, { answer, first = true, helped = false, mixed 
     day.rtCount++; day.rtTotal += time;
     r.recallCount++; r.recallTotal += recall; r.recallLast = recall;
     day.recallTotal += recall; if (recall <= fluencyGoal(state, cfg)) day.fast++;
-    // Spacing: the review level rises once a day. A second independent answer on a day that is already in this run
-    // (the same fact again in one sitting) still counts toward the run, but leaves the level and the review date alone.
+    // Spacing: every independent answer raises the review level (the frozen rule). Only in a round whose facts were
+    // named in the address does a second independent answer on a day already in this run leave the level and the
+    // review date alone (it still counts toward the run).
     if (!sameDayRepeat) {
       const top = cfg.intervalsDays.length - 1;
       r.level = wasNew && time <= cfg.knownOnSightMs ? Math.min(top, cfg.knownOnSightLevel) : Math.min(top, r.level + 1);
@@ -430,6 +438,30 @@ export function planStatus(state, now, cfg = CONFIG) {
 }
 
 /**
+ * Are new facts being held back today (see CONFIG.plan.holdNewAbove and holdRelease)? Read only from the saved records,
+ * so it is the same answer for the challenge and for the grown-up dashboard.
+ *   held      more facts are in the missed group than the limit for this session size, and some facts are still unstarted
+ *   missed    how many facts are in the missed group
+ *   release   how many new facts today's challenge still lets through (0 on most held days)
+ *   waited    practice days in a row, before today, on which no new fact was started
+ */
+export function newFactHold(state, now, size = 'standard', cfg = CONFIG, g = groups(state, now, cfg)) {
+  const limit = (cfg.plan.holdNewAbove || {})[size];
+  const held = Number.isFinite(limit) && g.missed.length > limit && g.fresh.length > 0;
+  const out = { held, missed: g.missed.length, limit: Number.isFinite(limit) ? limit : null, release: 0, waited: 0 };
+  const rel = cfg.plan.holdRelease;
+  if (!held || !rel || !(rel.afterDays >= 1) || !(rel.facts >= 1)) return out;
+  // Each day's row holds the number of facts started by the end of that day: a practice day that did not raise it had no new fact.
+  const today = dayKey(now);
+  const rows = Object.keys(state.days || {}).filter((k) => k < today && state.days[k] && state.days[k].attempts > 0 && Number.isFinite(state.days[k].seen)).sort().map((k) => state.days[k].seen);
+  for (let i = rows.length - 1; i >= 1 && rows[i] <= rows[i - 1]; i--) out.waited++;
+  // Nothing new yet today (a second challenge on the same day does not release again).
+  const startedToday = rows.length ? seenCount(state) - rows[rows.length - 1] : 0;
+  if (out.waited >= rel.afterDays) out.release = Math.max(0, Math.min(Math.floor(rel.facts) - startedToday, g.fresh.length));
+  return out;
+}
+
+/**
  * Today's personalized challenge. Parts, in order:
  *   warmup  facts that are close to mastery (a confident start that also finishes them off)
  *   missed  facts missed or helped before
@@ -439,7 +471,8 @@ export function planStatus(state, now, cfg = CONFIG) {
  *   check   a short independent check (no hints) on today's facts
  * The four practice parts always add up to the same number of questions: room that a short part leaves goes to the
  * facts that most need it (more missed facts first), never to a shorter session.
- * While the missed group is larger than CONFIG.plan.holdNewAbove, no new facts are introduced: the room goes to missed facts.
+ * While the missed group is larger than CONFIG.plan.holdNewAbove, new facts are held back and the room goes to missed
+ * facts; after CONFIG.plan.holdRelease.afterDays such practice days in a row a few new facts are let through (newFactHold).
  */
 export function buildSession(state, now, { size = 'standard', seed } = {}, cfg = CONFIG) {
   const n = cfg.session[size] || cfg.session.standard;
@@ -451,15 +484,16 @@ export function buildSession(state, now, { size = 'standard', seed } = {}, cfg =
   const take = (list, count) => { const out = []; for (const id of list) { if (out.length >= count) break; if (!used.has(id)) { used.add(id); out.push(id); } } return out; };
 
   // Too many facts are being missed: hold the new ones back until the backlog is worked down.
-  const holdAbove = (cfg.plan.holdNewAbove || {})[size];
-  const hold = Number.isFinite(holdAbove) && g.missed.length > holdAbove;
+  // The hold is never for good: after a few held days a small number of new facts is let through (newFactHold).
+  const holding = newFactHold(state, now, size, cfg, g);
+  const hold = holding.held;
   const missed = take(g.missed, n.missed);
   let warmup = take(g.advance, n.warmup);
   // The pace the plan needs: what is left to introduce, spread over the days left for introducing.
   const pace = Math.ceil(g.fresh.length / Math.max(1, goal.introduceByDay - day + 1));
   const freshMost = n.fresh + (n.missed - missed.length);   // room a short "missed" list leaves
   if (warmup.length < n.warmup) warmup = warmup.concat(take([...g.masteredDue, ...g.mastered, ...(hold ? [] : g.fresh)], n.warmup - warmup.length));
-  const fresh = hold ? [] : take(g.fresh, Math.min(Math.max(n.fresh, pace), freshMost));
+  const fresh = hold ? take(g.fresh, holding.release) : take(g.fresh, Math.min(Math.max(n.fresh, pace), freshMost));
 
   const room = () => budget - warmup.length - missed.length - fresh.length - mixed.length;
   const mixed = [];

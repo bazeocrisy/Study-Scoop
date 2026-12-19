@@ -122,11 +122,14 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     setTimeout(() => { if (S.closed) return; S.locked = false; saved.textContent = ''; paint(); }, 180);
   }
   function finish() { close(); onDone(); }
-  // Keys. Enter with an answer typed ALWAYS sends that typed answer, whatever has focus ("I don't know yet" and "Save
-  // and leave" included): it can never press a button instead. Enter with nothing typed does nothing, unless the
-  // learner moved to a button with Tab: then Enter (or Space) presses that button, as on any page. A number-pad key
-  // reached with Tab is pressed by Space or Enter; a pad key that only has focus because it was clicked or tapped does
-  // not capture Enter (click 5, click 6, press Enter means "send 56").
+  // Keys. Enter with an answer typed ALWAYS sends that typed answer, whatever has focus ("I don't know yet", "Save and
+  // leave" and a number-pad key included): it can never press a button instead. Enter with nothing typed does nothing,
+  // unless the learner moved to a button with Tab: then Enter (or Space) presses that button, as on any page; holding
+  // the key down presses it once, not again and again. A number-pad key reached with Tab is pressed by Space, and by
+  // Enter while nothing is typed; a pad key that only has focus because it was clicked or tapped never captures Enter
+  // (click 5, click 6, press Enter means "send 56").
+  // Space on "I don't know yet" or "Save and leave" while digits are typed does nothing: a typed answer is never
+  // thrown away by a key. (Erase the digits, or click the button, to skip.)
   function onKey(e) {
     if (e.key === 'Tab') S.byKeyboard = true;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -134,18 +137,24 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     const t = e.target, button = t instanceof HTMLButtonElement, padKey = button && t.dataset.k;
     if (padKey && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();                                // handled here, once (the browser's own click is cancelled)
-      if (!e.repeat) press(e.key === 'Enter' && !S.byKeyboard ? 'go' : padKey);
+      if (!e.repeat) press(e.key === 'Enter' && (S.input || !S.byKeyboard) ? 'go' : padKey);
       return;
     }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
     else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); press('del'); }
     else if (e.key === 'Enter') {
-      if (button && !S.input && S.byKeyboard) return;    // a button chosen with Tab, nothing typed: Enter presses it
+      // a button chosen with Tab, nothing typed: Enter presses it (the browser's own click), once however long it is held
+      if (button && !S.input && S.byKeyboard) { if (e.repeat) e.preventDefault(); return; }
       e.preventDefault(); if (!e.repeat) press('go');    // (with nothing typed, GO does nothing)
-    }
+    } else if (e.key === ' ' && button && S.input) { e.preventDefault(); S.spaceHeld = true; }
   }
-  // Some browsers click a focused button when Space is let go: for a pad key that press was already handled on key down.
-  function onKeyUp(e) { if (e.key === ' ' && gate.hidden && e.target instanceof HTMLButtonElement && e.target.dataset.k) e.preventDefault(); }
+  // Some browsers click a focused button when Space is let go: for a pad key that press was already handled on key
+  // down, and for another button with digits typed it is not a press at all.
+  function onKeyUp(e) {
+    if (e.key !== ' ' || !gate.hidden || !(e.target instanceof HTMLButtonElement)) return;
+    if (e.target.dataset.k || S.spaceHeld) e.preventDefault();
+    S.spaceHeld = false;
+  }
   function onPointer() { S.byKeyboard = false; }
   // Time away from the page is not assessment time.
   function onVisible() {

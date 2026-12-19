@@ -696,7 +696,7 @@ try {
     eq([await text('.boot-fail p'), await count('[data-act="boot-reload"]'), await b.js('return !!document.body.dataset.ready;'), await b.js('return document.querySelector(".boot-fail").getAttribute("role");')], ['Math Arcade could not start. Check the internet connection, then try again.', 1, false, 'alert'], 'R-26: when a part of the arcade cannot be loaded, a plain message and "Try again" replace "Warming up"');
     await b.send('Network.setBlockedURLs', { urls: [] });
     await click('[data-act="boot-reload"]');
-    await b.waitFor('document.body.dataset.ready && document.querySelector(".home")', 10000);
+    await b.waitFor('document.body && document.body.dataset.ready && document.querySelector(".home")', 10000);   // (the page is reloading: there may be no body for a moment)
     eq(await count('.boot-fail'), 0, 'R-26: "Try again" reloads, and the arcade starts');
     b.failures.length = 0;
   }
@@ -907,6 +907,171 @@ try {
     await click('.shop-item[data-item="stadium-night"] button');
     eq([(await saved()).profile.equipped.stadium, await b.js('return document.querySelector(\'.shop-item[data-item="stadium-night"] img\').getAttribute("src").split("/").pop();')], ['stadium-night', 'thumb-derby-stadium-night.webp'], 'R-25: unlocking from the shop works as before');
     eq([b.failures.slice(fails).filter((f) => String(f).includes('/art/')), errorsFrom(from)], [[], []], 'R-25: no picture failed to load, no script errors');
+  }
+
+  // ==== Round 2 (independent verification) ================================================================================
+  // ---- R-02 with a REAL second tab (window.open: its own top-level page, sharing storage), and ten turns of ping-pong
+  {
+    await setData(blank());
+    const from = b.errors.length;
+    await open('#/play/derby?facts=2x2');
+    await asking();
+    await tap(4); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
+    // a click (a real user gesture) may open a tab; the second tab is reached again by its name after a reload
+    const openTab = (url) => b.send('Runtime.evaluate', { expression: `window.__t2 = window.open(${JSON.stringify(url)}, 'arcade-tab-2'); !!window.__t2`, userGesture: true, returnByValue: true });
+    const tab2 = (body) => b.js(`const w = window.__t2 && !window.__t2.closed ? window.__t2 : (window.__t2 = window.open('', 'arcade-tab-2')); ${body}`);
+    const r = await openTab(page + '#/play/galaxy?facts=3x3');
+    eq(r.result.result.value, true, 'R-02 real tab: a second tab opens');
+    await b.waitFor('document.body.dataset.stale === "true"', 10000);
+    eq(await tab2('return w.top === w && w !== window && !w.frameElement;'), true, 'R-02 real tab: it is a top-level page of its own, not a frame');
+    const stoppedHere = () => b.js('return { h1: document.querySelector("#arcade h1")?.textContent, game: !!window.__arcadePlay, flag: __arcade.stale() };');
+    const stoppedThere = () => tab2('return w.__arcade ? { h1: w.document.querySelector("#arcade h1")?.textContent, game: !!w.__arcadePlay, flag: w.__arcade.stale() } : null;');
+    const STOPPED = { h1: 'Math Arcade is open in another tab', game: false, flag: true };
+    eq(await stoppedHere(), STOPPED, 'R-02 real tab: the first tab stops when the second opens');
+    const facts = ['3x3', '4x4', '5x5', '6x6', '7x7', '8x8', '9x9', '2x3', '2x4', '2x5', '2x6'];
+    const playThere = async (id) => {
+      await b.waitFor(`(() => { const w = window.__t2; return w && w.__arcadePlay && w.__arcadePlay.state().phase === 'asking' && w.__arcadePlay.state().fact === ${JSON.stringify(id)}; })()`, 15000);
+      await tab2(`for (const k of ${JSON.stringify([...String(product(id)), 'go'])}) w.document.querySelector('.pad [data-k="' + k + '"]').click();`);
+      await b.waitFor(`(() => { const o = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); return o.facts[${JSON.stringify(id)}] && o.facts[${JSON.stringify(id)}].independentCorrect === 1; })()`, 8000);
+    };
+    await playThere('3x3');
+    // ping-pong: "Play here instead" in turn, one answer each turn; nothing is ever lost, the other tab is always stopped
+    for (let turn = 1; turn <= 10; turn++) {
+      const id = facts[turn], here = turn % 2 === 1;
+      if (here) {
+        const before = await b.js('return performance.timeOrigin;');
+        await b.clickAt('[data-act="use-here"]');
+        await b.waitFor(`performance.timeOrigin !== ${before} && document.body.dataset.ready && !!window.__arcade`, 10000);
+        await b.waitFor(`(() => { const w = window.__t2 && !window.__t2.closed ? window.__t2 : (window.__t2 = window.open('', 'arcade-tab-2')); return w.__arcade && w.__arcade.stale(); })()`, 8000);
+        eq([await b.js('return __arcade.stale();'), await stoppedThere()], [false, STOPPED], `R-02 real tab, turn ${turn}: this tab plays, the other one is stopped`);
+        await hash(`#/play/derby?facts=${id}`); await asking();
+        await tap(product(id)); await go();
+        await b.waitFor(`(() => { const o = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); return o.facts[${JSON.stringify(id)}] && o.facts[${JSON.stringify(id)}].independentCorrect === 1; })()`, 8000);
+      } else {
+        await tab2('w.document.querySelector(\'[data-act="use-here"]\').click();');
+        await b.waitFor('document.body.dataset.stale === "true"', 10000);
+        await b.waitFor('(() => { const w = window.__t2; return w && w.__arcade && !w.__arcade.stale() && w.document.body.dataset.ready; })()', 10000);
+        eq(await stoppedHere(), STOPPED, `R-02 real tab, turn ${turn}: the other tab took over, this one is stopped`);
+        await tab2(`w.location.hash = '#/play/galaxy?facts=${id}';`);
+        await playThere(id);
+      }
+      eq(Object.keys((await saved()).facts).sort(), ['2x2', ...facts.slice(0, turn + 1)].sort(), `R-02 real tab, turn ${turn}: every answer of both tabs is saved (${turn + 2} facts)`);
+    }
+    // the stopped tab leaving the page writes nothing over the owner's progress
+    await tab2('w.location.hash = "#/rewards";'); await b.wait(400);   // the owner is on a menu screen: it is not saving
+    const final = await rawSaved();
+    await b.js('window.dispatchEvent(new Event("pagehide"));');
+    eq(await rawSaved(), final, 'R-02 real tab: the stopped tab saves nothing when it is left');
+    await tab2('w.close();');
+    eq(errorsFrom(from), [], 'R-02 real tab: no script errors');
+  }
+
+  // ---- R-01: two usable files, then Replace: the SECOND file is restored, once; and V1-04: focus after a damaged file
+  {
+    const named = (days, nickname) => { const p = progress(days); p.profile.nickname = nickname; return p; };
+    const mine = named(3, 'Mine'), one = named(4, 'First'), two = named(5, 'Second');
+    await setData(mine);
+    const from = b.errors.length;
+    await open('#/grownups');
+    await chooseFile(write('first.json', one));
+    await b.waitFor('document.querySelector(\'[data-act="restore-yes"]\')');
+    eq(await b.js('return [...document.querySelectorAll(".restore-table tbody tr")].at(-1).children[1].textContent;'), 'First', 'R-01 two files: the first file is shown');
+    await chooseFile(write('second.json', two));
+    await b.waitFor('[...document.querySelectorAll(".restore-table tbody tr")].at(-1)?.children[1].textContent === "Second"');
+    eq([await count('[data-act="restore-yes"]'), (await saved()).profile.nickname], [1, 'Mine'], 'R-01 two files: one question, about the second file; nothing changed yet');
+    await b.clickAt('[data-act="restore-yes"]');
+    await b.waitFor(`JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})).profile.nickname === 'Second'`, 5000);
+    const db = await saved();
+    eq([db.profile.nickname, Object.keys(db.facts).length, db.facts, db.sessions.length], ['Second', Object.keys(two.facts).length, two.facts, two.sessions.length], 'R-01 two files: Replace restores the second file, whole (nothing of the first)');
+    eq(await b.js('return JSON.stringify(__arcade.data().facts) === JSON.stringify(JSON.parse(localStorage.getItem(' + JSON.stringify(KEY) + ')).facts);'), true, 'R-01 two files: the page and storage agree');
+    // V1-04: a usable file (the question has focus), then a damaged one: the question goes, focus is not left on the page body
+    await chooseFile(write('first.json', one));
+    await b.waitFor('document.querySelector(\'[data-act="restore-yes"]\')');
+    eq(await b.js('return document.activeElement.tagName;'), 'H3', 'V1-04: (the question has focus)');
+    const before = await rawSaved();
+    await chooseFile(write('broken.json', '{"schema":1,"facts":{'));
+    await b.waitFor('document.querySelector(".restore-msg").dataset.kind === "error"');
+    eq([await count('[data-act="restore-yes"]'), await b.js('const a = document.activeElement; return a.tagName + ":" + (a.dataset.act || "");'), await rawSaved() === before], [0, 'INPUT:restore', true], 'V1-04: after a damaged file replaces a pending question, focus is on the file chooser (not the page body) and nothing changed');
+    eq(errorsFrom(from), [], 'R-01 two files / V1-04: no script errors');
+  }
+
+  // ---- V2-04 note: restoring a backup from the recovery screen: the grown-up page says at once that a copy is kept
+  {
+    await setData('this is not saved progress');
+    await open('#/');
+    await b.waitFor('document.querySelector(".recover")');
+    await chooseFile(write('good.json', progress(2)));
+    await b.waitFor('document.querySelector(\'[data-act="restore-yes"]\')');
+    await b.clickAt('[data-act="restore-yes"]');
+    await b.waitFor('document.querySelector(".home")');
+    eq(await count('[data-notice="aside"]'), 1, 'V2-04: home says a copy of unreadable data is kept, with no reload');
+    await hash('#/grownups');
+    eq([await count('[data-notice="aside"]'), await count('[data-act="aside-file"]'), await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`)], [1, 1, 'this is not saved progress'], 'V2-04: the grown-up page shows the note and the "save the old data" button right after the restore');
+    // a second unreadable save later: the first copy is still there
+    await setData('a second unreadable save', { keep: true });
+    await b.js(`localStorage.setItem(${JSON.stringify(ASIDE)}, 'this is not saved progress');`);
+    await open('#/');
+    await b.waitFor('document.querySelector(".recover")');
+    const kept = await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`);
+    eq([kept.startsWith('this is not saved progress'), kept.endsWith('a second unreadable save'), kept.length > 60], [true, true, true], 'V2-04: a second unreadable save does not replace the first copy (both are kept)');
+  }
+
+  // ---- V2-03: an address that is not a game does not trap the Back button; leftovers: ?facts= skips bad entries
+  {
+    await setData(blank());
+    await open('#/');
+    await hash('#/rewards');
+    for (const bad of ['#/play/constructor', '#/play/pong']) {
+      await b.js(`location.hash = ${JSON.stringify(bad)};`);
+      await b.waitFor('location.hash === "#/" && !!document.querySelector(".home")', 5000);
+      await b.js('history.back();');
+      await b.waitFor('location.hash !== "#/"', 3000).catch(() => {});
+      await b.wait(200);
+      eq([await b.js('return location.hash;'), await count('.rewards')], ['#/rewards', 1], `V2-03: after ${bad} sends the learner home, Back goes to the screen before it (no loop)`);
+    }
+    // (In this long run the tab is at the browser's limit of 50 history entries, where the entry before can be the
+    // blank page the test itself opened; run alone it is '#/'. Either way Back has gone on past the bad address.)
+    const len = await b.js('return history.length;');
+    await b.send('Runtime.evaluate', { expression: 'history.back()' }); await b.wait(500);
+    const where = await b.js('return location.href;').catch((e) => `no page (${e.message})`);
+    if (process.env.SS_DEBUG) console.log(`  V2-03 debug: third Back lands on ${where}, history length ${len}`);
+    expect(where.endsWith('#/') || where === 'about:blank', `V2-03: and Back again goes on, past it (now at ${where}, history length ${len})`);
+    await open('#/play/derby?facts=13x13,abc,7x7,,0x5,6x7'); await asking();
+    eq([(await st()).fact, await b.js('return __arcade.data().freeRun.first;')], ['7x7', ['6x7']], 'leftover: ?facts=13x13,abc,7x7,,0x5,6x7 keeps the valid facts (7x7 then 6x7) and skips the rest');
+    await open('#/play/derby?facts=abc'); await asking();
+    expect(!!E.getFact((await st()).fact), 'leftover: a list with no valid fact is an ordinary round');
+  }
+
+  // ---- V3-01: the grown-up page says when new facts are being slowed; "right on track" is not said with 0 on the check
+  {
+    const held = blank(); held.settings.size = 'short';
+    const t0 = Date.now() - 3600000;
+    E.introOrder().slice(0, 20).forEach((id, i) => E.submit(held, id, { answer: product(id) + 1, now: t0 + i * 1000, ms: 2000 }));
+    await setData(held);
+    await open('#/grownups');
+    eq([await count('.plan-hold'), await text('.plan-hold')], [1, 'New facts are slowed while 20 missed facts get extra practice. A few new facts are still added every few days. Missed facts are listed under "Facts needing review" below.'], 'V3-01: the dashboard says new facts are slowed, with the number');
+    const few = blank(); few.settings.size = 'short';
+    E.introOrder().slice(0, 12).forEach((id, i) => E.submit(few, id, { answer: product(id) + 1, now: t0 + i * 1000, ms: 2000 }));
+    await setData(few);
+    await open('#/grownups');
+    eq(await count('.plan-hold'), 0, 'V3-01: at the limit (12 missed, short sessions) nothing is held and nothing is said');
+    await setData(blank()); await open('#/grownups');
+    eq(await count('.plan-hold'), 0, 'V3-01: a new learner sees no such note');
+    // good practice, then nothing right on the Quick Check
+    const st0 = blank(); nearlyDone(st0, { left: 1, checkAnswer: (id) => product(id) + 1 });
+    await setData(st0);
+    await open('#/daily');
+    await b.waitFor('document.querySelector(".quiz")');
+    await finishCheck((id) => product(id) + 1);
+    await b.waitFor('document.querySelector("[data-daily=\\"done\\"]")');
+    const line = await text('.done-plan');
+    eq([await b.js('const d = document.querySelector(".done").dataset; return [d.tough, d.check, d.bonus];'), /on track/.test(line), line], [['false', 'none', '0'], false, 'You finished all the practice. The Quick Check was hard today. Those facts will come back, and the coach will help you with them.'], 'round 2: good practice with 0 right on the Quick Check does not end "right on track"');
+    const st1 = blank(); nearlyDone(st1, { left: 1 });
+    await setData(st1); await open('#/daily');
+    await b.waitFor('document.querySelector(".quiz")');
+    await finishCheck((id) => product(id));
+    await b.waitFor('document.querySelector("[data-daily=\\"done\\"]")');
+    eq([await b.js('return document.querySelector(".done").dataset.check;'), /^Day 1 of 14/.test(await text('.done-plan'))], ['some', true], 'round 2: a check with right answers still shows the plan line');
   }
 
   console.log(`math-arcade-audit-data.browser: ${checks} checks passed`);

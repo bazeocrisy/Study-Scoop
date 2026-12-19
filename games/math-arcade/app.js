@@ -256,6 +256,7 @@ function dailySource(s) {
     active(ms) { s.activeMs += ms; },
     missionSeed: () => Number(String(s.startedAt).slice(-4)) || 0,
     round: () => s.round || (s.round = { solo: 0, best: 0, saves: 0, answered: 0 }),
+    scene(v) { if (v !== undefined) s.scenes = { ...(s.scenes || {}), [s.game]: v }; return (s.scenes || {})[s.game] || null; },
     missionDone: () => !!s.missionMet,
     missionMet() { s.missionMet = true; },
   };
@@ -312,8 +313,10 @@ function dailyDone() {
   const bonus = s.bonus ?? BONUS;
   // A challenge where most first tries were missed does not end with "right on track": it ends with what happens next.
   const tough = s.tally.asked > 0 && s.tally.firstCorrect * 2 < s.tally.asked;
-  screen(h('section', { class: 'done', dataset: { daily: 'done', tough: String(tough), bonus: String(bonus) } },
-    h('p', { class: 'done-burst', 'aria-hidden': 'true' }, tough ? '💪' : '🎉'),
+  // Nor does a challenge whose Quick Check had nothing right (the check is the part done alone).
+  const checkMissed = !tough && s.check.length > 0 && s.tally.checkCorrect === 0;
+  screen(h('section', { class: 'done', dataset: { daily: 'done', tough: String(tough), bonus: String(bonus), check: checkMissed ? 'none' : 'some' } },
+    h('p', { class: 'done-burst', 'aria-hidden': 'true' }, tough || checkMissed ? '💪' : '🎉'),
     h('h1', {}, 'Challenge complete!'),
     h('div', { class: 'tiles' },
       h('div', { class: 'tile' }, h('small', {}, 'Questions'), h('b', {}, s.tally.asked)),
@@ -321,7 +324,8 @@ function dailyDone() {
       h('div', { class: 'tile' }, h('small', {}, 'Quick Check'), h('b', {}, `${s.tally.checkCorrect} of ${s.check.length}`)),
       h('div', { class: 'tile' }, h('small', {}, 'Facts mastered'), h('b', {}, `${sum.counts.mastered} of 144`))),
     tough ? h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, 'That was a tough one, and you kept going. These facts will come back, and the coach will help you with them.')
-      : h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, planLine(ps)),
+      : checkMissed ? h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, 'You finished all the practice. The Quick Check was hard today. Those facts will come back, and the coach will help you with them.')
+        : h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, planLine(ps)),
     h('p', { class: 'done-stars' }, bonus ? `+${bonus} ⭐ challenge bonus` : 'No bonus stars this time. Get one Quick Check answer right to earn the bonus.', s.trophies && s.trophies.length ? ` · 🏆 ${s.trophies.join(', ')}` : ''),
     a && a.missed.length ? h('p', {}, 'To practice next time: ', a.missed.map((id) => { const f = E.getFact(id); return `${f.a} × ${f.b}`; }).join(', '), '.') : a ? h('p', {}, 'A perfect Quick Check. Wow!') : null,
     h('div', { class: 'row' }, h('a', { class: 'btn btn-go', href: '#/' }, 'Back to the arcade'), h('a', { class: 'btn', href: '#/rewards' }, 'Spend my stars'))));
@@ -361,7 +365,10 @@ function freeSource(game, first = []) {
         st.cur = id; st.missed = false; st.named = named;
       }
       // Mixed-practice credit only when the fact really is among other facts (see E.freeMixed).
-      return { id: st.cur, mixed: E.freeMixed(st.cur, st.recent, !!st.named), repeat: (st.solo || []).includes(st.cur), part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
+      // A repeat (rewards.js): answered alone earlier in this round, or, for a fact the address named, answered alone
+      // earlier today (so opening the same one-fact address again and again pays the first-answer stars once a day).
+      const rec = db.facts[st.cur], repeat = (st.solo || []).includes(st.cur) || (!!st.named && !!rec && rec.lastKind === 'independent' && Array.isArray(rec.runDays) && rec.runDays.includes(today()));
+      return { id: st.cur, mixed: E.freeMixed(st.cur, st.recent, !!st.named), repeat, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
     },
     miss(id) { st.at = now(); if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
     done(id, kind) {
@@ -374,6 +381,7 @@ function freeSource(game, first = []) {
     active(ms) { st.activeMs += ms; },
     missionSeed: () => st.seed,
     round: () => st.round || (st.round = { solo: 0, best: 0, saves: 0, answered: 0 }),
+    scene(v) { if (v !== undefined) st.scene = v; return st.scene || null; },
     missionDone: () => !!st.missionMet,
     missionMet() { st.missionMet = true; },
   };
@@ -381,11 +389,13 @@ function freeSource(game, first = []) {
 const QUERY_MAX = 600;   // room for a long list of facts; nothing longer is read, and none of it is saved
 function freePlay(game, query = '') {
   // Only the three games are games: "constructor", "toString" and the like are names every object has, not games.
-  if (!isGame(game)) { go('#/'); return; }
+  // The bad address is replaced in the history (not followed by a new entry), so Back does not loop through it.
+  if (!isGame(game)) { location.replace('#/'); return; }
   if (stopped()) return;
   setTitle(GAME_NAMES[game]);
   shut(); document.body.dataset.screen = 'play';
-  const first = (/(?:^|&)facts=([0-9x,]+)/.exec(String(query).slice(0, QUERY_MAX)) || [, ''])[1].split(',').filter((id) => E.getFact(id)).slice(0, 144);
+  // Every entry is checked on its own: one that is not a fact (13x13, abc) is skipped and the valid ones are kept.
+  const first = (/(?:^|&)facts=([^&]*)/.exec(String(query).slice(0, QUERY_MAX)) || [, ''])[1].split(/,|%2C/i).filter((id) => E.getFact(id)).slice(0, 144);
   const src = freeSource(game, first);
   store.save();
   if (stopped()) return;

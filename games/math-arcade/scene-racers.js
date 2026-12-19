@@ -48,6 +48,25 @@ export function createRacers({ profile, art, reduced }) {
   function newRace() { st.race++; st.over = false; st.me.m = st.me.shown = 0; st.rivals.forEach((r) => { r.m = r.shown = 0; }); st.asked = 0; st.light = 1; st.left = RACE.questions; st.finish = st.line = RACE.questions * RACE.unit; }
   newRace();
 
+  /**
+   * The race standing, to be saved with the round after every finished question, and put back when the round is
+   * resumed (a reload). Without it a reload would line every car up again in the middle of a race while the question
+   * count went on, and the race would no longer show what was answered.
+   */
+  function save() { return { race: st.race, wins: st.wins, asked: st.asked, over: st.over, me: Math.round(st.me.m * 100) / 100, rivals: st.rivals.map((r) => Math.round(r.m * 100) / 100) }; }
+  function load(snap) {
+    const n = (v, max) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
+    if (!snap || typeof snap !== 'object' || !Array.isArray(snap.rivals) || snap.rivals.length !== st.rivals.length) return false;
+    const far = RACE.questions * RACE.unit * 3;
+    const race = n(snap.race, 1e6), wins = n(snap.wins, 1e6), asked = n(snap.asked, RACE.questions), me = n(snap.me, far), rivals = snap.rivals.map((v) => n(v, far));
+    if ([race, wins, asked, me, ...rivals].includes(null) || race < 1 || wins > race || !Number.isInteger(race) || !Number.isInteger(wins) || !Number.isInteger(asked)) return false;
+    st.race = race; st.wins = wins; st.asked = asked; st.over = snap.over === true && asked >= 1;
+    st.me.m = st.me.shown = me; st.rivals.forEach((r, i) => { r.m = r.shown = rivals[i]; });
+    st.light = asked ? 0 : 1; st.left = Math.max(0, RACE.questions - asked);
+    st.finish = st.line = Math.max(leaderNow() + (st.left + 1) * RACE.unit, RACE.unit);
+    if (st.over) st.place = placeNow();
+    return true;
+  }
   const leaderNow = () => Math.max(st.me.m, ...st.rivals.map((r) => r.m));
   /** `left`: how many questions come after this one in the round (free play), or null when the race keeps its own count. */
   function ask(fact, { left = null } = {}) {
@@ -217,7 +236,7 @@ export function createRacers({ profile, art, reduced }) {
   }
 
   return {
-    name: 'racers', ask, resolve, update, draw, backdrop, focus: { x: 540, min: 800 },
+    name: 'racers', ask, resolve, save, load, update, draw, backdrop, focus: { x: 540, min: 800 },
     stats: () => [['Place', PLACE[placeNow() - 1]], ['Wins', st.wins]],
     state: () => ({ you: [ME_X0 - st.slow * 30, 782 - 142], sign: st.fact && !st.over && !st.answered ? [st.narrow ? 'narrow' : 'wide'] : null, race: st.race, me: Math.round(st.me.m), rivals: st.rivals.map((r) => Math.round(r.m)), place: placeNow(), over: st.over, wins: st.wins, finish: Math.round(st.finish), left: st.left, asked: st.asked, turbo: st.turbo, car: car.id, paint: paint.id, track: track.id, scroll: st.scroll, art: { car: art.has(car.id.replace('car-', 'racers-car-')), track: art.has(track.id.replace('track-', 'racers-bg-')), rivals: [1, 2, 3].every((n) => art.has(`racers-rival-${n}`)) } }),
   };

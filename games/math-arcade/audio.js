@@ -8,7 +8,8 @@
 // wrapper around `speak` is stepped around, or narration stays silent). No device voice: narration is silent and the
 // game plays the same.
 
-let ctx = null, master = null, noiseBuf = null, broken = false;
+let ctx = null, master = null, noiseBuf = null, broken = false, failed = 0, retryAt = 0;
+const RETRY_MS = 2000, MAX_TRIES = 4;   // a sound engine that cannot be opened: wait longer each time, then stop asking
 const prefs = { volume: 0.7, muted: false, narration: true };
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 export const log = [];   // the last effects and lines asked for (also what a test reads)
@@ -25,6 +26,7 @@ export function unlock() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+      if (failed && Date.now() < retryAt) return;   // it could not be opened a moment ago: not again on every key press
       made = new AC();
       const gain = made.createGain(); gain.gain.value = prefs.muted ? 0 : prefs.volume; gain.connect(made.destination);
       const buf = made.createBuffer(1, made.sampleRate, made.sampleRate);
@@ -38,6 +40,8 @@ export function unlock() {
       if (p && typeof p.catch === 'function') p.catch(() => {});
     }
   } catch {
+    // Could not be opened at all (the constructor threw): tried again later, a few times, with a longer wait each time.
+    if (!made && !ctx) { failed++; retryAt = Date.now() + RETRY_MS * 2 ** (failed - 1); if (failed >= MAX_TRIES) broken = true; }
     // A context that was opened but could not be set up is closed, never left behind, and not tried again.
     if (made && made !== ctx) { broken = true; try { const p = made.close(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch { /* ignore */ } }
   }

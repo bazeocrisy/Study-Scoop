@@ -168,6 +168,58 @@ try {
     eq([a.length, a[8] && a[8].id, a[8] && a[8].answer], [9, id, product(id)], `${name}: digits clicked on the pad and Enter on the keyboard store exactly that answer`);
     eq(a.filter((x) => x.answer === null).length, 3, `${name}: only the three deliberate skips are stored as skipped`);
   }
+  // V1-01 and its two notes (round 2): Tab onto a pad key with digits typed, a held Enter on the skip button, and
+  // Space on the skip button with digits typed. Runs after skipSuite, in the part and in the timed round.
+  async function tabSuite(name, answers) {
+    const base = (await answers()).length;
+    const settle = async (want) => { await b.waitFor(`(${answers.page}).length === ${base + want}`, 4000).catch(() => {}); await b.wait(260); return (await answers()).slice(base); };
+    const down = (k, autoRepeat) => b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k === ' ' ? 'Space' : k, windowsVirtualKeyCode: VK[k], text: k === 'Enter' ? '\r' : ' ', autoRepeat });
+    const up = (k) => b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k === ' ' ? 'Space' : k, windowsVirtualKeyCode: VK[k] });
+    let a, id;
+    // 1. the verifier's steps: click "I don't know yet", Tab once (focus lands on pad key 1), type the answer, Enter
+    await b.clickAt('.quiz [data-act="skip"]');
+    a = await settle(1);
+    await key('Tab');
+    eq((await focused()).k, '1', `${name} V1-01: one Tab after the click puts focus on pad key 1`);
+    id = await quizFact();
+    await type(product(id));
+    await key('Enter');
+    a = await settle(2);
+    eq([a.length, a[1] && a[1].id, a[1] && a[1].answer, await quizBox()], [2, id, product(id), ''], `${name} V1-01: with a pad key focused by Tab, a typed answer and Enter send the typed answer (no extra digit, nothing stuck)`);
+    // 2. negative: the same pad key, nothing typed: Enter presses that key (a keyboard user's way to type), so does Space
+    id = await quizFact();
+    eq((await focused()).k, '1', `${name} V1-01: (pad key 1 still has focus)`);
+    await key('Enter');
+    eq([await quizBox(), (await settle(2)).length], ['1', 2], `${name} V1-01: Enter on a pad key reached with Tab, with nothing typed, presses that key`);
+    await key(' ');
+    eq([await quizBox(), (await answers()).length - base], ['11', 2], `${name} V1-01: Space on a pad key always presses that key`);
+    await key('Backspace'); await key('Backspace');
+    eq(await quizBox(), '', `${name} V1-01: (erased)`);
+    // 3. Enter HELD on the skip button reached with Tab: one skip, however long it is held (repeats come 250 ms apart,
+    //    longer than the pause between two questions)
+    expect(await tabTo('.quiz [data-act="skip"]'), `${name} V1-01: Tab reaches "I don't know yet"`);
+    id = await quizFact();
+    await down('Enter', false);
+    for (let i = 0; i < 4; i++) { await b.wait(250); await down('Enter', true); }
+    await up('Enter');
+    a = await settle(3); await b.wait(300);
+    a = (await answers()).slice(base);
+    eq([a.length, a[2] && a[2].id, a[2] && a[2].answer], [3, id, null], `${name} V1-01: Enter held down on the skip button skips one question, not several`);
+    // 4. Space on the skip button while digits are typed: the typed answer is not thrown away; Enter then sends it
+    id = await quizFact();
+    eq((await focused()).act, 'skip', `${name} V1-01: (the skip button still has focus)`);
+    await type(product(id));
+    await key(' '); await b.wait(350);
+    eq([(await answers()).length - base, await quizBox(), await quizFact()], [3, String(product(id)), id], `${name} V1-01: Space on the skip button with digits typed does nothing (the answer is kept)`);
+    await key('Enter');
+    a = await settle(4);
+    eq([a.length, a[3] && a[3].id, a[3] && a[3].answer], [4, id, product(id)], `${name} V1-01: and Enter sends the typed answer`);
+    //    ... with nothing typed, Space on the skip button still skips (as before)
+    id = await quizFact();
+    await key(' ');
+    a = await settle(5);
+    eq([a.length, a[4] && a[4].id, a[4] && a[4].answer], [5, id, null], `${name} V1-01: Space on the skip button with nothing typed skips`);
+  }
   const runAnswers = (expr) => Object.assign(() => b.js(`return (${expr});`), { page: expr });
 
   // -- Quick Check (the end of the daily challenge)
@@ -187,6 +239,7 @@ try {
   await b.clickAt('[data-act="part-0"]');
   await b.waitFor('document.querySelector(".quiz")');
   await skipSuite('Assessment part', runAnswers('__arcade.data().assessRun.answers'));
+  await tabSuite('Assessment part', runAnswers('__arcade.data().assessRun.answers'));
 
   // -- the timed round
   await seed(null);
@@ -198,6 +251,7 @@ try {
   const f0 = await focused();
   expect(f0.tag !== 'BODY', `Timed round: focus is on the question after "Start the clock" (${JSON.stringify(f0)})`);
   await skipSuite('Timed round', runAnswers('__arcade.data().assessRun.answers'));
+  await tabSuite('Timed round', runAnswers('__arcade.data().assessRun.answers'));
   });
 
   await section('R-11', async () => {
@@ -562,6 +616,100 @@ try {
     await b.waitFor('__arcadePlay.state().phase === "asking" && __arcadePlay.state().fact === "6x7"', 9000);
     eq([await b.js('return [window.__made, window.__closed];'), b.errors.slice(errs)], [[1, 1], []], 'R-67: when sound set-up throws, the one context is closed and no new one is opened on every key (13 key presses)');
   }
+  });
+
+  await section('Round 2', async () => {
+  // ==== Round 2 (independent verification): V4-06, V3-09, V3-07, V3-08 ================================================
+  const right = async () => { const s0 = await st(); await type(product(s0.fact)); await key('Enter'); await b.waitFor(`!window.__arcadePlay || (__arcadePlay.state().count > ${s0.count} && __arcadePlay.state().phase === 'asking')`, 20000); };
+  const missThenRight = async () => {
+    const s0 = await st();
+    await type(product(s0.fact) + 1); await key('Enter');
+    await b.waitFor('__arcadePlay.state().phase === "retry"', 10000);
+    await type(product(s0.fact)); await key('Enter');
+    await b.waitFor(`!window.__arcadePlay || (__arcadePlay.state().count > ${s0.count} && __arcadePlay.state().phase === 'asking')`, 20000);
+  };
+  const tiles = () => b.js('return Object.fromEntries([...document.querySelectorAll(".done .tile")].map((t) => [t.querySelector("small").textContent, t.querySelector("b").textContent]));');
+  // ---- V4-06: nine misses, a reload before question 10, one right answer: not a win
+  await seed(null);
+  await open('#/play/racers'); await asking();
+  for (let i = 0; i < 9; i++) await missThenRight();
+  const before = (await st()).scene;
+  eq([(await st()).n, before.asked], [10, 10], 'V4-06: (question 10 of 10 is on screen after nine misses)');
+  await open('#/play/racers'); await asking();
+  const after = (await st()).scene;
+  eq([(await st()).n, after.rivals, after.race], [10, before.rivals, 1], 'V4-06: after a reload it is still question 10, and the rivals are where they were (not back at the start)');
+  expect(after.me > 0 && after.me <= before.me && after.place === before.place && after.place > 1, `V4-06: the learner's car is where the nine helped answers left it (${after.me}, place ${after.place})`);
+  await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  let d = await data();
+  eq([(await tiles()).Wins, (await tiles()).Place !== '1st', d.profile.counters.wins, d.profile.counters.races, !!d.profile.trophies.checkered], ['0', true, 0, 1, false], 'V4-06: nine misses, a reload and one right answer finish the race truthfully: no win, no Checkered Flag');
+  // ---- the other side: every answer right, with a reload in the middle: still a win, and the streak carried on
+  await seed(null);
+  await open('#/play/racers'); await asking();
+  for (let i = 0; i < 5; i++) await right();
+  const mid = await st();
+  await open('#/play/racers'); await asking();
+  eq([(await st()).n, (await st()).streak, (await st()).scene.me, (await st()).scene.rivals], [6, mid.streak, mid.scene.me, mid.scene.rivals], 'V4-06: a reload after five right answers keeps the race and the streak');
+  for (let i = 0; i < 5; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  d = await data();
+  eq([(await tiles()).Wins, (await tiles()).Place, d.profile.counters.wins, !!d.profile.trophies.checkered], ['1', '1st', 1, true], 'V4-06: a child who answers everything right wins although the page was reloaded');
+  // ---- V3-09: one fact named ten times: no race win and no trophy from typing one answer ten times
+  await seed(null);
+  await open('#/play/racers?facts=' + Array(10).fill('7x8').join(',')); await asking();
+  for (let i = 0; i < 10; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  d = await data();
+  eq([(await tiles()).Wins, d.profile.counters.wins, d.profile.counters.races, Object.keys(d.profile.trophies).sort(), d.profile.counters.correct], ['0', 0, 1, ['first-hit'], 1], 'V3-09: one fact answered ten times by address wins no race and earns no trophy beyond the first answer');
+  // ---- V3-09: the same one-fact address opened again and again: the first-answer stars are paid once a day
+  await seed(null);
+  const stars = async () => (await data()).profile.stars;
+  await open('#/play/derby?facts=6x7'); await asking();
+  await right();
+  const first = await stars();
+  const got = [];
+  for (let i = 0; i < 3; i++) { const s0 = await stars(); await open('#/play/derby?facts=6x7'); await asking(); await right(); got.push((await stars()) - s0); }
+  eq([first, got, (await data()).profile.counters.correct, (await data()).facts['6x7'].level], [10, [2, 2, 2], 1, 2], 'V3-09: a one-fact address pays 10 stars the first time that day and 2 for each reload after it (answer counter and review level do not climb)');
+  //      negative: an ordinary round, and ten different facts named by address, are paid as always
+  await seed(null);
+  await open('#/play/derby?facts=2x2,2x3,2x4,2x5,3x3,3x4,3x5,4x4,4x5,5x5'); await asking();
+  for (let i = 0; i < 10; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  d = await data();
+  eq([d.profile.counters.correct, d.profile.counters.bestStreak, d.profile.stars >= 130, Object.values(d.facts).every((f) => f.level === 2)], [10, 10, true, true], 'V3-09: ten different facts named by address earn full stars, the streak and their levels');
+  // ---- V3-07: "mastered!" is not wiped out by a trophy earned on the same answer: the toasts take turns
+  await seed(null);
+  await open('#/'); await b.waitFor('document.querySelector(".home")');
+  await seed((db) => {
+    const day = (t) => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    const y = Date.now() - 86400000;
+    db.facts['6x7'] = { id: '6x7', attempts: 2, firstCorrect: 2, independentCorrect: 2, incorrect: 0, assisted: 0, rtCount: 2, rtTotal: 4000, rtLast: 2000, rtBest: 2000, lastPracticed: y, nextReview: y, level: 3, streak: 2, runDays: [day(y)], runMixed: 1, indDays: [day(y)], mixedCorrect: 1, mastered: false, masteredAt: 0, lapses: 0, lastKind: 'independent', recallCount: 2, recallTotal: 3000, recallLast: 1500, openHelp: 0, history: [[y, 'i', 2000, 'derby', 1, 42, 1500], [y + 1000, 'i', 2000, 'derby', 1, 42, 1500]] };
+  });
+  await open('#/play/derby?facts=6x7,9x9'); await asking();
+  await type(42); await key('Enter');
+  const toast = () => b.js('return document.querySelector(".toast").textContent;');
+  await b.waitFor('/mastered/.test(document.querySelector(".toast").textContent)', 4000);
+  const t0 = Date.now();
+  await b.wait(1300);
+  eq([/6 × 7 mastered/.test(await toast()), (await data()).profile.trophies['first-hit'] > 0], [true, true], 'V3-07: 1.3 s after it appeared the "mastered" toast is still there, although a trophy was earned on the same answer');
+  await b.waitFor('/Trophy: First Hit/.test(document.querySelector(".toast").textContent)', 6000);
+  const gap = Date.now() - t0;
+  expect(gap >= 2300 && gap < 4500, `V3-07: the trophy toast follows when the first one is over (${gap} ms later)`);
+  const liveNow = await b.js('return document.querySelector(".play > .sr-only[role=status]").textContent;');
+  expect(/Trophy: First Hit/.test(liveNow), `V3-07: and a screen reader is told each one in turn (${liveNow})`);
+  // ---- V3-08: once the answer is shown, the voice reads the skip count as the card shows it
+  await seed(null);
+  await open('#/play/derby?facts=7x8'); await asking();
+  await type(1); await key('Enter');
+  await b.waitFor('__arcadePlay.state().phase === "retry" && __arcadePlay.state().misses === 1', 10000);
+  await type(2); await key('Enter');
+  await b.waitFor('__arcadePlay.state().phase === "retry" && __arcadePlay.state().misses === 2', 10000);
+  await b.wait(200);
+  const said = (await spoken()).map((x) => x.text).at(-1);
+  const card = await b.js('return [...document.querySelectorAll(".coach-steps li")].map((li) => li.textContent);');
+  eq([await b.js('return document.querySelector(".coach").dataset.strategy;'), card.includes('8, 16, 24, 32, 40, 48, 56'), said], ['skip', true, 'Count by 8, 7 times: 8, 16, 24, 32, 40, 48, 56. 7 times 8 equals 56.'], 'V3-08: on the reveal the voice reads the whole count, as the card shows it, with no "What comes next?"');
+  await b.clickAt('.coach-foot button'); await b.wait(150);
+  eq((await spoken()).map((x) => x.text).at(-1), 'Count by 8, 7 times: 8, 16, 24, 32, 40, 48, 56. 7 times 8 equals 56.', 'V3-08: "Hear it" says the same');
   });
 
   eq(b.errors, [], 'no script or console errors in the whole run');

@@ -3,6 +3,8 @@
 //
 // strategiesFor(a, b) returns a list, best first. Each strategy:
 //   { type, title, say, steps: [{ text, sum? }], final, visual }
+// `saySolved` (optional) is what the voice says in place of `say` once the answer is shown, where `say` ends in a
+// question: the solved line as the card then shows it (a skip count read to its last number).
 // `steps` end just before the answer; `final` is the line that states it ("So 7 × 8 = 56."). The coach shows the steps
 // and lets the learner finish; the full line is shown only on a later try.
 //
@@ -42,6 +44,7 @@ function skip(a, b, turned = false) {
     type: 'skip',
     title: `Skip count by ${by}`,
     say: `${turned ? `${a} times ${b} is the same as ${b} times ${a}. ` : ''}Count by ${by}, ${times(count)}: ${shown.join(', ')}${shown.length ? '.' : ''} What comes next?`,
+    saySolved: `${turned ? `${a} times ${b} is the same as ${b} times ${a}. ` : ''}Count by ${by}, ${times(count)}: ${list.join(', ')}.`,
     steps: [...lead, { text: `Count by ${by}s, ${times(count)}:` }, { text: shown.concat('?').join(', ') }],
     solved: list.join(', '),
     final: final(a, b),

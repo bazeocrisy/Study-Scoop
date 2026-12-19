@@ -13,7 +13,11 @@ export const ASIDE_KEY = KEY + '-unreadable';
 
 // How much history is kept, so the saved object stays a bounded size however long the arcade is used. None of these
 // lists is read by the mastery rule beyond its newest entries (see compact).
-export const CAPS = { sessions: 500, assessments: 40, assessmentItems: 2500, days: 400, factDays: 30, backupChars: 4000000 };
+// Assessments are capped by kind: `assessments` / `assessmentItems` are for the daily Quick Checks (one a day, so they
+// would crowd everything else out), `tests` / `testItems` for full-assessment parts and timed rounds, which are rare and
+// are what a grown-up compares over a school year. `testItems` (answers kept in them, together) is what bounds the saved
+// size: 5200 answers is a timed round of 36 answers every week and a 24-question part every second week for two years.
+export const CAPS = { sessions: 500, assessments: 40, assessmentItems: 2500, tests: 200, testItems: 5200, days: 400, factDays: 30, backupChars: 4000000 };
 
 export function blankProfile() {
   return {
@@ -139,18 +143,36 @@ export function normalize(input) {
       if (!isObj(it) || !E.getFact(it.id) || !answerOk(it.answer)) { tell.bad++; continue; }
       items.push({ id: it.id, answer: it.answer ?? null, ms: opt(it, 'ms', (v) => num(v), 0) });
     }
-    const elapsedMs = opt(a, 'elapsedMs', (v) => num(v), 0);
+    // Time and rate are checked against each other and against the score worked out from the answers: a file cannot
+    // make the report show a rate its own answers and time do not give.
+    const score = E.scoreAssessment(items);
+    const elapsedMs = opt(a, 'elapsedMs', (v) => num(v, { max: 864e5 }), 0);
+    let seconds = opt(a, 'seconds', (v) => num(v, { max: 86400 }), Math.round(elapsedMs / 1000));
+    if (elapsedMs && Math.abs(seconds - elapsedMs / 1000) > 1) { seconds = Math.round(elapsedMs / 1000); tell.fixed++; }
+    let perMinute = null;
+    if (a.perMinute !== null && a.perMinute !== undefined) {
+      const given = num(a.perMinute, { max: 1e6 });
+      const lo = elapsedMs ? elapsedMs - 1 : (seconds - 0.5) * 1000, hi = elapsedMs ? elapsedMs + 1 : (seconds + 0.5) * 1000;
+      if (hi < 4999) tell.fixed++;   // too short a time to have a rate (the page gives none under 5 seconds)
+      else if (given >= score.correct / (hi / 60000) - 0.06 && given <= score.correct / (Math.max(lo, 4999) / 60000) + 0.06) perMinute = given;
+      else { perMinute = Math.round((score.correct / ((elapsedMs || seconds * 1000) / 60000)) * 10) / 10; tell.fixed++; }
+    }
     known.add(a.id);
     out.assessments.push({ id: a.id, at: num(a.at), kind: oneOf(a.kind, ['check', 'part', 'fluency'], 'check'), label: str(a.label, 60), part: Number.isInteger(a.part) && a.part >= 0 && a.part < 144 ? a.part : null,
-      ...E.scoreAssessment(items),   // the score is always worked out again from the answers
+      ...score,   // the score is always worked out again from the answers
       answered: opt(a, 'answered', count, items.length), skipped: opt(a, 'skipped', count, 0), unanswered: opt(a, 'unanswered', count, 0),
-      seconds: opt(a, 'seconds', (v) => num(v), Math.round(elapsedMs / 1000)), elapsedMs,
+      seconds, elapsedMs,
       limitSeconds: a.limitSeconds === null || a.limitSeconds === undefined ? null : num(a.limitSeconds),
-      perMinute: a.perMinute === null || a.perMinute === undefined ? null : num(a.perMinute) });
+      perMinute });
   }
 
   const tally = (t, extra = []) => { const o = {}; let src = t; if (!isObj(t)) { tell.bad++; src = {}; } for (const k of ['asked', 'firstCorrect', 'assisted', 'incorrect', ...extra]) o[k] = opt(src, k, count, 0); return o; };
-  const round = (r) => (isObj(r) ? { solo: opt(r, 'solo', count, 0), best: opt(r, 'best', count, 0), saves: opt(r, 'saves', count, 0), answered: opt(r, 'answered', count, 0) } : null);
+  const round = (r) => { if (!isObj(r)) return null; const c = { solo: opt(r, 'solo', count, 0), best: opt(r, 'best', count, 0), saves: opt(r, 'saves', count, 0), answered: opt(r, 'answered', count, 0) }; if (has(r, 'streak') && r.streak !== undefined) c.streak = num(r.streak, { max: 1000, int: true }); return c; };
+  // The Racers race standing saved with a round (scene-racers.js save/load): plain small numbers only.
+  const race = (v) => {
+    if (!isObj(v) || !Array.isArray(v.rivals) || v.rivals.length !== 3) return null;
+    return { race: num(v.race, { min: 1, max: 1e6, int: true, def: 1 }), wins: num(v.wins, { max: 1e6, int: true }), asked: num(v.asked, { max: 10, int: true }), over: v.over === true, me: num(v.me, { max: 3000 }), rivals: v.rivals.map((x) => num(x, { max: 3000 })) };
+  };
 
   for (const s of list(input.sessions)) {
     if (!isObj(s) || !['daily', 'free'].includes(s.type) || !isDay(s.day)) { tell.bad++; continue; }
@@ -207,6 +229,7 @@ export function normalize(input) {
       if (isObj(cur.intros)) for (const k of ['warmup', 'missed', 'fresh', 'mixed']) if (cur.intros[k]) c.intros[k] = 1;
       if (round(cur.round)) c.round = round(cur.round);
       if (cur.missionMet === true) c.missionMet = true;
+      if (isObj(cur.scenes) && race(cur.scenes.racers)) c.scenes = { racers: race(cur.scenes.racers) };
       let ok = true;
       if (cur.checkRun !== null && cur.checkRun !== undefined) { const r = run(cur.checkRun, ['check']); if (r) c.checkRun = r; else ok = false; }
       if (Array.isArray(cur.trophies)) c.trophies = cur.trophies.filter((t) => typeof t === 'string').map((t) => t.slice(0, 40)).slice(0, 20);
@@ -225,6 +248,7 @@ export function normalize(input) {
         missed: fr.missed === true, missionMet: fr.missionMet === true, seed: opt(fr, 'seed', count, 0) };
       for (const r of list(fr.returns).slice(0, 20)) { if (isObj(r) && E.getFact(r.id)) c.returns.push({ id: r.id, at: count(r.at) }); else tell.bad++; }
       if (round(fr.round)) c.round = round(fr.round);
+      if (race(fr.scene)) c.scene = race(fr.scene);
       if (typeof fr.named === 'boolean') c.named = fr.named;   // a first question named by the address (no mixed-practice credit)
       if (has(fr, 'solo') && fr.solo !== undefined) c.solo = [...new Set(factIds(fr.solo, 20))];
       const kept = extras(fr, c);
@@ -244,7 +268,7 @@ export function normalize(input) {
   for (const k of ['equipped', 'trophies', 'counters']) if (has(p, k) && p[k] !== undefined && !isObj(p[k])) tell.bad++;
   for (const id of Array.isArray(p.owned) ? p.owned : []) { if (item(id)) { if (!bp.owned.includes(id)) bp.owned.push(id); } else tell.fixed++; }
   if (isObj(p.equipped)) for (const slot of Object.keys(bp.equipped)) { const it = item(p.equipped[slot]); if (it && it.slot === slot && bp.owned.includes(it.id)) bp.equipped[slot] = it.id; else if (has(p.equipped, slot)) tell.fixed++; }
-  if (isObj(p.trophies)) for (const t of TROPHIES) if (has(p.trophies, t.id) && p.trophies[t.id]) bp.trophies[t.id] = num(p.trophies[t.id]);
+  if (isObj(p.trophies)) for (const t of TROPHIES) if (has(p.trophies, t.id) && p.trophies[t.id]) bp.trophies[t.id] = Math.max(1, num(p.trophies[t.id]));   // earned stays earned: a date that is not a date becomes 1 (never 0, which reads as "not earned")
   const pc = isObj(p.counters) ? p.counters : {};
   for (const k of Object.keys(bp.counters)) if (k !== 'lastChallengeDay' && has(pc, k)) bp.counters[k] = count(pc[k]);
   if (isDay(pc.lastChallengeDay)) bp.counters.lastChallengeDay = pc.lastChallengeDay;
@@ -277,9 +301,10 @@ export function normalize(input) {
 /**
  * Keep the saved object a bounded size (it is written whole on every save). Only old history is let go:
  *   sessions      the newest CAPS.sessions rows
- *   assessments   the newest ones (by count and by total answers), plus any the assessment plan or a recent session
+ *   assessments   by kind: the newest CAPS.assessments daily checks, and the newest CAPS.tests full-assessment parts
+ *                 and timed rounds (each also by total answers), plus any the assessment plan or a recent session
  *                 points at, plus any that holds the newest result for some fact (so the report of what was last
- *                 answered correctly never changes)
+ *                 answered correctly never changes). Daily checks never push out a part or a timed round.
  *   days          the newest CAPS.days day rows, plus every day of the mastery plan in force
  *   each fact     the newest CAPS.factDays days in `indDays` and `runDays`
  * Mastery reads only whether a run covers at least CONFIG.mastery.distinctDays days and whether today is in it, so
@@ -298,13 +323,13 @@ export function compact(state) {
     for (const p of state.plan ? state.plan.parts : []) if (p.assessmentId) need.add(p.assessmentId);
     for (const s of state.sessions.slice(-30)) if (s.check && s.check.assessmentId) need.add(s.check.assessmentId);
     const seen = new Set(), kept = [];
-    let items = 0;
+    const checks = { n: 0, items: 0, max: CAPS.assessments, maxItems: CAPS.assessmentItems }, tests = { n: 0, items: 0, max: CAPS.tests, maxItems: CAPS.testItems };
     for (let i = state.assessments.length - 1; i >= 0; i--) {
-      const a = state.assessments[i];
+      const a = state.assessments[i], c = a.kind === 'part' || a.kind === 'fluency' ? tests : checks;
       const newest = a.items.some((it) => !seen.has(it.id));
       for (const it of a.items) seen.add(it.id);
-      const recent = kept.length < CAPS.assessments && items + a.items.length <= CAPS.assessmentItems;
-      if (recent) items += a.items.length;
+      const recent = c.n < c.max && c.items + a.items.length <= c.maxItems;
+      if (recent) { c.n++; c.items += a.items.length; }
       if (recent || newest || need.has(a.id)) kept.push(a);
     }
     if (kept.length < state.assessments.length) { kept.reverse(); state.assessments.splice(0, state.assessments.length, ...kept); cut = true; }
@@ -373,7 +398,21 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pageshow', () => { checkOwner(); });
 }
 
-function setAside(raw) { try { localStorage.setItem(ASIDE_KEY, raw); return true; } catch { return false; } }
+// A copy that is already kept is never overwritten: the first (older) copy stays at the front, and a later, different
+// one is kept after it in the same entry (the newest of the later ones), divided by ASIDE_RULE, while the two together
+// stay under ASIDE_MAX characters. So the file a grown-up saves holds both.
+const ASIDE_MAX = 3000000, ASIDE_RULE = '\n\n----- a later copy of saved data that could not be read -----\n\n';
+function setAside(raw) {
+  try {
+    const kept = localStorage.getItem(ASIDE_KEY);
+    if (kept === null) { localStorage.setItem(ASIDE_KEY, raw); return true; }
+    const cut = kept.indexOf(ASIDE_RULE), first = cut < 0 ? kept : kept.slice(0, cut), later = cut < 0 ? null : kept.slice(cut + ASIDE_RULE.length);
+    if (first === raw || later === raw) return true;
+    if (first.length + raw.length > ASIDE_MAX) return false;
+    localStorage.setItem(ASIDE_KEY, first + ASIDE_RULE + raw);
+    return true;
+  } catch { return false; }
+}
 /** The saved text that was set aside ('' when there is none), for a grown-up to keep as a file. */
 export function asideText() { if (held) return held.raw; try { return localStorage.getItem(ASIDE_KEY) || ''; } catch { return ''; } }
 export function clearAside() { try { localStorage.removeItem(ASIDE_KEY); } catch { /* ignore */ } notice = null; }
@@ -415,8 +454,12 @@ export function save() {
     if (o && o !== TAB) { goStale(); return false; }
     compact(memory);
     const text = JSON.stringify(memory);
-    if (!o) localStorage.setItem(TAB_KEY, TAB);   // no marker yet (it could not be written before): that is not another tab
+    // No marker yet (it could not be written before): that is not another tab. On a full device the marker may not
+    // fit until the progress is written (new progress can be smaller than what it replaces), so it is tried again after.
+    let marked = !!o;
+    if (!marked) marked = claim();
     localStorage.setItem(KEY, text);
+    if (!marked) claim();
   } catch (e) { setReason(isFull(e) ? 'full' : 'blocked'); return false; }
   setReason('ok');
   return true;
@@ -433,7 +476,13 @@ export function reset() {
 /** Start again from nothing after unreadable saved data. The copy set aside at load stays until it is removed. */
 export function startFresh() {
   if (stale || !held) return false;
-  const copied = held.copied || setAside(held.raw);
+  let copied = held.copied || setAside(held.raw);
+  // No room for a second copy (a full device): the old text is moved aside instead of copied, so starting fresh never
+  // destroys it and the fresh start can be written. (If even that cannot be done, the old text stays where it is.)
+  if (!copied) {
+    try { localStorage.removeItem(KEY); copied = setAside(held.raw); if (!copied) localStorage.setItem(KEY, held.raw); }
+    catch { try { if (localStorage.getItem(ASIDE_KEY) !== null) return false; localStorage.setItem(ASIDE_KEY, held.raw); copied = true; } catch { return false; } }   // could not be put back or kept: stay on the recovery screen (the text is still in this page for "Save the old data as a file")
+  }
   held = null; notice = copied ? { copied: true } : null;
   replace(blank());
   save();
@@ -484,6 +533,8 @@ export function restore(state) {
     if (!o) claim();
     setReason('ok');
   }
+  // Restoring over unreadable data: the copy of that data set aside at load is still kept, and the grown-up page says so.
+  if (held && held.copied) notice = { copied: true };
   held = null;
   return replace(res.state);
 }

@@ -69,6 +69,7 @@ export function dashboardView(root, { onBack, tools }) {
   const db = store.load();
   const t = now(), sum = E.summary(db, t), ps = E.planStatus(db, t);
   const goalSec = Math.round(sum.goalMs / 100) / 10;
+  const hold = E.newFactHold(db, t, db.settings.size);
   const again = () => dashboardView(root, { onBack, tools });
   const notice = store.loadNotice();
   const from = new Date(`${ps.startDay}T12:00:00`).getTime();
@@ -136,6 +137,8 @@ export function dashboardView(root, { onBack, tools }) {
       ps.finished ? 'All 144 facts are mastered. Daily challenges now keep them fresh with retention checks.'
         : !ps.seen ? 'The plan starts with the first daily challenge.'
           : `${ps.over ? `Day ${ps.day} (the ${ps.days}-day plan has ended)` : `Day ${ps.day} of ${ps.days}`}. Facts started: ${ps.seen} of 144 (target by today ${ps.targetSeen}). Mastered: ${ps.mastered} of 144 (target by today ${ps.targetMastered}). ${ps.onTrack ? 'On track.' : 'Behind the plan: a standard daily challenge each day is the fastest way to catch up.'}`),
+    // New facts are being slowed (CONFIG.plan.holdNewAbove): say so, with the number, so a grown-up knows why.
+    hold.held ? h('p', { class: 'plan-hold', dataset: { hold: String(hold.missed) } }, `New facts are slowed while ${hold.missed} missed facts get extra practice. A few new facts are still added every few days. Missed facts are listed under "Facts needing review" below.`) : null,
     h('p', { class: 'muted' }, `The plan introduces every fact by day ${ps.introduceByDay} and leaves the remaining days for finishing mastery and re-checking mastered facts. Targets assume one standard daily challenge a day; the short challenge covers less each day.`),
     scrollBox('Plan, day by day', h('table', { class: 'table', dataset: { table: 'plan' } }, h('caption', {}, 'Plan, day by day'),
       h('thead', {}, h('tr', {}, ['Day', 'Practiced', 'Facts started', 'Target', 'Mastered', 'Target', 'Retention checks', 'Minutes'].map((x) => h('th', { scope: 'col' }, x)))),
@@ -172,6 +175,7 @@ export function dashboardView(root, { onBack, tools }) {
       : h('p', { class: 'muted' }, 'No sessions finished yet.'),
 
     h('h2', {}, 'Assessment scores'),
+    db.assessments.length ? h('p', { class: 'muted', dataset: { note: 'assessment-history' } }, `Full-assessment parts and timed rounds stay in this list. Of the daily Quick Checks, about the latest ${store.CAPS.assessments} are kept.`) : null,
     db.assessments.length ? scrollBox('Assessment scores', h('table', { class: 'table', dataset: { table: 'assessments' } },
       h('thead', {}, h('tr', {}, ['When', 'Assessment', 'Score', 'Percent', 'Time', 'Correct per minute', 'Missed facts'].map((x) => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, db.assessments.slice().reverse().map((a) => h('tr', { dataset: { assessment: a.id } }, h('td', {}, when(a.at)), h('td', {}, a.label), h('td', {}, `${a.correct} of ${a.total}`), h('td', {}, `${a.percent}%`), h('td', {}, Number.isFinite(a.seconds) ? fmtClock(a.seconds) : '–'), h('td', {}, a.perMinute ?? '–'), h('td', {}, a.missed.length ? a.missed.map((id) => { const f = E.getFact(id); return `${f.a}×${f.b}`; }).join(', ') : 'None'))))))
@@ -243,7 +247,7 @@ export function restorePanel({ onDone }) {
     try {
       if (file.size > store.CAPS.backupChars * 4) throw new Error('That file is too big to be a Math Arcade backup. Nothing was changed.');
       read = store.readBackup(await file.text());
-    } catch (err) { say(err && err.message ? err.message : 'That file is not a Math Arcade backup.', true); input.value = ''; return; }
+    } catch (err) { say(err && err.message ? err.message : 'That file is not a Math Arcade backup.', true); input.value = ''; input.focus(); return; }   // focus never falls to the page body when a pending question is withdrawn
     const here = store.describe(store.load()), there = read.info;
     const row = (label, a, b) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, String(a)), h('td', {}, String(b)));
     const title = h('h3', { tabindex: '-1' }, 'Replace the progress on this device?');

@@ -352,7 +352,7 @@ test('R-02 (store): only another tab\'s marker stops a tab; a missing marker doe
 
 // ---- R-32: bounded size -------------------------------------------------------------------------------------------
 /** Heavy use, as in the auditor's size.mjs: a standard challenge and its check, three free rounds, weekly assessments. */
-function heavyUse(state, days, { each } = {}) {
+function heavyUse(state, days, { each, tests = null } = {}) {
   let now = new Date(2026, 0, 5, 16).getTime();
   for (let day = 1; day <= days; day++) {
     now += 86400000;
@@ -366,7 +366,9 @@ function heavyUse(state, days, { each } = {}) {
       for (let q = 0; q < 10; q++) { const id = E.pickNext(state, now, { rand }).id; E.submit(state, id, { answer: E.getFact(id).answer, mixed: true, ms: 2500, keyMs: 1800, game: 'galaxy', coached: true, now: now++ }); }
       state.sessions.push({ id: `f${now}`, type: 'free', day: s.day, at: now, game: 'galaxy', asked: 10, firstCorrect: 10, assisted: 0, incorrect: 0, check: null, activeMs: 90000 });
     }
-    if (day % 7 === 0) for (const count of [24, 60]) { const a = E.shuffle(E.FACTS.map((f) => f.id), E.rng(day + count)).slice(0, count).map((id) => ({ id, answer: id === '7x8' && day % 14 === 0 ? 54 : E.getFact(id).answer, ms: 2500 })); state.assessments.push({ id: `a${now++}`, at: now, kind: 'part', label: 'x', part: 0, ...E.scoreAssessment(a), answered: count, skipped: 0, unanswered: 0, seconds: 60, elapsedMs: 60000, limitSeconds: null, perMinute: 24 }); }
+    // `tests(day)`: another schedule of full-assessment parts and timed rounds, as [[kind, answers], ...].
+    for (const [kind, count] of tests ? tests(day) : []) { const a = E.shuffle(E.FACTS.map((f) => f.id), E.rng(day * 3 + count)).slice(0, count).map((id) => ({ id, answer: id === '7x8' && day % 28 === 0 ? 54 : E.getFact(id).answer, ms: 2500 })); state.assessments.push({ id: `a${now++}`, at: now, kind, label: kind === 'part' ? 'Full assessment, part 1' : 'Timed fluency round', part: kind === 'part' ? 0 : null, ...E.scoreAssessment(a), answered: count, skipped: 0, unanswered: 0, seconds: 180, elapsedMs: 180000, limitSeconds: kind === 'part' ? null : 180, perMinute: 15 }); }
+    if (!tests && day % 7 === 0) for (const count of [24, 60]) { const a = E.shuffle(E.FACTS.map((f) => f.id), E.rng(day + count)).slice(0, count).map((id) => ({ id, answer: id === '7x8' && day % 14 === 0 ? 54 : E.getFact(id).answer, ms: 2500 })); state.assessments.push({ id: `a${now++}`, at: now, kind: 'part', label: 'x', part: 0, ...E.scoreAssessment(a), answered: count, skipped: 0, unanswered: 0, seconds: 60, elapsedMs: 60000, limitSeconds: null, perMinute: 24 }); }
     if (each) each(day, now);
   }
   return now;
@@ -379,16 +381,22 @@ test('R-32: the saved object stays bounded over two years of heavy use, with mas
   const sizes = {};
   let end = 0;
   heavyUse(free, 730);
-  end = heavyUse(capped, 730, { each: (day) => { store.compact(capped); if ([14, 30, 90, 180, 365, 730].includes(day)) sizes[day] = JSON.stringify(capped).length; } });
+  end = heavyUse(capped, 730, { each: (day) => { store.compact(capped); if ([14, 30, 90, 180, 365, 545, 730].includes(day)) sizes[day] = JSON.stringify(capped).length; } });
   const freeSize = JSON.stringify(free).length, cappedSize = JSON.stringify(capped).length;
   console.log(`R-32 size simulation (KB by day, trimmed): ${Object.entries(sizes).map(([d, n]) => `day ${d} ${Math.round(n / 1024)}`).join(', ')}; never trimmed at day 730: ${Math.round(freeSize / 1024)} KB`);
   assert.ok(freeSize > 3000000, 'untrimmed, the object passes 3 MB (the audit finding)');
-  assert.ok(cappedSize < 800000, `trimmed, it stays under 800 KB (it is ${cappedSize})`);
-  assert.ok(sizes[730] < sizes[365] * 1.05, 'and it has stopped growing: the second year adds nothing to speak of');
+  // (V2-01: full-assessment parts and timed rounds are now kept apart from the daily checks, up to CAPS.testItems
+  // answers; this heavy schedule, two tests a week, fills that room, so the bound is 1 MB where it was 800 KB.)
+  assert.ok(cappedSize < 1000000, `trimmed, it stays under 1 MB (it is ${cappedSize})`);
+  // (V2-01: the room for tests fills during the second year of this schedule; after that nothing grows.)
+  assert.ok(sizes[730] < sizes[365] * 1.1 && sizes[730] < sizes[545] * 1.02, 'and it has stopped growing: the second year adds little, its second half nothing to speak of');
   // the caps hold
   assert.ok(capped.sessions.length <= store.CAPS.sessions && Object.keys(capped.days).length <= store.CAPS.days + 60);
   assert.ok(Object.values(capped.facts).every((r) => r.indDays.length <= store.CAPS.factDays && r.runDays.length <= store.CAPS.factDays && r.history.length <= E.CONFIG.historyCap));
-  assert.ok(capped.assessments.length < 200, `assessments are bounded (${capped.assessments.length})`);
+  // (V2-01: parts and timed rounds have their own cap now, so the bound is the two caps together, with a little room
+  // for rows that hold the newest result of some fact.)
+  assert.ok(capped.assessments.length <= store.CAPS.tests + store.CAPS.assessments + 20, `assessments are bounded (${capped.assessments.length})`);
+  assert.ok(capped.assessments.filter((a) => a.kind === 'check').length <= store.CAPS.assessments + 20);
   // mastery: identical, fact by fact, although the day lists were trimmed all along
   for (const f of E.FACTS) {
     const a = free.facts[f.id], b = capped.facts[f.id];
@@ -410,6 +418,39 @@ test('R-32: the saved object stays bounded over two years of heavy use, with mas
   const again = store.normalize(JSON.parse(JSON.stringify(capped)));
   assert.equal(again.bad, 0);
   assert.equal(E.masteredCount(again.state), E.masteredCount(free));
+});
+
+test('V2-01: daily checks are capped on their own: every full-assessment part and timed round of two years is kept, under 1 MB', { timeout: 240000 }, async () => {
+  const { store } = await freshStore();
+  // Realistic steady use for two years: a challenge and its check every day, three free rounds, a full-assessment part
+  // every second week and a timed round (36 answers in its 3 minutes) every week. That is 52 parts and 104 timed rounds.
+  const tests = (day) => [...(day % 7 === 0 ? [['fluency', 36]] : []), ...(day % 14 === 0 ? [['part', 24]] : [])];
+  const free = store.blank(), capped = store.blank(), sizes = {};
+  heavyUse(free, 730, { tests });
+  const end = heavyUse(capped, 730, { tests, each: (day) => { store.compact(capped); if ([365, 730].includes(day)) sizes[day] = JSON.stringify(capped).length; } });
+  const kinds = (st) => { const n = { check: 0, part: 0, fluency: 0 }; for (const a of st.assessments) n[a.kind]++; return n; };
+  console.log(`V2-01 two years of realistic use: kept ${JSON.stringify(kinds(capped))} of ${JSON.stringify(kinds(free))}; saved size ${Math.round(sizes[365] / 1024)} KB at one year, ${Math.round(sizes[730] / 1024)} KB at two`);
+  assert.deepEqual([kinds(free).part, kinds(free).fluency, kinds(free).check], [52, 104, 730]);
+  assert.deepEqual(capped.assessments.filter((a) => a.kind !== 'check'), free.assessments.filter((a) => a.kind !== 'check'), 'every part and every timed round is still there, unchanged and in order');
+  assert.ok(kinds(capped).check >= store.CAPS.assessments && kinds(capped).check <= store.CAPS.assessments + 20, `daily checks are capped on their own (${kinds(capped).check})`);
+  assert.ok(sizes[730] < 1000000, `under 1 MB at two years (${sizes[730]})`);
+  // the dashboard's numbers are the same with and without trimming
+  assert.deepEqual(E.summary(capped, end), E.summary(free, end));
+  assert.deepEqual(E.latestAssessed(capped), E.latestAssessed(free), 'the newest assessment result of every fact');
+  assert.deepEqual(E.planStatus(capped, end), E.planStatus(free, end));
+  assert.deepEqual(E.needsReview(capped, end), E.needsReview(free, end));
+  assert.equal(store.normalize(JSON.parse(JSON.stringify(capped))).bad, 0);
+  // Edge: far beyond realistic use the tests have their own bound too (the oldest go first), so the size stays bounded.
+  const many = store.blank();
+  for (let i = 0; i < 400; i++) { const a = E.FACTS.slice(i % 100, (i % 100) + 24).map((f) => ({ id: f.id, answer: f.answer, ms: 2000 })); many.assessments.push({ id: `t${i}`, at: i, kind: i % 2 ? 'part' : 'fluency', label: 'x', part: null, ...E.scoreAssessment(a) }); }
+  for (let i = 0; i < 100; i++) many.assessments.push({ id: `c${i}`, at: 1000 + i, kind: 'check', label: 'Daily check', part: null, ...E.scoreAssessment([{ id: '2x2', answer: 4, ms: 900 }]) });
+  const before = E.latestAssessed(many);
+  store.compact(many);
+  const left = many.assessments.filter((a) => a.kind !== 'check');
+  assert.ok(left.length >= store.CAPS.tests && left.length <= store.CAPS.tests + 30, String(left.length));
+  assert.equal(left[left.length - 1].id, 't399');
+  assert.equal(many.assessments.filter((a) => a.kind === 'check').length, store.CAPS.assessments, '100 daily checks: the newest 40 stay, and they pushed out no test');
+  assert.deepEqual(E.latestAssessed(many), before);
 });
 
 test('R-32: trimming cannot change a mastery decision (the rule reads at most the last days of a run)', async () => {
@@ -457,4 +498,127 @@ test('R-43: day trophies need different days, and the wording says what is count
   // the shop picture of every item with artwork has a name (the thumbnails are checked in math-arcade.test.js)
   assert.equal(SHOP.filter((it) => shopArtId(it)).length, 24);
   assert.equal(shopArtId({ slot: 'constructor', id: 'constructor-x' }), '');
+});
+
+// ---- Round 2 (independent verification): V1-02, V1-03, V2-04, V2-06 ---------------------------------------------
+test('V1-02: a trophy whose date is not a number stays earned, and reading the result again changes nothing', async () => {
+  const { store } = await freshStore();
+  for (const bad of ['x', -1, true, '2026-12-01', 1e300, {}]) {
+    const res = store.normalize(base({ profile: { trophies: { 'first-hit': bad, checkered: 1766000000000, 'streak-5': 0, 'not-a-trophy': 5 } } }));
+    assert.ok(res.state.profile.trophies['first-hit'] >= 1, `${JSON.stringify(bad)}: still earned`);
+    assert.equal(res.state.profile.trophies.checkered, 1766000000000, 'a real date is kept');
+    assert.deepEqual(Object.keys(res.state.profile.trophies).sort(), ['checkered', 'first-hit'], 'a trophy not earned (0) and an unknown one are not added');
+    const again = store.normalize(JSON.parse(JSON.stringify(res.state)));
+    assert.deepEqual(again.state.profile.trophies, res.state.profile.trophies, 'idempotent: the trophy does not disappear on the next load');
+    assert.equal(again.fixed, 0);
+  }
+});
+
+test('V1-03: an assessment row\'s time and rate must agree with its own answers; a file cannot make the report show 1000000000 per minute', async () => {
+  const { store } = await freshStore();
+  const items = ['2x2', '3x3', '4x4', '5x5', '6x6', '7x7'].map((id, i) => ({ id, answer: i < 5 ? E.getFact(id).answer : 1, ms: 2000 }));
+  const row = (extra) => ({ id: `a${Math.random()}`, at: 5, kind: 'fluency', label: 'Timed fluency round', items, ...extra });
+  const read = (extra) => { const r = store.normalize(base({ assessments: [row(extra)] })); return { a: r.state.assessments[0], fixed: r.fixed, bad: r.bad }; };
+  // 5 right in 30 s is 10 a minute. The verifier's file: a made-up rate and time.
+  let x = read({ elapsedMs: 30000, seconds: 30, perMinute: 1000000000 });
+  assert.deepEqual([x.a.perMinute, x.a.seconds, x.a.correct, x.bad], [10, 30, 5, 0]); assert.ok(x.fixed > 0, 'and the file is marked as set right');
+  x = read({ elapsedMs: 30000, seconds: 999999999, perMinute: 10 });
+  assert.deepEqual([x.a.perMinute, x.a.seconds], [10, 30]);
+  x = read({ seconds: 30, perMinute: 0.001 });   // an older row with no elapsedMs
+  assert.deepEqual([x.a.perMinute, x.a.seconds], [10, 30]);
+  x = read({ elapsedMs: 2000, seconds: 2, perMinute: 150 });
+  assert.equal(x.a.perMinute, null, 'under 5 seconds there is no rate (as the page itself does)');
+  x = read({ elapsedMs: 9e15, seconds: 9e15, perMinute: null });
+  assert.ok(x.a.seconds <= 86400 && x.a.elapsedMs <= 864e5, 'an absurd time is bounded');
+  // Negative: what the page itself writes is kept exactly as it is (rounded and unrounded time, no rate, no time).
+  for (const good of [{ elapsedMs: 30000, seconds: 30, perMinute: 10 }, { elapsedMs: 31234, seconds: 31, perMinute: 9.6 }, { elapsedMs: 17499, seconds: 17, perMinute: 17.1 }, { seconds: 30, perMinute: 10 }, { seconds: 29, perMinute: 10.2 }, { elapsedMs: 3000, seconds: 3, perMinute: null }, { elapsedMs: 180000, seconds: 180, perMinute: 1.7, limitSeconds: 180 }]) {
+    x = read(good);
+    assert.deepEqual([x.a.perMinute, x.a.seconds, x.fixed], [good.perMinute, good.seconds, 0], JSON.stringify(good));
+  }
+  // and every rate the page can compute passes its own check (finishRun uses unrounded time; the row stores it rounded)
+  for (let i = 0; i < 3000; i++) {
+    const elapsed = 5000 + ((i * 7919.37) % 600000), correct = i % 145, perMinute = Math.round((correct / (elapsed / 60000)) * 10) / 10;
+    const r = store.normalize(base({ assessments: [{ id: 'a1', at: 1, kind: 'fluency', label: 'x', items: E.FACTS.slice(0, correct).map((f) => ({ id: f.id, answer: f.answer, ms: 1 })), elapsedMs: Math.round(elapsed), seconds: Math.round(elapsed / 1000), perMinute }] }));
+    assert.equal(r.fixed, 0, `elapsed ${elapsed}, ${correct} right, ${perMinute} a minute`);
+    assert.equal(r.state.assessments[0].perMinute, perMinute);
+  }
+});
+
+test('V2-04: a second unreadable save never replaces the first copy set aside; both are kept and handed over together', async () => {
+  const A = '{"schema":1,"facts":{"7x8":"first damaged save"', B = 'second damaged save, not JSON at all';
+  const AS = `${KEY}-unreadable`, RULE = '\n\n----- a later copy of saved data that could not be read -----\n\n';
+  let { store, ls } = await freshStore(A);
+  store.load();
+  assert.equal(ls.getItem(AS), A);
+  assert.equal(store.startFresh(), true);
+  assert.ok(JSON.parse(ls.getItem(KEY)).schema === 1, 'started fresh');
+  const again = async (raw) => { ls.map.set(KEY, raw); globalThis.localStorage = ls; store = await import(`../../games/math-arcade/store.js?copy=${++n}`); store.load(); };
+  // later the saved data is unreadable again
+  await again(B);
+  assert.ok(ls.getItem(AS).startsWith(A), 'the first (older) copy is still there, at the front');
+  assert.equal(ls.getItem(AS), A + RULE + B, 'and the later one is kept after it');
+  assert.deepEqual(store.problem(), { kind: 'damaged', copied: true });
+  assert.equal(store.asideText(), B, 'on the recovery screen the file is the data that could not be read now');
+  store.startFresh();
+  assert.equal(store.asideText(), A + RULE + B, 'afterwards the grown-up page hands over both copies in one file');
+  // the same text again is not stored twice, and a third different one replaces only the later copy
+  await again(B); assert.equal(ls.getItem(AS), A + RULE + B);
+  store.startFresh();
+  await again(A); assert.equal(ls.getItem(AS), A + RULE + B, 'the first text again: nothing changes');
+  store.startFresh();
+  await again('third'); assert.equal(ls.getItem(AS), A + RULE + 'third');
+  // size limit: the copies together stay under 3,000,000 characters; the older one wins
+  store.startFresh();
+  await again('x'.repeat(3000000));
+  assert.equal(ls.getItem(AS), A + RULE + 'third');
+  assert.deepEqual(store.problem(), { kind: 'damaged', copied: false }, 'too big to keep beside the first: the screen says no copy was kept');
+  // "Remove the old copy" removes it all
+  store.clearAside();
+  assert.equal(ls.getItem(AS), null);
+  assert.deepEqual([...ls.map.keys()].filter((k) => !k.startsWith(KEY)), [], 'nothing is stored under any other name');
+});
+
+test('V2-04 note: after a restore from the recovery screen the grown-up page says at once that a copy of the old data is kept', async () => {
+  const { store, ls } = await freshStore('not json');
+  store.load();
+  assert.equal(store.loadNotice(), null, 'on the recovery screen itself the notice is the screen');
+  store.restore(store.readBackup(JSON.stringify(base())).state);
+  assert.equal(store.problem(), null);
+  assert.deepEqual(store.loadNotice(), { copied: true }, 'right after the restore, with no reload');
+  assert.equal(ls.getItem(`${KEY}-unreadable`), 'not json');
+  // negative: an ordinary restore (nothing was unreadable) sets no notice
+  const plain = await freshStore(base());
+  plain.store.load(); plain.store.restore(plain.store.readBackup(JSON.stringify(base())).state);
+  assert.equal(plain.store.loadNotice(), null);
+});
+
+test('V2-06: "Start fresh" takes effect on a full device, and the unreadable data is still kept', async () => {
+  const RAW = 'damaged '.repeat(2000);   // 16,000 characters that cannot be read
+  // (a) Full with room for nothing more: the copy at load fails. Start fresh moves the old text aside instead.
+  let { store, ls } = await freshStore(RAW, KEY.length + RAW.length + 60);   // room for a key name, not for a second copy
+  store.load();
+  assert.deepEqual(store.problem(), { kind: 'damaged', copied: false });
+  assert.equal(store.startFresh(), true);
+  assert.equal(ls.getItem(`${KEY}-unreadable`), RAW, 'the old text is kept (moved aside), not destroyed');
+  assert.notEqual(ls.getItem(KEY), RAW, 'and it is no longer the saved progress: the recovery screen does not come back');
+  assert.deepEqual(store.loadNotice(), { copied: true });
+  // (b) The copy fitted at load, then the store filled up (the verifier's case: the tab marker could not be written).
+  ({ store, ls } = await freshStore(RAW));
+  store.load();
+  ls.map.delete(`${KEY}-tab`);
+  ls.limit = [...ls.map].reduce((sum, [k, v]) => sum + k.length + v.length, 0);   // exactly full now
+  assert.equal(store.startFresh(), true);
+  const now = ls.getItem(KEY);
+  assert.ok(now !== RAW && JSON.parse(now).schema === 1, 'the fresh start is written although the store was full (it is smaller than what it replaces)');
+  assert.equal(ls.getItem(`${KEY}-unreadable`), RAW);
+  assert.equal(store.saveState(), 'ok');
+  assert.equal(typeof ls.getItem(`${KEY}-tab`), 'string', 'and this tab holds the marker again');
+  assert.equal(store.save(), true);
+  // negative: with room, nothing is different from before (the copy is a copy, the fresh start is saved)
+  ({ store, ls } = await freshStore(RAW));
+  store.load(); store.startFresh();
+  assert.deepEqual([ls.getItem(`${KEY}-unreadable`), JSON.parse(ls.getItem(KEY)).schema], [RAW, 1]);
+  // R-02 still holds: another tab's marker stops a save, full or not
+  ls.setItem(`${KEY}-tab`, 'someone-else');
+  assert.equal(store.save(), false);
 });

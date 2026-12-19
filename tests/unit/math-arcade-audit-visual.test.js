@@ -194,3 +194,103 @@ test('R-24: coach pictures stay readable when drawn 290 px wide (a 320 px phone)
   const usual = visualSvg(strategiesFor(7, 8)[0].visual, false), uw = Number(/viewBox="0 0 (\S+)/.exec(usual)[1]);
   assert.ok(Math.min(...[...usual.matchAll(/font-size="(\d+)"/g)].map((f) => Number(f[1]) * Math.min(1, 290 / uw))) >= 13.5, '7 x 8: labels about 14 px');
 });
+
+// ---- round 2 ----------------------------------------------------------------------------------------------------------
+const everyPicture = function* () {
+  for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) for (const s of strategiesFor(a, b)) if (s.visual) for (const reveal of [false, true]) yield { a, b, s, reveal, svg: visualSvg(s.visual, reveal) };
+};
+const sizeOf = (svg) => { const m = /viewBox="0 0 (\S+) (\S+)"/.exec(svg); return [Number(m[1]), Number(m[2])]; };
+const labelsOf = (svg) => [...svg.matchAll(/<text x="([\d.]+)" y="[\d.]+" font-size="(\d+)" font-weight="700" text-anchor="(\w+)"[^>]*>([^<]*)<\/text>/g)].map((m) => ({ x: Number(m[1]), size: Number(m[2]), anchor: m[3], text: m[4] }));
+
+test('V1-05: on a phone held sideways (a 330 x 146 px box, or 243 x 190 px beside the steps) labels stay 11.5 px and dots 8 px', () => {
+  // The two boxes the coach gives a picture on its side: under the head across the card (568 x 320 to 683 x 384), and
+  // the left column at 844 x 390. Measured in the browser test too; here every fact and every strategy is covered.
+  const BOXES = [[330, 146], [243, 190]];
+  let worstText = Infinity, worstDot = Infinity, n = 0;
+  for (const { a, b, s, svg } of everyPicture()) {
+    const [w, h] = sizeOf(svg);
+    for (const [bw, bh] of BOXES) {
+      const k = Math.min(1, bw / w, bh / h);
+      const text = Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map((f) => Number(f[1]) * k));
+      const dot = Math.min(99, ...[...svg.matchAll(/ r="([\d.]+)"/g)].map((r) => Number(r[1]) * 2 * k));
+      assert.ok(text >= 11.5, `${a} x ${b} ${s.visual.kind} in ${bw} x ${bh}: labels ${text.toFixed(1)} px`);
+      assert.ok(dot >= 8, `${a} x ${b} ${s.visual.kind} in ${bw} x ${bh}: dots ${dot.toFixed(1)} px`);
+      worstText = Math.min(worstText, text); worstDot = Math.min(worstDot, dot); n++;
+    }
+  }
+  assert.ok(n > 1500, `pictures measured: ${n}`);
+  // Negative: the round-1 picture of 12 x 12 (24-unit labels beside the array, 602 units wide) misses the bar in the same box.
+  const old = Math.min(1, 243 / 602, 190 / 328);
+  assert.ok(24 * old < 11.5 && 26 * 0.72 * old < 8, 'the round-1 size of the 12 x 12 array fails this measurement');
+});
+
+test('V1-05: dots are still counted one by one, and never touch', () => {
+  for (const { a, b, s, svg } of everyPicture()) {
+    const dots = [...svg.matchAll(/<circle class="dot" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+    if (s.visual.kind === 'array') assert.equal(dots.length, s.visual.rows * s.visual.cols, `${a} x ${b}`);
+    if (s.visual.kind === 'turn') assert.equal(dots.length, 2 * a * b, `${a} x ${b}`);
+    const [w, h] = sizeOf(svg);
+    for (const [x, y, r] of dots) assert.ok(x - r >= 0 && x + r <= w && y - r >= 0 && y + r <= h, `${a} x ${b} ${s.visual.kind}: a dot is outside the picture`);
+    // neighbours in a row: centres are further apart than two radii
+    for (let i = 1; i < dots.length; i++) if (dots[i][1] === dots[i - 1][1] && dots[i][0] > dots[i - 1][0]) assert.ok(dots[i][0] - dots[i - 1][0] >= dots[i][2] * 2 + 1, `${a} x ${b} ${s.visual.kind}: dots touch`);
+  }
+});
+
+test('R-08 rule: no picture shows the product before the reveal, in its labels or in its description', () => {
+  let n = 0;
+  for (const { a, b, s, reveal, svg } of everyPicture()) {
+    if (reveal) continue;
+    const p = String(a * b), words = [...labelsOf(svg).map((l) => l.text), /aria-label="([^"]*)"/.exec(svg)[1]];
+    // a factor may equal the product (1 x 7 shows a 7): what must not appear is the product as a result ("= 7")
+    for (const t of words) assert.ok(!new RegExp(`= ${p}(\\D|$)`).test(t), `${a} x ${b} ${s.visual.kind}: "${t}" gives the answer away`);
+    if (a > 1 && b > 1 && s.visual.kind !== 'skip') for (const t of words) assert.ok(!new RegExp(`(^|\\D)${p}(\\D|$)`).test(t) || s.visual.fadeAfter, `${a} x ${b} ${s.visual.kind}: "${t}" holds the product`);
+    n++;
+  }
+  assert.ok(n > 400);
+  // and the reveal does show it where a "rows of" or turnaround label is drawn
+  assert.match(visualSvg({ kind: 'turn', rows: 1, cols: 7 }, true), /7 × 1 = 7</);
+  assert.match(visualSvg({ kind: 'array', rows: 12, cols: 12, splitRows: 0 }, true), /12 rows of 12 = 144</);
+});
+
+test('V3-04: pictures say "1 group", "1 row", "1 hop": never a plural after 1 (1 x n and n x 1, every strategy)', () => {
+  let ones = 0;
+  for (const { a, b, s, reveal, svg } of everyPicture()) {
+    const words = [...labelsOf(svg).map((l) => l.text), /aria-label="([^"]*)"/.exec(svg)[1]].join(' | ');
+    assert.ok(!/(^|[^\d])1 (equal )?(groups|rows|hops)\b/.test(words), `${a} x ${b} ${s.visual.kind}${reveal ? ' revealed' : ''}: ${words}`);
+    assert.ok(!/\b([2-9]|1\d) (group|row|hop)\b(?! of \d+ taken)/.test(words.replace(/take away 1 row/g, '')), `${a} x ${b} ${s.visual.kind}: a singular after a larger number: ${words}`);
+    if (a === 1 || b === 1) ones++;
+  }
+  assert.ok(ones > 60);
+  assert.match(visualSvg({ kind: 'groups', groups: 1, size: 7 }), /aria-label="1 group of 7"/);
+  assert.match(visualSvg({ kind: 'groups', groups: 7, size: 1 }), /aria-label="7 equal groups of 1"/);
+  assert.match(visualSvg({ kind: 'turn', rows: 1, cols: 7 }), /aria-label="1 row of 7 is the same amount as 7 rows of 1"/);
+  assert.match(visualSvg({ kind: 'turn', rows: 7, cols: 1 }), /aria-label="7 rows of 1 is the same amount as 1 row of 7"/);
+  assert.match(visualSvg({ kind: 'array', rows: 1, cols: 7, splitRows: 0 }), /aria-label="An array of 1 row of 7"/);
+  assert.match(visualSvg({ kind: 'array', rows: 1, cols: 7, splitRows: 0 }), />1 row of 7</);
+  assert.match(visualSvg({ kind: 'array', rows: 3, cols: 7, splitRows: 2 }), /split into 2 rows and 1 row"/);
+});
+
+test('V3-06: every label of a turnaround or groups picture lies inside the picture, for the thinnest pictures too (1 x n, n x 1)', () => {
+  // Baloo 2 bold is about 0.38 em a letter in these labels (93 px for "12 × 11 = 132" at 19 px, measured in the browser).
+  const width = (l) => l.text.length * l.size * 0.4;
+  for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) for (const reveal of [false, true]) {
+    const svg = visualSvg({ kind: 'turn', rows: a, cols: b }, reveal), [w] = sizeOf(svg);
+    for (const l of labelsOf(svg)) {
+      const half = l.anchor === 'middle' ? width(l) / 2 : 0, right = l.anchor === 'middle' ? l.x + half : l.x + width(l);
+      assert.ok(l.x - half >= 0 && right <= w, `${a} x ${b}${reveal ? ' revealed' : ''}: "${l.text}" runs from ${Math.round(l.x - half)} to ${Math.round(right)} in a picture ${w} wide`);
+    }
+  }
+  // the same for equal groups: "1 group of 7 = 7" under one small box was wider than its picture (found by the browser check)
+  let groupPictures = 0;
+  for (const { a: x, b: y, s: st, reveal, svg } of everyPicture()) {
+    if (st.visual.kind !== 'groups') continue;
+    const [w] = sizeOf(svg); groupPictures++;
+    for (const l of labelsOf(svg)) assert.ok(l.x - (l.text.length * l.size * 0.46) / 2 >= 0 && l.x + (l.text.length * l.size * 0.46) / 2 <= w, `${x} x ${y} groups${reveal ? ' revealed' : ''}: "${l.text}" does not fit in ${w}`);
+    for (const m of svg.matchAll(/<rect class="group" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)) assert.ok(Number(m[1]) >= 0 && Number(m[1]) + Number(m[2]) <= w, `${x} x ${y}: a group box is outside the picture`);
+  }
+  assert.ok(groupPictures > 100);
+  // Negative: the round-1 layout put the label of a 15-unit-wide array at its centre, 117 units from the left of a
+  // 230-unit picture... and the revealed "7 × 1 = 7" at 207.5 of 230, which this measurement rejects.
+  const oldRight = 8 + 7 * 15 + 92 + 15 / 2 + ('7 × 1 = 7'.length * 19 * 0.4) / 2;
+  assert.ok(oldRight > 7 * 15 + 15 + 110, 'the round-1 place of the revealed label is outside the picture');
+});
