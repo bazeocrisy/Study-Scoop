@@ -10,3 +10,7 @@ Installed: all 40 of 40 (listed with their placement numbers in `docs/MATH-ARCAD
 that the pictures in this folder are exactly the slots marked installed, at the sizes the manifest gives. A picture is
 downloaded the first time a screen needs it. To take one out of use, set its status back to `"pending"`; the game draws
 that slot by code again.
+
+Shop thumbnails (D63): `thumb-<id>.webp`, 160 x 112, one for each picture shown in the Rewards shop, so that screen
+downloads about 100 KB instead of every full-size picture. Make them again after changing a picture with
+`python3 scripts/make-arcade-thumbs.py`; the build verifier checks that each is published and small.
