@@ -154,7 +154,7 @@ screenshots, which are not product code or tests; the pull request's head is the
 
 ## 12. Pull request and live preview URLs
 
-- Pull request for branch `fix/math-arcade-internal-audit`: listed in `STATUS.md` and in the D63 decision record (not
+- Pull request: https://github.com/bazeocrisy/Study-Scoop/pull/111 (branch `fix/math-arcade-internal-audit`, not
   merged). Pull request 110, named "the existing pull request" in the brief, was already merged as `1fc7149`, so it
   cannot be updated; the corrections are in a new pull request.
 - Live production (the version with the audited defects, unchanged): https://bazeocrisy.github.io/Study-Scoop/games/math-arcade.html
