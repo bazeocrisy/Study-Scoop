@@ -375,6 +375,63 @@ try {
   eq([(await whole()).hidden, (await whole()).covered], [0, 0], 'turned upright with the coach up: the picture is fitted again and whole');
   await b.viewport(568, 320, true); await b.wait(250);
   eq([(await whole()).hidden, (await whole()).covered], [0, 0], 'turned back on its side: whole again');
+  // X-01: no band between two layouts. Phones on their side from 700 to 819 px wide (720x360 ... 800x360), and every
+  // screen under 380 px high, show the picture across the card: labels at least 11.5 px, dots at least 8 px, whole, nothing
+  // over it. First the five sizes of the finding, each opened fresh; then a sweep of landscape sizes around every edge of
+  // the rule (699/700, 819/820, 379/380), with the coach up while the window changes (the picture is fitted again each time).
+  const bar = async (name) => { const v = await picture(), see = await whole(), out = [];
+    if (!(v.text >= 11.5)) out.push(`labels ${v.text.toFixed(1)} px`); if (!(v.dot >= 8)) out.push(`dots ${v.dot.toFixed(1)} px`); if (v.cut.length) out.push(`cut labels ${v.cut}`);
+    if (see.hidden || see.covered || see.scrollTop) out.push(`hidden ${see.hidden} covered ${see.covered} scrolled ${see.scrollTop}`);
+    return out.map((x) => `${name}: ${x}`); };
+  for (const [w, h] of [[720, 360], [740, 360], [760, 360], [780, 360], [800, 360]]) {
+    await b.viewport(w, h, true);
+    for (const [fact, misses] of [['12x12', 2], ['9x12', 1]]) {
+      await play('derby', fact);
+      for (let miss = 1; miss <= misses; miss++) { await missTo(miss); await b.wait(100); eq(await bar(`${fact} miss ${miss}`), [], `X-01 ${w}x${h} ${fact} miss ${miss}: labels at least 11.5 px, dots at least 8 px, the whole picture on screen with nothing over it (labels were 9.5 to 11.2 px, dots 6.6 to 7.7)`); }
+      await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+    }
+  }
+  const SWEEP = [];
+  for (const h of [320, 360, 390, 412]) for (const w of [560, 640, 700, 740, 780, 820, 860, 900]) SWEEP.push([w, h]);
+  SWEEP.push([699, 360], [819, 360], [819, 412], [820, 379], [820, 380], [900, 379], [900, 380]);
+  const sweepBad = Object.fromEntries(SWEEP.map(([w, h]) => [`${w}x${h}`, []]));
+  for (const [fact, misses] of [['12x12', 3], ['9x12', 2], ['12x11', 2], ['11x11', 1]]) {
+    await b.viewport(740, 360, true); await play('derby', fact);
+    for (let miss = 1; miss <= misses; miss++) {
+      await missTo(miss); await b.wait(100);
+      for (const [w, h] of SWEEP) { await b.viewport(w, h, true); await b.wait(140); sweepBad[`${w}x${h}`].push(...await bar(`${fact} miss ${miss}`)); }
+    }
+    await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+  }
+  for (const [size, bad] of Object.entries(sweepBad)) eq(bad, [], `X-01 sweep ${size}: 12x12, 9x12, 12x11 and 11x11 through their misses (8 cards): labels, dots and wholeness hold`);
+  // Negative: with the picture beside the steps again at 740 x 360 (the rule before), the labels and dots are small again.
+  await b.viewport(740, 360, true); await play('derby', '12x12'); await missTo(3); await b.wait(100);
+  eq(await bar('12x12'), [], '740x360 12x12 (third miss: the array): fine before the negative test');
+  await withCss('.coach-body { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important; }');
+  await b.viewport(741, 360, true); await b.wait(250);   // (a change of room, so the game fits the picture again)
+  expect((await bar('12x12')).some((x) => /labels|dots/.test(x)), `X-01 negative: two columns at 740 x 360 make the labels or dots too small again, and the look sees it (${await bar('12x12')})`);
+  await noCss(); await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+  // X-02: half of a split screen (390 x 420): the page scrolls there, and with the coach up the pad is below the fold.
+  // A scroll that starts on the coach card (it fills the screen) must move the page on, so the pad can be reached.
+  const padSeen = () => b.js('return [...document.querySelectorAll(".pad .key")].filter((k) => __m.inView(k) && __m.hit(k)).length;');
+  const wheelOnCard = async (n) => { const [x, y] = await b.js('const r = document.querySelector(".coach-card").getBoundingClientRect(); return [r.left + r.width / 2, Math.max(r.top, 0) + 80];'); for (let i = 0; i < n; i++) { await b.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 160 }); await b.wait(220); } };
+  for (const [w, h] of [[390, 420], [320, 256]]) {
+    await b.viewport(w, h, true); await play('derby', '12x12'); await missTo(1); await b.wait(150);
+    eq([(await whole()).hidden, (await whole()).covered], [0, 0], `X-02 ${w}x${h}: the picture is whole at first view (as before)`);
+    await wheelOnCard(4);
+    eq([await padSeen(), await b.js('return scrollY > 0;')], [12, true], `X-02 ${w}x${h}: scrolling on the coach card moves the page on until all 12 keys are on screen and can be pressed`);
+    if (w === 390) {
+      await b.js('scrollTo(0, 0); document.querySelector(".coach-card").scrollTop = 0;'); await withCss('.coach-card { overscroll-behavior: contain !important; }');
+      await wheelOnCard(4);
+      expect((await padSeen()) < 12 && (await b.js('return scrollY;')) === 0, 'X-02 negative: when the card keeps the scroll to itself the page does not move and the pad stays below the fold, and the look sees it');
+      await noCss(); await wheelOnCard(4);
+      eq(await padSeen(), 12, 'X-02: and with the rule back the pad is reached again');
+    }
+    await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+    expect(await b.js('return !!window.__arcadePlay;'), `X-02 ${w}x${h}: the answer typed on the pad is taken`);
+  }
+  // (back to where the checks below start: 568 x 320 with the coach up for 12 x 12)
+  await b.viewport(568, 320, true); await play('derby', '12x12'); await missTo(1); await b.wait(100);
   // W2-03: "More below" does not depend on a scroll-driven animation: a class set by the game carries it.
   const cueNow = () => b.js('const card = document.querySelector(".coach-card"), foot = card.querySelector(".coach-foot"), c = getComputedStyle(foot, "::before"); return { more: card.classList.contains("has-more"), opacity: c.opacity, animation: c.animationName, timeline: c.animationTimeline || "auto", left: card.scrollHeight - card.clientHeight - card.scrollTop };');
   let cue = await cueNow();
@@ -956,6 +1013,18 @@ try {
   await b.viewport(320, 256, true); await fresh(); await open('#/assess');
   await b.js(FULL); await click('[data-act="fluency"]'); await b.waitFor('document.querySelector(\'[data-act="start-clock"]\')'); await b.waitFor('document.querySelector(".save-strip")', 9000); await b.wait(150);
   const gateLook = () => b.js('const s = document.querySelector(".save-strip").getBoundingClientRect(), ov = document.querySelector(".quiz .overlay"), h2 = ov.querySelector("h2").getBoundingClientRect(), btn = ov.querySelector("button"); ov.scrollTop = 0; const top = ov.querySelector("h2").getBoundingClientRect().top; ov.scrollTop = ov.scrollHeight; const b2 = btn.getBoundingClientRect(); const out = { strip: s.bottom, headTop: top, btnBottom: b2.bottom, vh: innerHeight }; ov.scrollTop = 0; return out;');
+  // As the child first sees it (round 3 verification: focus on the button had scrolled the layer by 49 px, so the heading
+  // was at 27..58 with the strip at 0..40): nothing is scrolled, and the whole card is between the strip and the bottom.
+  const gateSeen = () => b.js('const s = document.querySelector(".save-strip").getBoundingClientRect(), ov = document.querySelector(".quiz .overlay"), btn = ov.querySelector("button"); btn.blur(); btn.focus(); const h2 = ov.querySelector("h2").getBoundingClientRect(), c = ov.querySelector(".card").getBoundingClientRect(), b2 = btn.getBoundingClientRect(); return { scrolled: ov.scrollTop, headBelowStrip: h2.top >= s.bottom - 0.5, cardWhole: c.top >= s.bottom - 0.5 && c.bottom <= innerHeight + 0.5, button: [Math.round(b2.width) >= 44, Math.round(b2.height) >= 44, b2.bottom <= innerHeight + 0.5], focus: document.activeElement === btn };');
+  eq(await gateSeen(), { scrolled: 0, headBelowStrip: true, cardWhole: true, button: [true, true, true], focus: true }, 'W2-05 320x256 with the strip: "Ready?" starts below the strip as first seen, with focus on its button, and the whole card is on screen');
+  await withCss('.quiz .overlay { padding: 16px !important; } .quiz .overlay .card { padding: 16px !important; } .quiz .overlay .card h2 { font-size: 28px !important; line-height: 1.1 !important; margin: 0 0 18px !important; } .quiz .overlay .card p { margin: 0 0 18px !important; line-height: 1.5 !important; } .quiz .overlay .btn-huge { min-height: 84px !important; padding: 14px 34px !important; }');
+  const gateOld = await gateSeen();
+  expect(gateOld.scrolled > 0 && !gateOld.headBelowStrip, `W2-05 negative: with the big card again, focus scrolls the heading under the strip (scrolled ${gateOld.scrolled}), and the look sees it`);
+  await noCss();
+  eq(await gateSeen(), { scrolled: 0, headBelowStrip: true, cardWhole: true, button: [true, true, true], focus: true }, 'W2-05 320x256: and with the rules back the card is whole again');
+  await b.viewport(455, 256, true); await b.wait(150);
+  eq(await gateSeen(), { scrolled: 0, headBelowStrip: true, cardWhole: true, button: [true, true, true], focus: true }, 'W2-05 455x256 with the strip: the same on the other very short screen');
+  await b.viewport(320, 256, true); await b.wait(150);
   const gl = await gateLook();
   expect(gl.headTop >= gl.strip - 0.5, `W2-05 320x256: "Ready?" starts below the strip (${Math.round(gl.headTop)} after ${Math.round(gl.strip)})`);
   expect(gl.btnBottom <= gl.vh + 0.5, 'W2-05 320x256: and "Start the clock" can be scrolled into view inside the card\'s layer');
@@ -1057,18 +1126,58 @@ try {
   const openQuiz = async (kind) => {
     await fresh(); await open('#/assess');
     if (kind === 'timed') { await click('[data-act="fluency"]'); await b.waitFor('document.querySelector(\'[data-act="start-clock"]\')'); await click('[data-act="start-clock"]'); await b.waitFor('window.__arcadeQuiz && __arcadeQuiz.state().running'); }
+    else if (kind === 'check') {   // the daily challenge's Quick Check: the same component, reached by its own road
+      await open('#/daily'); await b.wait(200); await seed('(db) => { db.current.index = db.current.queue.length; db.current.game = "derby"; }');
+      await open('#/daily'); await b.waitFor('document.querySelector(\'[data-act="start-check"]\')', 8000); await click('[data-act="start-check"]'); await b.waitFor('document.querySelector(".quiz .pad .key")');
+    }
     else await startQuiz();
+    await b.wait(120);
   };
-  for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 844], [568, 320], [667, 375], [844, 390]]) {
+  // X-04: the compact layout (46 px keys) only where the roomy one does not fit; a phone with room keeps 60 px keys.
+  const quizKind = () => b.js('const q = document.querySelector(".quiz"), k = q.querySelector(".pad .key").getBoundingClientRect(); return { tight: q.classList.contains("is-tight"), key: Math.round(k.height), q: Math.round(parseFloat(getComputedStyle(q.querySelector(".q-line")).fontSize)) };');
+  const ROOMY = { '320x568': false, '360x640': false, '360x740': true, '390x844': true, '540x720': true, '560x780': true };
+  for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 844], [540, 720], [560, 780], [568, 320], [667, 375], [844, 390]]) {
     await b.viewport(w, h, true);
-    for (const kind of ['part', 'timed']) {
+    for (const kind of ['part', 'timed', 'check']) {
       await openQuiz(kind);
+      const qk = await quizKind(), roomy = ROOMY[`${w}x${h}`];
+      if (roomy === true) expect(!qk.tight && qk.key >= 60 && qk.q >= 48, `${w}x${h} ${kind}: there is room, so the keys are 60 px and the question is big (X-04; got ${JSON.stringify(qk)})`);
+      else if (roomy === false) expect(qk.tight && qk.key >= 46 && qk.key < 60, `${w}x${h} ${kind}: no room for the roomy layout, so the compact one is used (${JSON.stringify(qk)})`);
+      else expect(!qk.tight && qk.key >= 44, `${w}x${h} ${kind}: a phone on its side has its own layout (${JSON.stringify(qk)})`);
       eq(await quizLook(), [], `${w}x${h} ${kind}: question, answer box and all 12 keys are on screen at once, nothing to scroll (W2-07)`);
       await b.js('for (const k of "144") document.querySelector(\'.quiz .pad [data-k="\' + k + \'"]\').click();');
       eq(await quizLook(), [], `${w}x${h} ${kind}: the same with the longest answer (144) typed`);
       eq(await text('.quiz .q-ans'), '144', `${w}x${h} ${kind}: the pad types into the answer box`);
       if (w === 320 || w === 568) await shot(`quiz-${kind}-${w}x${h}`, 100);
     }
+  }
+  // X-04 negative and edge: the compact layout at 360 x 740 (as round 3 had it) is what the check above would report;
+  // and the choice follows the room: the same quiz goes compact when the screen gets shorter and roomy again after.
+  await b.viewport(360, 740, true); await openQuiz('part');
+  await b.js('document.querySelector(".quiz").classList.add("is-tight");');
+  eq((await quizKind()).key, 46, 'X-04 negative: with the compact rule on at 360 x 740 the keys are 46 px, and the look sees it');
+  await b.viewport(360, 640, true); await b.wait(200);
+  eq([(await quizKind()).tight, await quizLook()], [true, []], 'X-04: made shorter (360 x 640) the same quiz turns compact and everything is on screen');
+  await b.viewport(360, 740, true); await b.wait(200);
+  eq([(await quizKind()).tight, (await quizKind()).key >= 60, await quizLook()], [false, true, []], 'X-04: and back at 360 x 740 it is roomy again');
+  // X-03: with the "not saving" strip the quiz still shows everything below the strip, nothing cut, nothing to scroll.
+  const underStrip = () => b.js('const s = document.querySelector(".save-strip"); if (!s) return ["no strip"]; const bottom = s.getBoundingClientRect().bottom; return [...document.querySelectorAll(".quiz .quiz-head > *, .quiz .quiz-rule, .quiz .quiz-count, .quiz .quiz-card, .quiz .pad .key, .quiz [data-act=skip]")].filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().top < bottom - 0.5).map((e) => e.className || e.tagName);');
+  for (const [w, h, kind] of [[320, 568, 'part'], [320, 568, 'timed'], [360, 640, 'part'], [360, 740, 'timed'], [390, 844, 'part'], [568, 320, 'timed'], [844, 390, 'part']]) {
+    await b.viewport(w, h, true); await openQuiz(kind);
+    await b.js(FULL);
+    const [fx, fy] = (await b.js('return document.querySelector(".quiz").dataset.fact;')).split('x').map(Number);
+    await b.js(`for (const k of ${JSON.stringify(String(fx * fy))}) document.querySelector('.quiz .pad [data-k="' + k + '"]').click(); document.querySelector('.quiz .pad [data-k="go"]').click();`);
+    await b.waitFor('document.querySelector(".save-strip")', 9000); await b.wait(250);
+    await b.js('for (const k of "144") document.querySelector(\'.quiz .pad [data-k="\' + k + \'"]\').click();');
+    eq([await quizLook(), await underStrip()], [[], []], `${w}x${h} ${kind} with the "not saving" strip: everything is on screen under the strip, nothing cut, nothing to scroll (X-03)`);
+    if (w === 320 && kind === 'part') {
+      await shot('quiz-strip-320x568', 100);
+      await withCss('body.has-strip .is-tight { gap: 6px !important; padding-top: 12px !important; }');
+      expect((await quizLook()).some((p) => /scrolled|off screen/.test(p)), 'X-03 negative: without the tighter gaps under the strip the quiz at 320 x 568 scrolls again, and the look sees it');
+      await noCss();
+    }
+    if (w === 360 && h === 740) expect((await quizKind()).tight, 'X-03/X-04 360x740: the strip takes the room away, so the compact layout is used there');
+    await b.js('window.__fill = false;');
   }
   // Negative: with the compact rules taken out (the old single scrolling column), the same look reports the hidden keys.
   await b.viewport(568, 320, true); await openQuiz('timed');

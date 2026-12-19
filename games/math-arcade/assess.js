@@ -44,6 +44,11 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     h('div', { class: 'quiz-card' }, qLine, saved),
     pad, skip, live, gate);
   clear(root).append(view);
+  // The compact layout (smaller keys, tighter lines: `.is-tight` in arcade.css) is used only when the roomy one does not
+  // fit this screen (W2-07, X-04). It is measured, so it follows the window, a turned phone and the "not saving" strip.
+  const fit = () => { view.classList.remove('is-tight'); if (view.scrollHeight > view.clientHeight + 1) view.classList.add('is-tight'); };
+  new ResizeObserver(fit).observe(view, { box: 'border-box' });   // the screen's room, not the padding the layout itself changes
+  document.fonts?.ready.then(() => { if (!S.closed) fit(); });
 
   const left = () => Math.max(0, limit - run.elapsed);
   function paintClock() { if (!timed) return; const l = Math.ceil(left() / 1000); clock.textContent = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; view.dataset.left = String(Math.round(left())); }

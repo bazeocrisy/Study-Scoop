@@ -17,7 +17,8 @@ export const ASIDE_KEY = KEY + '-unreadable';
 //   `assessments` / `assessmentItems`  the daily Quick Checks (one a day);
 //   `parts` / `partItems`              full-assessment parts: rare, and what a grown-up compares over a school year
 //                                      (1296 answers is nine whole 144-fact assessments, or a 24-question part every
-//                                      second week for two years);
+//                                      second week for two years; with 8 or 12 parts in a plan the 60-row cap
+//                                      comes first: 7.5 and 5 whole assessments, so the dashboard states parts);
 //   `timed` / `timedItems`             timed rounds (3750 answers is a round of 36 answers every week for two years;
 //                                      a child who plays a 40-answer round every day keeps about the latest 93,
 //                                      and never more than 110 rounds however short they are).

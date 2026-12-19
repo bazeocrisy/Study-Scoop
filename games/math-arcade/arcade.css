@@ -273,6 +273,11 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
   .dock { grid-row: 2; height: auto; min-height: 0; align-self: stretch; padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); gap: 4px; }
   .pad { grid-template-columns: repeat(3, 52px); gap: 5px; }
   .q-wrap { gap: 6px; } .q-line { font-size: 26px; gap: 6px; } .q-ans { padding: 0 .25ch; border-width: 3px; border-radius: 12px; }
+}
+/* The coach card on those screens, and on every phone on its side whose card is too narrow or too short for a picture
+   beside the steps (X-01: 700 to 819 px wide, or under 380 px high): the picture goes across the card above the steps,
+   so its labels and dots keep their size. One rule from 440 px up, so there is no band between two layouts. */
+@media (max-height: 520px) and (min-width: 440px) and (max-width: 819px) and (orientation: landscape), (max-height: 379px) and (min-width: 440px) and (orientation: landscape) {
   .coach { padding: 3px 4px; } .coach-card { border-width: 3px; border-radius: 16px; padding: 4px 8px 0; gap: 2px; }
   .coach-body { grid-template-columns: minmax(0, 1fr); gap: 4px; } .viz { max-height: 146px; }
   .coach-steps { font-size: 17px; }
@@ -309,6 +314,9 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
   .viz { max-height: 138px; }
   /* while the coach teaches, the scene is tall enough for the whole picture above the pinned foot (the page scrolls here) */
   .play[data-phase="retry"] { grid-template-rows: auto minmax(288px, 1fr) auto; }
+  /* ...and a drag that starts on the coach card moves the page on, down to the number pad (X-02: at 390 x 420 the card
+     fills the screen and kept every drag to itself, so the pad could not be reached by touch) */
+  .coach-card { overscroll-behavior: auto; }
   .dock { gap: 6px; padding-top: 6px; }
   .pad { grid-template-columns: repeat(6, 1fr); gap: 6px; }
   .key { min-height: 44px; font-size: 24px; }
@@ -334,15 +342,19 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .quiz .pad { grid-template-columns: repeat(3, minmax(72px, 110px)); }
 .quiz .key { min-height: 60px; }
 /* The question, the answer box and the whole number pad are on screen together, with no scrolling (W2-07).
-   Small phones held upright: everything is a little smaller, the keys stay 46 px. */
-@media (max-width: 560px) and (max-height: 780px) {
-  .quiz { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .quiz-head h1 { font-size: 20px; } .quiz-clock { font-size: 24px; } .quiz-head .btn { min-height: 44px; padding: 4px 10px; font-size: 15px; }
-  .quiz-rule { font-size: 15px; line-height: 1.25; } .quiz-count { font-size: 19px; line-height: 1.2; }
-  .quiz-card { padding: 6px 18px 2px; border-width: 3px; border-radius: 20px; }
-  .quiz .q-line { font-size: 44px; } .quiz-saved { font-size: 15px; }
-  .quiz .pad { gap: 6px; } .quiz .key { min-height: 46px; font-size: 26px; }
-  .quiz [data-act="skip"] { min-height: 44px; padding: 4px 14px; }
+   Small phones held upright: everything is a little smaller, the keys stay 46 px. Only where the roomy layout does not
+   fit (X-04): assess.js measures that and sets `is-tight`, so a phone with room (360 x 740) keeps its 60 px keys.
+   (Phones on their side from 440 px wide have their own layout below and are left out here.) */
+@media (max-width: 439px) and (max-height: 780px), (max-width: 560px) and (max-height: 780px) and (min-height: 521px), (max-width: 560px) and (max-height: 520px) and (orientation: portrait) {
+  .is-tight { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .is-tight .quiz-head h1 { font-size: 20px; } .is-tight .quiz-clock { font-size: 24px; } .is-tight .quiz-head .btn { min-height: 44px; padding: 4px 10px; font-size: 15px; }
+  .is-tight .quiz-rule { font-size: 15px; line-height: 1.25; } .is-tight .quiz-count { font-size: 19px; line-height: 1.2; }
+  .is-tight .quiz-card { padding: 6px 18px 2px; border-width: 3px; border-radius: 20px; }
+  .is-tight .q-line { font-size: 44px; } .is-tight .quiz-saved { font-size: 15px; }
+  .is-tight .pad { gap: 6px; } .is-tight .key { min-height: 46px; font-size: 26px; }
+  .is-tight [data-act="skip"] { min-height: 44px; padding: 4px 14px; }
+  /* with the "not saving" strip above it (X-03: 320 x 568): the gaps give back the strip's height, nothing is cut */
+  body.has-strip .is-tight { gap: 4px; padding-top: 4px; }
 }
 /* Phones on their side: the pad sits beside the question, as on the play screen. */
 @media (max-height: 520px) and (min-width: 440px) and (orientation: landscape) {
@@ -474,6 +486,14 @@ body.has-strip :is(.play, .quiz, .overlay) { top: var(--strip-h, 28px); }
   body.has-strip .pad { gap: 2px; } body.has-strip .q-line { font-size: 22px; }
 }
 .overlay { align-items: safe center; }
+/* W2-05 (320 x 256 and other screens under 300 px high): the timed round's "Ready?" card is small enough to be seen
+   whole, so putting focus on its button never scrolls the heading away under the strip. */
+@media (max-height: 300px) {
+  .quiz .overlay { padding: 4px 8px; }
+  .quiz .overlay .card { padding: 4px 12px 8px; border-radius: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .quiz .overlay .card h2 { font-size: 22px; line-height: 1.2; margin: 0; } .quiz .overlay .card p { margin: 2px 0 6px; line-height: 1.25; }
+  .quiz .overlay .btn-huge { min-height: 52px; padding: 6px 20px; font-size: 24px; border-radius: 18px; }
+}
 @media (max-width: 900px) { .grid-wrap { grid-template-columns: 1fr; } .table { font-size: 13px; } }
 /* On a phone the mastery grid keeps cells big enough to read and tap (44 px) and scrolls inside its box. */
 @media (max-width: 760px) { .grid-scroll .cell { font-size: 14px; } .dash h2 { font-size: 22px; } .facts-dl { grid-template-columns: 1fr; } .facts-dl dd { margin-bottom: 6px; } }

@@ -3,6 +3,7 @@
 // back exactly and a full store can be pretended.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as E from '../../games/math-arcade/engine.js';
 import { simulate } from '../lib/arcade-sim.js';
 import { TROPHIES, checkTrophies, shopArtId, SHOP } from '../../games/math-arcade/rewards.js';
@@ -540,6 +541,34 @@ test('W1-01: timed rounds and full-assessment parts are capped apart: a daily ti
   assert.ok(keptParts.length < 15, `negative: under one shared cap only ${keptParts.length} of 26 parts of a year would be left`);
   store.compact(shared);
   assert.equal(shared.assessments.filter((a) => a.kind === 'part').length, 26, 'with the caps apart all 26 are kept');
+});
+
+// X-05: what the dashboard says about kept parts is true for every plan a grown-up can choose (4, 6, 8 or 12 parts).
+test('X-05 (W1-01): for 4-, 6-, 8- and 12-part plans the kept parts are the newest, within the two numbers the dashboard states', async () => {
+  const { store } = await freshStore();
+  const src = fs.readFileSync(new URL('../../games/math-arcade/dashboard.js', import.meta.url), 'utf8');
+  assert.match(src, /about the latest \$\{store\.CAPS\.parts\} parts of the full assessment \(fewer when the parts are long: \$\{store\.CAPS\.partItems\} answers in all\)/, 'the sentence states the row cap and the answer cap');
+  assert.doesNotMatch(src, /whole assessments/, 'and no longer a number of whole assessments (true only for 4- and 6-part plans)');
+  const kept = {};
+  for (const n of [4, 6, 8, 12]) {
+    const q = 144 / n, plan = E.buildPlan(Date.UTC(2026, 0, 5), { parts: n });
+    assert.deepEqual([plan.parts.length, ...new Set(plan.parts.map((p) => p.items.length))], [n, q], `a ${n}-part plan has parts of ${q}`);
+    const st = store.blank(), all = [];
+    // two years of a part every third day (243 parts: 20 to 60 whole runs through the plan), every answer right
+    for (let i = 0; i < 243; i++) { const a = plan.parts[i % n].items.map((id) => ({ id, answer: E.getFact(id).answer, ms: 2000 })); const row = { id: `p${i}`, at: 1000 + i, kind: 'part', label: `Full assessment, part ${(i % n) + 1}`, part: i % n, ...E.scoreAssessment(a) }; st.assessments.push(row); all.push(JSON.parse(JSON.stringify(row))); }
+    const before = E.latestAssessed(st);
+    store.compact(st);
+    const left = st.assessments.filter((a) => a.kind === 'part'), answers = left.reduce((t, a) => t + a.items.length, 0);
+    const room = Math.min(store.CAPS.parts, Math.floor(store.CAPS.partItems / q));
+    kept[n] = [left.length, answers];
+    assert.equal(left.length, room, `${n} parts of ${q}: the newest ${room} parts are kept`);
+    assert.deepEqual(left, all.slice(-room), `${n} parts of ${q}: an unbroken run of the newest, unchanged`);
+    assert.ok(left.length <= store.CAPS.parts && answers <= store.CAPS.partItems, `${n} parts of ${q}: at most ${store.CAPS.parts} parts and ${store.CAPS.partItems} answers, as the dashboard says (${left.length}, ${answers})`);
+    assert.deepEqual(E.latestAssessed(st), before, 'the newest result of every fact is unchanged');
+  }
+  // the edge the old sentence missed: with 8 or 12 parts the row cap bites first, so fewer than nine whole assessments stay
+  assert.deepEqual(kept, { 4: [36, 1296], 6: [54, 1296], 8: [60, 1080], 12: [60, 720] });
+  assert.ok(kept[8][1] / 144 < 9 && kept[12][1] / 144 < 9, 'negative: "the latest 9 whole assessments" would be false for 8- and 12-part plans');
 });
 
 test('R-32: trimming cannot change a mastery decision (the rule reads at most the last days of a run)', async () => {
