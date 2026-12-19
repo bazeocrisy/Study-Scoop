@@ -211,9 +211,27 @@ try {
     await type(product(id));
     await key(' '); await b.wait(350);
     eq([(await answers()).length - base, await quizBox(), await quizFact()], [3, String(product(id)), id], `${name} V1-01: Space on the skip button with digits typed does nothing (the answer is kept)`);
+    // W1-02: ...and it says why, on the screen and to a screen reader (it was a dead key with no feedback)
+    const HINT = 'Press GO to send your answer, or clear it first.';
+    const hintNow = () => b.js('const p = document.querySelector(".quiz-saved"), r = p.getBoundingClientRect(); return { text: p.textContent, role: p.getAttribute("role"), live: p.getAttribute("aria-live"), seen: r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(p).visibility === "visible", size: parseFloat(getComputedStyle(p).fontSize) };');
+    let hn = await hintNow();
+    eq([hn.text, hn.role, hn.live, hn.seen, hn.size >= 14], [HINT, 'status', 'polite', true, true], `${name} W1-02: Space on "I don't know yet" with digits typed shows and announces a hint`);
+    eq((await focused()).act, 'skip', `${name} W1-02: (focus stays on the button)`);
+    //        the hint goes with the next key; erasing the digits makes the button work again (Space skips)
+    await key('Backspace');
+    eq((await hintNow()).text, '', `${name} W1-02: the hint goes with the next key`);
+    await type(String(product(id)).slice(-1));
+    eq(await quizBox(), String(product(id)), `${name} W1-02: (typed again)`);
+    //        Space on "Save and leave" with digits typed: the same hint, and the quiz is not left
+    expect(await tabTo('.quiz [data-act="leave"]'), `${name} W1-02: Tab reaches "Save and leave"`);
+    await key(' '); await b.wait(350);
+    hn = await hintNow();
+    eq([hn.text, await b.js('return !!document.querySelector(".quiz");'), await quizBox(), (await answers()).length - base], [HINT, true, String(product(id)), 3], `${name} W1-02: Space on "Save and leave" with digits typed shows the hint; nothing is left or sent`);
+    expect(await tabTo('.quiz [data-act="skip"]'), `${name} W1-02: (back on the skip button)`);
     await key('Enter');
     a = await settle(4);
     eq([a.length, a[3] && a[3].id, a[3] && a[3].answer], [4, id, product(id)], `${name} V1-01: and Enter sends the typed answer`);
+    eq((await hintNow()).text !== HINT, true, `${name} W1-02: the hint is gone once the answer is sent`);
     //    ... with nothing typed, Space on the skip button still skips (as before)
     id = await quizFact();
     await key(' ');
@@ -677,6 +695,62 @@ try {
   await b.waitFor('document.querySelector(".done")', 15000);
   d = await data();
   eq([d.profile.counters.correct, d.profile.counters.bestStreak, d.profile.stars >= 130, Object.values(d.facts).every((f) => f.level === 2)], [10, 10, true, true], 'V3-09: ten different facts named by address earn full stars, the streak and their levels');
+  // ---- W1-04: ten DIFFERENT named facts are an ordinary round even when each was answered alone earlier that day:
+  //      full stars, the streak and the race (round 2 called it a drill: 2 stars each, streak 0, 4th place).
+  const TEN = '2x2,2x3,2x4,2x5,3x3,3x4,3x5,4x4,4x5,5x5';
+  // (stars for the answers themselves: a round goal met on the way pays its own 15, taken off here)
+  const raceTen = async () => { await open('#/play/racers?facts=' + TEN); await asking(); const s0 = (await data()).profile; let streak = 0; for (let i = 0; i < 10; i++) { await right(); const s = await st(); if (s) streak = Math.max(streak, s.streak); } await b.waitFor('document.querySelector(".done")', 15000); const p = (await data()).profile; return { stars: p.stars - s0.stars - 15 * ((p.counters.missions || 0) - (s0.counters.missions || 0)), wins: p.counters.wins - s0.counters.wins, correct: p.counters.correct - s0.counters.correct, best: p.counters.bestStreak, place: (await tiles()).Place }; };
+  await seed(null);
+  await open('#/play/derby?facts=' + TEN); await asking();
+  for (let i = 0; i < 10; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  // the same day, those ten facts as they are after any other practice (a daily challenge, an ordinary round): answered
+  // alone today, and not yet paid as facts named in an address
+  await seed('(db) => { delete db.namedPaid; }');
+  await open('#/'); await b.waitFor('document.querySelector(".home")');
+  d = await data();
+  expect(Object.values(d.facts).length === 10 && Object.values(d.facts).every((f) => f.lastKind === 'independent' && f.runDays.length === 1), 'W1-04: (all ten facts were answered alone earlier today)');
+  let ten = await raceTen();
+  eq([ten.stars, ten.wins, ten.place, ten.correct, ten.best], [130, 1, '1st', 10, 10], `W1-04: ten different named facts already answered alone today: full stars (${ten.stars}), a streak of 10, the race won`);
+  eq(Object.values((await data()).facts).map((f) => f.level), Array(10).fill(2), 'W1-04: (their review levels still rise at most once a day by address: the named rule is unchanged)');
+  // Edge: the same ten-fact address opened again: the first-answer stars were paid once today (2 each now), but it is
+  // still not a drill: the streak runs and the race is won by ten right answers.
+  ten = await raceTen();
+  eq([ten.stars, ten.wins, ten.place, ten.correct, ten.best], [20 + 0, 1, '1st', 0, 10], 'W1-04: the same address again that day pays 2 stars an answer, counts no answer trophy, and is still a real race');
+  // ---- Galaxy's end screen agrees with its counter in a repeated-fact round (it said "Blasted 10", the counter rose by 1)
+  await seed(null);
+  await open('#/play/galaxy?facts=' + Array(10).fill('7x8').join(',')); await asking();
+  for (let i = 0; i < 10; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  d = await data();
+  eq([(await tiles()).Blasted, d.profile.counters.asteroids, d.profile.counters.correct], ['1', 1, 1], 'one fact ten times in Galaxy: the end screen says Blasted 1, as the counter does');
+  //      negative: ten different facts in Galaxy are all counted
+  await seed(null);
+  await open('#/play/galaxy?facts=' + TEN); await asking();
+  for (let i = 0; i < 10; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  d = await data();
+  eq([(await tiles()).Blasted, d.profile.counters.asteroids], ['10', 10], 'ten different facts in Galaxy: Blasted 10 on the end screen and in the counter');
+  // ---- W1-05: a toast still waiting its turn when the round ends is shown on the end screen
+  //      (ten right in Racers: "Unstoppable" and "Checkered Flag" are earned on the last answer; only the first had time)
+  await seed(null);
+  await open('#/play/racers'); await asking();
+  for (let i = 0; i < 9; i++) await right();
+  await b.js('window.__toasts = []; new MutationObserver(() => { const s = document.querySelector(".toast span"); if (s && !window.__toasts.includes(s.textContent)) window.__toasts.push(s.textContent); }).observe(document.querySelector(".toast"), { childList: true, subtree: true });');
+  const s9 = await st(); await type(product(s9.fact)); await key('Enter');
+  await b.waitFor('document.querySelector(".done")', 15000);
+  const shownToasts = await b.js('return window.__toasts;');
+  const earned = await b.js('const u = document.querySelector(".done .earned"); return u ? { role: u.getAttribute("role"), items: [...u.querySelectorAll("li")].map((li) => li.textContent), inView: u.getBoundingClientRect().top >= 0 && u.getBoundingClientRect().bottom <= innerHeight } : null;');
+  d = await data();
+  expect(!!d.profile.trophies.checkered && !!earned, `W1-05: the Checkered Flag was earned on the last answer and the end screen has a list of what was just earned (${JSON.stringify(earned)})`);
+  expect(shownToasts.concat(earned.items).some((t) => /Checkered Flag/.test(t)) && earned.items.some((t) => /Checkered Flag/.test(t)) && !shownToasts.some((t) => /Checkered Flag/.test(t)), `W1-05: the Checkered Flag toast had no time to show (${JSON.stringify(shownToasts)}), so the end screen says it (${JSON.stringify(earned.items)})`);
+  eq([earned.items.filter((t) => shownToasts.includes(t)), earned.role, earned.inView], [[], 'status', true], 'W1-05: nothing already shown as a toast is repeated; the list is announced and on screen');
+  //      negative: a round that ends with nothing waiting has no such list
+  await seed(null);
+  await open('#/play/derby?facts=' + Array(10).fill('7x8').join(',')); await asking();
+  for (let i = 0; i < 10; i++) await right();
+  await b.waitFor('document.querySelector(".done")', 15000);
+  eq(await b.js('return document.querySelectorAll(".done .earned").length;'), 0, 'W1-05: a round with nothing left to say shows no list');
   // ---- V3-07: "mastered!" is not wiped out by a trophy earned on the same answer: the toasts take turns
   await seed(null);
   await open('#/'); await b.waitFor('document.querySelector(".home")');

@@ -98,6 +98,7 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   function press(k) {
     audio.unlock();
     if (S.locked || S.closed || !S.running) return;
+    unhint();
     if (k === 'go') { const a = E.parseAnswer(S.input); if (a !== null) answer(a); return; }
     // Recall time is taken at the first digit of the answer that is sent: erasing everything starts it again.
     if (k === 'del') { S.input = S.input.slice(0, -1); if (!S.input) S.keyAt = NaN; }
@@ -117,6 +118,7 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     run.qMs = 0; S.keyAt = NaN; S.sinceSave = 0;
     persist();
     S.input = '';
+    delete saved.dataset.hint;
     saved.textContent = 'Saved.';
     if (run.answers.length >= run.items.length) { finish(); return; }
     setTimeout(() => { if (S.closed) return; S.locked = false; saved.textContent = ''; paint(); }, 180);
@@ -128,8 +130,11 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   // the key down presses it once, not again and again. A number-pad key reached with Tab is pressed by Space, and by
   // Enter while nothing is typed; a pad key that only has focus because it was clicked or tapped never captures Enter
   // (click 5, click 6, press Enter means "send 56").
-  // Space on "I don't know yet" or "Save and leave" while digits are typed does nothing: a typed answer is never
-  // thrown away by a key. (Erase the digits, or click the button, to skip.)
+  // The one rule for "I don't know yet" and "Save and leave" (W1-02): Enter and Space press a focused button ONLY while
+  // no digits are typed. While digits are typed a key never throws the answer away: Enter sends it (as everywhere),
+  // and Space does not press the button but says why, on the screen and to a screen reader: "Press GO to send your
+  // answer, or clear it first." (the line under the question; it goes with the next key or tap). A click or tap on
+  // the button always presses it.
   function onKey(e) {
     if (e.key === 'Tab') S.byKeyboard = true;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -146,8 +151,11 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
       // a button chosen with Tab, nothing typed: Enter presses it (the browser's own click), once however long it is held
       if (button && !S.input && S.byKeyboard) { if (e.repeat) e.preventDefault(); return; }
       e.preventDefault(); if (!e.repeat) press('go');    // (with nothing typed, GO does nothing)
-    } else if (e.key === ' ' && button && S.input) { e.preventDefault(); S.spaceHeld = true; }
+    } else if (e.key === ' ' && button && S.input) { e.preventDefault(); S.spaceHeld = true; if (!e.repeat) hint(); }
   }
+  const HINT = 'Press GO to send your answer, or clear it first.';
+  function hint() { if (S.locked || S.closed) return; saved.textContent = ''; saved.dataset.hint = 'true'; requestAnimationFrame(() => { if (saved.dataset.hint) saved.textContent = HINT; }); }
+  function unhint() { if (saved.dataset.hint) { delete saved.dataset.hint; saved.textContent = ''; } }
   // Some browsers click a focused button when Space is let go: for a pad key that press was already handled on key
   // down, and for another button with digits typed it is not a press at all.
   function onKeyUp(e) {

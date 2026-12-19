@@ -157,9 +157,14 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   function showToast(text, onShow) {
     const wait = Math.max(0, S.toastFree - T());
     S.toastFree = T() + wait + TOAST_MS;
-    const show = () => { clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); live.textContent = text; if (onShow) onShow(); };
+    const show = () => { owed.delete(text); clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); live.textContent = text; if (onShow) onShow(); };
     if (wait > 0) later(wait, show); else show();
   }
+  // Toasts take turns, so one earned on a round's last question can still be waiting when the round ends (W1-05).
+  // Every earned toast is noted here when it is earned and taken off when it shows; what is left goes to the end
+  // screen (`onFinish({ toasts })`), so nothing a child earned goes unsaid.
+  const owed = new Set();
+  const earnToast = (ms, text, onShow, before) => { owed.add(text); later(ms, () => { if (before) before(); showToast(text, onShow); }); };
 
   // ---- asking ----
   function next() {
@@ -248,14 +253,17 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     // The same fact again in a round whose facts were named in the address (?facts=7x8,7x8,...): a drill. It moves the
     // game like a helped answer and counts toward no game score or trophy (so one answer typed ten times wins no race).
     const drill = repeat && S.q.named === true;
+    // A named fact that already earned its first-answer stars today as a named fact (the same address opened again):
+    // the small star reward and no answer trophy count, but it is not a drill: streak, game and race go on as usual.
+    const paid = independent && !repeat && !!S.q.paid;
     S.streak = !independent ? 0 : repeat ? S.streak : S.streak + 1;
     const t = independent ? tier(S.streak) : 0;
-    const stars = starsFor({ kind: res.kind, streak: S.streak, repeat });
+    const stars = starsFor({ kind: res.kind, streak: S.streak, repeat: repeat || paid });
     profile.stars += stars; profile.starsEarned += stars;
     const c = profile.counters;
-    if (independent && !repeat) c.correct++;   // trophies count answers given alone (rewards.js); a copied answer earns stars only
+    if (independent && !repeat && !paid) c.correct++;   // trophies count answers given alone (rewards.js); a copied answer earns stars only
     c.bestStreak = Math.max(c.bestStreak, S.streak);
-    const out = scene.resolve({ type: independent && !drill ? 'hit' : 'assist', tier: t, fast: independent && ms < FAST_MS, ms, pace: settings.pace });
+    const out = scene.resolve({ type: independent && !drill ? 'hit' : 'assist', drill, tier: t, fast: independent && ms < FAST_MS, ms, pace: settings.pace });
     if (drill && !out.raceOver) out.banner = 'CORRECT!';   // answered alone, so not "you worked it out"
     if (game === 'derby' && out.homer) c.homeRuns++;
     if (game === 'galaxy' && !drill) { c.asteroids++; c.sectors = Math.max(c.sectors, out.sector || 0); }
@@ -268,15 +276,15 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     live.textContent = `Correct. ${S.fact.a} times ${S.fact.b} is ${S.fact.answer}.`;
     if (independent && !repeat && S.streak > 0 && S.streak % 3 === 0) audio.say(`${pick(PRAISE)} ${S.streak} in a row!`);
     const done = S.fact;   // the fact just answered: by the time the toast shows, S.fact can be the next question
-    if (res.newlyMastered) later(500, () => showToast(`⭐ ${done.a} × ${done.b} mastered!`, () => audio.sfx('star')));
+    if (res.newlyMastered) earnToast(500, `⭐ ${done.a} × ${done.b} mastered!`, () => audio.sfx('star'));
     const trophies = checkTrophies(profile, E.masteredCount(db), now());
-    for (const tr of trophies) later(900, () => showToast(`🏆 Trophy: ${tr.name}`, () => audio.sfx('unlock')));
+    for (const tr of trophies) earnToast(900, `🏆 Trophy: ${tr.name}`, () => audio.sfx('unlock'));
     S.sessionCorrect++; S.answered++; R.answered++;
     if (independent) { if (!repeat) R.solo++; R.best = Math.max(R.best, S.streak); } else R.saves++;
     if (!missionDone && mission.count(R) >= mission.goal) {
       missionDone = true; source.missionMet && source.missionMet();
       profile.stars += MISSION_STARS; profile.starsEarned += MISSION_STARS; c.missions = (c.missions || 0) + 1;
-      later(1300, () => { paintChips(); showToast(`🎯 Round goal met: ${mission.text}. +${MISSION_STARS} ⭐`, () => audio.sfx('unlock')); });
+      earnToast(1300, `🎯 Round goal met: ${mission.text}. +${MISSION_STARS} ⭐`, () => audio.sfx('unlock'), paintChips);
     }
     source.done(S.fact.id, res.kind);
     paintChips();
@@ -315,12 +323,42 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     coach.dataset.strategy = s.type;
     S.input = '';
     setPhase('retry');
+    coach.firstChild.addEventListener('scroll', moreCue, { passive: true });
+    fitCoach();
     // What a screen reader hears is what the card shows: with the answer once it is revealed, never before.
     live.textContent = reveal
       ? `${s.title}. ${[...s.steps.slice(0, -1).map((x) => x.text), s.solved, s.final].filter(Boolean).join(' ')} ${f.a} times ${f.b} equals ${f.answer}. Now type ${f.answer}.`
       : `${s.title}. ${s.steps.map((x) => x.text).join(' ')}`;
     audio.sfx('oops');
     audio.say(reveal ? revealWords(s, f) : s.say);
+  }
+  /**
+   * The whole picture is on screen when the coach opens (W2-02). When the card is taller than its room, the picture
+   * gives up height until it ends above the pinned foot (and the "More below" strip): a child must never count a
+   * partly hidden array. The steps are what scrolls. Runs again when the room changes (a phone is turned).
+   */
+  function fitCoach() {
+    const card = coach.firstChild, pic = card && card.querySelector('.viz'), foot = card && card.querySelector('.coach-foot');
+    if (coach.hidden || !pic || !foot) return;
+    pic.style.maxHeight = ''; card.classList.remove('is-tall');
+    if (card.scrollHeight > card.clientHeight + 1) {
+      card.classList.add('is-tall');   // the picture starts at the top of its column, not half-way down the steps
+      const pinned = getComputedStyle(foot).position === 'sticky', cue = getComputedStyle(foot, '::before');
+      // the strip sits on top of the pinned foot; where it is part of the foot's own line it takes no room
+      const strip = cue.display !== 'none' && cue.position === 'absolute' ? (parseFloat(cue.height) || 22) + 2 : 0;
+      card.scrollTop = 0;   // (the card is at its top here: it was just made, or its room changed)
+      const top = pic.getBoundingClientRect().top;
+      const room = (cut) => Math.max(48, Math.floor((pinned ? foot.getBoundingClientRect().top - cut : card.getBoundingClientRect().bottom - 26) - 2 - top));
+      // first without the strip: if the card then fits, nothing is below and no strip is shown
+      if (pic.getBoundingClientRect().height > room(0)) pic.style.maxHeight = `${room(0)}px`;
+      if (strip && card.scrollHeight > card.clientHeight + 1 && pic.getBoundingClientRect().height > room(strip)) pic.style.maxHeight = `${room(strip)}px`;
+    }
+    moreCue();
+  }
+  /** "More below" shows while part of the card is still under the fold. A class, so it works in every browser (W2-03). */
+  function moreCue() {
+    const card = coach.firstChild;
+    if (card) card.classList.toggle('has-more', card.scrollHeight - card.clientHeight - card.scrollTop > 4);
   }
   /** What the voice says once the answer is shown: the solved strategy as the card now shows it, then the fact. */
   function revealWords(s, f) { return `${s.saySolved || s.say} ${f.a} times ${f.b} equals ${f.answer}.`; }
@@ -366,7 +404,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     setPhase('done');
     store.save();
     close();
-    onFinish({ correct: S.sessionCorrect, stats: scene.stats() });
+    onFinish({ correct: S.sessionCorrect, stats: scene.stats(), toasts: [...owed] });
   }
   function close() {
     if (S.closed) return;
@@ -432,7 +470,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     cw = Math.max(1, Math.round(r.width * dpr)); ch = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   }
-  const ro = new ResizeObserver(size); ro.observe(canvas); size();
+  const ro = new ResizeObserver(() => { size(); fitCoach(); }); ro.observe(canvas); size();
   function frame(t) {
     raf = requestAnimationFrame(frame);
     last = t;

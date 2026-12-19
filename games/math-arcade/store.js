@@ -13,11 +13,18 @@ export const ASIDE_KEY = KEY + '-unreadable';
 
 // How much history is kept, so the saved object stays a bounded size however long the arcade is used. None of these
 // lists is read by the mastery rule beyond its newest entries (see compact).
-// Assessments are capped by kind: `assessments` / `assessmentItems` are for the daily Quick Checks (one a day, so they
-// would crowd everything else out), `tests` / `testItems` for full-assessment parts and timed rounds, which are rare and
-// are what a grown-up compares over a school year. `testItems` (answers kept in them, together) is what bounds the saved
-// size: 5200 answers is a timed round of 36 answers every week and a 24-question part every second week for two years.
-export const CAPS = { sessions: 500, assessments: 40, assessmentItems: 2500, tests: 200, testItems: 5200, days: 400, factDays: 30, backupChars: 4000000 };
+// Assessments are capped by kind, each kind on its own so that none crowds out another (V2-01, W1-01):
+//   `assessments` / `assessmentItems`  the daily Quick Checks (one a day);
+//   `parts` / `partItems`              full-assessment parts: rare, and what a grown-up compares over a school year
+//                                      (1296 answers is nine whole 144-fact assessments, or a 24-question part every
+//                                      second week for two years);
+//   `timed` / `timedItems`             timed rounds (3750 answers is a round of 36 answers every week for two years;
+//                                      a child who plays a 40-answer round every day keeps about the latest 93,
+//                                      and never more than 110 rounds however short they are).
+// The `...Items` numbers (answers kept in those rows, together) are what bound the saved size: an answer is about 70
+// characters with its share of the row, and with everything else at its cap (about 660,000 characters after two
+// years of daily use) there is room for about 5000 of them under 1 MB.
+export const CAPS = { sessions: 500, assessments: 40, assessmentItems: 2500, parts: 60, partItems: 1296, timed: 110, timedItems: 3750, days: 400, factDays: 30, backupChars: 4000000 };
 
 export function blankProfile() {
   return {
@@ -257,6 +264,11 @@ export function normalize(input) {
     } else tell.bad++;
   } else if (fr !== null && fr !== undefined) tell.bad++;
 
+  // facts that earned their first-answer stars today as facts named in the address (app.js freeSource); optional
+  const np = input.namedPaid;
+  if (isObj(np)) { if (isDay(np.day)) out.namedPaid = { day: np.day, ids: [...new Set(factIds(np.ids, 144))] }; else tell.bad++; }
+  else if (np !== null && np !== undefined) tell.bad++;
+
   // rewards
   if (input.profile !== undefined && !isObj(input.profile)) tell.bad++;
   const p = isObj(input.profile) ? input.profile : {};
@@ -301,10 +313,10 @@ export function normalize(input) {
 /**
  * Keep the saved object a bounded size (it is written whole on every save). Only old history is let go:
  *   sessions      the newest CAPS.sessions rows
- *   assessments   by kind: the newest CAPS.assessments daily checks, and the newest CAPS.tests full-assessment parts
- *                 and timed rounds (each also by total answers), plus any the assessment plan or a recent session
- *                 points at, plus any that holds the newest result for some fact (so the report of what was last
- *                 answered correctly never changes). Daily checks never push out a part or a timed round.
+ *   assessments   by kind: the newest CAPS.assessments daily checks, the newest CAPS.parts full-assessment parts and
+ *                 the newest CAPS.timed timed rounds (each kind also by its total answers), plus any the assessment
+ *                 plan or a recent session points at, plus any that holds the newest result for some fact (so the
+ *                 report of what was last answered correctly never changes). No kind pushes out another.
  *   days          the newest CAPS.days day rows, plus every day of the mastery plan in force
  *   each fact     the newest CAPS.factDays days in `indDays` and `runDays`
  * Mastery reads only whether a run covers at least CONFIG.mastery.distinctDays days and whether today is in it, so
@@ -323,9 +335,9 @@ export function compact(state) {
     for (const p of state.plan ? state.plan.parts : []) if (p.assessmentId) need.add(p.assessmentId);
     for (const s of state.sessions.slice(-30)) if (s.check && s.check.assessmentId) need.add(s.check.assessmentId);
     const seen = new Set(), kept = [];
-    const checks = { n: 0, items: 0, max: CAPS.assessments, maxItems: CAPS.assessmentItems }, tests = { n: 0, items: 0, max: CAPS.tests, maxItems: CAPS.testItems };
+    const checks = { n: 0, items: 0, max: CAPS.assessments, maxItems: CAPS.assessmentItems }, parts = { n: 0, items: 0, max: CAPS.parts, maxItems: CAPS.partItems }, timed = { n: 0, items: 0, max: CAPS.timed, maxItems: CAPS.timedItems };
     for (let i = state.assessments.length - 1; i >= 0; i--) {
-      const a = state.assessments[i], c = a.kind === 'part' || a.kind === 'fluency' ? tests : checks;
+      const a = state.assessments[i], c = a.kind === 'part' ? parts : a.kind === 'fluency' ? timed : checks;
       const newest = a.items.some((it) => !seen.has(it.id));
       for (const it of a.items) seen.add(it.id);
       const recent = c.n < c.max && c.items + a.items.length <= c.maxItems;
@@ -473,16 +485,22 @@ export function reset() {
   try { localStorage.removeItem(KEY); localStorage.removeItem(ASIDE_KEY); } catch { /* ignore */ }
   return memory;
 }
-/** Start again from nothing after unreadable saved data. The copy set aside at load stays until it is removed. */
-export function startFresh() {
+/**
+ * Start again from nothing after unreadable saved data. The copy set aside at load stays until it is removed.
+ * When no copy of the unreadable text can be kept on this device (no room even to move it aside), nothing is changed
+ * and false is returned (`problem()` still reports it, with `copied: false`): the fresh start would destroy the only
+ * copy, so the caller asks the grown-up first and then calls `startFresh(true)` (W1-03).
+ */
+export function startFresh(withoutCopy = false) {
   if (stale || !held) return false;
   let copied = held.copied || setAside(held.raw);
-  // No room for a second copy (a full device): the old text is moved aside instead of copied, so starting fresh never
-  // destroys it and the fresh start can be written. (If even that cannot be done, the old text stays where it is.)
+  // No room for a second copy (a full device): the old text is moved aside instead of copied, so the fresh start can be
+  // written and the text is still kept. If it cannot be moved either, it is put back where it was.
   if (!copied) {
     try { localStorage.removeItem(KEY); copied = setAside(held.raw); if (!copied) localStorage.setItem(KEY, held.raw); }
     catch { try { if (localStorage.getItem(ASIDE_KEY) !== null) return false; localStorage.setItem(ASIDE_KEY, held.raw); copied = true; } catch { return false; } }   // could not be put back or kept: stay on the recovery screen (the text is still in this page for "Save the old data as a file")
   }
+  if (!copied && withoutCopy !== true) return false;
   held = null; notice = copied ? { copied: true } : null;
   replace(blank());
   save();

@@ -90,6 +90,8 @@ select { min-height: 44px; }
 .choose { text-align: center; }
 .done { text-align: center; }
 .done-burst { font-size: 72px; margin: 0; }
+.earned { list-style: none; margin: 10px auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.earned li { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 2.6vw, 22px); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 4px 16px; }
 .done-stars { font-family: var(--display); font-weight: 800; font-size: 24px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
 .tile { border: 3px solid var(--line); border-radius: 18px; padding: 12px; text-align: center; background: #f8fafc; }
@@ -133,6 +135,8 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
    coach's words. It keeps clear of Pause and Sound. */
 .play[data-phase="retry"] .toast { position: fixed; top: calc(var(--strip-h, 0px) + max(6px, env(safe-area-inset-top))); bottom: auto; left: max(60px, env(safe-area-inset-left) + 52px); right: max(60px, env(safe-area-inset-right) + 52px); z-index: 40; }
 .play[data-phase="retry"] .toast span { font-size: 17px; line-height: 1.15; padding: 4px 14px; border-radius: 16px; }
+/* Narrow or very short screens: three lines of toast still end above the coach card (W2-06). */
+@media (max-width: 400px), (max-height: 300px) { .play[data-phase="retry"] .toast { top: calc(var(--strip-h, 0px) + max(3px, env(safe-area-inset-top))); } .play[data-phase="retry"] .toast span { font-size: 14px; line-height: 1.1; padding: 2px 10px; border-width: 2px; border-radius: 14px; } }
 .toast span { display: inline-block; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 3vw, 26px); background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 4px 20px; }
 .toast.pop { animation: toast 2.6s ease-out both; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(20px); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
@@ -175,12 +179,14 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .coach-steps li.ask { background: #fef3c7; border: 3px dashed var(--warn); }
 .coach-steps li.final { background: #dcfce7; border: 3px solid var(--go); }
 .coach-foot { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; padding: 6px 0 clamp(8px, 2vw, 16px); border-top: 2px solid #e2e8f0; }
-/* Shown only while there is more of the card below (a scroll-driven animation: without overflow it never runs). */
+/* Shown only while there is more of the card below: play.js sets `has-more` on the card as it scrolls or changes size
+   (a class, not a scroll-driven animation, so every browser shows it: W2-03). */
 /* The cue is a full-width strip on top of the foot, not a pill floating over a step (V1-06): the steps end in a clean
    edge above it, so it never covers part of a line, and it stays until the last of the card has been scrolled into view. */
 .coach-foot::before { content: "More below \25BC"; position: absolute; left: 0; right: 0; bottom: 100%; padding: 0 10px; background: #fff; border-top: 2px solid #e2e8f0; color: var(--ink); text-align: center; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 22px; opacity: 0; pointer-events: none; }
-@supports (animation-timeline: scroll()) { .coach-foot::before { animation: more-below linear both; animation-timeline: scroll(nearest block); } }
-@keyframes more-below { 0%, 86% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.coach-card.has-more .coach-foot::before { opacity: 1; }
+/* a card taller than its room: the picture starts at the top of its column, so all of it is in view first (W2-02) */
+.coach-card.is-tall .coach-viz { align-self: start; }
 .coach-try { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(20px, 3vw, 30px); color: var(--blue); }
 
 /* phones held upright: the pad goes under the question */
@@ -243,6 +249,8 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
   .viz { max-height: max(40vh, calc(100vh - 200px)); } .coach-body { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .coach-steps { font-size: 20px; }
   .coach { place-items: center; }
+  /* a short card: its head is small on every phone held sideways, so the picture has the height (W2-02) */
+  .coach-card { padding: 8px 10px 0; gap: 4px; } .coach-face { width: 42px; height: 42px; } .coach-kind { font-size: 14px; line-height: 1.2; } .coach-head h2 { font-size: 19px; }
   /* the score bar is only as wide as the scene here: the toast stays over it, clear of the question beside it */
   .play[data-phase="retry"] .toast { top: calc(var(--strip-h, 0px) + max(4px, env(safe-area-inset-top))); right: 45%; }
   /* two fixed rows of chips beside Pause and Sound: the bar keeps one height whatever the numbers are (R-54) */
@@ -265,13 +273,23 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
   .dock { grid-row: 2; height: auto; min-height: 0; align-self: stretch; padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); gap: 4px; }
   .pad { grid-template-columns: repeat(3, 52px); gap: 5px; }
   .q-wrap { gap: 6px; } .q-line { font-size: 26px; gap: 6px; } .q-ans { padding: 0 .25ch; border-width: 3px; border-radius: 12px; }
-  .coach { padding: 4px; } .coach-card { border-width: 3px; border-radius: 16px; padding: 6px 8px 0; }
+  .coach { padding: 3px 4px; } .coach-card { border-width: 3px; border-radius: 16px; padding: 4px 8px 0; gap: 2px; }
   .coach-body { grid-template-columns: minmax(0, 1fr); gap: 4px; } .viz { max-height: 146px; }
   .coach-steps { font-size: 17px; }
+  /* Height is scarce here, and the picture must be whole above the foot (W2-02): "More below" is part of the foot's
+     own line instead of a strip on top of it, and the foot is as low as its 44 px button allows. */
+  .coach-foot { padding: 2px 0 4px; flex-wrap: nowrap; gap: 8px; }
+  .coach-foot .btn { flex: none; } .coach-try { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+  .coach-foot::before { position: static; flex: none; order: 3; padding: 0 2px; border: 0; background: none; content: "More \25BC"; }
 }
 /* ...and when that card is narrow too (480 x 320), its foot takes two lines: the picture gives up some height so it can
    still be seen whole above the foot. */
-@media (max-height: 520px) and (min-width: 440px) and (max-width: 539px) and (orientation: landscape) { .viz { max-height: 124px; } }
+@media (max-height: 520px) and (min-width: 440px) and (max-width: 539px) and (orientation: landscape) {
+  .viz { max-height: 124px; }
+  /* the foot stays one button high: "More" over its arrow, so the try line has the width for two lines */
+  .coach-foot::before { content: "More \A \25BC"; white-space: pre; font-size: 13px; line-height: 1.15; }
+  .coach-try { font-size: 16px; }
+}
 /* Very short and on its side (455 x 256: a laptop at 300% zoom): three rows of four keys, so the dock is never taller
    than the screen (R-72). */
 @media (max-height: 300px) and (min-width: 440px) and (orientation: landscape) {
@@ -281,7 +299,7 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
      scrolls with the steps, and the "More below" cue sticks to the bottom of the card instead (V4-01). */
   .coach-foot { position: static; } .coach-foot::before { display: none; }
   .coach-card::after { content: "More below \25BC"; position: sticky; bottom: 0; z-index: 1; margin: 0 -8px; background: #fff; border-top: 2px solid #e2e8f0; color: var(--ink); text-align: center; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 22px; opacity: 0; pointer-events: none; }
-  @supports (animation-timeline: scroll()) { .coach-card::after { animation: more-below linear both; animation-timeline: scroll(nearest block); } }
+  .coach-card.has-more::after { opacity: 1; }
 }
 /* Too small for either layout (320 x 256: 400% zoom): the page scrolls. The scene keeps a useful height and the pad
    folds into two rows of six, so the dock is shorter than the screen (R-14, R-72). */
@@ -312,8 +330,32 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .quiz .q-ans { border-color: var(--blue); }
 .quiz .q-ans.empty { background: #f1f5f9; }
 .quiz-saved { margin: 0; min-height: 1.4em; color: var(--muted); }
+.quiz-saved[data-hint] { color: var(--ink); font-weight: 700; text-align: center; max-width: 30ch; }
 .quiz .pad { grid-template-columns: repeat(3, minmax(72px, 110px)); }
 .quiz .key { min-height: 60px; }
+/* The question, the answer box and the whole number pad are on screen together, with no scrolling (W2-07).
+   Small phones held upright: everything is a little smaller, the keys stay 46 px. */
+@media (max-width: 560px) and (max-height: 780px) {
+  .quiz { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .quiz-head h1 { font-size: 20px; } .quiz-clock { font-size: 24px; } .quiz-head .btn { min-height: 44px; padding: 4px 10px; font-size: 15px; }
+  .quiz-rule { font-size: 15px; line-height: 1.25; } .quiz-count { font-size: 19px; line-height: 1.2; }
+  .quiz-card { padding: 6px 18px 2px; border-width: 3px; border-radius: 20px; }
+  .quiz .q-line { font-size: 44px; } .quiz-saved { font-size: 15px; }
+  .quiz .pad { gap: 6px; } .quiz .key { min-height: 46px; font-size: 26px; }
+  .quiz [data-act="skip"] { min-height: 44px; padding: 4px 14px; }
+}
+/* Phones on their side: the pad sits beside the question, as on the play screen. */
+@media (max-height: 520px) and (min-width: 440px) and (orientation: landscape) {
+  .quiz { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 4px 16px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .quiz-head { grid-column: 1 / -1; grid-row: 1; } .quiz-head h1 { font-size: 20px; } .quiz-clock { font-size: 24px; } .quiz-head .btn { min-height: 44px; padding: 4px 12px; font-size: 15px; }
+  .quiz-rule { grid-column: 1; grid-row: 2; font-size: 14px; line-height: 1.25; } .quiz-count { grid-column: 1; grid-row: 3; font-size: 18px; line-height: 1.2; }
+  .quiz-card { grid-column: 1; grid-row: 4; padding: 2px 20px 0; border-width: 3px; border-radius: 20px; }
+  .quiz .q-line { font-size: clamp(36px, 7vw, 52px); } .quiz-saved { font-size: 14px; }
+  .quiz [data-act="skip"] { grid-column: 1; grid-row: 5; min-height: 44px; padding: 4px 14px; }
+  .quiz .pad { grid-column: 2; grid-row: 2 / span 4; align-self: center; grid-template-columns: repeat(3, 60px); gap: 6px; }
+  .quiz .key { min-height: 44px; font-size: 24px; }
+}
+@media (max-height: 300px) and (min-width: 440px) and (orientation: landscape) { .quiz .pad { grid-template-columns: repeat(4, 50px); } }
 .parts { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .parts li { border: 3px solid var(--line); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
 .parts li.done { border-color: var(--go); background: #f0fdf4; }
@@ -324,6 +366,7 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .result-list li span { font-weight: 400; color: var(--muted); }
 .result-list.all li.ok { border-color: var(--go); } .result-list.all li.no { border-color: #dc2626; background: #fef2f2; }
 .result details { margin: 16px 0; }
+.result details > summary { min-height: 44px; padding: 10px 4px; line-height: 24px; box-sizing: border-box; cursor: pointer; font-weight: 700; }
 
 /* ---- rewards ---- */
 .shop-game { border-top: 3px solid var(--line); padding-top: 14px; margin-top: 14px; }
@@ -400,6 +443,7 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .settings-grid label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .settings-grid input[type="text"], .settings-grid select, .settings-grid input[type="file"] { max-width: 100%; min-width: 0; }
 .settings-grid input[type="file"] { min-height: 44px; font-size: 16px; }
+.recover-ask { margin-top: 14px; padding: 12px 14px; border: 3px solid #b91c1c; border-radius: 16px; background: #fef2f2; text-align: left; } .recover-ask h2 { margin: 0 0 6px; font-size: 22px; } .recover-ask p { margin: 0 0 8px; } .recover-ask .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .restore { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; min-width: 0; } .restore > * { max-width: 100%; min-width: 0; }
 .restore label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .restore input[type="file"] { max-width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
@@ -408,16 +452,28 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .restore-confirm { border: 3px solid #991b1b; border-radius: 16px; padding: 12px; max-width: 100%; }
 .restore-confirm h3 { margin: 0 0 6px; font-size: 22px; } .restore-confirm h3:focus { outline: none; }
 .restore-confirm .row { justify-content: flex-start; }
-.restore-table { width: auto; }
+.restore-table { width: auto; max-width: 100%; }
+/* its cells may wrap between words (a date, a nickname), so it fits a 320 px phone; anything still too wide scrolls in its box (W2-09) */
+.restore-table td, .restore-table tbody th { white-space: normal; }
 .repair { text-align: left; margin-top: 24px; border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; }
 .repair summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .recover .settings-grid, .oops .settings-grid { justify-items: center; text-align: left; margin-top: 12px; }
 /* The "not saving" strip has a known height and every screen starts below it, so it never covers a control (V4-07). */
-.save-strip { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: var(--strip-h, 28px); margin: 0; padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.2; font-weight: 700; background: #fef3c7; color: #78350f; border-bottom: 2px solid var(--warn); pointer-events: none; overflow: hidden; }
-body:has(> .save-strip) { --strip-h: calc(28px + env(safe-area-inset-top)); padding-top: var(--strip-h); }
-@media (max-width: 420px) { body:has(> .save-strip) { --strip-h: calc(44px + env(safe-area-inset-top)); } }
-body:has(> .save-strip) :is(.play, .quiz, .overlay) { top: var(--strip-h); }
-@media (max-height: 480px) and (max-width: 439px), (max-height: 480px) and (orientation: portrait) { body:has(> .save-strip) .play { top: auto; } }
+/* The strip is as high as its message needs (one line, or two on a narrow phone: never clipped), and app.js measures it:
+   `has-strip` on the body and `--strip-h` are set from script, so no screen depends on `:has()` (W2-04). */
+.save-strip { position: fixed; left: 0; right: 0; top: 0; z-index: 60; min-height: 28px; box-sizing: border-box; margin: 0; padding: calc(2px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 2px max(10px, env(safe-area-inset-left)); display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.2; font-weight: 700; background: #fef3c7; color: #78350f; border-bottom: 2px solid var(--warn); pointer-events: none; }
+body.has-strip { padding-top: var(--strip-h, 28px); }
+body.has-strip :is(.play, .quiz, .overlay) { top: var(--strip-h, 28px); }
+@media (max-height: 480px) and (max-width: 439px), (max-height: 480px) and (orientation: portrait) { body.has-strip .play { top: auto; } }
+/* W2-05: very short screens with the strip. 455 x 256: the score bar and the dock give back the strip's height (smaller gaps, a
+   smaller question line; every target stays 44 px), so the bottom row of keys is whole. 320 x 256: a card taller than the room starts at the top of its
+   layer and scrolls there, so its heading is never under the strip. */
+@media (max-height: 300px) and (min-width: 440px) and (orientation: landscape) {
+  body.has-strip .hud { padding-top: 1px; padding-bottom: 1px; }
+  body.has-strip .dock { padding-top: 0; padding-bottom: 0; gap: 1px; align-content: start; }
+  body.has-strip .pad { gap: 2px; } body.has-strip .q-line { font-size: 22px; }
+}
+.overlay { align-items: safe center; }
 @media (max-width: 900px) { .grid-wrap { grid-template-columns: 1fr; } .table { font-size: 13px; } }
 /* On a phone the mastery grid keeps cells big enough to read and tap (44 px) and scrolls inside its box. */
 @media (max-width: 760px) { .grid-scroll .cell { font-size: 14px; } .dash h2 { font-size: 22px; } .facts-dl { grid-template-columns: 1fr; } .facts-dl dd { margin-bottom: 6px; } }
@@ -456,6 +512,9 @@ body:has(> .save-strip) :is(.play, .quiz, .overlay) { top: var(--strip-h); }
 .plan-status[data-finished="true"] { border-left-color: #166534; background: #f0fdf4; }
 .table tr.is-today th, .table tr.is-today td { background: #fef9c3; font-weight: 700; }
 .cell.is-fluent { outline: 2px dashed #0f172a; outline-offset: -4px; }
+/* A focused cell always gets the two-tone ring, whatever its own mark (W2-01): automatic and selected cells too. */
+.cell:focus-visible, .cell.is-fluent:focus-visible, .cell[aria-pressed="true"]:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.cell[aria-pressed="true"] { border-color: var(--ink); border-width: 3px; }
 .result-time { font-size: 18px; margin: 4px 0 12px; }
 .quiz[data-gate="true"] .quiz-card, .quiz[data-gate="true"] .pad, .quiz[data-gate="true"] [data-act="skip"] { visibility: hidden; }
 .stale h1 { font-size: clamp(26px, 5vw, 40px); }

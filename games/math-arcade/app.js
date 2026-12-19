@@ -69,10 +69,16 @@ const saveNote = () => (SAVE_TEXT[store.saveState()] ? h('p', { class: 'warn', d
 function paintSaveStrip() {
   const state = store.saveState();
   let strip = document.querySelector('.save-strip');
-  if (state !== 'full') { strip?.remove(); return; }
-  if (!strip) { strip = h('p', { class: 'save-strip', role: 'status', dataset: { save: 'full' } }); document.body.append(strip); }
+  // The screens make room for the strip through a class and a measured height on the body (no `:has()`: W2-04).
+  document.body.classList.toggle('has-strip', state === 'full');
+  if (state !== 'full') { strip?.remove(); stripSize.disconnect(); document.body.style.removeProperty('--strip-h'); return; }
+  if (!strip) { strip = h('p', { class: 'save-strip', role: 'status', dataset: { save: 'full' } }); document.body.append(strip); stripSize.observe(strip); }
   strip.textContent = 'Not saving: this device is out of room. Tell a grown-up.';
+  sizeStrip();
 }
+/** The strip's real height (one line or two, a notch): everything under it starts exactly there. */
+function sizeStrip() { const strip = document.querySelector('.save-strip'); if (strip) document.body.style.setProperty('--strip-h', `${Math.ceil(strip.getBoundingClientRect().height)}px`); }
+const stripSize = new ResizeObserver(sizeStrip);
 store.onSaveState(paintSaveStrip);
 
 // ---- home ----------------------------------------------------------------------------------------------------------
@@ -268,20 +274,24 @@ function playDaily(s) {
   shut(); document.body.dataset.screen = 'play';
   active = startPlay(root, {
     game: s.game, source: dailySource(s), mode: 'daily',
-    onFinish: () => { active = null; dailyCheck(); },
+    onFinish: ({ toasts } = {}) => { active = null; dailyCheck(toasts); },
     onExit: () => { active = null; go('#/'); },
     onSwitch: () => { active = null; s.game = ''; store.save(); chooseGame(s); },
   });
   focusPlay();
 }
-function dailyCheck() {
+/** What was earned on a round's last question and had no time to show as a toast (W1-05): said on the next screen. */
+function earnedList(toasts) {
+  return toasts && toasts.length ? h('ul', { class: 'earned', role: 'status', 'aria-label': 'Just earned' }, toasts.map((t) => h('li', {}, t))) : null;
+}
+function dailyCheck(toasts) {
   const s = db.current;
   if (!s.checkRun) s.checkRun = { kind: 'check', items: s.check, answers: [], elapsed: 0, qMs: 0 };
   const run = s.checkRun;
   if (run.answers.length >= run.items.length) { dailyDone(); return; }
   const begin = () => { if (stopped()) return; setTitle('Quick Check'); shut(); document.body.dataset.screen = 'quiz'; active = runQuiz(root, { title: 'Quick Check', run, persist: store.save, onDone: () => { active = null; dailyDone(); }, onExit: () => { active = null; go('#/'); } }); focusPlay(); };
   if (run.answers.length) { begin(); return; }
-  screen(topbar('Today\'s Challenge'), h('section', { class: 'choose' }, h('h2', {}, 'Last part: Quick Check'),
+  screen(topbar('Today\'s Challenge'), h('section', { class: 'choose' }, h('h2', {}, 'Last part: Quick Check'), earnedList(toasts),
     h('p', {}, `${run.items.length} questions, all on your own. No hints this time. Just do your best.`),
     h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'start-check' }, onclick: begin }, 'Start the Quick Check')));
 }
@@ -346,6 +356,8 @@ function settleFree(force = false) {
   if (!force && st.day === today() && now() - st.at < FREE_RESUME_MS && now() >= st.at) return;
   logFree(st); db.freeRun = null; store.save();
 }
+/** Facts that were answered alone today as facts named in the address (their first-answer stars are paid once a day). */
+const namedPaidToday = () => (db.namedPaid && db.namedPaid.day === today() && Array.isArray(db.namedPaid.ids) ? db.namedPaid.ids : []);
 function freeSource(game, first = []) {
   // `first`: facts to ask first, in order (from the address, e.g. #/play/derby?facts=7x8,6x7), for teaching one fact or for testing.
   // The round lives in db.freeRun and is saved with every answer, so a refresh comes back to the same question. An address
@@ -365,10 +377,12 @@ function freeSource(game, first = []) {
         st.cur = id; st.missed = false; st.named = named;
       }
       // Mixed-practice credit only when the fact really is among other facts (see E.freeMixed).
-      // A repeat (rewards.js): answered alone earlier in this round, or, for a fact the address named, answered alone
-      // earlier today (so opening the same one-fact address again and again pays the first-answer stars once a day).
-      const rec = db.facts[st.cur], repeat = (st.solo || []).includes(st.cur) || (!!st.named && !!rec && rec.lastKind === 'independent' && Array.isArray(rec.runDays) && rec.runDays.includes(today()));
-      return { id: st.cur, mixed: E.freeMixed(st.cur, st.recent, !!st.named), repeat, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
+      // A repeat (rewards.js): answered alone earlier in THIS round. Only that makes a named round a drill (W1-04):
+      // ten different named facts are an ordinary round, whatever was practiced earlier in the day.
+      // `paid`: a fact the address named that already earned its first-answer stars today as a named fact (db.namedPaid),
+      // so opening the same address again and again pays those stars once a day; streak and game go on as usual.
+      const repeat = (st.solo || []).includes(st.cur), paid = !repeat && !!st.named && namedPaidToday().includes(st.cur);
+      return { id: st.cur, mixed: E.freeMixed(st.cur, st.recent, !!st.named), repeat, paid, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
     },
     miss(id) { st.at = now(); if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
     done(id, kind) {
@@ -376,6 +390,7 @@ function freeSource(game, first = []) {
       st.tally.asked++; if (kind === 'independent') st.tally.firstCorrect++; else st.tally.assisted++;
       // facts answered alone in this round: the same fact again is a repeat for rewards (rewards.js, "Repeats")
       if (kind === 'independent') { st.solo = st.solo || []; if (!st.solo.includes(id)) st.solo.push(id); }
+      if (kind === 'independent' && st.named) { const ids = namedPaidToday(); if (!ids.includes(id)) db.namedPaid = { day: today(), ids: [...ids, id] }; }
       st.recent = [id, ...st.recent].slice(0, 5); st.cur = null; st.n++; st.at = now();
     },
     active(ms) { st.activeMs += ms; },
@@ -403,11 +418,11 @@ function freePlay(game, query = '') {
   active = startPlay(root, {
     game, source: src, mode: 'free',
     onExit: () => { active = null; log(); go('#/'); },
-    onFinish: ({ stats }) => {
+    onFinish: ({ stats, toasts }) => {
       active = null; log();
       const t = src.st.tally;
       setTitle('Round complete');
-      screen(h('section', { class: 'done' }, h('h1', {}, 'Round complete!'),
+      screen(h('section', { class: 'done' }, h('h1', {}, 'Round complete!'), earnedList(toasts),
         h('div', { class: 'tiles' }, h('div', { class: 'tile' }, h('small', {}, 'Right on the first try'), h('b', {}, `${t.firstCorrect} of ${t.asked}`)), ...stats.map(([l, v]) => h('div', { class: 'tile' }, h('small', {}, l), h('b', {}, v))), h('div', { class: 'tile' }, h('small', {}, 'Stars'), h('b', {}, `⭐ ${db.profile.stars}`))),
         h('div', { class: 'row' }, h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'again' }, onclick: () => freePlay(game) }, 'Play again'), h('a', { class: 'btn', href: '#/' }, 'Back to the arcade'))));
     },
@@ -558,15 +573,35 @@ function recoverScreen(p) {
   if (root.querySelector('.recover')) return;
   const done = () => { delete document.body.dataset.recover; go('#/'); };
   const keepFile = h('button', { class: 'btn', type: 'button', dataset: { act: 'aside-file' }, onclick: () => saveTextFile(store.asideText(), 'math-arcade-old-data.txt') }, 'Save the old data as a file');
+  // "Start fresh" when this device has no room to keep the unreadable text anywhere (W1-03): the fresh start would
+  // destroy the only copy, so nothing happens until a grown-up has been offered the file and has said so in words.
+  const ask = h('div', { class: 'recover-ask', role: 'group', 'aria-label': 'Start fresh without a copy?', hidden: true });
+  const fresh = (withoutCopy, from) => {
+    if (store.startFresh(withoutCopy)) { audio.configure(db.settings); done(); return; }
+    if (!store.problem()) { done(); return; }
+    const file = h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'aside-file-first' }, onclick: () => { saveTextFile(store.asideText(), 'math-arcade-old-data.txt'); said.textContent = 'The file was handed to this device. Check that it was saved before you start fresh.'; } }, 'Save the unreadable text as a file');
+    const said = h('p', { role: 'status', 'aria-live': 'polite', dataset: { said: 'file' } });
+    clear(ask).append(
+      h('h2', { tabindex: '-1' }, 'There is no room to keep a copy'),
+      h('p', {}, 'This device is full, so the unreadable data cannot be kept beside a fresh start. If you start fresh now, the unreadable data is erased for good and cannot be brought back.'),
+      h('p', {}, 'Save it as a file first if there is any chance you want it.'),
+      h('div', { class: 'row' }, file,
+        h('button', { class: 'btn btn-danger', type: 'button', dataset: { act: 'start-fresh-no-copy' }, onclick: () => fresh(true) }, 'Start fresh and erase the unreadable data'),
+        h('button', { class: 'btn', type: 'button', dataset: { act: 'start-fresh-cancel' }, onclick: () => { ask.hidden = true; clear(ask); (from || root).focus(); } }, 'Do not start fresh yet')),
+      said);
+    ask.hidden = false;
+    ask.querySelector('h2').focus();
+  };
   clear(root).append(h('section', { class: 'done recover' },
     h('h1', {}, 'Saved progress could not be read'),
     h('p', {}, p.kind === 'newer' ? 'The progress saved on this device was made by a newer Math Arcade. This page cannot read it.' : 'The progress saved on this device is damaged. This page cannot read it.'),
     h('p', {}, p.copied ? 'Nothing has been erased. A copy of the old data is kept on this device.' : 'Nothing has been erased. There was no room to keep a second copy, so save the old data as a file first if you want to keep it.'),
     h('p', {}, 'Ask a grown-up to choose what to do.'),
     h('div', { class: 'settings-grid' },
-      h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'start-fresh' }, onclick: () => { store.startFresh(); audio.configure(db.settings); done(); } }, 'Start fresh'),
+      h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'start-fresh' }, onclick: (e) => fresh(false, e.currentTarget) }, 'Start fresh'),
       restorePanel({ onDone: done }),
-      keepFile)));
+      keepFile),
+    ask));
   root.focus({ preventScroll: true });
 }
 function saveTextFile(text, name) {

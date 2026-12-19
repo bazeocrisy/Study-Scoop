@@ -175,7 +175,7 @@ export function dashboardView(root, { onBack, tools }) {
       : h('p', { class: 'muted' }, 'No sessions finished yet.'),
 
     h('h2', {}, 'Assessment scores'),
-    db.assessments.length ? h('p', { class: 'muted', dataset: { note: 'assessment-history' } }, `Full-assessment parts and timed rounds stay in this list. Of the daily Quick Checks, about the latest ${store.CAPS.assessments} are kept.`) : null,
+    db.assessments.length ? h('p', { class: 'muted', dataset: { note: 'assessment-history' } }, `This list keeps the full-assessment parts of about the latest ${Math.floor(store.CAPS.partItems / 144)} whole assessments (${store.CAPS.partItems} answers), about the latest ${store.CAPS.timed} timed rounds (fewer when the rounds are long: ${store.CAPS.timedItems} answers in all) and about the latest ${store.CAPS.assessments} daily Quick Checks. Each kind is counted on its own, so none crowds out another. Older ones are let go, oldest first, so the saved data stays small.`) : null,
     db.assessments.length ? scrollBox('Assessment scores', h('table', { class: 'table', dataset: { table: 'assessments' } },
       h('thead', {}, h('tr', {}, ['When', 'Assessment', 'Score', 'Percent', 'Time', 'Correct per minute', 'Missed facts'].map((x) => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, db.assessments.slice().reverse().map((a) => h('tr', { dataset: { assessment: a.id } }, h('td', {}, when(a.at)), h('td', {}, a.label), h('td', {}, `${a.correct} of ${a.total}`), h('td', {}, `${a.percent}%`), h('td', {}, Number.isFinite(a.seconds) ? fmtClock(a.seconds) : '–'), h('td', {}, a.perMinute ?? '–'), h('td', {}, a.missed.length ? a.missed.map((id) => { const f = E.getFact(id); return `${f.a}×${f.b}`; }).join(', ') : 'None'))))))
@@ -253,9 +253,9 @@ export function restorePanel({ onDone }) {
     const title = h('h3', { tabindex: '-1' }, 'Replace the progress on this device?');
     clear(box).append(title,
       h('p', {}, 'Restoring swaps everything saved here for what is in the file. This cannot be undone, so save a backup file of this device first if you may want it back.'),
-      h('table', { class: 'table restore-table' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, ''), h('th', { scope: 'col' }, 'In the file'), h('th', { scope: 'col' }, 'On this device now'))),
+      scrollBox('What is in the file and what is on this device', h('table', { class: 'table restore-table' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, ''), h('th', { scope: 'col' }, 'In the file'), h('th', { scope: 'col' }, 'On this device now'))),
         h('tbody', {}, row('Facts practiced', there.practiced, here.practiced), row('Facts mastered', there.mastered, here.mastered), row('Stars', there.stars, here.stars), row('Sessions', there.sessions, here.sessions),
-          row('Days practiced', there.daysPracticed, here.daysPracticed), row('Last day practiced', fmtInfoDay(there.lastDay), fmtInfoDay(here.lastDay)), row('Nickname', there.nickname || 'none', here.nickname || 'none'))),
+          row('Days practiced', there.daysPracticed, here.daysPracticed), row('Last day practiced', fmtInfoDay(there.lastDay), fmtInfoDay(here.lastDay)), row('Nickname', there.nickname || 'none', here.nickname || 'none')))),
       read.fixed ? h('p', { dataset: { note: 'fixed' } }, 'Some values in the file were not valid (for example, a number written as text). They will be set right as the file is restored.') : null,
       h('div', { class: 'row' },
         h('button', { class: 'btn btn-danger', type: 'button', dataset: { act: 'restore-yes' }, onclick: () => {
@@ -266,6 +266,10 @@ export function restorePanel({ onDone }) {
         } }, 'Replace the progress on this device'),
         h('button', { class: 'btn', type: 'button', dataset: { act: 'restore-no' }, onclick: () => cancel('Nothing was changed.') }, 'Keep what is here')));
     box.hidden = false;
+    // The comparison table wraps to fit; its box is a Tab stop only when it really has to be scrolled (a very long
+    // nickname on a narrow phone), so the keyboard goes from the question straight to its two buttons.
+    const tbox = box.querySelector('.table-scroll');
+    if (tbox.scrollWidth <= tbox.clientWidth + 1) tbox.removeAttribute('tabindex');
     title.focus();
   });
   return h('div', { class: 'restore' }, h('label', {}, 'Restore from a backup file ', input), msg, box);

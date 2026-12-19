@@ -26,12 +26,21 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arcade-audit-data-'));
 //   aa-full      storage is full: every write to localStorage throws as a browser does (window.__full flips it live)
 //   aa-manifest  the picture list: "hang" never answers; "null", "list", "entry" answer with JSON of the wrong shape
 //   aa-break     "date": the browser's date formatting throws (a stand-in for any error while a screen is drawn)
+//   aa-free      a number: storage has room for only that many more characters than it holds when the page starts
+//                (names and values counted, as browsers do); a write that needs more throws a quota error
 await b.initScript(`(() => {
   let full = '', manifest = '', brk = '';
   try { full = sessionStorage.getItem('aa-full') || ''; manifest = sessionStorage.getItem('aa-manifest') || ''; brk = sessionStorage.getItem('aa-break') || ''; } catch { /* about:blank */ }
   window.__full = full === '1';
   const set = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { if (window.__full && this === window.localStorage) throw new DOMException('quota', 'QuotaExceededError'); return set.call(this, k, v); };
+  let free = null; try { free = sessionStorage.getItem('aa-free'); } catch { /* about:blank */ }
+  const used = () => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + localStorage.getItem(k).length; } return n; };
+  const limit = free === null ? Infinity : used() + Number(free);
+  Storage.prototype.setItem = function (k, v) {
+    if (window.__full && this === window.localStorage) throw new DOMException('quota', 'QuotaExceededError');
+    if (limit !== Infinity && this === window.localStorage) { const old = this.getItem(k); if (used() - (old === null ? 0 : k.length + old.length) + k.length + String(v).length > limit) throw new DOMException('quota', 'QuotaExceededError'); }
+    return set.call(this, k, v);
+  };
   if (manifest) {
     const real = window.fetch.bind(window);
     window.fetch = (url, ...rest) => {
@@ -52,7 +61,7 @@ const away = async () => {
 };
 const open = async (hash = '', timeout = 10000) => {
   for (const url of ['about:blank', page + hash]) await b.send('Page.navigate', { url });
-  await b.waitFor('document.body && document.body.dataset.ready', timeout);
+  await b.waitFor('document.body && document.body?.dataset.ready', timeout);
 };
 const rawSaved = () => b.js(`return localStorage.getItem(${JSON.stringify(KEY)});`);
 const saved = async () => JSON.parse(await rawSaved());
@@ -65,7 +74,7 @@ const flag = (k, v) => b.js(`sessionStorage.setItem(${JSON.stringify(k)}, ${JSON
 const text = (sel) => b.js(`const el = document.querySelector(${JSON.stringify(sel)}); return el ? el.textContent.trim() : null;`);
 const count = (sel) => b.js(`return document.querySelectorAll(${JSON.stringify(sel)}).length;`);
 const click = (sel) => b.js(`document.querySelector(${JSON.stringify(sel)}).click();`);
-const hash = async (h) => { const before = await b.js('return document.body.dataset.ready;'); await b.js(`location.hash = ${JSON.stringify(h)};`); await b.waitFor(`document.body.dataset.ready !== ${JSON.stringify(before)}`); };
+const hash = async (h) => { const before = await b.js('return document.body?.dataset.ready;'); await b.js(`location.hash = ${JSON.stringify(h)};`); await b.waitFor(`!!document.body && document.body.dataset.ready !== ${JSON.stringify(before)}`); };
 const st = () => b.js('return window.__arcadePlay ? __arcadePlay.state() : null;');
 const tap = (digits) => b.js(`for (const d of ${JSON.stringify(String(digits))}) document.querySelector('.pad [data-k="' + d + '"]').click();`);
 const go = () => b.js('document.querySelector(\'.pad [data-k="go"]\').click();');
@@ -147,7 +156,7 @@ async function walk(label) {
   for (const h of ROUTES) {
     await open(h);
     await b.wait(150);
-    const seen = await b.js('return { loading: !!document.querySelector("#arcade .loading"), error: document.body.dataset.error || "", recover: document.body.dataset.recover || "", h1: document.querySelectorAll("#arcade h1").length };');
+    const seen = await b.js('return { loading: !!document.querySelector("#arcade .loading"), error: document.body?.dataset.error || "", recover: document.body?.dataset.recover || "", h1: document.querySelectorAll("#arcade h1").length };');
     eq(seen, { loading: false, error: '', recover: '', h1: 1 }, `${label}: ${h} draws its screen`);
   }
   eq(errorsFrom(from), [], `${label}: no script errors on any route`);
@@ -265,16 +274,16 @@ try {
     await hash('#/rewards');
     await hash('#/play/derby?facts=3x3,4x4'); await asking();
     await tap(9); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
-    eq([(await saved()).facts['3x3'].independentCorrect, await b.js('return __arcade.stale();'), await b.js('return document.body.dataset.stale || "";')], [1, false, ''], 'R-02: a single tab plays and saves as before');
+    eq([(await saved()).facts['3x3'].independentCorrect, await b.js('return __arcade.stale();'), await b.js('return document.body?.dataset.stale || "";')], [1, false, ''], 'R-02: a single tab plays and saves as before');
     // a second copy of the arcade opens (another document sharing the storage, as a second tab does) and plays
     await b.js('const f = document.createElement("iframe"); f.id = "tab2"; f.src = location.pathname + "#/play/galaxy?facts=5x5"; f.style.cssText = "position:fixed;left:0;top:0;width:900px;height:600px;z-index:99"; document.body.append(f);');
-    await b.waitFor('document.body.dataset.stale === "true"', 10000);
+    await b.waitFor('document.body?.dataset.stale === "true"', 10000);
     await b.waitFor('(() => { const w = document.getElementById("tab2").contentWindow; return w.__arcadePlay && w.__arcadePlay.state().phase === "asking"; })()', 10000);
     await b.js('const d = document.getElementById("tab2").contentDocument; for (const k of ["2", "5", "go"]) d.querySelector(\'.pad [data-k="\' + k + \'"]\').click();');
     await b.waitFor(`(() => { const o = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); return o.facts['5x5'] && o.facts['5x5'].independentCorrect === 1; })()`, 5000);
     await b.js('document.getElementById("tab2").remove();');
     const newer = await rawSaved();
-    const stopped = () => b.js('return { h1: document.querySelector("#arcade h1")?.textContent, stale: document.body.dataset.stale, game: !!window.__arcadePlay, quiz: !!document.querySelector(".quiz"), home: !!document.querySelector(".home"), reload: document.querySelectorAll(\'[data-act="use-here"]\').length, flag: __arcade.stale() };');
+    const stopped = () => b.js('return { h1: document.querySelector("#arcade h1")?.textContent, stale: document.body?.dataset.stale, game: !!window.__arcadePlay, quiz: !!document.querySelector(".quiz"), home: !!document.querySelector(".home"), reload: document.querySelectorAll(\'[data-act="use-here"]\').length, flag: __arcade.stale() };');
     const STOP = { h1: 'Math Arcade is open in another tab', stale: 'true', game: false, quiz: false, home: false, reload: 1, flag: true };
     eq(await stopped(), STOP, 'R-02: the first tab stops');
     // Back and Forward
@@ -293,9 +302,9 @@ try {
     eq(await b.js('return document.title;'), 'Open in another tab · Math Arcade · Study Scoop', 'R-02: the page title says so too');
     // "Play here instead" reloads: the tab reads the newest progress and owns it again
     await b.js('location.hash = "#/play/derby?facts=4x4";'); await b.wait(150);
-    const readyBefore = await b.js('return document.body.dataset.ready;');
+    const readyBefore = await b.js('return document.body?.dataset.ready;');
     await click('[data-act="use-here"]');
-    await b.waitFor(`document.body.dataset.stale !== "true" && document.body.dataset.ready && window.__arcadePlay && __arcadePlay.state().phase === "asking"`, 15000);
+    await b.waitFor(`document.body?.dataset.stale !== "true" && document.body?.dataset.ready && window.__arcadePlay && __arcadePlay.state().phase === "asking"`, 15000);
     eq([await b.js('return __arcade.stale();'), Object.keys(await b.js('return __arcade.data().facts;')).sort()], [false, ['3x3', '5x5']], 'R-02: "Play here instead" takes over with the newest progress');
     expect(readyBefore !== undefined, 'R-02: (the page was reloaded)');
     await tap(16); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
@@ -321,7 +330,7 @@ try {
     await setData(blank());
     await open('#/play/derby?facts=7x7'); await asking();
     await b.js(`localStorage.setItem(${JSON.stringify(TABKEY)}, 'some-other-tab'); document.dispatchEvent(new Event('visibilitychange'));`);
-    await b.waitFor('document.body.dataset.stale === "true"');
+    await b.waitFor('document.body?.dataset.stale === "true"');
     eq(await stopped(), STOP, 'R-02: a game in progress stops when the tab is looked at again');
     eq(errorsFrom(from), [], 'R-02: no script errors');
   }
@@ -333,7 +342,7 @@ try {
     for (const [label, raw, kind, words] of [['cut-off JSON', '{"schema":1,"facts":{"7x8":{"attempts":3', 'damaged', 'is damaged'], ['another version', JSON.stringify({ schema: 2, facts: { '7x8': { attempts: 9 } }, days: {}, sessions: [], newThing: 1 }), 'newer', 'newer Math Arcade'], ['a list', '[]', 'damaged', 'is damaged']]) {
       await setData(raw);
       await open('#/');
-      eq([await text('#arcade h1'), await b.js('return document.body.dataset.recover;'), await count('.home'), await count('#arcade .loading')], ['Saved progress could not be read', kind, 0, 0], `R-06 ${label}: a plain screen says the saved progress could not be read`);
+      eq([await text('#arcade h1'), await b.js('return document.body?.dataset.recover;'), await count('.home'), await count('#arcade .loading')], ['Saved progress could not be read', kind, 0, 0], `R-06 ${label}: a plain screen says the saved progress could not be read`);
       expect((await text('.recover')).includes(words) && (await text('.recover')).includes('Nothing has been erased'), `R-06 ${label}: with the right reason (not "private mode")`);
       eq([await rawSaved(), await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`)], [raw, raw], `R-06 ${label}: the saved text is untouched and a copy is kept aside`);
       eq([await b.js('return __arcade.stale();'), await b.js('return __arcade.saveState();'), await count('.warn')], [false, 'ok', 0], `R-06 ${label}: it is not treated as another tab or as blocked storage`);
@@ -352,7 +361,7 @@ try {
     await click('[data-act="start-fresh"]');
     await b.waitFor('document.querySelector(".home")');
     let db = await saved();
-    eq([db.schema, Object.keys(db.facts).length, await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`), await b.js('return document.body.dataset.recover || "";')], [1, 0, '[]', ''], 'R-06: "Start fresh" starts a clean arcade and keeps the copy');
+    eq([db.schema, Object.keys(db.facts).length, await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`), await b.js('return document.body?.dataset.recover || "";')], [1, 0, '[]', ''], 'R-06: "Start fresh" starts a clean arcade and keeps the copy');
     await open('#/play/derby?facts=2x2'); await asking(); await tap(4); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
     eq((await saved()).facts['2x2'].attempts, 1, 'R-06: and from then on progress is saved again (it never was before)');
     await open('#/grownups');
@@ -384,13 +393,13 @@ try {
     await b.js('sessionStorage.setItem("aa-break", "date");');
     const errs = b.errors.length;
     await open('#/grownups');
-    eq([await text('#arcade h1'), await b.js('return document.body.dataset.error;'), await count('#arcade .loading'), await b.js('return document.title;')], ['Something went wrong', 'true', 0, 'Something went wrong · Math Arcade · Study Scoop'], 'R-06: a screen that cannot be drawn shows a plain error screen, not "Warming up"');
+    eq([await text('#arcade h1'), await b.js('return document.body?.dataset.error;'), await count('#arcade .loading'), await b.js('return document.title;')], ['Something went wrong', 'true', 0, 'Something went wrong · Math Arcade · Study Scoop'], 'R-06: a screen that cannot be drawn shows a plain error screen, not "Warming up"');
     expect((await text('.oops')).includes('Your saved progress has not been changed'), 'R-06: it says the progress is safe');
     eq([await count('[data-act="error-home"]'), await count('[data-act="error-grownups"]'), await count('.oops [data-act="backup"]'), await count('.oops [data-act="restore"]'), await count('.oops [data-act="reset"]')], [1, 1, 1, 1, 1], 'R-06: with Home, For Grown-ups, and the tools to back up, restore or erase');
     expect(b.errors.slice(errs).some((e) => /pretend drawing error/.test(e)), 'R-06: (the error is still reported to the console for a developer)');
     await click('[data-act="error-home"]');
     await b.waitFor('document.querySelector(".home")');
-    eq([await b.js('return document.body.dataset.error || "";'), await text('.hero-kicker')], ['', 'Welcome back, Tester!'], 'R-06: "Back to the arcade" works');
+    eq([await b.js('return document.body?.dataset.error || "";'), await text('.hero-kicker')], ['', 'Welcome back, Tester!'], 'R-06: "Back to the arcade" works');
     await hash('#/grownups');
     eq(await text('#arcade h1'), 'Something went wrong', 'R-06: (the dashboard still cannot be drawn)');
     await b.js('document.querySelector(".oops details").open = true;');
@@ -693,10 +702,10 @@ try {
     await b.send('Network.setBlockedURLs', { urls: ['*scene-racers.js'] });
     for (const url of ['about:blank', page]) await b.send('Page.navigate', { url });
     await b.waitFor('document.querySelector(".boot-fail")', 14000);
-    eq([await text('.boot-fail p'), await count('[data-act="boot-reload"]'), await b.js('return !!document.body.dataset.ready;'), await b.js('return document.querySelector(".boot-fail").getAttribute("role");')], ['Math Arcade could not start. Check the internet connection, then try again.', 1, false, 'alert'], 'R-26: when a part of the arcade cannot be loaded, a plain message and "Try again" replace "Warming up"');
+    eq([await text('.boot-fail p'), await count('[data-act="boot-reload"]'), await b.js('return !!document.body?.dataset.ready;'), await b.js('return document.querySelector(".boot-fail").getAttribute("role");')], ['Math Arcade could not start. Check the internet connection, then try again.', 1, false, 'alert'], 'R-26: when a part of the arcade cannot be loaded, a plain message and "Try again" replace "Warming up"');
     await b.send('Network.setBlockedURLs', { urls: [] });
     await click('[data-act="boot-reload"]');
-    await b.waitFor('document.body && document.body.dataset.ready && document.querySelector(".home")', 10000);   // (the page is reloading: there may be no body for a moment)
+    await b.waitFor('document.body && document.body?.dataset.ready && document.querySelector(".home")', 10000);   // (the page is reloading: there may be no body for a moment)
     eq(await count('.boot-fail'), 0, 'R-26: "Try again" reloads, and the arcade starts');
     b.failures.length = 0;
   }
@@ -734,7 +743,7 @@ try {
     await b.js('window.__full = true;');
     await tap(4); await go(); await b.waitFor('__arcadePlay.state().answered >= 1', 10000);
     await b.waitFor('document.querySelector(".save-strip")');
-    eq([await text('.save-strip'), await b.js('return document.querySelector(".save-strip").getAttribute("role");'), await b.js('return __arcade.saveState();'), await b.js('return __arcade.stale();'), await b.js('return document.body.dataset.stale || "";')],
+    eq([await text('.save-strip'), await b.js('return document.querySelector(".save-strip").getAttribute("role");'), await b.js('return __arcade.saveState();'), await b.js('return __arcade.stale();'), await b.js('return document.body?.dataset.stale || "";')],
       ['Not saving: this device is out of room. Tell a grown-up.', 'status', 'full', false, ''], 'R-33: when storage fills up in a game, a warning shows at once, and the tab is not "another tab"');
     eq(await rawSaved(), good, 'R-33: the last good save is still there');
     expect(await b.js('const r = document.querySelector(".save-strip").getBoundingClientRect(); return r.height > 0 && r.height <= 32 && getComputedStyle(document.querySelector(".save-strip")).pointerEvents === "none";'), 'R-33: the warning is a thin strip that does not block the game');
@@ -922,7 +931,7 @@ try {
     const tab2 = (body) => b.js(`const w = window.__t2 && !window.__t2.closed ? window.__t2 : (window.__t2 = window.open('', 'arcade-tab-2')); ${body}`);
     const r = await openTab(page + '#/play/galaxy?facts=3x3');
     eq(r.result.result.value, true, 'R-02 real tab: a second tab opens');
-    await b.waitFor('document.body.dataset.stale === "true"', 10000);
+    await b.waitFor('document.body?.dataset.stale === "true"', 10000);
     eq(await tab2('return w.top === w && w !== window && !w.frameElement;'), true, 'R-02 real tab: it is a top-level page of its own, not a frame');
     const stoppedHere = () => b.js('return { h1: document.querySelector("#arcade h1")?.textContent, game: !!window.__arcadePlay, flag: __arcade.stale() };');
     const stoppedThere = () => tab2('return w.__arcade ? { h1: w.document.querySelector("#arcade h1")?.textContent, game: !!w.__arcadePlay, flag: w.__arcade.stale() } : null;');
@@ -941,7 +950,7 @@ try {
       if (here) {
         const before = await b.js('return performance.timeOrigin;');
         await b.clickAt('[data-act="use-here"]');
-        await b.waitFor(`performance.timeOrigin !== ${before} && document.body.dataset.ready && !!window.__arcade`, 10000);
+        await b.waitFor(`performance.timeOrigin !== ${before} && document.body?.dataset.ready && !!window.__arcade`, 10000);
         await b.waitFor(`(() => { const w = window.__t2 && !window.__t2.closed ? window.__t2 : (window.__t2 = window.open('', 'arcade-tab-2')); return w.__arcade && w.__arcade.stale(); })()`, 8000);
         eq([await b.js('return __arcade.stale();'), await stoppedThere()], [false, STOPPED], `R-02 real tab, turn ${turn}: this tab plays, the other one is stopped`);
         await hash(`#/play/derby?facts=${id}`); await asking();
@@ -949,8 +958,8 @@ try {
         await b.waitFor(`(() => { const o = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); return o.facts[${JSON.stringify(id)}] && o.facts[${JSON.stringify(id)}].independentCorrect === 1; })()`, 8000);
       } else {
         await tab2('w.document.querySelector(\'[data-act="use-here"]\').click();');
-        await b.waitFor('document.body.dataset.stale === "true"', 10000);
-        await b.waitFor('(() => { const w = window.__t2; return w && w.__arcade && !w.__arcade.stale() && w.document.body.dataset.ready; })()', 10000);
+        await b.waitFor('document.body?.dataset.stale === "true"', 10000);
+        await b.waitFor('(() => { const w = window.__t2; return w && w.__arcade && !w.__arcade.stale() && w.document.body?.dataset.ready; })()', 10000);
         eq(await stoppedHere(), STOPPED, `R-02 real tab, turn ${turn}: the other tab took over, this one is stopped`);
         await tab2(`w.location.hash = '#/play/galaxy?facts=${id}';`);
         await playThere(id);
@@ -1072,6 +1081,85 @@ try {
     await finishCheck((id) => product(id));
     await b.waitFor('document.querySelector("[data-daily=\\"done\\"]")');
     eq([await b.js('return document.querySelector(".done").dataset.check;'), /^Day 1 of 14/.test(await text('.done-plan'))], ['some', true], 'round 2: a check with right answers still shows the plan line');
+  }
+
+  // ---- W2-09: the restore question on a 320 px phone: the comparison table is whole, the page does not grow sideways ---
+  {
+    const lookTable = () => b.js(`const t = document.querySelector('.restore-table'), box = t.closest('.table-scroll'), card = document.querySelector('.restore-confirm').getBoundingClientRect(), r = t.getBoundingClientRect();
+      const cut = [...t.querySelectorAll('th, td')].filter((c) => { const q = c.getBoundingClientRect(); return q.right > innerWidth + 0.5 || q.left < -0.5 || c.scrollWidth > c.clientWidth + 1; }).map((c) => c.textContent);
+      return { page: document.documentElement.scrollWidth, vw: innerWidth, table: Math.round(r.width), outsideCard: r.right > card.right + 0.5, wide: r.width > card.width + 0.5, cardW: Math.round(card.width), cut, box: !!box && [box.getAttribute('role'), box.tabIndex, !!box.getAttribute('aria-label'), getComputedStyle(box).overflowX], boxScrolls: !!box && box.scrollWidth > box.clientWidth + 1 };`);
+    for (const [w, hgt] of [[320, 568], [360, 740]]) {
+      await b.viewport(w, hgt, true);
+      const here = progress(3); here.profile.nickname = 'Home tablet one';
+      await setData(here); await open('#/grownups?tools');
+      const there = progress(2); there.profile.nickname = 'Other star learner';
+      await chooseFile(write(`w209-${w}.json`, JSON.stringify(there)));
+      await b.waitFor('!document.querySelector(".restore-confirm").hidden');
+      const t = await lookTable();
+      eq([t.page <= t.vw + 1, t.outsideCard, t.wide, t.cut, t.boxScrolls], [true, false, false, [], false], `W2-09 ${w}px: the comparison table fits its card (${t.table} px), no cell is cut and the page is ${t.page} px wide (it was 325 at 320)`);
+      eq(t.box, ['region', -1, true, 'auto'], `W2-09 ${w}px: the table sits in a labelled scroll box (not a Tab stop while nothing has to be scrolled)`);
+      expect((await b.js('return [...document.querySelectorAll(".restore-table tbody tr")].map((r) => r.children[1].textContent).join("|");')).includes('Other'), `W2-09 ${w}px: (the file's values are shown)`);
+    }
+    // Edge: a nickname of 60 letters with no space cannot wrap: the box scrolls, the page still does not.
+    await b.viewport(320, 568, true);
+    const long = progress(2); long.profile.nickname = 'W'.repeat(60);
+    await setData(progress(3)); await open('#/grownups?tools');
+    await chooseFile(write('w209-long.json', JSON.stringify(long)));
+    await b.waitFor('!document.querySelector(".restore-confirm").hidden');
+    let t = await lookTable();
+    eq([t.page <= t.vw + 1, t.boxScrolls, t.box[1]], [true, true, 0], `W2-09: a 60-letter nickname: the table scrolls in its own box (${t.table} px), which the keyboard can reach, and the page stays ${t.page} px wide`);
+    // Negative: the round-2 rules (cells that cannot wrap, no box to scroll in) make the page wider than the phone again.
+    const here2 = progress(3); here2.profile.nickname = 'Home tablet one';
+    await setData(here2); await open('#/grownups?tools');
+    const there2 = progress(2); there2.profile.nickname = 'Other star learner';
+    await chooseFile(write('w209-neg.json', JSON.stringify(there2)));
+    await b.waitFor('!document.querySelector(".restore-confirm").hidden');
+    await b.js('const sh = new CSSStyleSheet(); sh.replaceSync(".restore-table { max-width: none !important; } .restore-table td, .restore-table tbody th { white-space: nowrap !important; } .restore-confirm .table-scroll { overflow: visible !important; }"); document.adoptedStyleSheets = [sh]; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));');
+    t = await lookTable();
+    expect(t.page > t.vw + 1 || t.outsideCard || t.wide, `W2-09 negative: with cells that cannot wrap and no scroll box the table is wider than its card again (table ${t.table} px, card ${t.cardW} px, page ${t.page} px), and the look sees it`);
+    await b.js('document.adoptedStyleSheets = [];');
+    await b.viewport(1280, 800, false);
+  }
+
+  // ---- W1-03: "Start fresh" when the device has no room to keep the unreadable text anywhere -------------------------
+  // (0 and 5 characters free: less than the 11 the longer name of the aside entry needs, so it cannot even be moved.)
+  {
+    const RAW = 'this is not saved progress '.repeat(600);   // 16,200 characters: more than a fresh start needs
+    // (the room switch is read when a page starts, so it is cleared on a page of its own before the data is replaced)
+    const noSwitches = async () => { await away(); await b.js('sessionStorage.clear();'); };
+    for (const free of ['0', '5']) {
+      await noSwitches(); await setData(RAW); await flag('aa-free', free);
+      await open('#/');
+      eq([await text('#arcade h1'), await rawSaved(), await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`)], ['Saved progress could not be read', RAW, null], `W1-03 free ${free}: the recovery screen, and no room for a copy`);
+      expect((await text('.recover')).includes('There was no room to keep a second copy'), `W1-03 free ${free}: the screen says no copy could be kept`);
+      await click('[data-act="start-fresh"]'); await b.wait(150);
+      eq([await rawSaved(), await count('.home'), await b.js('return document.body?.dataset.recover;'), await b.js('return !document.querySelector(".recover-ask").hidden;')], [RAW, 0, 'damaged', true], `W1-03 free ${free}: "Start fresh" changes nothing by itself: the unreadable text is still saved and a question is shown`);
+      const ask = await b.js('const box = document.querySelector(".recover-ask"); return { text: box.textContent, first: box.querySelector("button").textContent, acts: [...box.querySelectorAll("button")].map((x) => x.dataset.act), focus: box.contains(document.activeElement), small: [...box.querySelectorAll("button")].filter((x) => x.getBoundingClientRect().height < 43.5).length, wide: document.documentElement.scrollWidth > innerWidth + 1 };');
+      expect(/no room to keep a copy/i.test(ask.text) && /erased for good/.test(ask.text), `W1-03 free ${free}: the question says that no copy can be kept and that the data would be erased for good`);
+      eq([ask.first, ask.acts, ask.focus, ask.small, ask.wide], ['Save the unreadable text as a file', ['aside-file-first', 'start-fresh-no-copy', 'start-fresh-cancel'], true, 0, false], `W1-03 free ${free}: saving the text as a file is offered first; focus is in the question`);
+      // the file really holds the text
+      await b.js(`window.__blobs = []; const make = URL.createObjectURL.bind(URL); URL.createObjectURL = (blob) => { window.__blobs.push(blob); return make(blob); }; HTMLAnchorElement.prototype.click = function () { window.__file = this.download; };`);
+      await click('[data-act="aside-file-first"]');
+      eq([await b.js('return [window.__file, await window.__blobs[0].text()];'), /file/.test(await text('[data-said="file"]'))], [['math-arcade-old-data.txt', RAW], true], `W1-03 free ${free}: the file is the unreadable text, whole, and the screen says it was handed over`);
+      // "Do not start fresh yet" closes the question and nothing has changed
+      await click('[data-act="start-fresh-cancel"]');
+      eq([await rawSaved(), await b.js('return document.querySelector(".recover-ask").hidden;'), await b.js('return document.activeElement?.dataset.act;')], [RAW, true, 'start-fresh'], `W1-03 free ${free}: declining leaves everything as it was, focus back on "Start fresh"`);
+      await open('#/');
+      eq([await text('#arcade h1'), await rawSaved()], ['Saved progress could not be read', RAW], `W1-03 free ${free}: after a reload the text is still there`);
+      // the explicit confirmation starts fresh
+      await click('[data-act="start-fresh"]'); await b.wait(100); await click('[data-act="start-fresh-no-copy"]');
+      await b.waitFor('document.querySelector(".home")');
+      const now = await rawSaved();
+      eq([now !== RAW && JSON.parse(now).schema, await b.js('return document.body?.dataset.recover || "";')], [1, ''], `W1-03 free ${free}: after the explicit confirmation the arcade starts fresh`);
+    }
+    // Negative: with room to move the text aside there is no question, and the text is kept (V2-06 unchanged).
+    await noSwitches(); await setData(RAW); await flag('aa-free', '60');
+    await open('#/');
+    await click('[data-act="start-fresh"]');
+    await b.waitFor('document.querySelector(".home")');
+    // (the device is still full, so the fresh start itself may not fit yet: the "not saving" strip says so; the text is safe)
+    eq([await b.js(`return localStorage.getItem(${JSON.stringify(ASIDE)});`), (await rawSaved()) !== RAW, await count('.recover-ask')], [RAW, true, 0], 'W1-03 negative: 60 characters free: no question, the text is moved aside and kept');
+    await noSwitches(); await setData(null);
   }
 
   console.log(`math-arcade-audit-data.browser: ${checks} checks passed`);

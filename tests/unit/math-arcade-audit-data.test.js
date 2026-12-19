@@ -26,6 +26,51 @@ function fakeStorage(limit = Infinity) {
 }
 let n = 0;
 /** A fresh copy of the store module (its own memory), reading `saved` from a fresh stand-in storage. */
+test('W1-04: the list of named facts paid today is kept as valid data only (a day and real fact ids)', async () => {
+  const { store } = await freshStore();
+  const N = (extra) => store.normalize(base(extra));
+  let r = N({ namedPaid: { day: '2026-12-19', ids: ['7x8', '6x7', '7x8', '13x13', 5, '__proto__'] } });
+  assert.deepEqual([r.state.namedPaid, r.bad], [{ day: '2026-12-19', ids: ['7x8', '6x7'] }, 3], 'real fact ids once each; three bad entries are left out and counted');
+  r = N({ namedPaid: { day: 'yesterday', ids: ['7x8'] } });
+  assert.deepEqual([r.state.namedPaid, r.bad], [undefined, 1], 'no valid day: left out');
+  r = N({ namedPaid: 'x' }); assert.deepEqual([r.state.namedPaid, r.bad], [undefined, 1]);
+  r = N({}); assert.deepEqual(['namedPaid' in r.state, r.bad], [false, 0], 'absent stays absent: data saved by earlier versions is unchanged');
+  r = N({ namedPaid: null }); assert.deepEqual(['namedPaid' in r.state, r.bad], [false, 0]);
+});
+
+test('W1-03: "Start fresh" on a completely full store never destroys the only copy of the unreadable text without being told to', async () => {
+  const RAW = 'damaged '.repeat(2000);
+  for (const free of [0, 5, 10]) {
+    // Full to the last character (the aside entry's name alone is 11 characters longer than the main one).
+    const { store, ls } = await freshStore(RAW, KEY.length + RAW.length + free);
+    store.load();
+    assert.deepEqual(store.problem(), { kind: 'damaged', copied: false }, `free ${free}: no copy could be made at load`);
+    assert.equal(store.startFresh(), false, `free ${free}: "Start fresh" does not go ahead on its own`);
+    assert.equal(ls.getItem(KEY), RAW, `free ${free}: the unreadable text is still the saved entry, untouched`);
+    assert.deepEqual(store.problem(), { kind: 'damaged', copied: false }, `free ${free}: the recovery screen stays`);
+    assert.equal(store.asideText(), RAW, `free ${free}: and the text can still be saved as a file`);
+    assert.equal(store.startFresh(false), false); assert.equal(store.startFresh('yes'), false, 'only `true` is the explicit confirmation');
+    assert.equal(ls.getItem(KEY), RAW);
+    // the grown-up confirmed in words: now the fresh start is written (the text is gone, as they were told)
+    assert.equal(store.startFresh(true), true, `free ${free}: after the explicit confirmation it starts fresh`);
+    assert.equal(store.problem(), null);
+    assert.equal(JSON.parse(ls.getItem(KEY)).schema, 1);
+    assert.equal(ls.getItem(`${KEY}-unreadable`), null);
+    assert.equal(store.loadNotice(), null, 'no notice claims a copy is kept');
+  }
+  // Negative: with room to move the text aside (11 characters or more) no confirmation is needed and the text is kept.
+  for (const free of [11, 60]) {
+    const { store, ls } = await freshStore(RAW, KEY.length + RAW.length + free);
+    store.load();
+    assert.equal(store.startFresh(), true, `free ${free}`);
+    assert.equal(ls.getItem(`${KEY}-unreadable`), RAW, `free ${free}: moved aside, not destroyed`);
+    assert.deepEqual(store.loadNotice(), { copied: true });
+  }
+  // Edge: a copy was kept at load: `true` changes nothing about that.
+  const { store, ls } = await freshStore(RAW);
+  store.load(); assert.equal(store.startFresh(true), true);
+  assert.equal(ls.getItem(`${KEY}-unreadable`), RAW);
+});
 async function freshStore(saved, limit) {
   const ls = fakeStorage(limit);
   if (saved !== undefined) ls.map.set(KEY, typeof saved === 'string' ? saved : JSON.stringify(saved));
@@ -395,7 +440,7 @@ test('R-32: the saved object stays bounded over two years of heavy use, with mas
   assert.ok(Object.values(capped.facts).every((r) => r.indDays.length <= store.CAPS.factDays && r.runDays.length <= store.CAPS.factDays && r.history.length <= E.CONFIG.historyCap));
   // (V2-01: parts and timed rounds have their own cap now, so the bound is the two caps together, with a little room
   // for rows that hold the newest result of some fact.)
-  assert.ok(capped.assessments.length <= store.CAPS.tests + store.CAPS.assessments + 20, `assessments are bounded (${capped.assessments.length})`);
+  assert.ok(capped.assessments.length <= store.CAPS.parts + store.CAPS.timed + store.CAPS.assessments + 20, `assessments are bounded (${capped.assessments.length})`);
   assert.ok(capped.assessments.filter((a) => a.kind === 'check').length <= store.CAPS.assessments + 20);
   // mastery: identical, fact by fact, although the day lists were trimmed all along
   for (const f of E.FACTS) {
@@ -447,10 +492,54 @@ test('V2-01: daily checks are capped on their own: every full-assessment part an
   const before = E.latestAssessed(many);
   store.compact(many);
   const left = many.assessments.filter((a) => a.kind !== 'check');
-  assert.ok(left.length >= store.CAPS.tests && left.length <= store.CAPS.tests + 30, String(left.length));
+  // (W1-01: parts and timed rounds each have their own cap now, so the bound is the two together.)
+  const room = { part: Math.min(store.CAPS.parts, Math.floor(store.CAPS.partItems / 24)), fluency: Math.min(store.CAPS.timed, Math.floor(store.CAPS.timedItems / 24)) };
+  assert.ok(left.length >= room.part + room.fluency && left.length <= room.part + room.fluency + 30, String(left.length));
+  assert.deepEqual([left.filter((a) => a.kind === 'part').length >= room.part, left.filter((a) => a.kind === 'fluency').length >= room.fluency], [true, true]);
   assert.equal(left[left.length - 1].id, 't399');
   assert.equal(many.assessments.filter((a) => a.kind === 'check').length, store.CAPS.assessments, '100 daily checks: the newest 40 stay, and they pushed out no test');
   assert.deepEqual(E.latestAssessed(many), before);
+});
+
+test('W1-01: timed rounds and full-assessment parts are capped apart: a daily timed round crowds out no part, under 1 MB', { timeout: 480000 }, async () => {
+  const { store } = await freshStore();
+  const kinds = (st) => { const n = { check: 0, part: 0, fluency: 0 }; for (const a of st.assessments) n[a.kind]++; return n; };
+  const run = (tests, days = 730) => { const free = store.blank(), capped = store.blank(); heavyUse(free, days, { tests }); const end = heavyUse(capped, days, { tests, each: () => store.compact(capped) }); return { free, capped, end, size: JSON.stringify(capped).length }; };
+  // The verifier's cases: a timed round every day (40 answers, then 25) and a part every second week; under the shared
+  // cap only 10 (then 14) of the first year's 27 parts were left.
+  for (const [answers, every] of [[40, 1], [25, 1], [70, 7]]) {
+    const tests = (day) => [...(day % every === 0 ? [['fluency', answers]] : []), ...(day % 14 === 0 ? [['part', 24]] : [])];
+    const { free, capped, end, size } = run(tests);
+    const parts = (st) => st.assessments.filter((a) => a.kind === 'part'), timed = (st) => st.assessments.filter((a) => a.kind === 'fluency');
+    console.log(`W1-01 two years, a ${answers}-answer timed round every ${every} day(s) + a part every 14: kept ${JSON.stringify(kinds(capped))} of ${JSON.stringify(kinds(free))}; saved size ${Math.round(size / 1024)} KB`);
+    assert.deepEqual(parts(capped), parts(free), `${answers}/${every}: every full-assessment part of two years is still there, in order`);
+    assert.equal(parts(free).length, 52);
+    // timed rounds: the newest are the ones kept, up to their own cap (rows and answers); the oldest are let go
+    const t = timed(capped), all = timed(free), recent = Math.min(store.CAPS.timed, Math.floor(store.CAPS.timedItems / answers), all.length);
+    assert.deepEqual(t.slice(-recent), all.slice(-recent), `${answers}/${every}: the newest ${recent} timed rounds are kept`);
+    assert.ok(t.length >= recent && t.length <= recent + 20, `${answers}/${every}: and hardly any more (${t.length}; a few extra rows hold the newest result of a fact)`);
+    assert.ok(size < 1000000, `${answers}/${every}: under 1 MB (${size})`);
+    assert.deepEqual(E.latestAssessed(capped), E.latestAssessed(free));
+    assert.deepEqual(E.summary(capped, end), E.summary(free, end));
+    assert.equal(store.normalize(JSON.parse(JSON.stringify(capped))).bad, 0);
+  }
+  // The heaviest use: a 40-answer timed round every day AND a part every third day (243 parts, ten times a realistic number): both kinds reach their
+  // caps, neither takes room from the other, and the saved size is still under 1 MB.
+  const heavy = run((day) => [['fluency', 40], ...(day % 3 === 0 ? [['part', 24]] : [])]);
+  const k = kinds(heavy.capped);
+  console.log(`W1-01 heaviest: kept ${JSON.stringify(k)} of ${JSON.stringify(kinds(heavy.free))}; saved size ${Math.round(heavy.size / 1024)} KB at two years`);
+  const roomP = Math.min(store.CAPS.parts, Math.floor(store.CAPS.partItems / 24)), roomT = Math.min(store.CAPS.timed, Math.floor(store.CAPS.timedItems / 40));
+  assert.ok(k.part >= roomP && k.part <= roomP + 20 && k.fluency >= roomT && k.fluency <= roomT + 20, JSON.stringify(k));
+  assert.deepEqual(heavy.capped.assessments.filter((a) => a.kind === 'part').slice(-roomP), heavy.free.assessments.filter((a) => a.kind === 'part').slice(-roomP), 'the newest parts (nine whole assessments) are the ones kept');
+  assert.ok(heavy.size < 1000000, `heaviest use: under 1 MB (${heavy.size})`);
+  // Negative: with one shared cap again (as in round 2: 5200 answers for both kinds) the daily timed round does crowd parts out.
+  const shared = store.blank();
+  heavyUse(shared, 365, { tests: (day) => [['fluency', 40], ...(day % 14 === 0 ? [['part', 24]] : [])] });
+  const old = { n: 0, items: 0 }, keptParts = [];
+  for (let i = shared.assessments.length - 1; i >= 0; i--) { const a = shared.assessments[i]; if (a.kind === 'check') continue; if (old.n < 200 && old.items + a.items.length <= 5200) { old.n++; old.items += a.items.length; if (a.kind === 'part') keptParts.push(a); } }
+  assert.ok(keptParts.length < 15, `negative: under one shared cap only ${keptParts.length} of 26 parts of a year would be left`);
+  store.compact(shared);
+  assert.equal(shared.assessments.filter((a) => a.kind === 'part').length, 26, 'with the caps apart all 26 are kept');
 });
 
 test('R-32: trimming cannot change a mastery decision (the rule reads at most the last days of a run)', async () => {

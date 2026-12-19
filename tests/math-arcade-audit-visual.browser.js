@@ -65,10 +65,11 @@ const grab = async (name, clip) => {
 /** The focusable controls on the screen (inside the open dialog, if there is one): one of each kind. */
 const FOCUSABLES = `(() => { const vis = (el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || p.inert) return false; } return true; };
   const top = document.querySelector('.overlay:not([hidden])'), seen = new Set(), out = [];
-  for (const el of document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')) { if (el.disabled || !vis(el) || el.classList.contains('skip') || (top && !top.contains(el))) continue;
-    const kind = el.tagName + '.' + [...el.classList].filter((c) => !/^(st-|is-|on$|met$|key-\\d|game-(derby|galaxy|racers))/.test(c)).join('.') + (el.type && el.tagName === 'INPUT' ? ':' + el.type : '') + '@' + (el.closest('.coach-card, .card, .dash, .rewards, .assess, .hud, .dock, .quiz, .hero, .home-links, .ss-bar, .topbar, .choose') || document.body).className.split(' ')[0];
+  for (const el of document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')) { if (el.disabled || !vis(el) || el.classList.contains('skip') || (top && !top.contains(el)) || (window.__only && !el.matches(window.__only))) continue;
+    const kind = el.tagName + '.' + [...el.classList].filter((c) => !/^(st-|is-|on$|met$|key-\\d|game-(derby|galaxy|racers))/.test(c)).join('.') + (el.type && el.tagName === 'INPUT' ? ':' + el.type : '') + (el.classList.contains('cell') ? (el.classList.contains('is-fluent') ? '+automatic' : '') + (el.getAttribute('aria-pressed') === 'true' ? '+selected' : '') : '') + '@' + (el.closest('.coach-card, .card, .dash, .rewards, .assess, .hud, .dock, .quiz, .hero, .home-links, .ss-bar, .topbar, .choose') || document.body).className.split(' ')[0];
     if (seen.has(kind)) continue; seen.add(kind); out.push(el); }
-  window.__els = out; return out.map((el) => (el.tagName.toLowerCase() + '.' + el.className + ' "' + (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 18) + '"')); })()`;
+  window.__kinds = [...seen];
+  window.__els = out; return out.map((el) => (el.tagName.toLowerCase() + '.' + el.className + (el.getAttribute('aria-pressed') === 'true' ? '[selected]' : '') + ' "' + (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 18) + '"')); })()`;
 /**
  * The focus ring of control number `i`, measured from two screenshots (without and with keyboard focus). On each side
  * of the control it counts the pixels that focus changed by at least 3:1: a yellow ring on a white card changes them by
@@ -83,24 +84,30 @@ const ringOf = async (i) => {
   await grab('on', clip);
   const sides = await b.js(`const A = __px.off, B = __px.on, [l, t, r, bt] = ${JSON.stringify(box.r)}, W = A.width, H = A.height;
     const at = (I, x, y) => { const k = (Math.round(y) * W + Math.round(x)) * 4; return [I.data[k], I.data[k + 1], I.data[k + 2]]; };
-    const probe = (x0, y0, dx, dy) => { let n = 0, room = 0; for (let d = -10; d <= 9; d++) { const x = x0 - dx * d, y = y0 - dy * d; if (x < 0 || y < 0 || x > W - 1 || y > H - 1) continue; if (d < 0) room++; if (__m.ratio(at(A, x, y), at(B, x, y)) >= 3) n++; } return [n, room]; };
+    // Both bands of the ring are required (W2-01): along the line, a run of 2 px or more of the ring's yellow that focus
+    // put there, with a dark run of 2 px or more touching it (the ring's own dark band, or the control's dark edge or a
+    // dark screen beside it). A ring of one colour (yellow only on white, or dark only) does not count.
+    const yellow = (p) => Math.abs(p[0] - 253) < 45 && Math.abs(p[1] - 224) < 45 && p[2] < 150, darkPx = (p) => __m.lum(p) < 0.05;
+    const probe = (x0, y0, dx, dy) => { let n = 0, room = 0; const line = [];
+      for (let d = -10; d <= 9; d++) { const x = x0 - dx * d, y = y0 - dy * d; if (x < 0 || y < 0 || x > W - 1 || y > H - 1) continue; if (d < 0) room++; const a = at(A, x, y), c = at(B, x, y); if (__m.ratio(a, c) >= 3) n++; line.push(yellow(c) && !yellow(a) ? 'Y' : darkPx(c) ? 'D' : '.'); }
+      return [n, room, /DD.?YY|YY.?DD/.test(line.join('')), line.join('')]; };
     // three lines across each edge (a quarter, the middle, three quarters): the best one counts, so a neighbour that
     // touches the control at one point does not hide the ring from the measurement
-    const best = (pts, dx, dy) => pts.map(([x, y]) => probe(x, y, dx, dy)).sort((a, c) => c[0] - a[0])[0];
+    const best = (pts, dx, dy) => pts.map(([x, y]) => probe(x, y, dx, dy)).sort((a, c) => (c[2] - a[2]) || (c[0] - a[0]))[0];
     const xs = [0.25, 0.5, 0.75].map((f) => l + (r - l) * f), ys = [0.25, 0.5, 0.75].map((f) => t + (bt - t) * f);
     return { top: best(xs.map((x) => [x, t]), 0, -1), bottom: best(xs.map((x) => [x, bt - 1]), 0, 1), left: best(ys.map((y) => [l, y]), -1, 0), right: best(ys.map((y) => [r - 1, y]), 1, 0) };`);
   await b.js('if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();');
   // a side counts when it has at least 2 px that changed 3:1 (or it lies at the very edge of the screen: no room to draw)
-  const weak = Object.entries(sides).filter(([, [n, room]]) => n < 2 && room >= 6).map(([side, [n]]) => `${side}: ${n} px`);
+  const weak = Object.entries(sides).filter(([, [n, room, both]]) => (n < 2 || !both) && room >= 6).map(([side, [n, , both, line]]) => `${side}: ${n} px${both ? '' : `, not two bands [${line}]`}`);
   return { shown, sides, weak, measured: Object.values(sides).filter(([, room]) => room >= 6).length };
 };
 /** Every kind of focusable control on the screen that is showing: which ones have a ring that cannot be seen? */
-const ringsOnScreen = async (screen) => {
+const ringsOnScreen = async (screen, only = null) => {
   await b.key('Tab');   // the keyboard is in use, so focus is shown
-  const names = await b.js(`return ${FOCUSABLES};`), bad = [];
+  const names = await b.js(`window.__only = ${JSON.stringify(only)}; return ${FOCUSABLES};`), bad = [];
   let sidesMeasured = 0;
   for (let i = 0; i < names.length; i++) { const r = await ringOf(i); sidesMeasured += r.measured; if (!r.shown || r.weak.length || r.measured < 2) bad.push(`${names[i]} (${r.shown ? r.weak.join(', ') || 'not measurable' : 'no keyboard focus'})`); }
-  return { screen, count: names.length, bad, names, sidesMeasured };
+  return { screen, count: names.length, bad, names, sidesMeasured, kinds: await b.js('return window.__kinds || [];') };
 };
 /** Draw calls for the Derby pictures, as the canvas received them: where the batter and the pitcher were really painted. */
 await b.initScript(`(() => { const P = CanvasRenderingContext2D.prototype, orig = P.drawImage; window.__draws = null;
@@ -138,7 +145,7 @@ await b.initScript(`window.__m = {
     out.scroll = [card.scrollHeight, card.clientHeight]; out.overflowY = cs.overflowY; out.tabIndex = card.tabIndex;
     const cueOn = getComputedStyle(foot, '::before').display !== 'none' ? [foot, '::before'] : [card, '::after'];
     out.cue = getComputedStyle(...cueOn).opacity; out.pinned = getComputedStyle(foot).position === 'sticky';
-    const cueH = () => (cueOn[0] === foot && Number(getComputedStyle(foot, '::before').opacity) > 0.05 ? parseFloat(getComputedStyle(foot, '::before').height) || 0 : 0);
+    const cueH = () => (cueOn[0] === foot && getComputedStyle(foot, '::before').position === 'absolute' && Number(getComputedStyle(foot, '::before').opacity) > 0.05 ? parseFloat(getComputedStyle(foot, '::before').height) || 0 : 0);
     if (!this.inView(card)) out.problems.push('card outside the viewport');
     if (!this.inside(card, this.box(q('.stage')))) out.problems.push('card outside the stage');
     for (const [name, el] of [['try line', q('.coach-try')], ['Hear', q('.coach-foot .btn')]]) {
@@ -311,7 +318,27 @@ try {
     return { w: r.width, h: r.height, text: Math.min(...texts.map((t) => Number(t.getAttribute("font-size")) * k)), dot: Math.min(...[...svg.querySelectorAll("circle")].map((c) => c.getBoundingClientRect().width), 99),
       cut: texts.filter((t) => { const q = t.getBoundingClientRect(); const y = Number(t.getAttribute("y")); return q.left < r.left - 0.5 || q.right > r.right + 0.5 || y < Number(t.getAttribute("font-size")) * 0.7 || y > svg.viewBox.baseVal.height - 4; }).map((t) => t.textContent),
       words: texts.map((t) => t.textContent), label: svg.getAttribute("aria-label"), kind: document.querySelector(".coach").dataset.strategy, reveal: document.querySelector(".coach").dataset.reveal };`);
+  // W2-02: at first view the whole picture is on screen: inside the card, above the pinned foot and its "More below"
+  // strip, and nothing lies over it (five points of the picture are hit-tested). A partly hidden array counts wrong.
+  const whole = () => b.js(`const svg = document.querySelector(".coach .viz"), r = svg.getBoundingClientRect(), card = document.querySelector(".coach-card"), foot = card.querySelector(".coach-foot"), cr = card.getBoundingClientRect(), cue = getComputedStyle(foot, "::before");
+    const strip = cue.display !== "none" && cue.position === "absolute" && Number(cue.opacity) > 0.05 ? parseFloat(cue.height) || 0 : 0;
+    const end = getComputedStyle(foot).position === "sticky" ? foot.getBoundingClientRect().top - strip : Math.min(cr.bottom, innerHeight);
+    const covered = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]].filter(([x, y]) => { const e = document.elementFromPoint(x, y); return !(e && (e === svg || svg.contains(e) || e.classList.contains("coach-viz") || e.classList.contains("coach-body") || e === card)); }).length;
+    return { hidden: Math.max(0, Math.round(r.bottom - end), Math.round(cr.top - r.top), Math.round(-r.top), Math.round(r.right - innerWidth), Math.round(-r.left)), covered, scrollTop: card.scrollTop, h: Math.round(r.height) };`);
   const kinds = new Set();
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844]]) {
+    await b.viewport(w, h, true);
+    for (const [fact, misses] of [['12x12', 3], ['9x12', 1], ['11x11', 1]]) {
+      await play('derby', fact);
+      for (let miss = 1; miss <= misses; miss++) {
+        await missTo(miss); await b.wait(100);
+        const v = await picture(), see = await whole(), name = `${w}x${h} ${fact} miss ${miss} (${v.kind})`;
+        eq([see.hidden, see.covered, see.scrollTop], [0, 0, 0], `${name}: the whole picture is on screen at first view, with nothing over it (W2-02)`);
+        expect(v.text >= 11.5 && v.dot >= 8, `${name}: fitted whole, its labels are ${v.text.toFixed(1)} px and its dots ${v.dot.toFixed(1)} px`);
+      }
+      await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+    }
+  }
   for (const [w, h] of [[667, 375], [568, 320], [640, 360], [683, 384], [844, 390]]) {
     await b.viewport(w, h, true);
     for (const [fact, misses] of [['12x12', 2], ['9x12', 4], ['12x11', 2]]) {
@@ -323,6 +350,8 @@ try {
         expect(v.text >= 11.5, `${name}: picture labels are ${v.text.toFixed(1)} px (they were 8.8 to 10.4 on a phone on its side)`);
         expect(v.dot >= 8, `${name}: dots are ${v.dot.toFixed(1)} px across (they were 5.8 to 7.2)`);
         eq(v.cut, [], `${name}: no label is cut off`);
+        const see = await whole();
+        eq([see.hidden, see.covered, see.scrollTop], [0, 0, 0], `${name}: the whole picture is on screen at first view, with nothing over it (W2-02; at 568 x 320 and 844 x 390 up to 62 px were under the foot)`);
         if (v.reveal !== 'true') expect(!v.words.some((t) => new RegExp(`(^|\\D)${product(fact)}(\\D|$)`).test(t)) && !new RegExp(`(^|\\D)${product(fact)}(\\D|$)`).test(v.label), `${name}: the product ${product(fact)} is not in the picture before the reveal (${v.words.join(' | ')})`);
         if (SHOTS && w !== 640 && w !== 683) await shot(`landscape-${w}x${h}-${fact}-miss${miss}`, 100);
       }
@@ -335,6 +364,33 @@ try {
   await withCss('.viz { max-height: 120px !important; }');
   expect((await picture()).dot < 8.5, 'negative: a 120 px limit makes the 12 x 12 dots smaller again, and the measurement sees it');
   await noCss(); await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+  // Negative (W2-02): with a picture height fixed by a rule again, whatever the room (as in round 2), the same look reports the
+  // hidden rows at 568 x 320; and turning the phone refits the picture (whole again at the new size).
+  await b.viewport(568, 320, true); await play('derby', '12x12'); await missTo(1); await b.wait(100);
+  eq((await whole()).hidden, 0, '568x320 12x12: whole before the negative test');
+  await withCss('.viz { max-height: 200px !important; }');
+  expect((await whole()).hidden >= 10, `negative: a picture given a fixed height whatever the room (200 px) is partly under the foot again (${(await whole()).hidden} px), and the look sees it`);
+  await noCss();
+  await b.viewport(320, 568, true); await b.wait(250);
+  eq([(await whole()).hidden, (await whole()).covered], [0, 0], 'turned upright with the coach up: the picture is fitted again and whole');
+  await b.viewport(568, 320, true); await b.wait(250);
+  eq([(await whole()).hidden, (await whole()).covered], [0, 0], 'turned back on its side: whole again');
+  // W2-03: "More below" does not depend on a scroll-driven animation: a class set by the game carries it.
+  const cueNow = () => b.js('const card = document.querySelector(".coach-card"), foot = card.querySelector(".coach-foot"), c = getComputedStyle(foot, "::before"); return { more: card.classList.contains("has-more"), opacity: c.opacity, animation: c.animationName, timeline: c.animationTimeline || "auto", left: card.scrollHeight - card.clientHeight - card.scrollTop };');
+  let cue = await cueNow();
+  expect(cue.left > 4 && cue.more && cue.opacity === '1', `568x320: steps are below the fold and "More" shows (${JSON.stringify(cue)})`);
+  eq([cue.animation, cue.timeline], ['none', 'auto'], 'the cue uses no animation and no scroll timeline: it shows in a browser without scroll-driven animations');
+  eq(await b.js('let n = 0; const walk = (rules) => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); if (r.style && !["", "auto"].includes(r.style.animationTimeline || "")) n++; if (r instanceof CSSSupportsRule && /animation-timeline/.test(r.conditionText)) n++; } }; for (const sh of document.styleSheets) walk(sh.cssRules); return n;'), 0, 'no rule of the arcade needs animation-timeline');
+  await b.js('const card = document.querySelector(".coach-card"); card.scrollTop = card.scrollHeight; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));');
+  cue = await cueNow();
+  eq([cue.more, cue.opacity], [false, '0'], 'scrolled to the end of the card: "More" goes');
+  await b.js('const card = document.querySelector(".coach-card"); card.scrollTop = 0; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));');
+  expect((await cueNow()).more, 'scrolled back up: "More" is back');
+  await b.viewport(1024, 768); await b.wait(250);
+  cue = await cueNow();
+  eq([cue.left <= 4, cue.more, cue.opacity], [true, false, '0'], 'on a screen where the whole card fits there is no "More" (the class follows the size)');
+  await b.viewport(568, 320, true); await b.wait(250);
+  await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
 
   // V3-04 + V3-06: 1 x n and n x 1. Singular words ("1 group", "1 row") and a turnaround label that is never cut off.
   for (const [w, h] of [[320, 568], [390, 844], [844, 390]]) {
@@ -513,6 +569,9 @@ try {
   const ringScreens = [];
   const rings = async (screen) => { const r = await ringsOnScreen(screen); ringScreens.push(r); eq(r.bad, [], `${screen}: the focus ring is visible on all four sides of each of its ${r.count} kinds of control`); expect(r.count > 0 && r.sidesMeasured >= r.count * 2, `${screen}: controls were measured (${r.count})`); return r; };
   await seed('(db) => { db.current = null; db.freeRun = null; db.profile.stars = 400; }');
+  // two facts answered quickly and alone four times each (real play): the dashboard marks them "automatic"
+  await b.viewport(1024, 768, false); await play('derby', '2x2,2x3,2x2,2x3,2x2,2x3,2x2,2x3');
+  for (let i = 0; i < 8; i++) { const c0 = (await st()).count; await answer(); if (i < 7) await b.waitFor(`__arcadePlay.state().count > ${c0} && __arcadePlay.state().phase === 'asking'`, 15000); else await b.wait(600); }
   for (const [w, h] of [[1024, 768], [390, 844]]) {
     await b.viewport(w, h, w < 1000);
     await open('#/'); await rings(`home ${w}`);
@@ -522,7 +581,14 @@ try {
     await open('#/assess'); await rings(`assessment ${w}`);
     await startQuiz(); await rings(`quiz ${w}`);
     await click('.quiz-head .btn');
-    await open('#/grownups?tools'); await rings(`dashboard ${w}`);
+    await open('#/grownups?tools');
+    // W2-01: grid cells in each of their states: plain, automatic (dashed mark), selected, and automatic + selected
+    await click('.grid td .cell.is-fluent'); await b.waitFor('document.querySelector(".grid td .cell.is-fluent[aria-pressed=\\"true\\"]")');
+    const dashRings = await rings(`dashboard ${w}`);
+    expect(['+automatic@', '+automatic+selected@'].every((k) => dashRings.kinds.some((n) => n.includes(k))) && dashRings.kinds.some((n) => /\.cell@/.test(n)), `dashboard ${w}: plain, automatic and automatic + selected cells were measured (${dashRings.kinds.filter((n) => /cell/.test(n))})`);
+    await click('.grid td .cell:not(.is-fluent)'); await b.waitFor('document.querySelector(".grid td .cell:not(.is-fluent)[aria-pressed=\\"true\\"]")');
+    const cellRings = await rings(`dashboard ${w}, another cell selected`, '.grid td .cell');
+    expect(cellRings.kinds.some((n) => /\.cell\+selected@/.test(n)), `dashboard ${w}: a selected cell that is not automatic was measured (${cellRings.kinds})`);
     await open('#/daily'); await b.waitFor('document.querySelector(".choose .game-card")', 5000); await rings(`daily game chooser ${w}`);
     await click('.choose .game-card[data-game="derby"]'); await b.waitFor('document.querySelector(".intro-card .btn-go")', 8000); await rings(`daily intro ${w}`);
     await seed('(db) => { db.current = null; db.freeRun = null; }');
@@ -539,6 +605,10 @@ try {
   await withCss('.btn:focus-visible { box-shadow: 0 5px 0 #0f172a !important; } .btn-small:focus-visible { box-shadow: 0 3px 0 #166534 !important; }');
   const yellowOnly = await ringsOnScreen('rewards, old rule');
   expect(yellowOnly.bad.some((n) => /btn/.test(n)), `negative: a yellow-only ring on a white card fails the measurement (${yellowOnly.bad.slice(0, 2).join('; ')})`);
+  // ...and a ring of dark only (W2-01: what automatic and selected grid cells had) fails as well...
+  await withCss(':focus-visible { outline: 4px solid #0f172a !important; outline-offset: 1px !important; }');
+  const darkOnly = await ringsOnScreen('rewards, dark-only ring');
+  expect(darkOnly.bad.length >= darkOnly.count - 1 && darkOnly.bad.some((n) => /not two bands/.test(n)), `negative: a dark-only ring fails: both bands are required (${darkOnly.bad.slice(0, 1)})`);
   // ...and so is no ring at all; with the rules gone the same screen passes again.
   await withCss(':focus-visible { outline: none !important; box-shadow: none !important; }');
   const none = await ringsOnScreen('rewards, no ring');
@@ -762,12 +832,25 @@ try {
     return { n, small: [...new Set(out)] }; })()`;
   let targets = 0;
   const targetsOk = async (screen) => { const r = await b.js(`return ${SMALL};`); targets += r.n; eq(r.small, [], `${screen}: every control is a target of at least 44 x 44 px (${r.n} controls)`); };
+  // (for the result screen, W2-08: one part of the full assessment is finished first, every question "I don't know yet")
+  await open('#/assess'); await startQuiz();
+  for (let i = 0; i < 200; i++) { if (await b.js('const k = document.querySelector(".quiz [data-act=\\"skip\\"]"); if (!k) return true; k.click(); return false;')) break; await b.wait(230); }
+  await b.waitFor('!document.querySelector(".quiz")', 5000);
   for (const [w, h] of [[320, 568], [390, 844], [844, 390], [768, 1024]]) {
     await b.viewport(w, h, true);
     for (const [hash, name] of [['#/', 'home'], ['#/rewards', 'rewards'], ['#/assess', 'assessment'], ['#/grownups?tools', 'dashboard'], ['#/daily', 'daily chooser']]) { await open(hash); await b.wait(150); await targetsOk(`${w}x${h} ${name}`); }
     await open('#/grownups'); await click('.grid td .cell'); await b.wait(100); await targetsOk(`${w}x${h} dashboard with a fact open`);
     await open('#/'); await click('[data-act="settings"]'); await b.waitFor('document.querySelector(".overlay:not([hidden]) input")'); await targetsOk(`${w}x${h} settings`);
     await open('#/assess'); await startQuiz(); await targetsOk(`${w}x${h} quiz`); await click('.quiz-head .btn');
+    // W2-08: the result screen of a finished part, closed and with "All 24 answers" open (its summary was 26 px high)
+    await open('#/assess');
+    expect(await b.js('const btn = [...document.querySelectorAll(".assess button")].find((x) => x.textContent.trim() === "See results"); if (btn) btn.click(); return !!btn;'), `${w}x${h}: a finished part offers "See results"`);
+    await b.waitFor('document.querySelector(".result details > summary")');
+    await targetsOk(`${w}x${h} assessment result`);
+    const sum = await b.js('const el = document.querySelector(".result details > summary"), r = el.getBoundingClientRect(); el.click(); return { h: Math.round(r.height), w: Math.round(r.width), text: el.textContent, marker: getComputedStyle(el).display };');
+    expect(sum.h >= 44 && /^All \d+ answers$/.test(sum.text) && sum.marker === 'list-item', `${w}x${h}: "${sum.text}" is ${sum.h} px high (was 26) and keeps its open/close arrow`);
+    expect(await b.js('return document.querySelector(".result details").open;'), `${w}x${h}: a click on it opens the list`);
+    await targetsOk(`${w}x${h} assessment result, all answers open`);
     await seed('(db) => { db.current = null; db.freeRun = null; }');
     await play('derby', '7x8'); await click('.hud .icon-btn[aria-label="Pause"]'); await b.waitFor('document.querySelector(".pause-card")'); await targetsOk(`${w}x${h} pause card`);
     // a real tap at the far end of a checkbox's label (well away from the 26 px box) switches it
@@ -785,6 +868,11 @@ try {
   await open('#/assess');
   const sel = await b.js('const el = document.querySelector(".assess select"); return el ? Math.round(el.getBoundingClientRect().height) : null;');
   expect(sel === null || sel >= 44, `the assessment plan select is ${sel} px high (was 26)`);
+  // Negative (W2-08): the result summary at its old size is caught by the same measurement.
+  await open('#/assess'); await b.js('[...document.querySelectorAll(".assess button")].find((x) => x.textContent.trim() === "See results").click();'); await b.waitFor('document.querySelector(".result details > summary")');
+  await withCss('.result details > summary { min-height: 0 !important; padding: 0 !important; line-height: normal !important; }');
+  expect((await b.js(`return ${SMALL};`)).small.some((x) => /All \d+ answers/.test(x)), 'negative: a 26 px "All answers" summary is reported');
+  await noCss();
   // Negative: the old sizes are caught by the same measurement.
   await open('#/grownups');
   await withCss('.grid-scroll .cell { width: 40px !important; height: 40px !important; } .linkish { min-height: 0 !important; display: inline !important; } select { min-height: 0 !important; }');
@@ -837,6 +925,41 @@ try {
   await withCss('body { padding-top: 0 !important; } .play { top: 0 !important; } .save-strip { height: auto !important; display: block !important; }');
   expect((await b.js(`return ${UNDER};`)).under.length > 0, 'negative: a strip laid over the score bar is reported');
   await noCss(); await b.js('window.__fill = false;');
+  // W2-04: nothing about the strip depends on `:has()`: a class and a measured height on the body carry it, and the
+  // strip is as high as its text (two lines at 320 px are never clipped).
+  eq(await b.js('let n = 0; const walk = (rules) => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); if (r.selectorText && /:has\\(/.test(r.selectorText)) n++; } }; for (const sh of document.styleSheets) walk(sh.cssRules); return n;'), 0, 'W2-04: no rule of the arcade uses :has()');
+  for (const [w, h] of [[320, 568], [360, 740], [421, 800], [844, 390]]) {
+    await b.viewport(w, h, true); await seed('(db) => { db.current = null; db.freeRun = null; }');
+    await play('derby', '7x8,6x7'); await b.js(FULL); await answer(); await b.waitFor('document.querySelector(".save-strip")', 9000); await b.wait(150);
+    const sp = await b.js('const s = document.querySelector(".save-strip"), r = s.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(s); const tr = range.getBoundingClientRect(); return { cls: document.body.classList.contains("has-strip"), varH: getComputedStyle(document.body).getPropertyValue("--strip-h").trim(), h: r.height, textTop: tr.top, textBottom: tr.bottom, lines: Math.round(tr.height / parseFloat(getComputedStyle(s).lineHeight)), pad: parseFloat(getComputedStyle(document.body).paddingTop), hud: document.querySelector(".hud").getBoundingClientRect().top, clipped: s.scrollHeight > s.clientHeight + 1 || getComputedStyle(s).overflow === "hidden" && tr.bottom > r.bottom };');
+    eq([sp.cls, sp.varH, sp.clipped, sp.textTop >= 0 && sp.textBottom <= sp.h + 0.5], [true, `${Math.ceil(sp.h)}px`, false, true], `W2-04 ${w}x${h}: the body carries has-strip and the strip's measured height (${sp.varH}); all ${sp.lines} line(s) of the message are inside the strip`);
+    expect(sp.hud >= sp.h - 0.5 && Math.abs(sp.pad - Math.ceil(sp.h)) <= 1, `W2-04 ${w}x${h}: the screen starts under the strip (score bar at ${sp.hud}, strip ${sp.h} px)`);
+    if (w === 320) expect(sp.lines >= 2, 'W2-04: at 320 px the message takes two lines (the case that was clipped without :has())');
+    await b.waitFor('__arcadePlay.state().count >= 2 && __arcadePlay.state().phase === "asking"', 12000);
+    await b.js('window.__fill = false;'); await answer(); await b.waitFor('!document.querySelector(".save-strip")', 9000);
+    eq(await b.js('return [document.body.classList.contains("has-strip"), getComputedStyle(document.body).getPropertyValue("--strip-h").trim(), parseFloat(getComputedStyle(document.body).paddingTop)];'), [false, '', 0], `W2-04 ${w}x${h}: with room again the class and the height are taken off`);
+  }
+  // W2-05: 455 x 256 with the strip: every key is whole (the bottom row was cut by 7 px); 320 x 256: the timed round's
+  // "Ready?" card is not under the strip.
+  await b.viewport(455, 256, true); await seed('(db) => { db.current = null; db.freeRun = null; }');
+  await play('derby', '7x8,6x7');
+  eq(await deskReport(), [], '455x256 without the strip: the desk is whole (as before)');
+  await b.js(FULL); await answer(); await b.waitFor('document.querySelector(".save-strip")', 9000);
+  await b.waitFor('__arcadePlay.state().count >= 2 && __arcadePlay.state().phase === "asking"', 12000);
+  eq(await deskReport(), [], 'W2-05 455x256 with the strip: every key is whole, on screen and at least 44 px; the equation is clear');
+  eq((await b.js(`return ${UNDER};`)).under, [], 'W2-05 455x256: and the strip covers nothing');
+  await shot('strip-455x256', 0);
+  // Negative: without the short-screen rules for the strip the bottom row is cut again.
+  await withCss('body.has-strip .hud { padding-top: 4px !important; padding-bottom: 4px !important; } body.has-strip .dock { padding-top: 4px !important; padding-bottom: 4px !important; gap: 4px !important; align-content: center !important; } body.has-strip .pad { gap: 6px !important; } body.has-strip .q-line { font-size: 26px !important; }');
+  expect((await deskReport()).some((p) => /off screen/.test(p)), 'W2-05 negative: with the ordinary dock under the strip the bottom keys are off screen, and the look sees it');
+  await noCss(); await b.js('window.__fill = false;');
+  await b.viewport(320, 256, true); await fresh(); await open('#/assess');
+  await b.js(FULL); await click('[data-act="fluency"]'); await b.waitFor('document.querySelector(\'[data-act="start-clock"]\')'); await b.waitFor('document.querySelector(".save-strip")', 9000); await b.wait(150);
+  const gateLook = () => b.js('const s = document.querySelector(".save-strip").getBoundingClientRect(), ov = document.querySelector(".quiz .overlay"), h2 = ov.querySelector("h2").getBoundingClientRect(), btn = ov.querySelector("button"); ov.scrollTop = 0; const top = ov.querySelector("h2").getBoundingClientRect().top; ov.scrollTop = ov.scrollHeight; const b2 = btn.getBoundingClientRect(); const out = { strip: s.bottom, headTop: top, btnBottom: b2.bottom, vh: innerHeight }; ov.scrollTop = 0; return out;');
+  const gl = await gateLook();
+  expect(gl.headTop >= gl.strip - 0.5, `W2-05 320x256: "Ready?" starts below the strip (${Math.round(gl.headTop)} after ${Math.round(gl.strip)})`);
+  expect(gl.btnBottom <= gl.vh + 0.5, 'W2-05 320x256: and "Start the clock" can be scrolled into view inside the card\'s layer');
+  await b.js('window.__fill = false;');
 
   // ---- V4-04: digits in running text are no bolder than the words around them ----------------------------------------
   await b.viewport(390, 844, true); await open('#/');
@@ -898,6 +1021,65 @@ try {
     await b.js('__arcadePlay.pose(null)');
   }
   await equip({ jersey: 'jersey-blue' });
+
+  // ---- W2-06: a three-line toast at 320 px ends above the coach card ----------------------------------------------
+  // The real toast: this browser has no voice, so "Hear it" on the coach card says so in a toast (three lines at 320 px).
+  const toastLook = () => b.js(`const s = document.querySelector('.toast span'); if (!s) return null; const r = s.getBoundingClientRect(), box = (q) => document.querySelector(q).getBoundingClientRect(), c = box('.coach-card'), over = (q) => { const x = box(q); return r.left < x.right - 0.5 && x.left < r.right - 0.5 && r.top < x.bottom - 0.5 && x.top < r.bottom - 0.5; };
+    return { text: s.textContent, lines: Math.round((r.height - 2 * parseFloat(getComputedStyle(s).borderTopWidth) - 2 * parseFloat(getComputedStyle(s).paddingTop)) / parseFloat(getComputedStyle(s).lineHeight)), bottom: Math.round(r.bottom), top: Math.round(r.top), cardTop: Math.round(c.top), overCard: over('.coach-card'), overKind: over('.coach-kind'), overPause: over('.hud .icon-btn'), font: parseFloat(getComputedStyle(s).fontSize), shown: Number(getComputedStyle(document.querySelector('.toast')).opacity) > 0.9 };`);
+  for (const [w, h] of [[320, 568], [455, 256], [360, 740]]) {
+    await b.viewport(w, h, true); await fresh(); await play('racers', '7x8,6x7'); await missTo(1); await b.wait(300);
+    await click('.coach-foot .btn'); await b.wait(400);
+    const t = await toastLook();
+    eq([t && t.text, t && t.shown], ['This device has no voice. The words are on the screen.', true], `${w}x${h}: the no-voice toast is showing (a real one)`);
+    if (w === 320) expect(t.lines >= 3, `320 px: it takes three lines (${t.lines}), the hard case`);
+    eq([t.overCard, t.overKind, t.overPause, t.top >= 0, t.font >= 14], [false, false, false, true, true], `${w}x${h}: the toast (${t.lines} lines, y ${t.top}..${t.bottom}) ends above the coach card (top ${t.cardTop}) and keeps clear of Pause; its text is ${t.font} px (W2-06)`);
+    if (w === 320) {
+      // Negative: the round-2 size (17 px, 4 px padding, 3 px border) reaches the coach's first line again.
+      await withCss('.play[data-phase="retry"] .toast { top: 6px !important; } .play[data-phase="retry"] .toast span { font-size: 17px !important; line-height: 1.15 !important; padding: 4px 14px !important; border-width: 3px !important; }');
+      expect((await toastLook()).overCard, 'negative: at the old size the three-line toast lies over the coach card, and the look sees it');
+      await noCss();
+    }
+    await answer(); await b.waitFor('__arcadePlay.state().phase !== "retry"', 5000);
+  }
+
+  // ---- W2-07: in the assessment and the timed round the question, the answer box and the whole pad are on screen ----
+  // together, with no scrolling: small phones upright, and phones on their side (the pad beside the question).
+  const quizLook = () => b.js(`const q = (s) => document.querySelector(s), out = [];
+    for (const [n, el] of [['question', q('.quiz .q-fact')], ['answer box', q('.quiz .q-ans')], ['question count', q('.quiz-count')], ['I do not know yet', q('.quiz [data-act="skip"]')], ['Save and leave', q('.quiz [data-act="leave"]')], ...[...document.querySelectorAll('.quiz .pad .key')].map((k) => ['key ' + k.dataset.k, k])]) {
+      const r = el.getBoundingClientRect();
+      if (!__m.inView(el)) out.push(n + ' is off screen (bottom ' + Math.round(r.bottom) + ' of ' + innerHeight + ')'); else if (!__m.hit(el)) out.push(n + ' is covered');
+      if (/key|know|leave/.test(n) && (r.width < 43.5 || r.height < 43.5)) out.push(n + ' is ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+    if (document.querySelectorAll('.quiz .pad .key').length !== 12) out.push('not 12 keys');
+    if (__m.overlap(q('.quiz .pad'), q('.quiz-card'))) out.push('pad over the question');
+    if (q('.quiz').scrollHeight > q('.quiz').clientHeight + 1) out.push('the quiz has to be scrolled by ' + (q('.quiz').scrollHeight - q('.quiz').clientHeight) + ' px');
+    if (document.documentElement.scrollWidth > innerWidth + 1) out.push('page scrolls sideways');
+    return out;`);
+  const openQuiz = async (kind) => {
+    await fresh(); await open('#/assess');
+    if (kind === 'timed') { await click('[data-act="fluency"]'); await b.waitFor('document.querySelector(\'[data-act="start-clock"]\')'); await click('[data-act="start-clock"]'); await b.waitFor('window.__arcadeQuiz && __arcadeQuiz.state().running'); }
+    else await startQuiz();
+  };
+  for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 844], [568, 320], [667, 375], [844, 390]]) {
+    await b.viewport(w, h, true);
+    for (const kind of ['part', 'timed']) {
+      await openQuiz(kind);
+      eq(await quizLook(), [], `${w}x${h} ${kind}: question, answer box and all 12 keys are on screen at once, nothing to scroll (W2-07)`);
+      await b.js('for (const k of "144") document.querySelector(\'.quiz .pad [data-k="\' + k + \'"]\').click();');
+      eq(await quizLook(), [], `${w}x${h} ${kind}: the same with the longest answer (144) typed`);
+      eq(await text('.quiz .q-ans'), '144', `${w}x${h} ${kind}: the pad types into the answer box`);
+      if (w === 320 || w === 568) await shot(`quiz-${kind}-${w}x${h}`, 100);
+    }
+  }
+  // Negative: with the compact rules taken out (the old single scrolling column), the same look reports the hidden keys.
+  await b.viewport(568, 320, true); await openQuiz('timed');
+  await withCss('.quiz { display: grid !important; grid-template-columns: none !important; grid-template-rows: auto auto auto 1fr auto auto !important; gap: 10px !important; } .quiz > * { grid-column: auto !important; grid-row: auto !important; } .quiz .pad { grid-template-columns: repeat(3, minmax(72px, 110px)) !important; } .quiz .key { min-height: 60px !important; } .quiz .q-line { font-size: 48px !important; }');
+  expect((await quizLook()).some((p) => /key go is off screen/.test(p)), 'negative: the old one-column quiz puts GO below the fold on a phone on its side, and the look sees it');
+  await noCss();
+  eq(await quizLook(), [], 'and with the rules back everything is on screen again');
+  // Edge: larger screens keep the roomy layout: big keys, the pad under the question.
+  await b.viewport(768, 1024); await openQuiz('part');
+  expect(await b.js('const k = document.querySelector(".quiz .pad .key").getBoundingClientRect(), c = document.querySelector(".quiz-card").getBoundingClientRect(); return k.height >= 60 && k.top > c.bottom;'), 'a tablet keeps 60 px keys under the question');
+  eq((await quizLook()).filter((p) => !/scrolled/.test(p)), [], 'tablet: everything on screen');
 } finally {
   await b.close(); server.close();
 }

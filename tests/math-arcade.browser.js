@@ -933,6 +933,8 @@ try {
       await tap(product((await st()).fact)); await go(); await b.waitFor('__arcadePlay.state().phase === "asking"', 9000);
       expect((await st()).scene.runs > before, `derby ${stadium}: a correct answer scores a run`);
       await tap(1); await go(); await b.waitFor('__arcadePlay.state().phase === "retry"', 8000);
+      // (the picture is fetched when the coach opens: wait for it to load, then require the same thing as before)
+      await b.waitFor('(() => { const i = document.querySelector("img.coach-face"); return !!i && i.complete; })()', 8000);
       expect(await b.js('const i = document.querySelector("img.coach-face"); return !!i && i.complete && i.naturalWidth === 512;'), `derby ${stadium}: the coach portrait shows on a miss`);
       if (stadium === 'sandlot') await shot('art-coach');
     }
