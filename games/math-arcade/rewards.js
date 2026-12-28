@@ -40,31 +40,47 @@ export const SHOP = [
 export const SLOT_NAMES = { stadium: 'Stadiums', bat: 'Bats', jersey: 'Jerseys', ship: 'Ships', blaster: 'Blasters', car: 'Cars', paint: 'Paint', track: 'Tracks' };
 export const GAME_NAMES = { derby: 'Home Run Derby', galaxy: 'Math Galaxy', racers: 'Multiplication Racers' };
 export const item = (id) => SHOP.find((i) => i.id === id);
+// The game picture that shows a shop item (blasters and paint have none: they are drawn). The shop itself shows a small
+// copy, art/thumb-<picture>.webp, made by scripts/make-arcade-thumbs.py.
+export const SHOP_ART = { stadium: 'derby-stadium-', bat: 'derby-bat-', jersey: 'derby-batter-', ship: 'galaxy-ship-', car: 'racers-car-', track: 'racers-bg-' };
+export const shopArtId = (it) => (it && Object.hasOwn(SHOP_ART, it.slot) ? SHOP_ART[it.slot] + it.id.slice(it.slot.length + 1) : '');
 
+// Trophies match the work. `correct` counts answers given on your own (an answer copied from the coach earns stars for
+// trying, not a trophy). The day trophies count different days with a finished daily challenge (`challengeDays`), so
+// several challenges in one day count once. `challenges` still counts every finished challenge.
 export const TROPHIES = [
-  { id: 'first-hit', name: 'First Hit', how: 'Answer your first fact correctly.', test: (c) => c.correct >= 1 },
+  { id: 'first-hit', name: 'First Hit', how: 'Answer your first fact on your own.', test: (c) => c.correct >= 1 },
   { id: 'streak-5', name: 'On Fire', how: 'Get 5 right in a row.', test: (c) => c.bestStreak >= 5 },
   { id: 'streak-10', name: 'Unstoppable', how: 'Get 10 right in a row.', test: (c) => c.bestStreak >= 10 },
   { id: 'streak-20', name: 'Legend Streak', how: 'Get 20 right in a row.', test: (c) => c.bestStreak >= 20 },
-  { id: 'hundred', name: 'Century Club', how: 'Answer 100 facts correctly.', test: (c) => c.correct >= 100 },
-  { id: 'five-hundred', name: 'Fact Machine', how: 'Answer 500 facts correctly.', test: (c) => c.correct >= 500 },
+  { id: 'hundred', name: 'Century Club', how: 'Answer 100 facts on your own.', test: (c) => c.correct >= 100 },
+  { id: 'five-hundred', name: 'Fact Machine', how: 'Answer 500 facts on your own.', test: (c) => c.correct >= 500 },
   { id: 'slugger', name: 'Slugger', how: 'Hit 25 home runs.', test: (c) => c.homeRuns >= 25 },
   { id: 'space-ace', name: 'Space Ace', how: 'Blast 50 asteroids.', test: (c) => c.asteroids >= 50 },
   { id: 'explorer', name: 'Galaxy Explorer', how: 'Reach the fourth space sector.', test: (c) => c.sectors >= 3 },
   { id: 'checkered', name: 'Checkered Flag', how: 'Win a race.', test: (c) => c.wins >= 1 },
   { id: 'champion', name: 'Racing Champion', how: 'Win 10 races.', test: (c) => c.wins >= 10 },
   { id: 'daily-1', name: 'Challenge Accepted', how: 'Finish a daily challenge.', test: (c) => c.challenges >= 1 },
-  { id: 'daily-5', name: 'Five-Day Star', how: 'Finish 5 daily challenges.', test: (c) => c.challenges >= 5 },
-  { id: 'daily-10', name: 'Winter Break Hero', how: 'Finish 10 daily challenges.', test: (c) => c.challenges >= 10 },
+  { id: 'daily-5', name: 'Five-Day Star', how: 'Finish a daily challenge on 5 different days.', test: (c) => (c.challengeDays || 0) >= 5 },
+  { id: 'daily-10', name: 'Winter Break Hero', how: 'Finish a daily challenge on 10 different days.', test: (c) => (c.challengeDays || 0) >= 10 },
   { id: 'master-12', name: 'Dozen Master', how: 'Master 12 facts.', test: (c, m) => m >= 12 },
   { id: 'master-72', name: 'Halfway Hero', how: 'Master 72 facts.', test: (c, m) => m >= 72 },
   { id: 'master-144', name: 'Multiplication Master', how: 'Master all 144 facts.', test: (c, m) => m >= 144 },
 ];
 
-/** Stars for one correct answer: more for an independent answer, a growing streak bonus, a little for a helped answer. */
-export function starsFor({ kind, streak }) {
+/**
+ * Stars for one correct answer: more for an independent answer, a growing streak bonus, a little for a helped answer.
+ *
+ * Repeats. In a free-play round a fact that was already answered alone earlier in the same round is a repeat (app.js
+ * marks it; it happens when an address names one fact many times, e.g. ?facts=7x8,7x8,7x8). The answer is still saved
+ * in the fact's learning record, but as a reward it counts like a helped answer: 2 stars, no streak bonus, and it does
+ * not add to the streak, to the round goal "on your own", or to the trophies that count answers and streaks. So stars
+ * and streak trophies are earned by answering different facts, never by typing one answer ten times.
+ */
+export function starsFor({ kind, streak, repeat = false }) {
   if (kind === 'assisted') return 2;
   if (kind !== 'independent') return 0;
+  if (repeat) return 2;
   return 10 + Math.min(10, Math.floor(streak / 3) * 2);
 }
 /** Streak bonus tier (0 none, 1 at 3 in a row, 2 at 5, 3 at 10): the games show bigger effects as it grows. */

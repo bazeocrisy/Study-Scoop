@@ -254,10 +254,17 @@ test('a missed fact comes back a few questions later, a limited number of times'
   assert.equal(E.requeue(sess, id, () => 0.99), true);
   assert.equal(sess.queue[6].id, id, 'up to five other questions first');
   assert.equal(E.requeue(sess, id), false, 'no more than two returns in one session');
-  // Near the end of the queue it is added at the end.
-  sess.index = sess.queue.length - 1;
-  E.requeue(sess, sess.queue[sess.index].id, () => 0);
-  assert.equal(sess.queue[sess.queue.length - 1].part, 'again');
+  // Near the end of the queue it is added at the end, after at least one other question.
+  sess.index = sess.queue.length - 2;
+  const late = sess.queue[sess.index].id;
+  assert.equal(E.requeue(sess, late, () => 0), true);
+  assert.deepEqual(sess.queue[sess.queue.length - 1], { id: late, part: 'again', mixed: true });
+  // A miss on the very last question is not asked again straight away (audit R-44: never the same fact twice in a row).
+  sess.index = sess.queue.length - 2;
+  const end = sess.queue.length;
+  sess.index = end - 1;
+  assert.equal(E.requeue(sess, sess.queue[sess.index].id, () => 0), false);
+  assert.equal(sess.queue.length, end);
 });
 
 test('the assessment plan covers all 144 facts exactly once, and scoring matches the answers', () => {
@@ -332,8 +339,9 @@ test('Math Arcade keeps to Study Scoop rules: one progress key, no network, no p
   const store = fs.readFileSync(path.join(dir, 'store.js'), 'utf8');
   assert.deepEqual([...new Set(store.match(/'studyscoop-math-arcade[^']*'/g))], ["'studyscoop-math-arcade-v1'"]);
   // Besides the progress itself, store.js writes two tiny markers under the same name: "-probe" (can this browser save?)
-  // and "-tab" (which tab owns the progress, a random id). Neither holds anything about the learner.
-  assert.deepEqual([...new Set(store.match(/KEY \+ '[^']*'/g))].sort(), ["KEY + '-probe'", "KEY + '-tab'"]);
+  // and "-tab" (which tab owns the progress, a random id). Neither holds anything about the learner. "-unreadable" keeps
+  // a copy of saved progress the page could not read (audit R-06), in the same browser, until a grown-up removes it.
+  assert.deepEqual([...new Set(store.match(/KEY \+ '[^']*'/g))].sort(), ["KEY + '-probe'", "KEY + '-tab'", "KEY + '-unreadable'"]);
   assert.match(store, /localStorage\.setItem\(TAB_KEY, TAB\)/);
   for (const f of ['engine.js', 'strategies.js']) assert.ok(!/document\.|window\./.test(fs.readFileSync(path.join(dir, f), 'utf8')), `${f} is pure`);
 });
@@ -349,7 +357,18 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
     if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1, !!((v >> 28) & 1)]; }
     return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, !!(b[20] & 0x10)];
   };
-  const onDisk = fs.readdirSync(path.join(ROOT, 'games/math-arcade/art')).filter((f) => f !== 'README.md').sort();
+  // Shop thumbnails (thumb-<picture>.webp, audit R-25) are small copies, not slots: one for each of the 24 shop pictures.
+  const inArt = fs.readdirSync(path.join(ROOT, 'games/math-arcade/art')).filter((f) => f !== 'README.md').sort();
+  const thumbs = inArt.filter((f) => f.startsWith('thumb-'));
+  const shopPictures = m.assets.filter((a) => /^(derby-stadium|derby-bat|derby-batter|galaxy-ship|racers-car|racers-bg)-/.test(a.id)).map((a) => a.id).sort();
+  assert.equal(shopPictures.length, 24, 'the shop shows 24 pictures');
+  assert.deepEqual(thumbs, shopPictures.map((id) => `thumb-${id}.webp`), 'every shop picture has its thumbnail, and there are no others');
+  for (const f of thumbs) {
+    const file = path.join(ROOT, 'games/math-arcade/art', f);
+    assert.deepEqual(size(file).slice(0, 2), [160, 112], `${f} is 160 x 112`);
+    assert.ok(fs.statSync(file).size <= 20000, `${f} is small (20 KB at most)`);
+  }
+  const onDisk = inArt.filter((f) => !f.startsWith('thumb-'));
   assert.deepEqual(onDisk, m.assets.filter((a) => a.status === 'installed').map((a) => a.file.replace('art/', '')).sort(), 'every picture in art/ is an installed slot, and every installed slot has its picture');
   assert.equal(onDisk.length, 40, 'all 40 pictures are delivered');
   assert.ok(m.assets.every((x) => x.status === 'installed'), 'every slot is installed');

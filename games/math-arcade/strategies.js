@@ -3,8 +3,14 @@
 //
 // strategiesFor(a, b) returns a list, best first. Each strategy:
 //   { type, title, say, steps: [{ text, sum? }], final, visual }
+// `saySolved` (optional) is what the voice says in place of `say` once the answer is shown, where `say` ends in a
+// question: the solved line as the card then shows it (a skip count read to its last number).
 // `steps` end just before the answer; `final` is the line that states it ("So 7 × 8 = 56."). The coach shows the steps
 // and lets the learner finish; the full line is shown only on a later try.
+//
+// Rule for every strategy: `title`, `say` and `steps` are what the learner reads and hears BEFORE the answer is shown,
+// so none of them may state the product. Only `solved` and `final` do. tests/unit/math-arcade-audit-engine.test.js
+// checks this for every strategy of all 144 facts.
 
 const X = '×';
 const line = (a, b) => `${a} ${X} ${b} = ${a * b}`;
@@ -25,16 +31,25 @@ function split(a, b, p, q, why) {
   };
 }
 
-function skip(a, b) {
-  const list = Array.from({ length: a }, (_, i) => b * (i + 1));
+/**
+ * Skip counting: count by `by`, `count` times. The words and the voice stop one number short, like the card does.
+ * `turned` is for 5 × b, which is counted by 5s (b times) after turning the fact around.
+ */
+function skip(a, b, turned = false) {
+  const by = turned ? a : b, count = turned ? b : a;
+  const list = Array.from({ length: count }, (_, i) => by * (i + 1));
+  const shown = list.slice(0, -1);
+  const lead = turned ? [{ text: `${a} ${X} ${b} is the same as ${b} ${X} ${a}.` }] : [];
   return {
     type: 'skip',
-    title: `Skip count by ${b}`,
-    say: `Count by ${b}, ${times(a)}: ${list.join(', ')}.`,
-    steps: [{ text: `Count by ${b}s, ${times(a)}:` }, { text: list.slice(0, -1).concat('?').join(', ') }],
+    title: `Skip count by ${by}`,
+    say: `${turned ? `${a} times ${b} is the same as ${b} times ${a}. ` : ''}Count by ${by}, ${times(count)}: ${shown.join(', ')}${shown.length ? '.' : ''} What comes next?`,
+    saySolved: `${turned ? `${a} times ${b} is the same as ${b} times ${a}. ` : ''}Count by ${by}, ${times(count)}: ${list.join(', ')}.`,
+    steps: [...lead, { text: `Count by ${by}s, ${times(count)}:` }, { text: shown.concat('?').join(', ') }],
     solved: list.join(', '),
     final: final(a, b),
-    visual: { kind: 'skip', by: b, count: a },
+    visual: { kind: 'skip', by, count },
+    turned,
   };
 }
 
@@ -78,15 +93,30 @@ function known(a, b, type, title, say, steps, solved, visual) {
   return { type, title, say, steps, solved, final: final(a, b), visual };
 }
 
+/** 1 × n as one group to count: a second look that never turns into "7 = 7". */
+function oneGroup(b) {
+  return {
+    type: 'groups',
+    title: 'Count the one group',
+    say: `1 times ${b} means ${groupsOf(1, b)}. Count what is in the group.`,
+    steps: [{ text: `1 ${X} ${b} means ${groupsOf(1, b)}.` }, { text: 'Count what is in the group.' }],
+    solved: `${groupsOf(1, b)} is ${b}.`,
+    final: final(1, b),
+    visual: { kind: 'groups', groups: 1, size: b },
+  };
+}
+
 /** Best-first coaching strategies for a × b (both 1 to 12). */
 export function strategiesFor(a, b) {
   const p = a * b, out = [];
   const add = (s) => { if (s && !out.some((o) => o.title === s.title)) out.push(s); };
 
   if (a === 1 || b === 1) {
-    const n = a === 1 ? b : a;
-    add(known(a, b, 'known', 'One group keeps the number', `Any number times 1 stays the same. ${groupsOf(a, b)} is just ${p}.`,
-      [{ text: `${a} ${X} ${b} means ${groupsOf(a, b)}.` }, { text: `Any number times 1 is that same number: ${n}.` }], `${a} ${X} ${b} = ${p}`, { kind: 'groups', groups: a, size: b }));
+    // The rule is said in words ("one"), and the hint ends in a question: the number itself is left for the learner.
+    add(known(a, b, 'known', 'Times one keeps the number', `${a} times ${b} means ${groupsOf(a, b)}. When you multiply by one, the number stays the same. What is ${a} times ${b}?`,
+      [{ text: `${a} ${X} ${b} means ${groupsOf(a, b)}.` }, { text: `Multiply by one and the number stays the same. ${a} ${X} ${b} = ?` }], `Multiply by one and the number stays the same: ${a} ${X} ${b} = ${p}.`, { kind: 'groups', groups: a, size: b }));
+    // 1 × n: counting by n one time, or adding n once, has nothing to count. Turn it around, then count the one group.
+    if (a === 1) { if (b !== 1) add(commutative(a, b)); add(oneGroup(b)); return out; }
   } else if (a === 10 || b === 10) {
     const n = a === 10 ? b : a;
     add(known(a, b, 'known', 'Tens are easy', `${n} tens. Count by 10, ${times(n)}.`,
@@ -96,7 +126,8 @@ export function strategiesFor(a, b) {
     add(known(a, b, 'known', `Double ${n}`, `Times 2 means double. ${n} plus ${n}.`,
       [{ text: `Times 2 means double.` }, { text: `${n} + ${n} = ?` }], `${n} + ${n} = ${p}`, { kind: 'groups', groups: 2, size: n }));
   } else if (a === 5) {
-    add(skip(a, b));
+    // 5 × b is counted by 5s, b times (the count a third grader knows), not by b.
+    add(skip(a, b, b !== 5));
   } else if (b === 5) {
     add(skip(a, 5));
   } else if (a === 11) add(split(11, b, 10, 1, 'Eleven is ten and one more.'));
@@ -118,7 +149,8 @@ export function strategiesFor(a, b) {
   if (a >= 6 && b >= 6 && a <= 8 && b <= 9 && a !== 5) add(split(a, b, 5, a - 5, `${a} is five and ${a - 5} more.`));
   if (a <= 12 && b <= 12 && !out.some((o) => o.type === 'skip')) add(skip(a, b));
   if (a <= 6) add(groups(a, b)); else add(array(a, b));
-  if (a !== b && !out.some((o) => o.type === 'commutative')) add(commutative(a, b));
+  // The turnaround is not offered again when the first strategy already turned the fact around.
+  if (a !== b && !out.some((o) => o.type === 'commutative' || o.turned)) add(commutative(a, b));
   return out;
 }
 

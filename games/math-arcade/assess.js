@@ -22,7 +22,7 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   const db = store.load();
   const timed = !!run.seconds, limit = timed ? run.seconds * 1000 : Infinity, cap = E.CONFIG.responseCapMs;
   run.elapsed = Math.max(0, Number(run.elapsed) || 0); run.qMs = Math.max(0, Number(run.qMs) || 0);
-  const S = { input: '', keyAt: 0, closed: false, locked: false, running: false, last: 0, sinceSave: 0, timer: 0 };
+  const S = { input: '', keyAt: NaN, said: -1, byKeyboard: false, closed: false, locked: false, running: false, last: 0, sinceSave: 0, timer: 0 };
   const qFact = h('span', { class: 'q-fact' });
   const qAns = h('output', { class: 'q-ans' });
   const count = h('p', { class: 'quiz-count' });
@@ -30,15 +30,25 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   const saved = h('p', { class: 'quiz-saved', role: 'status', 'aria-live': 'polite' });
   const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Number pad' });
   for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'go']) pad.append(h('button', { type: 'button', class: `key key-${k}`, dataset: { k }, 'aria-label': k === 'del' ? 'Erase' : k === 'go' ? 'Enter answer' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k === 'go' ? 'GO' : k));
-  const skip = h('button', { class: 'btn btn-quiet', type: 'button', dataset: { act: 'skip' }, onclick: () => answer(null) }, 'I don\'t know yet');
+  // After a click or tap on "I don't know yet" focus goes back to the question, so the button cannot be pressed again
+  // by accident from the keyboard. (Pressed from the keyboard it keeps focus: that child is moving by keyboard.)
+  const skip = h('button', { class: 'btn btn-quiet', type: 'button', dataset: { act: 'skip' }, onclick: (e) => { answer(null); if (e.detail > 0 && !S.closed) qLine.focus({ preventScroll: true }); } }, 'I don\'t know yet');
+  const qLine = h('div', { class: 'q-line', role: 'group', 'aria-label': 'Question', tabindex: '-1' }, qFact, h('span', { class: 'q-eq', 'aria-hidden': 'true' }, '='), qAns);
+  // Each new question is announced to a screen reader ("Question 3 of 10: 7 times 8"); the page never says right or wrong.
+  const live = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', dataset: { live: 'question' } });
   const gate = h('div', { class: 'overlay', hidden: true });
   const view = h('section', { class: 'quiz', dataset: { kind: run.kind, clock: 'stopped' } },
     h('header', { class: 'quiz-head' }, h('button', { class: 'btn btn-quiet', type: 'button', dataset: { act: 'leave' }, onclick: () => { close(); onExit(); } }, 'Save and leave'), h('h1', {}, title), timed ? clock : h('span', {})),
     h('p', { class: 'quiz-rule' }, 'On your own: no hints here. Just show what you know.'),
     count,
-    h('div', { class: 'quiz-card' }, h('div', { class: 'q-line' }, qFact, h('span', { class: 'q-eq', 'aria-hidden': 'true' }, '='), qAns), saved),
-    pad, skip, gate);
+    h('div', { class: 'quiz-card' }, qLine, saved),
+    pad, skip, live, gate);
   clear(root).append(view);
+  // The compact layout (smaller keys, tighter lines: `.is-tight` in arcade.css) is used only when the roomy one does not
+  // fit this screen (W2-07, X-04). It is measured, so it follows the window, a turned phone and the "not saving" strip.
+  const fit = () => { view.classList.remove('is-tight'); if (view.scrollHeight > view.clientHeight + 1) view.classList.add('is-tight'); };
+  new ResizeObserver(fit).observe(view, { box: 'border-box' });   // the screen's room, not the padding the layout itself changes
+  document.fonts?.ready.then(() => { if (!S.closed) fit(); });
 
   const left = () => Math.max(0, limit - run.elapsed);
   function paintClock() { if (!timed) return; const l = Math.ceil(left() / 1000); clock.textContent = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; view.dataset.left = String(Math.round(left())); }
@@ -51,6 +61,13 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     qAns.textContent = S.input || '\u00a0'; qAns.classList.toggle('empty', !S.input);
     count.textContent = run.kind === 'fluency' ? `Answered: ${i}` : `Question ${i + 1} of ${run.items.length}`;
     pad.querySelector('.key-go').disabled = !S.input;
+    if (S.said !== i) {
+      S.said = i;
+      const words = `${run.kind === 'fluency' ? '' : `Question ${i + 1} of ${run.items.length}: `}${audio.factWords(f.a, f.b)}`;
+      // Written a moment later (and emptied first), so the first question and a repeated fact are announced too.
+      live.textContent = '';
+      setTimeout(() => { if (!S.closed && S.said === i) live.textContent = words; }, 60);
+    }
   }
 
   // ---- the clock ----
@@ -78,7 +95,7 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     clear(gate).append(h('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Timed round' },
       h('h2', {}, again ? 'Ready to keep going?' : 'Ready?'),
       h('p', {}, again ? `The clock is stopped. You have ${Math.ceil(left() / 1000)} seconds left.` : `You have ${Math.round(limit / 60000 * 10) / 10} minutes. The clock starts when you press the button.`),
-      h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'start-clock' }, onclick: () => { audio.unlock(); gate.hidden = true; delete view.dataset.gate; start(); } }, again ? 'Keep going' : 'Start the clock')));
+      h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'start-clock' }, onclick: () => { audio.unlock(); gate.hidden = true; delete view.dataset.gate; start(); qLine.focus({ preventScroll: true }); } }, again ? 'Keep going' : 'Start the clock')));
     gate.hidden = false;
     gate.querySelector('button').focus();
   }
@@ -86,9 +103,11 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   function press(k) {
     audio.unlock();
     if (S.locked || S.closed || !S.running) return;
+    unhint();
     if (k === 'go') { const a = E.parseAnswer(S.input); if (a !== null) answer(a); return; }
-    if (k === 'del') S.input = S.input.slice(0, -1);
-    else if (S.input.length < 3) { if (!S.input && !S.keyAt) { advance(); S.keyAt = run.qMs; } S.input = S.input === '0' ? k : S.input + k; }
+    // Recall time is taken at the first digit of the answer that is sent: erasing everything starts it again.
+    if (k === 'del') { S.input = S.input.slice(0, -1); if (!S.input) S.keyAt = NaN; }
+    else if (S.input.length < 3) { if (!S.input && Number.isNaN(S.keyAt)) { advance(); S.keyAt = Math.max(1, run.qMs); } S.input = S.input === '0' ? k : S.input + k; }
     audio.sfx('tap');
     paint();
   }
@@ -101,22 +120,55 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     // Every assessment answer also updates the fact's learning record: independent when right, a miss when wrong or blank.
     E.submit(db, id, { answer: value, blank: value === null, first: true, helped: false, mixed: true, ms, keyMs: value === null ? NaN : S.keyAt, game: run.kind, now: now() });
     run.answers.push({ id, answer: value, ms: Math.round(ms) });
-    run.qMs = 0; S.keyAt = 0; S.sinceSave = 0;
+    run.qMs = 0; S.keyAt = NaN; S.sinceSave = 0;
     persist();
     S.input = '';
+    delete saved.dataset.hint;
     saved.textContent = 'Saved.';
     if (run.answers.length >= run.items.length) { finish(); return; }
     setTimeout(() => { if (S.closed) return; S.locked = false; saved.textContent = ''; paint(); }, 180);
   }
   function finish() { close(); onDone(); }
+  // Keys. Enter with an answer typed ALWAYS sends that typed answer, whatever has focus ("I don't know yet", "Save and
+  // leave" and a number-pad key included): it can never press a button instead. Enter with nothing typed does nothing,
+  // unless the learner moved to a button with Tab: then Enter (or Space) presses that button, as on any page; holding
+  // the key down presses it once, not again and again. A number-pad key reached with Tab is pressed by Space, and by
+  // Enter while nothing is typed; a pad key that only has focus because it was clicked or tapped never captures Enter
+  // (click 5, click 6, press Enter means "send 56").
+  // The one rule for "I don't know yet" and "Save and leave" (W1-02): Enter and Space press a focused button ONLY while
+  // no digits are typed. While digits are typed a key never throws the answer away: Enter sends it (as everywhere),
+  // and Space does not press the button but says why, on the screen and to a screen reader: "Press GO to send your
+  // answer, or clear it first." (the line under the question; it goes with the next key or tap). A click or tap on
+  // the button always presses it.
   function onKey(e) {
+    if (e.key === 'Tab') S.byKeyboard = true;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!gate.hidden) return;                            // the ready card uses its own button
-    if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) { if (e.target.dataset.k) e.preventDefault(); else return; }
+    const t = e.target, button = t instanceof HTMLButtonElement, padKey = button && t.dataset.k;
+    if (padKey && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();                                // handled here, once (the browser's own click is cancelled)
+      if (!e.repeat) press(e.key === 'Enter' && (S.input || !S.byKeyboard) ? 'go' : padKey);
+      return;
+    }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
     else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); press('del'); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press('go'); }
+    else if (e.key === 'Enter') {
+      // a button chosen with Tab, nothing typed: Enter presses it (the browser's own click), once however long it is held
+      if (button && !S.input && S.byKeyboard) { if (e.repeat) e.preventDefault(); return; }
+      e.preventDefault(); if (!e.repeat) press('go');    // (with nothing typed, GO does nothing)
+    } else if (e.key === ' ' && button && S.input) { e.preventDefault(); S.spaceHeld = true; if (!e.repeat) hint(); }
   }
+  const HINT = 'Press GO to send your answer, or clear it first.';
+  function hint() { if (S.locked || S.closed) return; saved.textContent = ''; saved.dataset.hint = 'true'; requestAnimationFrame(() => { if (saved.dataset.hint) saved.textContent = HINT; }); }
+  function unhint() { if (saved.dataset.hint) { delete saved.dataset.hint; saved.textContent = ''; } }
+  // Some browsers click a focused button when Space is let go: for a pad key that press was already handled on key
+  // down, and for another button with digits typed it is not a press at all.
+  function onKeyUp(e) {
+    if (e.key !== ' ' || !gate.hidden || !(e.target instanceof HTMLButtonElement)) return;
+    if (e.target.dataset.k || S.spaceHeld) e.preventDefault();
+    S.spaceHeld = false;
+  }
+  function onPointer() { S.byKeyboard = false; }
   // Time away from the page is not assessment time.
   function onVisible() {
     if (S.closed) return;
@@ -127,11 +179,13 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   function close() {
     if (S.closed) return;
     stop(); S.closed = true;
-    window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('pagehide', onHide);
+    window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('pointerdown', onPointer, true); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('pagehide', onHide);
     persist(); store.save();
     delete window.__arcadeQuiz;
   }
   window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('pointerdown', onPointer, true);
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('pagehide', onHide);
   // For testers and auditors: the assessment clock as the page holds it.

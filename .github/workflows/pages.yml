@@ -69,6 +69,12 @@ jobs:
         run: node tests/simple-learning.browser.js --site _site
       - name: Math Arcade (built site)
         run: node tests/math-arcade.browser.js --site _site
+      - name: Math Arcade audit regressions (built site)
+        run: |
+          node tests/math-arcade-audit-data.browser.js --site _site
+          node tests/math-arcade-audit-engine.browser.js --site _site
+          node tests/math-arcade-audit-play.browser.js --site _site
+          node tests/math-arcade-audit-visual.browser.js --site _site
 
   build:
     name: Test and build production
@@ -109,6 +115,13 @@ jobs:
       - name: Math Arcade (production build)
         working-directory: main
         run: node tests/math-arcade.browser.js --site "$GITHUB_WORKSPACE/_site"
+      - name: Math Arcade audit regressions (production build)
+        working-directory: main
+        run: |
+          node tests/math-arcade-audit-data.browser.js --site "$GITHUB_WORKSPACE/_site"
+          node tests/math-arcade-audit-engine.browser.js --site "$GITHUB_WORKSPACE/_site"
+          node tests/math-arcade-audit-play.browser.js --site "$GITHUB_WORKSPACE/_site"
+          node tests/math-arcade-audit-visual.browser.js --site "$GITHUB_WORKSPACE/_site"
       - name: Production only (no /preview/, D45)
         run: |
           test -f "$GITHUB_WORKSPACE/_site/index.html"

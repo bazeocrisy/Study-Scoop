@@ -4,11 +4,18 @@
 @font-face { font-family: "Fredoka"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/fredoka-700.woff2") format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../fonts/atkinson-hyperlegible-400.woff2") format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/atkinson-hyperlegible-700.woff2") format("woff2"); }
+/* Atkinson Hyperlegible draws 0 with a slash and has no plain-zero feature. Third graders write a plain 0, so the digits
+   of the reading font come from a plain-zero face (R-52): this face holds the ten digits only.
+   In running text the digits must not look bolder than the words around them (V4-04): at regular weight the plain-zero
+   digits come from the device's own regular sans-serif (same stroke weight as the reading font), and only fall back to
+   Fredoka 500 on a device that has none of them. Bold text and stand-alone numbers keep Fredoka 700. */
+@font-face { font-family: "Arcade Digits"; font-style: normal; font-weight: 400 500; font-display: swap; src: local("Arial"), local("ArialMT"), local("Arimo"), local("Liberation Sans"), local("Helvetica Neue"), local("Helvetica"), local("Roboto"), local("Noto Sans"), local("DejaVu Sans"), url("../../fonts/fredoka-500.woff2") format("woff2"); unicode-range: U+0030-0039; }
+@font-face { font-family: "Arcade Digits"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/fredoka-700.woff2") format("woff2"); unicode-range: U+0030-0039; }
 
 :root {
   --ink: #0f172a; --paper: #ffffff; --night: #1e1b4b; --night-2: #312e81; --sun: #fde047; --go: #16a34a; --go-dark: #166534;
   --blue: #2563eb; --pink: #ec4899; --line: #cbd5e1; --muted: #475569; --warn: #b45309;
-  --display: "Baloo 2", "Fredoka", system-ui, sans-serif; --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --display: "Baloo 2", "Fredoka", system-ui, sans-serif; --body: "Arcade Digits", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -20,7 +27,10 @@ button, input, select { font: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--ink); padding: 10px 14px; border-radius: 10px; z-index: 50; }
 .skip:focus { left: 8px; }
-:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+/* Focus ring in two colors (R-20): a yellow ring with a dark band on both sides, so it shows on dark and on light screens. */
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 8px var(--ink) !important; }
+/* The ring's dark bands are `!important` (V4-02): a button's own drop edge (`.btn`, `.key`, `.game-card` ...) must not
+   replace them, or the ring is yellow alone on a white card. */
 #arcade { outline: none; }
 .ss-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1080px; margin: 0 auto; padding: 10px clamp(14px, 3vw, 28px) 0; font-family: var(--display); font-weight: 700; }
 .ss-bar a { color: #fff; text-decoration: none; padding: 8px 4px; min-height: 44px; display: inline-flex; align-items: center; }
@@ -35,7 +45,7 @@ body[data-screen="play"] .ss-bar, body[data-screen="quiz"] .ss-bar { display: no
 .btn-go { background: var(--go); color: #fff; border-color: var(--go-dark); box-shadow: 0 5px 0 var(--go-dark); }
 .btn-huge { min-height: 84px; font-size: clamp(24px, 4.6vw, 38px); padding: 14px 34px; border-radius: 26px; width: min(100%, 620px); }
 .btn-small { min-height: 44px; font-size: 17px; padding: 6px 14px; border-radius: 12px; box-shadow: 0 3px 0 var(--ink); }
-.btn-small.btn-go { box-shadow: 0 3px 0 var(--go-dark); }
+.btn-small.btn-go { background: #15803d; box-shadow: 0 3px 0 var(--go-dark); }
 .btn-quiet { border-color: transparent; box-shadow: none; background: rgba(255,255,255,.9); }
 .btn-danger { border-color: #991b1b; color: #991b1b; box-shadow: 0 3px 0 #991b1b; }
 .icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; flex: none; }
@@ -45,14 +55,15 @@ body[data-screen="play"] .ss-bar, body[data-screen="quiz"] .ss-bar { display: no
 .star-count { font-family: var(--display); font-weight: 800; font-size: 22px; background: #fff; border-radius: 99px; padding: 6px 16px; border: 3px solid var(--ink); }
 .toggle, .slider { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 18px; }
 .toggle input { width: 26px; height: 26px; flex: none; }
-.slider input { flex: 1; min-height: 34px; }
+.slider input { flex: 1; min-height: 44px; }
+select { min-height: 44px; }
 
 /* ---- menus ---- */
 .home, .choose, .rewards, .assess, .done, .result, .dash { max-width: 1080px; margin: 0 auto; padding: 16px clamp(14px, 3vw, 28px) 48px; }
 .choose, .rewards, .assess, .done, .result, .dash { background: #fff; border-radius: 24px; margin-top: 12px; margin-bottom: 24px; }
 .topbar, .home-top { display: flex; align-items: center; gap: 12px; max-width: 1080px; margin: 0 auto; padding: 14px clamp(14px, 3vw, 28px) 0; }
 .home-top { padding: 0 0 8px; justify-content: flex-end; }
-.topbar h1 { color: #fff; flex: 1; text-align: center; font-size: clamp(24px, 4vw, 38px); margin: 0; }
+.topbar h1, .topbar .topbar-title { color: #fff; flex: 1; text-align: center; font-family: var(--display); font-weight: 800; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; margin: 0; }
 .home-top .star-count { margin-left: auto; }
 .hero { position: relative; overflow: hidden; text-align: center; color: #fff; padding: clamp(18px, 4vw, 40px) 16px; border-radius: 28px; background: radial-gradient(circle at 20% 15%, #f472b6 0, transparent 40%), radial-gradient(circle at 85% 20%, #38bdf8 0, transparent 42%), linear-gradient(180deg, #312e81, #1e1b4b); border: 4px solid var(--sun); }
 .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
@@ -79,6 +90,8 @@ body[data-screen="play"] .ss-bar, body[data-screen="quiz"] .ss-bar { display: no
 .choose { text-align: center; }
 .done { text-align: center; }
 .done-burst { font-size: 72px; margin: 0; }
+.earned { list-style: none; margin: 10px auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.earned li { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 2.6vw, 22px); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 4px 16px; }
 .done-stars { font-family: var(--display); font-weight: 800; font-size: 24px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
 .tile { border: 3px solid var(--line); border-radius: 18px; padding: 12px; text-align: center; background: #f8fafc; }
@@ -99,15 +112,16 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .play { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #0b1026; }
 .stage { position: relative; min-height: 0; overflow: hidden; }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hud { display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: #0b1026; }
+.hud { display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); background: #0b1026; }
 .hud .icon-btn { width: 46px; height: 46px; font-size: 20px; }
-.chips { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.chip { display: flex; align-items: baseline; gap: 6px; padding: 2px 14px; border-radius: 99px; background: #1e293b; color: #fff; border: 2px solid rgba(255,255,255,.45); }
-.chip small { font-size: 13px; opacity: .85; }
+/* One row that never wraps (R-54): a growing number cannot push a chip to a new row and resize the scene. */
+.chips { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; overflow: hidden; }
+.chip { display: flex; align-items: baseline; gap: 6px; padding: 2px 14px; border-radius: 99px; background: #1e293b; color: #fff; border: 2px solid rgba(255,255,255,.45); white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+.chip small { font-size: 15px; line-height: 1.15; opacity: .9; }
 .chip-icon { font-size: 16px; align-self: center; }
 .chip b { font-family: var(--display); font-size: 22px; line-height: 1.2; }
 .chip[data-chip="streak"] b { color: var(--sun); }
-.hud-progress { position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.hud-progress { position: absolute; left: max(12px, env(safe-area-inset-left)); right: 12px; bottom: 8px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
 .part-label { font-family: var(--display); font-weight: 700; color: #fff; background: rgba(15,23,42,.82); border-radius: 99px; padding: 2px 12px; font-size: 16px; white-space: nowrap; }
 .progress { flex: 1; height: 12px; border-radius: 99px; background: rgba(15,23,42,.6); border: 2px solid rgba(255,255,255,.6); overflow: hidden; }
 .progress i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .4s; }
@@ -116,12 +130,18 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .banner span { display: inline-block; margin-top: 8px; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 3vw, 30px); color: #fff; background: rgba(15,23,42,.85); border-radius: 99px; padding: 2px 18px; }
 .banner.pop { animation: pop 1.5s ease-out both; }
 @keyframes pop { 0% { opacity: 0; transform: scale(.4); } 14% { opacity: 1; transform: scale(1.12); } 22% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
-.toast { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; pointer-events: none; opacity: 0; }
+.toast { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 6; text-align: center; pointer-events: none; opacity: 0; }
+/* While the coach is up, a toast shows over the score chips (R-53, V4-03): never behind the card and never on the
+   coach's words. It keeps clear of Pause and Sound. */
+.play[data-phase="retry"] .toast { position: fixed; top: calc(var(--strip-h, 0px) + max(6px, env(safe-area-inset-top))); bottom: auto; left: max(60px, env(safe-area-inset-left) + 52px); right: max(60px, env(safe-area-inset-right) + 52px); z-index: 40; }
+.play[data-phase="retry"] .toast span { font-size: 17px; line-height: 1.15; padding: 4px 14px; border-radius: 16px; }
+/* Narrow or very short screens: three lines of toast still end above the coach card (W2-06). */
+@media (max-width: 400px), (max-height: 300px) { .play[data-phase="retry"] .toast { top: calc(var(--strip-h, 0px) + max(3px, env(safe-area-inset-top))); } .play[data-phase="retry"] .toast span { font-size: 14px; line-height: 1.1; padding: 2px 10px; border-width: 2px; border-radius: 14px; } }
 .toast span { display: inline-block; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 3vw, 26px); background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 4px 20px; }
 .toast.pop { animation: toast 2.6s ease-out both; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(20px); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-.dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(8px, 2vw, 24px); align-items: center; padding: 10px clamp(10px, 2vw, 24px) max(10px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, #312e81, #1e1b4b); border-top: 4px solid var(--sun); }
+.dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(8px, 2vw, 24px); align-items: center; padding: 10px max(clamp(10px, 2vw, 24px), env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(clamp(10px, 2vw, 24px), env(safe-area-inset-left)); background: linear-gradient(180deg, #312e81, #1e1b4b); border-top: 4px solid var(--sun); }
 .q-wrap { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; }
 .q-line { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 1.6vw, 18px); font-family: var(--display); font-weight: 800; font-size: clamp(40px, 5.4vw, 96px); line-height: 1; color: #fff; white-space: nowrap; }
 .q-ans { display: inline-block; min-width: 2.2ch; min-height: 1.18em; line-height: 1.1; padding: 4px .25ch; text-align: center; background: #fff; color: var(--ink); border-radius: 18px; border: 4px solid var(--sun); }
@@ -136,8 +156,15 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .key-del { background: #fee2e2; }
 .play[data-phase="judging"] .key, .play[data-phase="intro"] .key { opacity: .7; }
 
-.coach { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 8px; background: rgba(15,23,42,.6); overflow: auto; }
-.coach-card { background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: clamp(10px, 2vw, 20px); width: min(100%, 860px); max-height: 100%; overflow: auto; display: grid; gap: 8px; }
+/* The coach card is the one scrolling box (R-04): if a strategy is taller than the space, the steps scroll inside the card
+   (it takes keyboard focus, shows a scrollbar and a "More" cue) while the try-again line and Hear stay pinned at its foot. */
+.coach { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 8px 8px 8px max(8px, env(safe-area-inset-left)); background: rgba(15,23,42,.6); overflow: hidden; }
+.coach-card { position: relative; background: #fff; border: 4px solid var(--ink); border-radius: 24px; padding: clamp(10px, 2vw, 20px) clamp(10px, 2vw, 20px) 0; width: min(100%, 860px); max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #475569 #e2e8f0; display: grid; gap: 8px; }
+/* The card fills its box, so its ring is drawn inside it: a yellow band along the card's dark border, then a dark band.
+   (the dark band is the outline, so the steps scrolling under it never hide it). */
+.coach-card:focus-visible { outline: 3px solid var(--ink); outline-offset: -10px; box-shadow: inset 0 0 0 3px var(--sun) !important; }
+/* the pinned foot lies over the card's bottom edge, so it carries the two bands there itself */
+.coach-card:focus-visible .coach-foot { box-shadow: inset 0 -3px 0 var(--sun), inset 0 -6px 0 var(--ink); }
 .coach-head { display: flex; gap: 12px; align-items: center; }
 .coach-face { width: 64px; height: 64px; flex: none; display: block; border-radius: 50%; }
 .coach-face svg { width: 100%; height: 100%; display: block; }
@@ -145,12 +172,21 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .coach-head h2 { margin: 0; font-size: clamp(22px, 3.6vw, 34px); }
 .coach-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: center; }
 .coach-viz { min-width: 0; }
-.viz { display: block; width: 100%; height: auto; max-height: 34vh; font-family: var(--display); }
+/* A picture is drawn at its own size (1 unit = 1 px) and only shrinks to fit: a small picture is not blown up. */
+.viz { display: block; width: auto; max-width: 100%; height: auto; max-height: 34vh; margin: 0 auto; font-family: var(--display); }
 .coach-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3.4vw, 36px); line-height: 1.15; }
 .coach-steps li { background: #eff6ff; border-radius: 12px; padding: 4px 14px; }
 .coach-steps li.ask { background: #fef3c7; border: 3px dashed var(--warn); }
 .coach-steps li.final { background: #dcfce7; border: 3px solid var(--go); }
-.coach-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.coach-foot { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; padding: 6px 0 clamp(8px, 2vw, 16px); border-top: 2px solid #e2e8f0; }
+/* Shown only while there is more of the card below: play.js sets `has-more` on the card as it scrolls or changes size
+   (a class, not a scroll-driven animation, so every browser shows it: W2-03). */
+/* The cue is a full-width strip on top of the foot, not a pill floating over a step (V1-06): the steps end in a clean
+   edge above it, so it never covers part of a line, and it stays until the last of the card has been scrolled into view. */
+.coach-foot::before { content: "More below \25BC"; position: absolute; left: 0; right: 0; bottom: 100%; padding: 0 10px; background: #fff; border-top: 2px solid #e2e8f0; color: var(--ink); text-align: center; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 22px; opacity: 0; pointer-events: none; }
+.coach-card.has-more .coach-foot::before { opacity: 1; }
+/* a card taller than its room: the picture starts at the top of its column, so all of it is in view first (W2-02) */
+.coach-card.is-tall .coach-viz { align-self: start; }
 .coach-try { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(20px, 3vw, 30px); color: var(--blue); }
 
 /* phones held upright: the pad goes under the question */
@@ -166,29 +202,126 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .coach-body { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; }
-  .viz { max-height: 22vh; }
+  .viz { max-height: 26vh; }
   .game-cards { grid-template-columns: 1fr; }
   .game-card { flex-direction: row; text-align: left; flex-wrap: wrap; column-gap: 12px; }
   .game-card .game-pic { width: 132px; height: auto; flex: none; }
   .game-card strong { flex: 1; align-self: center; }
   .game-card > span:last-child { flex-basis: 100%; }
   .home-links { grid-template-columns: 1fr; }
-  .chip { padding: 1px 10px; gap: 4px; } .chip small { font-size: 12px; } .chip b { font-size: 19px; }
-  .coach-card { padding: 8px 10px; gap: 4px; } .coach-face { width: 42px; height: 42px; } .coach-kind { font-size: 14px; line-height: 1.2; } .coach-head h2 { font-size: 19px; }
-  .coach-steps { font-size: clamp(16px, 4.6vw, 24px); gap: 4px; } .coach-steps li { padding: 2px 10px; }
-  .coach-try { font-size: 17px; } .coach-foot { gap: 8px; } .coach-foot .btn { min-height: 44px; font-size: 15px; padding: 4px 10px; }
+  .chip { padding: 1px 10px; gap: 4px; } .chip small { font-size: 14px; } .chip b { font-size: 19px; }
+  .coach-card { padding: 8px 10px 0; gap: 4px; } .coach-face { width: 42px; height: 42px; } .coach-kind { font-size: 14px; line-height: 1.2; } .coach-head h2 { font-size: 19px; }
+  .coach-steps { font-size: clamp(17px, 4.8vw, 24px); gap: 4px; } .coach-steps li { padding: 2px 10px; }
+  .coach-try { font-size: 17px; } .coach-foot { gap: 8px 12px; padding: 4px 0 8px; } .coach-foot .btn { min-height: 44px; font-size: 15px; padding: 4px 10px; }
+}
+/* Phones held upright (R-04, R-24, R-54). The score chips sit in two fixed rows beside Pause and Sound, so the bar keeps
+   one height. The coach is a sheet over the whole scene, with its picture across the full width above the steps. */
+@media (max-width: 560px) {
+  .chips { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; align-content: center; gap: 3px 4px; }
+  .chip { grid-column: span 2; justify-content: center; padding: 0 8px; border-width: 1.5px; } .chip[data-chip="s0"], .chip[data-chip="s1"] { grid-column: span 3; }
+  .chip b { font-size: 16px; line-height: 1.2; } .chip[data-chip="mission"] b { font-size: 16px; } .chip-icon { font-size: 14px; line-height: 1; }
+  .coach { padding: 4px; place-items: end center; }
+  .coach-card { border-width: 3px; border-radius: 18px; }
+  .coach-body { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .viz { max-height: 170px; }
+}
+@media (max-width: 340px) { .hud { gap: 4px; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); } .chip { padding: 0 5px; gap: 2px; } .chip b, .chip[data-chip="mission"] b { font-size: 15px; } }
+/* Small phones (320 x 568, 360 x 560, 375 x 553, 360 x 612 ...): while the coach teaches, the number pad folds into two
+   rows of six so the whole teaching card fits above it. Every key stays at least 44 px. */
+@media (max-width: 560px) and (max-height: 760px) and (min-height: 481px) {
+  .play[data-phase="retry"] .dock { gap: 6px; padding-top: 6px; }
+  .play[data-phase="retry"] .pad { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .play[data-phase="retry"] .key { min-height: 46px; font-size: 24px; }
+  .play[data-phase="retry"] .q-line { font-size: 34px; }
+  .play[data-phase="retry"] .q-ans { padding: 0 .25ch; border-width: 3px; border-radius: 12px; }
+  .play[data-phase="retry"] .hear { width: 44px; height: 44px; }
 }
 /* short, wide screens (phones on their side): the pad sits beside the scene */
-@media (max-height: 520px) and (min-width: 600px) {
+@media (max-height: 520px) and (min-width: 440px) and (orientation: landscape) {
   .play { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; }
-  .hud { grid-column: 1; padding: 4px 8px; } .hud .icon-btn { width: 40px; height: 40px; }
-  .dock { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; border-top: 0; border-left: 4px solid var(--sun); height: 100%; align-content: center; padding: 6px 10px; }
-  .pad { grid-template-columns: repeat(3, 56px); gap: 6px; }
+  .hud { grid-column: 1; padding: max(4px, env(safe-area-inset-top)) 8px 4px max(8px, env(safe-area-inset-left)); } .hud .icon-btn { width: 44px; height: 44px; }
+  .dock { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr; border-top: 0; border-left: 4px solid var(--sun); height: 100%; align-content: center; padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 10px; }
+  .pad { grid-template-columns: repeat(3, 56px); gap: 6px; width: auto; }
   .key { min-height: 44px; font-size: 24px; }
   .q-line { font-size: clamp(30px, 6vw, 48px); }
-  .hear { display: none; }
-  .viz { max-height: 40vh; }
+  .hear { width: 44px; height: 44px; font-size: 20px; }
+  /* the picture may use the height between the card's head and foot, so its labels and dots stay readable (R-24) */
+  .viz { max-height: max(40vh, calc(100vh - 200px)); } .coach-body { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .coach-steps { font-size: 20px; }
+  .coach { place-items: center; }
+  /* a short card: its head is small on every phone held sideways, so the picture has the height (W2-02) */
+  .coach-card { padding: 8px 10px 0; gap: 4px; } .coach-face { width: 42px; height: 42px; } .coach-kind { font-size: 14px; line-height: 1.2; } .coach-head h2 { font-size: 19px; }
+  /* the score bar is only as wide as the scene here: the toast stays over it, clear of the question beside it */
+  .play[data-phase="retry"] .toast { top: calc(var(--strip-h, 0px) + max(4px, env(safe-area-inset-top))); right: 45%; }
+  /* two fixed rows of chips beside Pause and Sound: the bar keeps one height whatever the numbers are (R-54) */
+  .chips { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; align-content: center; gap: 2px 4px; }
+  .chip { grid-column: span 2; justify-content: center; padding: 0 8px; border-width: 1.5px; } .chip[data-chip="s0"], .chip[data-chip="s1"] { grid-column: span 3; }
+  .chip b, .chip[data-chip="mission"] b { font-size: 16px; line-height: 1.2; } .chip small { font-size: 14px; } .chip-icon { font-size: 14px; line-height: 1; }
+  /* the pause card fits without scrolling (R-62): buttons on the left, settings on the right */
+  .play .overlay { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  .pause-card { max-width: 660px; padding: 10px 16px; }
+  .pause-card h2 { font-size: 26px; margin: 0; } .pause-card > p { margin: 2px 0 8px; font-size: 16px; }
+  .pause-card .col { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 6px 14px; align-items: center; }
+  .pause-card .col > .btn { grid-column: 1; min-height: 46px; padding: 4px 14px; }
+  .pause-card .col > label { grid-column: 2; font-size: 16px; }
+}
+/* Narrow screens on their side (568 x 320, 480 x 320, a tablet at 200% zoom): the score bar runs across the top and the
+   pad stays beside the scene (R-14). */
+@media (max-height: 520px) and (min-width: 440px) and (max-width: 699px) and (orientation: landscape) {
+  .hud { grid-column: 1 / span 2; padding-right: max(8px, env(safe-area-inset-right)); }
+  .play[data-phase="retry"] .toast { right: max(60px, env(safe-area-inset-right) + 52px); }
+  .dock { grid-row: 2; height: auto; min-height: 0; align-self: stretch; padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); gap: 4px; }
+  .pad { grid-template-columns: repeat(3, 52px); gap: 5px; }
+  .q-wrap { gap: 6px; } .q-line { font-size: 26px; gap: 6px; } .q-ans { padding: 0 .25ch; border-width: 3px; border-radius: 12px; }
+}
+/* The coach card on those screens, and on every phone on its side whose card is too narrow or too short for a picture
+   beside the steps (X-01: 700 to 819 px wide, or under 380 px high): the picture goes across the card above the steps,
+   so its labels and dots keep their size. One rule from 440 px up, so there is no band between two layouts. */
+@media (max-height: 520px) and (min-width: 440px) and (max-width: 819px) and (orientation: landscape), (max-height: 379px) and (min-width: 440px) and (orientation: landscape) {
+  .coach { padding: 3px 4px; } .coach-card { border-width: 3px; border-radius: 16px; padding: 4px 8px 0; gap: 2px; }
+  .coach-body { grid-template-columns: minmax(0, 1fr); gap: 4px; } .viz { max-height: 146px; }
+  .coach-steps { font-size: 17px; }
+  /* Height is scarce here, and the picture must be whole above the foot (W2-02): "More below" is part of the foot's
+     own line instead of a strip on top of it, and the foot is as low as its 44 px button allows. */
+  .coach-foot { padding: 2px 0 4px; flex-wrap: nowrap; gap: 8px; }
+  .coach-foot .btn { flex: none; } .coach-try { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+  .coach-foot::before { position: static; flex: none; order: 3; padding: 0 2px; border: 0; background: none; content: "More \25BC"; }
+}
+/* ...and when that card is narrow too (480 x 320), its foot takes two lines: the picture gives up some height so it can
+   still be seen whole above the foot. */
+@media (max-height: 520px) and (min-width: 440px) and (max-width: 539px) and (orientation: landscape) {
+  .viz { max-height: 124px; }
+  /* the foot stays one button high: "More" over its arrow, so the try line has the width for two lines */
+  .coach-foot::before { content: "More \A \25BC"; white-space: pre; font-size: 13px; line-height: 1.15; }
+  .coach-try { font-size: 16px; }
+}
+/* Very short and on its side (455 x 256: a laptop at 300% zoom): three rows of four keys, so the dock is never taller
+   than the screen (R-72). */
+@media (max-height: 300px) and (min-width: 440px) and (orientation: landscape) {
+  .pad { grid-template-columns: repeat(4, 50px); }
+  .chip b, .chip[data-chip="mission"] b { font-size: 15px; line-height: 1.15; }
+  /* Here the card is under 200 px high and its foot (two lines) would take half of it, so the foot is not pinned: it
+     scrolls with the steps, and the "More below" cue sticks to the bottom of the card instead (V4-01). */
+  .coach-foot { position: static; } .coach-foot::before { display: none; }
+  .coach-card::after { content: "More below \25BC"; position: sticky; bottom: 0; z-index: 1; margin: 0 -8px; background: #fff; border-top: 2px solid #e2e8f0; color: var(--ink); text-align: center; font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 22px; opacity: 0; pointer-events: none; }
+  .coach-card.has-more::after { opacity: 1; }
+}
+/* Too small for either layout (320 x 256: 400% zoom): the page scrolls. The scene keeps a useful height and the pad
+   folds into two rows of six, so the dock is shorter than the screen (R-14, R-72). */
+@media (max-height: 480px) and (max-width: 439px), (max-height: 480px) and (orientation: portrait) {
+  body[data-screen="play"] { overflow: auto; }
+  .play { position: relative; inset: auto; min-height: 100%; grid-template-rows: auto minmax(240px, 1fr) auto; }
+  .viz { max-height: 138px; }
+  /* while the coach teaches, the scene is tall enough for the whole picture above the pinned foot (the page scrolls here) */
+  .play[data-phase="retry"] { grid-template-rows: auto minmax(288px, 1fr) auto; }
+  /* ...and a drag that starts on the coach card moves the page on, down to the number pad (X-02: at 390 x 420 the card
+     fills the screen and kept every drag to itself, so the pad could not be reached by touch) */
+  .coach-card { overscroll-behavior: auto; }
+  .dock { gap: 6px; padding-top: 6px; }
+  .pad { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .key { min-height: 44px; font-size: 24px; }
+  .q-line { font-size: 32px; } .q-ans { padding: 0 .25ch; border-width: 3px; border-radius: 12px; }
+  .hear { width: 44px; height: 44px; }
 }
 @media (min-width: 901px) and (min-height: 521px) { .pad { grid-template-columns: repeat(6, minmax(52px, 72px)); } }
 
@@ -205,8 +338,36 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .quiz .q-ans { border-color: var(--blue); }
 .quiz .q-ans.empty { background: #f1f5f9; }
 .quiz-saved { margin: 0; min-height: 1.4em; color: var(--muted); }
+.quiz-saved[data-hint] { color: var(--ink); font-weight: 700; text-align: center; max-width: 30ch; }
 .quiz .pad { grid-template-columns: repeat(3, minmax(72px, 110px)); }
 .quiz .key { min-height: 60px; }
+/* The question, the answer box and the whole number pad are on screen together, with no scrolling (W2-07).
+   Small phones held upright: everything is a little smaller, the keys stay 46 px. Only where the roomy layout does not
+   fit (X-04): assess.js measures that and sets `is-tight`, so a phone with room (360 x 740) keeps its 60 px keys.
+   (Phones on their side from 440 px wide have their own layout below and are left out here.) */
+@media (max-width: 439px) and (max-height: 780px), (max-width: 560px) and (max-height: 780px) and (min-height: 521px), (max-width: 560px) and (max-height: 520px) and (orientation: portrait) {
+  .is-tight { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .is-tight .quiz-head h1 { font-size: 20px; } .is-tight .quiz-clock { font-size: 24px; } .is-tight .quiz-head .btn { min-height: 44px; padding: 4px 10px; font-size: 15px; }
+  .is-tight .quiz-rule { font-size: 15px; line-height: 1.25; } .is-tight .quiz-count { font-size: 19px; line-height: 1.2; }
+  .is-tight .quiz-card { padding: 6px 18px 2px; border-width: 3px; border-radius: 20px; }
+  .is-tight .q-line { font-size: 44px; } .is-tight .quiz-saved { font-size: 15px; }
+  .is-tight .pad { gap: 6px; } .is-tight .key { min-height: 46px; font-size: 26px; }
+  .is-tight [data-act="skip"] { min-height: 44px; padding: 4px 14px; }
+  /* with the "not saving" strip above it (X-03: 320 x 568): the gaps give back the strip's height, nothing is cut */
+  body.has-strip .is-tight { gap: 4px; padding-top: 4px; }
+}
+/* Phones on their side: the pad sits beside the question, as on the play screen. */
+@media (max-height: 520px) and (min-width: 440px) and (orientation: landscape) {
+  .quiz { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 4px 16px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .quiz-head { grid-column: 1 / -1; grid-row: 1; } .quiz-head h1 { font-size: 20px; } .quiz-clock { font-size: 24px; } .quiz-head .btn { min-height: 44px; padding: 4px 12px; font-size: 15px; }
+  .quiz-rule { grid-column: 1; grid-row: 2; font-size: 14px; line-height: 1.25; } .quiz-count { grid-column: 1; grid-row: 3; font-size: 18px; line-height: 1.2; }
+  .quiz-card { grid-column: 1; grid-row: 4; padding: 2px 20px 0; border-width: 3px; border-radius: 20px; }
+  .quiz .q-line { font-size: clamp(36px, 7vw, 52px); } .quiz-saved { font-size: 14px; }
+  .quiz [data-act="skip"] { grid-column: 1; grid-row: 5; min-height: 44px; padding: 4px 14px; }
+  .quiz .pad { grid-column: 2; grid-row: 2 / span 4; align-self: center; grid-template-columns: repeat(3, 60px); gap: 6px; }
+  .quiz .key { min-height: 44px; font-size: 24px; }
+}
+@media (max-height: 300px) and (min-width: 440px) and (orientation: landscape) { .quiz .pad { grid-template-columns: repeat(4, 50px); } }
 .parts { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .parts li { border: 3px solid var(--line); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
 .parts li.done { border-color: var(--go); background: #f0fdf4; }
@@ -217,6 +378,7 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .result-list li span { font-weight: 400; color: var(--muted); }
 .result-list.all li.ok { border-color: var(--go); } .result-list.all li.no { border-color: #dc2626; background: #fef2f2; }
 .result details { margin: 16px 0; }
+.result details > summary { min-height: 44px; padding: 10px 4px; line-height: 24px; box-sizing: border-box; cursor: pointer; font-weight: 700; }
 
 /* ---- rewards ---- */
 .shop-game { border-top: 3px solid var(--line); padding-top: 14px; margin-top: 14px; }
@@ -225,19 +387,19 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .shop-item { border: 3px solid var(--line); border-radius: 18px; padding: 10px; display: grid; gap: 6px; justify-items: center; text-align: center; }
 .shop-item.on { border-color: var(--go); background: #f0fdf4; }
 .swatch { width: 100%; max-width: 130px; } .swatch svg { display: block; width: 100%; height: auto; }
+/* shop pictures are small copies (art/thumb-*.webp, 160 x 112) already cropped and fitted to this box */
 .swatch-art { display: block; height: auto; aspect-ratio: 10 / 7; border-radius: 10px; object-fit: contain; background: #e2e8f0; }
-.swatch-stadium { object-fit: cover; } .swatch-track { object-fit: cover; object-position: left top; }
-.swatch-jersey { object-fit: cover; object-position: left top; aspect-ratio: 1; max-width: 96px; }
-.swatch-ship { background: #1e1b4b; } .swatch-bat { padding: 0 6px; box-sizing: border-box; }
+.swatch-ship { background: #1e1b4b; }
 .trophies { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.trophies li { border: 3px solid var(--line); border-radius: 16px; padding: 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; opacity: .75; }
-.trophies li.got { border-color: #f59e0b; background: #fffbeb; opacity: 1; }
+.trophies li { border: 3px solid var(--line); border-radius: 16px; padding: 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.trophies li.got { border-color: #f59e0b; background: #fffbeb; }
+.trophies li:not(.got) .trophy-cup { opacity: .55; }
 .trophy-cup { grid-row: span 2; font-size: 34px; }
 .trophies li span:last-child { font-size: 15px; color: var(--muted); }
 
 /* ---- grown-up dashboard ---- */
 .dash-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.dash-head h1 { flex: 1; margin: 0; font-size: clamp(26px, 4vw, 40px); }
+.dash-head h1 { flex: 1; min-width: min(100%, 7.5em); margin: 0; font-size: clamp(26px, 4vw, 40px); }
 .dash-head .btn-quiet { border-color: var(--line); }
 .dash h2 { margin-top: 28px; font-size: 26px; border-bottom: 3px solid var(--line); padding-bottom: 4px; }
 .legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
@@ -246,8 +408,9 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .grid { border-collapse: separate; border-spacing: 3px; }
 .grid th { font-family: var(--display); font-size: 16px; color: var(--muted); width: 28px; }
 .grid td { padding: 0; }
-.cell { position: relative; display: grid; place-items: center; width: clamp(24px, 5.6vw, 46px); height: clamp(24px, 5.6vw, 46px); border-radius: 8px; border: 2px solid #94a3b8; background: #fff; color: var(--ink); font-weight: 700; font-size: clamp(10px, 1.6vw, 15px); cursor: pointer; padding: 0; }
+.cell { position: relative; display: grid; place-items: center; width: clamp(44px, 5.6vw, 46px); height: clamp(44px, 5.6vw, 46px); border-radius: 8px; border: 2px solid #94a3b8; background: #fff; color: var(--ink); font-weight: 700; font-size: clamp(10px, 1.6vw, 15px); cursor: pointer; padding: 0; }
 .cell.sample { width: 30px; height: 30px; cursor: default; display: inline-grid; }
+.cell:focus-visible { z-index: 2; }
 .cell-m { position: absolute; top: -2px; right: 2px; font-size: 11px; }
 .cell.sample { font-size: 14px; }
 .st-new { background: #fff; border-style: dashed; color: #64748b; }
@@ -265,8 +428,8 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .table th, .table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; }
 .table thead th { background: #f1f5f9; }
 .review-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.review-list li { border: 2px solid #c2410c; background: #fff7ed; border-radius: 12px; padding: 4px 12px; font-size: 15px; }
-.linkish { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--blue); text-decoration: underline; cursor: pointer; }
+.review-list li { border: 2px solid #c2410c; background: #fff7ed; border-radius: 12px; padding: 0 12px; font-size: 15px; display: flex; align-items: center; gap: 4px; white-space: pre-wrap; }
+.linkish { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--blue); text-decoration: underline; cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 .chart { margin: 0; border: 2px solid var(--line); border-radius: 16px; padding: 10px; }
 .chart figcaption { font-weight: 700; } .chart svg { display: block; width: 100%; height: auto; } .chart p { margin: 0; font-size: 14px; }
@@ -276,15 +439,80 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .tools .btn { margin: 4px 8px 4px 0; }
 .grid.mini td { width: 26px; height: 26px; text-align: center; border: 1px solid var(--line); border-radius: 5px; font-weight: 700; font-size: 14px; }
 .grid.mini td.ok { background: #dcfce7; color: #14532d; } .grid.mini td.no { background: #fee2e2; color: #7f1d1d; }
-.dash table { display: table; } .dash { overflow-x: auto; }
+.dash table { display: table; }
+/* The page never scrolls sideways: a wide table scrolls inside its own labelled box, and long labels and buttons wrap. */
+.table-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.grid-scroll { border: 2px solid var(--line); border-radius: 14px; padding: 4px; }
+.grid-scroll .grid th[scope="row"] { position: sticky; left: 0; background: #fff; z-index: 1; }
+.dash, .recover, .oops { overflow-wrap: anywhere; }
+/* ...but never inside a table (V4-05): a number or a short heading is not split ("144" must not read "14 / 4"). A table
+   keeps its natural width and scrolls sideways inside its box; a heading of several words may wrap between words. */
+.dash table, .recover table { overflow-wrap: normal; word-break: normal; }
+.table td, .table tbody th, .grid th, .grid td { white-space: nowrap; }
+.table thead th { hyphens: none; }
+.dash .btn, .recover .btn, .oops .btn, .assess .confirm .btn { white-space: normal; text-align: center; max-width: 100%; }
+.settings-grid { min-width: 0; grid-template-columns: minmax(0, 1fr); } .settings-grid > * { max-width: 100%; min-width: 0; }
+.settings-grid label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.settings-grid input[type="text"], .settings-grid select, .settings-grid input[type="file"] { max-width: 100%; min-width: 0; }
+.settings-grid input[type="file"] { min-height: 44px; font-size: 16px; }
+.recover-ask { margin-top: 14px; padding: 12px 14px; border: 3px solid #b91c1c; border-radius: 16px; background: #fef2f2; text-align: left; } .recover-ask h2 { margin: 0 0 6px; font-size: 22px; } .recover-ask p { margin: 0 0 8px; } .recover-ask .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.restore { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; min-width: 0; } .restore > * { max-width: 100%; min-width: 0; }
+.restore label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .restore input[type="file"] { max-width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+.restore-msg { margin: 0; font-weight: 700; } .restore-msg:empty { display: none; }
+.restore-msg[data-kind="error"] { color: #991b1b; }
+.restore-confirm { border: 3px solid #991b1b; border-radius: 16px; padding: 12px; max-width: 100%; }
+.restore-confirm h3 { margin: 0 0 6px; font-size: 22px; } .restore-confirm h3:focus { outline: none; }
+.restore-confirm .row { justify-content: flex-start; }
+.restore-table { width: auto; max-width: 100%; }
+/* its cells may wrap between words (a date, a nickname), so it fits a 320 px phone; anything still too wide scrolls in its box (W2-09) */
+.restore-table td, .restore-table tbody th { white-space: normal; }
+.repair { text-align: left; margin-top: 24px; border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+.repair summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.recover .settings-grid, .oops .settings-grid { justify-items: center; text-align: left; margin-top: 12px; }
+/* The "not saving" strip has a known height and every screen starts below it, so it never covers a control (V4-07). */
+/* The strip is as high as its message needs (one line, or two on a narrow phone: never clipped), and app.js measures it:
+   `has-strip` on the body and `--strip-h` are set from script, so no screen depends on `:has()` (W2-04). */
+.save-strip { position: fixed; left: 0; right: 0; top: 0; z-index: 60; min-height: 28px; box-sizing: border-box; margin: 0; padding: calc(2px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 2px max(10px, env(safe-area-inset-left)); display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.2; font-weight: 700; background: #fef3c7; color: #78350f; border-bottom: 2px solid var(--warn); pointer-events: none; }
+body.has-strip { padding-top: var(--strip-h, 28px); }
+body.has-strip :is(.play, .quiz, .overlay) { top: var(--strip-h, 28px); }
+@media (max-height: 480px) and (max-width: 439px), (max-height: 480px) and (orientation: portrait) { body.has-strip .play { top: auto; } }
+/* W2-05: very short screens with the strip. 455 x 256: the score bar and the dock give back the strip's height (smaller gaps, a
+   smaller question line; every target stays 44 px), so the bottom row of keys is whole. 320 x 256: a card taller than the room starts at the top of its
+   layer and scrolls there, so its heading is never under the strip. */
+@media (max-height: 300px) and (min-width: 440px) and (orientation: landscape) {
+  body.has-strip .hud { padding-top: 1px; padding-bottom: 1px; }
+  body.has-strip .dock { padding-top: 0; padding-bottom: 0; gap: 1px; align-content: start; }
+  body.has-strip .pad { gap: 2px; } body.has-strip .q-line { font-size: 22px; }
+}
+.overlay { align-items: safe center; }
+/* W2-05 (320 x 256 and other screens under 300 px high): the timed round's "Ready?" card is small enough to be seen
+   whole, so putting focus on its button never scrolls the heading away under the strip. */
+@media (max-height: 300px) {
+  .quiz .overlay { padding: 4px 8px; }
+  .quiz .overlay .card { padding: 4px 12px 8px; border-radius: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .quiz .overlay .card h2 { font-size: 22px; line-height: 1.2; margin: 0; } .quiz .overlay .card p { margin: 2px 0 6px; line-height: 1.25; }
+  .quiz .overlay .btn-huge { min-height: 52px; padding: 6px 20px; font-size: 24px; border-radius: 18px; }
+}
 @media (max-width: 900px) { .grid-wrap { grid-template-columns: 1fr; } .table { font-size: 13px; } }
+/* On a phone the mastery grid keeps cells big enough to read and tap (44 px) and scrolls inside its box. */
+@media (max-width: 760px) { .grid-scroll .cell { font-size: 14px; } .dash h2 { font-size: 22px; } .facts-dl { grid-template-columns: 1fr; } .facts-dl dd { margin-bottom: 6px; } }
 
-@media (prefers-reduced-motion: reduce) { .banner.pop, .toast.pop { animation-duration: .01s; animation-fill-mode: none; opacity: 1; } .progress i { transition: none; } .game-card:hover { transform: none; } }
+/* Less motion (R-22): banners and toasts appear without moving and still leave on time. The device setting applies unless
+   the learner chose full motion in the arcade; the arcade's own "Less motion" setting applies on any device. */
+@keyframes show-still { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .play:not([data-reduced="false"]) .banner.pop { animation: show-still 1.5s linear both; } .play:not([data-reduced="false"]) .toast.pop { animation: show-still 2.6s linear both; }
+  .progress i { transition: none; } .game-card:hover { transform: none; }
+}
+.play[data-reduced="true"] .banner.pop { animation: show-still 1.5s linear both; } .play[data-reduced="true"] .toast.pop { animation: show-still 2.6s linear both; }
+.play[data-reduced="true"] .progress i { transition: none; }
 
 @media print {
   body, body[data-screen="menu"] { background: #fff; font-size: 12pt; }
   .no-print, .skip, .overlay, .ss-bar { display: none !important; }
   .dash { max-width: none; margin: 0; padding: 0; border-radius: 0; overflow: visible; }
+  .table-scroll { overflow: visible; } .grid-scroll { border: 0; padding: 0; } .save-strip { display: none; }
   .dash h2 { break-after: avoid; } .chart, .table tr, .fact-detail, .tiles { break-inside: avoid; }
   .cell { width: 32px; height: 32px; font-size: 10pt; border-color: #000; }
   .st-learning, .st-practicing, .st-mastered, .tile, .table thead th, .review-list li { background: #fff !important; }
@@ -304,7 +532,27 @@ body[data-screen="play"], body[data-screen="quiz"] { overflow: hidden; }
 .plan-status[data-finished="true"] { border-left-color: #166534; background: #f0fdf4; }
 .table tr.is-today th, .table tr.is-today td { background: #fef9c3; font-weight: 700; }
 .cell.is-fluent { outline: 2px dashed #0f172a; outline-offset: -4px; }
+/* A focused cell always gets the two-tone ring, whatever its own mark (W2-01): automatic and selected cells too. */
+.cell:focus-visible, .cell.is-fluent:focus-visible, .cell[aria-pressed="true"]:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.cell[aria-pressed="true"] { border-color: var(--ink); border-width: 3px; }
 .result-time { font-size: 18px; margin: 4px 0 12px; }
 .quiz[data-gate="true"] .quiz-card, .quiz[data-gate="true"] .pad, .quiz[data-gate="true"] [data-act="skip"] { visibility: hidden; }
 .stale h1 { font-size: clamp(26px, 5vw, 40px); }
 @media print { .plan-status { background: none; border: 2px solid #000; } .table tr.is-today th, .table tr.is-today td { background: none; } }
+
+/* ---- audit corrections (visual): contrast, safe areas, loading placeholders ---- */
+/* R-19: text over the hero picture sits on its own dark plate, so it reads at 4.5:1 or better over any part of the art. */
+.hero-kicker, .hero-note, .hero-plan { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 2px 14px; border-radius: 14px; background: rgba(15, 23, 42, .8); }
+.meter { background: rgba(15, 23, 42, .55); }
+.meter span { display: inline-block; margin-top: 3px; padding: 0 12px; border-radius: 99px; line-height: 24px; background: rgba(15, 23, 42, .85); text-shadow: none; }
+/* R-23: notched phones. Nothing sits under the notch or the rounded corners, on its side or upright. */
+.ss-bar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left)); padding-right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right)); }
+@media screen { .topbar, .home, .choose, .rewards, .assess, .done, .result, .dash { padding-left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left)); padding-right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right)); } }
+.home-top { padding-left: 0; padding-right: 0; }
+.quiz { padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(clamp(12px, 3vw, 28px), env(safe-area-inset-left)); padding-right: max(clamp(12px, 3vw, 28px), env(safe-area-inset-right)); }
+.overlay { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+/* R-63: while a game card's picture is on its way, the card shows its game's color instead of a blank white box. */
+img.game-pic { background: #cbd5e1; }
+.game-derby img.game-pic { background: linear-gradient(180deg, #7dd3fc 0 45%, #16a34a 45% 100%); }
+.game-galaxy img.game-pic { background: radial-gradient(circle at 70% 30%, #5b21b6, #1e1b4b 70%); }
+.game-racers img.game-pic { background: linear-gradient(180deg, #fde68a 0 60%, #475569 60% 100%); }

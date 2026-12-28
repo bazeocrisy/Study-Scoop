@@ -1,14 +1,13 @@
-# Math Arcade: handoff for independent audit (D60, corrections D61, release candidate D62)
+# Math Arcade: handoff for independent audit (D60, corrections D61, release candidate D62, internal audit D63)
 
-Status, two parts:
+Status (2026-12-19):
 
-- **In production:** the first version (D60) was merged with the owner's approval as commit `7f4149c` and is live at
-  https://bazeocrisy.github.io/Study-Scoop/games/math-arcade.html. That is what a learner sees today.
-- **Awaiting ChatGPT's independent audit and the owner's approval, not published:** the audit corrections (D61) and
-  the final release candidate with all 40 pictures (D62) are on branch `feature/math-arcade-audit-corrections`,
-  pull request https://github.com/bazeocrisy/Study-Scoop/pull/110. Everything in this document describes that branch
-  unless it says "production". **Section 13 is the release-candidate review packet**; section 11 is the D61 corrections
-  report. Publishing needs the Product Owner's approval of the pull request (CLAUDE.md, docs/DEPLOYMENT.md).
+- **In production:** the D62 release candidate, merged by the owner as commit `1fc7149` (pull request 110), live at
+  https://bazeocrisy.github.io/Study-Scoop/games/math-arcade.html. It carries the defects found by the internal audit.
+- **Corrected candidate, not published:** the internal audit's corrections (D63) are on branch
+  `fix/math-arcade-internal-audit`, candidate commit `fa2867a`, awaiting ChatGPT's independent external audit and the
+  owner's release decision. **Section 14 and `docs/audit/math-arcade/EVIDENCE-PACKAGE.md` are the current review
+  packet.** Sections 11 to 13 describe D61 and D62 as delivered then; where section 14 differs, section 14 is current.
 
 ## 1. Where it is
 
@@ -648,3 +647,41 @@ Known and left as they are:
   from the real site. It ran when served locally; how it behaves inside the Claude viewer was not checked (Print and
   Save a backup file are not expected to work there).
 - No GitHub Pages setting was changed and `main` was not touched.
+
+## 14. Internal forensic audit and corrections (D63)
+
+Full record: `docs/audit/math-arcade/` (`EVIDENCE-PACKAGE.md` for the 13 deliverables, `REMEDIATION.md` for defect to
+correction to test to verification traceability, the original audit reports, the defect register and every
+verification report, each committed before the corrections it led to).
+
+What changed for the learner and the grown-up, compared with sections 4 and 13:
+
+- **Saved progress:** a backup file is checked in full before anything changes and replacing asks first; unreadable
+  saved data is set aside with a recovery screen instead of being lost; a tab that lost saving ownership stays stopped;
+  a full device storage shows an "out of room" strip; history is capped per kind (about the latest 60 assessment parts
+  and 110 timed rounds, older ones let go, the dashboard says so) to stay under 1 MB at two years.
+- **Learning rules (section 4):** the mastery rule, Leitner intervals and how levels rise in ordinary play are
+  unchanged (proven against production's engine: 1,371,068 answers, 0 differences). New: in a round whose facts were
+  named in the address (`?facts=`), a fact repeated the same day rises at most once that day and earns 2 stars; while
+  more than 24 missed facts (12 in short sessions) wait, new facts are held, but at most for 2 days before 2 new facts
+  are added, and the dashboard says when new facts are slowed. Daily practice is always 54 questions (28 short). A
+  missed fact never comes back as the very next question; a miss on the last practice question is not asked again
+  that session.
+- **Coaching:** no strategy shows or says the product before the reveal; times-one and 5 x b hints were rewritten.
+  527 strategies and 1,219 equations are now checked (the figures 547 and 1,232 in sections 11 and 13 are from before).
+- **Play:** pause and a hidden tab hold every step; Enter always sends a typed answer; Hear speaks even with sound off;
+  the arcade uses device voices only, so nothing is sent off the device; races are decided by answers, not chance.
+- **Layout:** the coach fits small and sideways phones with the whole picture, a pinned "Your turn" and Hear, and a
+  "More below" cue; the quiz keypad stays on screen on small phones; contrast, focus rings, touch targets and reduced
+  motion were corrected.
+- **Simulations (replaces the table in 13.6; `node scripts/math-arcade-simulate.js`, 30 seeded runs, mastered at day
+  14, lowest / average / highest):** perfect, standard: 144 by day 8; perfect, short: 144 by day 14; 95%: 137 / 140.4 /
+  143; 90%: 130 / 137.2 / 141; 80%: 124 / 130.9 / 138; 70%: 117 / 123.5 / 131; 50%: 41 / 58 / 73; 20%: 0 / 0.8 / 3;
+  0%: 0. Short sessions: 90%: 113 / 121 / 128; 80%: 83 / 94.5 / 111; 50%: 18 / 30.2 / 45.
+- **Open and disclosed:** Y-01 (coach steps behind "More below" on very short wide windows), Y-02 (assessment keypad
+  partly below the fold at 720 x 540 and 800 x 600), V4-08 (a slow accurate child can lose at the opt-in arcade pace),
+  and the original "Disclose" items, including division not built (S-01).
+- **Rollback:** before merging, nothing to roll back (production is `1fc7149`). After merging, revert the merge
+  commit; data saved by the candidate opens in `1fc7149` with nothing lost (verified with really played data in both
+  directions).
+

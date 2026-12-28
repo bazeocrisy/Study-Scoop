@@ -42,7 +42,7 @@ export function createGalaxy({ profile, art, reduced }) {
     st.rock = { x: view.x1 + 220, y: 330 + Math.random() * 240, r: 118, rot: Math.random() * 6, show: true, shake: 0, home: 0 };
   }
 
-  function resolve({ type, tier = 0 }) {
+  function resolve({ type, tier = 0, drill = false }) {
     const r = st.rock;
     if (type === 'miss') {
       st.beam = 1; st.beamKind = 'wide'; r.shake = 1; st.shieldFlash = 1; st.phase = 'hold';
@@ -56,9 +56,11 @@ export function createGalaxy({ profile, art, reduced }) {
       fx.emit(r.x, r.y, 20 + tier * 10, { colors: ['#fff', '#fde047'], speed: 300, life: 0.7, gravity: 0, size: 9, shape: 'star' });
     }
     if (tier >= 1 && type === 'hit') st.ring = 1;
-    st.blasted++; st.inSector++;
+    // The same named fact again in its round (a drill, play.js) is blasted but not counted: "Blasted" on the score bar and
+    // the end screen then agrees with the trophy counter, which does not count it either.
+    if (!drill) { st.blasted++; st.inSector++; }
     let warped = false;
-    if (st.inSector >= PER_SECTOR) {
+    if (!drill && st.inSector >= PER_SECTOR) {
       st.inSector = 0; st.shields = 3;
       if (st.sector < SECTORS.length - 1) { st.sector++; warped = true; st.warp = 1; }
     }

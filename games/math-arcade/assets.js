@@ -6,30 +6,51 @@ const images = new Map();   // id -> { img, meta, ready }
 const tints = new Map();
 let manifest = null;
 
+/**
+ * A picture list of any shape becomes a safe one: only entries that are objects with an id and a file name are kept.
+ * Anything else ({}, [], { assets: null }, a list holding null or a number) gives no pictures, never an error.
+ */
+export function cleanManifest(data) {
+  const list = data && typeof data === 'object' && Array.isArray(data.assets) ? data.assets : [];
+  const ok = (m) => !!m && typeof m === 'object' && !Array.isArray(m) && typeof m.id === 'string' && m.id !== '' && typeof m.file === 'string' && m.file !== '';
+  return { assets: list.filter(ok) };
+}
+/** Never rejects: with no usable picture list the games draw their own pictures. */
 export async function loadManifest() {
   if (manifest) return manifest;
+  let data = null;
   try {
     const res = await fetch(new URL('./asset-manifest.json', import.meta.url));
-    manifest = await res.json();
-  } catch { manifest = { assets: [] }; }
+    data = await res.json();
+  } catch { data = null; }
+  if (manifest) return manifest;   // another call finished first
+  manifest = cleanManifest(data);
   for (const meta of manifest.assets) {
     if (meta.status !== 'installed') continue;
-    images.set(meta.id, { img: null, meta, ready: false, href: new URL(`./${meta.file}`, import.meta.url).href });
+    try { images.set(meta.id, { img: null, meta, ready: false, href: new URL(`./${meta.file}`, import.meta.url).href }); } catch { /* a file name that is not an address: no picture */ }
   }
   return manifest;
 }
+// A picture that failed to load is asked for once more, the next time something needs it, after this long.
+export const RETRY_AFTER_MS = 5000;
+const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 let inFlight = 0;
+/** One more try for a picture that failed, once the delay has passed (a brief network drop should not last all session). */
+function revive(e) {
+  if (e && e.failed && !e.retried && clock() - e.failedAt >= RETRY_AFTER_MS) { e.retried = true; e.failed = false; e.ready = false; e.img = null; }
+}
 /**
  * The entry for a picture. A picture is downloaded the first time something asks for it, so a learner's device only
  * fetches what is on screen (the equipped stadium, not all four).
  */
 function get(id) {
   const e = images.get(id);
+  revive(e);
   if (e && !e.img) {
     const img = e.img = new Image();
     inFlight++;
     img.onload = () => { e.ready = true; inFlight--; };
-    img.onerror = () => { e.ready = false; e.failed = true; inFlight--; };
+    img.onerror = () => { e.ready = false; e.failed = true; e.failedAt = clock(); inFlight--; };
     img.src = e.href;
   }
   return e;
@@ -40,7 +61,7 @@ export const want = (id) => { get(id); };
 export const loading = () => inFlight > 0;
 export const has = (id) => !!get(id)?.ready;
 /** The address of an installed picture for an <img> (it need not have finished loading); '' while pending or if it failed. */
-export const url = (id) => { const e = images.get(id); return e && !e.failed ? e.href : ''; };
+export const url = (id) => { const e = images.get(id); revive(e); return e && !e.failed ? e.href : ''; };
 
 /** Draw an installed picture into the box; returns false when the slot is still pending (the caller draws its own). */
 export function draw(g, id, x, y, w, h, { frame = 0, tint = '' } = {}) {
@@ -167,21 +188,35 @@ const strips = new Map();
  * its two ends, fading out toward the rim. Used on every second copy of a repeating background, so that two suns or
  * two moons are never on screen together.
  */
-function eraseDisc(ctx, cx, cy, r) {
-  const x0 = Math.max(0, cx - r - 6), y0 = Math.max(0, cy - r), w = Math.min(ctx.canvas.width - x0, 2 * r + 12), hgt = Math.min(ctx.canvas.height - y0, 2 * r);
-  const data = ctx.getImageData(x0, y0, w, hgt), d = data.data;
-  const avg = (xa, y) => { const o = [0, 0, 0]; let n = 0; for (let k = -2; k <= 2; k++) { const x = xa + k; if (x < 0 || x >= w) continue; const i = (y * w + x) * 4; o[0] += d[i]; o[1] += d[i + 1]; o[2] += d[i + 2]; n++; } return o.map((v) => v / n); };
+export function eraseDisc(ctx, cx, cy, r) {
+  // The strip repeats: its right edge joins its own left edge. A disc near an edge (the City moon) continues on the
+  // other side, so the box around the disc is read and written back around the join, never cut off at the edge.
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const w = Math.min(W, Math.ceil(2 * r + 12)), y0 = Math.max(0, Math.floor(cy - r)), hgt = Math.min(H - y0, Math.ceil(2 * r));
+  if (!(w > 0 && hgt > 0)) return;
+  const left = Math.floor(cx - r - 6), sx = ((left % W) + W) % W, first = Math.min(w, W - sx);
+  const box = document.createElement('canvas'); box.width = w; box.height = hgt;
+  const bx = box.getContext('2d', { willReadFrequently: true });
+  bx.drawImage(ctx.canvas, sx, y0, first, hgt, 0, 0, first, hgt);
+  if (first < w) bx.drawImage(ctx.canvas, 0, y0, w - first, hgt, first, 0, w - first, hgt);
+  const data = bx.getImageData(0, 0, w, hgt), d = data.data, mid = cx - left;
+  // The sky color beside the disc: the mean of a few pixels, or null when none of them is inside the box.
+  const avg = (xa, y) => { const o = [0, 0, 0]; let n = 0; for (let k = -2; k <= 2; k++) { const x = xa + k; if (x < 0 || x >= w) continue; const i = (y * w + x) * 4; o[0] += d[i]; o[1] += d[i + 1]; o[2] += d[i + 2]; n++; } return n ? o.map((v) => v / n) : null; };
   for (let y = 0; y < hgt; y++) {
     const dy = y0 + y - cy, half = Math.sqrt(Math.max(0, r * r - dy * dy));
-    const a = Math.floor(cx - half - x0), b = Math.ceil(cx + half - x0);
+    const a = Math.floor(mid - half), b = Math.ceil(mid + half);
     if (b - a < 4) continue;
-    const ca = avg(a - 3, y), cb = avg(b + 3, y);
+    const ca = avg(a - 3, y) || avg(b + 3, y), cb = avg(b + 3, y) || ca;
+    if (!ca || !cb) continue;   // no sky to copy from on this row: leave the picture as it is
     for (let x = Math.max(0, a); x <= Math.min(w - 1, b); x++) {
-      const t = (x - a) / (b - a), dist = Math.hypot(x0 + x - cx, dy) / r, al = dist < 0.8 ? 1 : Math.max(0, (1 - dist) / 0.2), i = (y * w + x) * 4;
+      const t = (x - a) / (b - a), dist = Math.hypot(x - mid, dy) / r, al = dist < 0.8 ? 1 : Math.max(0, (1 - dist) / 0.2), i = (y * w + x) * 4;
       for (let k = 0; k < 3; k++) d[i + k] = Math.round(d[i + k] * (1 - al) + (ca[k] * (1 - t) + cb[k] * t) * al);
     }
   }
-  ctx.putImageData(data, x0, y0);
+  bx.putImageData(data, 0, 0);
+  const back = (from, to, wide) => { ctx.clearRect(to, y0, wide, hgt); ctx.drawImage(box, from, 0, wide, hgt, to, y0, wide, hgt); };
+  back(0, sx, first);
+  if (first < w) back(first, 0, w - first);
 }
 function stripOf(id, period, blend, once) {
   const key = `${id}|${period}|${blend}`;

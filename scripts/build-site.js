@@ -127,8 +127,9 @@ const readJSON = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 // D55: every published page reads aloud with the most natural voice on the device. The build links js/natural-voice.js
 // as the first script in each page's <head>; the source pages (and their audited hashes) are unchanged. Pages with their
 // own voice design are left alone: the Fraction Championship keeps personal lines on device voices, and Fraction Flavors
-// already ranks voices the same way.
-export const OWN_VOICE = ['games/fraction-championship.html', 'games/fraction-flavors.html'];
+// already ranks voices the same way. The Math Arcade promises that nothing is sent anywhere, so it uses device voices only
+// (games/math-arcade/audio.js) and must not get this script, which prefers online voices.
+export const OWN_VOICE = ['games/fraction-championship.html', 'games/fraction-flavors.html', 'games/math-arcade.html'];
 export function withNaturalVoice(html, rel) {
   const up = '../'.repeat(rel.split('/').length - 1);
   const tag = `<script src="${up}js/natural-voice.js"></script>`;
@@ -221,6 +222,18 @@ export function verifySite(dir) {
     }
   }
   for (const rel of files) if (/\.(css|js)$/.test(rel) && !used.has(rel)) problems.push(`${rel} is published but never used`);
+
+  // Math Arcade: the Rewards shop shows a small copy (art/thumb-<picture>.webp, made by scripts/make-arcade-thumbs.py) of
+  // each stadium, bat, batter, ship, car and track. Each copy must be published and small, and none may be a stray.
+  if (has('games/math-arcade/asset-manifest.json')) {
+    const SHOP_PICTURES = /^(?:derby-stadium|derby-bat|derby-batter|galaxy-ship|racers-car|racers-bg)-[a-z0-9]+$/;
+    const want = (readJSON(path.join(dir, 'games/math-arcade/asset-manifest.json')).assets || []).filter((a) => a.status === 'installed' && SHOP_PICTURES.test(a.id)).map((a) => `games/math-arcade/art/thumb-${a.id}.webp`);
+    for (const rel of want) {
+      if (!has(rel)) problems.push(`${rel} is missing: run python3 scripts/make-arcade-thumbs.py`);
+      else if (fs.statSync(path.join(dir, rel)).size > 20000) problems.push(`${rel} is too big for a shop thumbnail (over 20 KB)`);
+    }
+    for (const rel of files) if (/^games\/math-arcade\/art\/thumb-/.test(rel) && !want.includes(rel)) problems.push(`${rel} is a thumbnail with no shop picture`);
+  }
 
   // Weekly data: valid, listed, complete, and every picture it names exists.
   if (has('data/weeks.json')) {

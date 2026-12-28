@@ -10,7 +10,7 @@ export const START = new Date(2026, 11, 19, 10, 0, 0).getTime();   // a fixed fi
 /**
  * size       'standard' | 'short'
  * days       how many days to play
- * accuracy   chance that a first answer is right (1 = a perfect learner)
+ * accuracy   chance that a first answer is right (1 = a perfect learner, 0 = a learner who misses every first try)
  * ms         answer time in ms (keyMs, the time to the first digit, is ms minus typing)
  * skip       plan days (1-based) with no practice
  * start      the first morning (ms); a fixed date unless given
@@ -23,7 +23,9 @@ export function simulate({ size = 'standard', days = 14, seed = 1, accuracy = 1,
     let now = start + d * DAY;
     if (skip.includes(d + 1)) { daily.push({ day: d + 1, skipped: true, practice: 0, check: 0, questions: 0, seen: E.seenCount(state), mastered: E.masteredCount(state) }); continue; }
     E.ensureGoal(state, now, cfg);
+    const missedAtStart = E.groups(state, now, cfg).missed.length;
     const s = E.buildSession(state, now, { size, seed: seed * 1000 + d }, cfg);
+    const built = s.queue.length;   // the practice part as built, before any missed fact is brought back
     const answer = (id, mixed, coached) => {
       now += ms + 1500;
       const right = accuracy >= 1 || rand() < accuracy;
@@ -40,7 +42,7 @@ export function simulate({ size = 'standard', days = 14, seed = 1, accuracy = 1,
     for (s.index = 0; s.index < s.queue.length; s.index++) { const q = s.queue[s.index]; answer(q.id, q.mixed, true); practice++; }
     for (const id of s.check) answer(id, true, false);
     E.dayLog(state, now).sessions++;
-    daily.push({ day: d + 1, skipped: false, practice, check: s.check.length, questions: practice + s.check.length, fresh: s.queue.filter((q) => q.part === 'fresh').length, seen: E.seenCount(state), mastered: E.masteredCount(state) });
+    daily.push({ day: d + 1, skipped: false, practice, check: s.check.length, questions: practice + s.check.length, fresh: s.queue.filter((q) => q.part === 'fresh').length, built, missedAtStart, seen: E.seenCount(state), mastered: E.masteredCount(state) });
   }
   return { state, daily, mastered: E.masteredCount(state), seen: E.seenCount(state), end: start + (days - 1) * DAY + 3600000 };
 }
