@@ -8,7 +8,7 @@ https://bazeocrisy.github.io/Study-Scoop/games/math-arcade.html). Nothing here i
 
 | Item | Value |
 |---|---|
-| Pull request (open, do not merge) | see `STATUS.md` on the branch (pull request for `feature/math-arcade-division-basketball`) |
+| Pull request (open, do not merge) | the open pull request from branch `feature/math-arcade-division-basketball` (https://github.com/bazeocrisy/Study-Scoop/pulls) |
 | Branch | `feature/math-arcade-division-basketball` |
 | Release candidate | the pull request's head commit (product code from commit `4048ec0` plus a two-line trophy fix) |
 | Diff | `git diff e55b993 <head>` |
