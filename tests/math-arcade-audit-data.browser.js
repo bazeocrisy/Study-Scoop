@@ -681,7 +681,7 @@ try {
     const t0 = Date.now();
     await open('#/', 8000);
     const took = Date.now() - t0;
-    eq([await count('.home'), await count('#arcade .loading'), await count('.game-card span.game-pic svg'), await count('.game-card img')], [1, 0, 3, 0], 'R-26: with the picture list hung, home is drawn with the code-drawn pictures');
+    eq([await count('.home'), await count('#arcade .loading'), await count('.game-card span.game-pic svg'), await count('.game-card img')], [1, 0, 4, 0], 'R-26: with the picture list hung, home is drawn with the code-drawn pictures (four games)');
     expect(took < 7000, `R-26: within a few seconds (${took} ms; it used to wait for ever)`);
     await open('#/play/derby?facts=2x2', 8000); await asking();
     await tap(4); await go(); await b.waitFor('__arcadePlay.state().answered >= 1', 10000);
@@ -694,7 +694,7 @@ try {
       await open('#/', 8000);
       eq([await count('.home'), await count('#arcade .loading')], [1, 0], `R-26: a malformed picture list (${shape}) does not stop the arcade`);
       await open('#/rewards', 8000);
-      eq(await count('.shop-item'), 31, `R-26: (${shape}) the shop is drawn`);
+      eq(await count('.shop-item'), 43, `R-26: (${shape}) the shop is drawn (31 items, and 12 for Basketball Shootout)`);
       eq(errorsFrom(from), [], `R-26: (${shape}) no script errors`);
     }
     await away(); await b.js('sessionStorage.clear();');

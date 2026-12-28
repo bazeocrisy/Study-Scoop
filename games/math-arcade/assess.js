@@ -6,6 +6,7 @@ import * as store from './store.js';
 import * as audio from './audio.js';
 import { now } from './clock.js';
 import { h, clear } from './dom.js';
+import { paintQuestion } from './question.js';
 
 /**
  * run = { kind: 'check' | 'part' | 'fluency', items: [ids], answers: [{ id, answer, ms }], seconds?, elapsed, qMs }
@@ -19,7 +20,7 @@ import { h, clear } from './dom.js';
  * The run object is saved after every answer by `persist`, so a refresh continues at the same question.
  */
 export function runQuiz(root, { title, run, persist, onDone, onExit }) {
-  const db = store.load();
+  const db = store.book();   // the book of the operation being tested (multiplication or division)
   const timed = !!run.seconds, limit = timed ? run.seconds * 1000 : Infinity, cap = E.CONFIG.responseCapMs;
   run.elapsed = Math.max(0, Number(run.elapsed) || 0); run.qMs = Math.max(0, Number(run.qMs) || 0);
   const S = { input: '', keyAt: NaN, said: -1, byKeyboard: false, closed: false, locked: false, running: false, last: 0, sinceSave: 0, timer: 0 };
@@ -56,14 +57,14 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
     const i = run.answers.length;
     if (i >= run.items.length) return;
     const f = E.getFact(run.items[i]);
-    qFact.textContent = `${f.a} × ${f.b}`;
+    paintQuestion(qLine, f, qAns);
     view.dataset.fact = f.id;
     qAns.textContent = S.input || '\u00a0'; qAns.classList.toggle('empty', !S.input);
     count.textContent = run.kind === 'fluency' ? `Answered: ${i}` : `Question ${i + 1} of ${run.items.length}`;
     pad.querySelector('.key-go').disabled = !S.input;
     if (S.said !== i) {
       S.said = i;
-      const words = `${run.kind === 'fluency' ? '' : `Question ${i + 1} of ${run.items.length}: `}${audio.factWords(f.a, f.b)}`;
+      const words = `${run.kind === 'fluency' ? '' : `Question ${i + 1} of ${run.items.length}: `}${E.factWords(f)}`;
       // Written a moment later (and emptied first), so the first question and a repeated fact are announced too.
       live.textContent = '';
       setTimeout(() => { if (!S.closed && S.said === i) live.textContent = words; }, 60);
@@ -227,8 +228,8 @@ export function resultView(a, { onBack, backLabel = 'Done' }) {
       `Time: ${fmtClock(a.seconds)}${a.limitSeconds ? ` of ${fmtClock(a.limitSeconds)}` : ''}`,
       a.perMinute !== null && a.perMinute !== undefined ? ` · ${a.perMinute} correct per minute` : '',
       a.skipped ? ` · ${a.skipped} skipped` : ''),
-    missed.length ? h('div', {}, h('h2', {}, 'Facts to practice'), h('ul', { class: 'result-list' }, missed.map((i) => { const f = E.getFact(i.id); return h('li', {}, h('b', {}, `${f.a} × ${f.b} = ${f.answer}`), h('span', {}, i.answer === null ? ' (skipped)' : ` (answered ${i.answer})`)); })))
+    missed.length ? h('div', {}, h('h2', {}, 'Facts to practice'), h('ul', { class: 'result-list' }, missed.map((i) => { const f = E.getFact(i.id); return h('li', {}, h('b', {}, E.factFull(f)), h('span', {}, i.answer === null ? ' (skipped)' : ` (answered ${i.answer})`)); })))
       : h('p', { class: 'result-all' }, 'Every answer was correct. Fantastic!'),
-    h('details', {}, h('summary', {}, `All ${a.total} answers`), h('ul', { class: 'result-list all' }, a.items.map((i) => { const f = E.getFact(i.id); return h('li', { class: i.ok ? 'ok' : 'no' }, `${i.ok ? '✓' : '✗'} ${f.a} × ${f.b} = ${f.answer}`, i.ok ? '' : i.answer === null ? ' (skipped)' : ` (answered ${i.answer})`); }))),
+    h('details', {}, h('summary', {}, `All ${a.total} answers`), h('ul', { class: 'result-list all' }, a.items.map((i) => { const f = E.getFact(i.id); return h('li', { class: i.ok ? 'ok' : 'no' }, `${i.ok ? '✓' : '✗'} ${E.factFull(f)}`, i.ok ? '' : i.answer === null ? ' (skipped)' : ` (answered ${i.answer})`); }))),
     h('button', { class: 'btn btn-go', type: 'button', onclick: onBack }, backLabel));
 }

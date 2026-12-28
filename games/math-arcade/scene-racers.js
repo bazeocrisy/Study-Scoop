@@ -225,7 +225,7 @@ export function createRacers({ profile, art, reduced }) {
     // gate sign carrying the fact, and the race map
     // (on a narrow screen the sign and the map move to where they can be seen)
     const sx = narrow ? view.x1 - 215 : 1270, sy = narrow ? 300 : 190; st.narrow = narrow;
-    if (st.fact && !st.over && !st.answered) { g.fillStyle = '#334155'; g.fillRect(sx - 180, sy - 60, 14, ROAD_TOP - sy + 60); g.fillRect(sx + 166, sy - 60, 14, ROAD_TOP - sy + 60); factTag(g, `${st.fact.a} × ${st.fact.b}`, sx, sy, 100, '#fde047', '#0f172a', '#0f172a'); }
+    if (st.fact && !st.over && !st.answered) { g.fillStyle = '#334155'; g.fillRect(sx - 180, sy - 60, 14, ROAD_TOP - sy + 60); g.fillRect(sx + 166, sy - 60, 14, ROAD_TOP - sy + 60); factTag(g, st.fact, sx, sy, 100, '#fde047', '#0f172a', '#0f172a'); }
     const mx = Math.max(40, view.x0 + 24);
     rr(g, mx, 30, 620, 96, 22); g.fillStyle = 'rgba(15,23,42,.72)'; g.fill();
     label(g, `Race ${st.race}`, mx + 24, 58, 30, '#e2e8f0', '', 'left');

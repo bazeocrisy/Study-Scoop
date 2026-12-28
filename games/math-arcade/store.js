@@ -31,8 +31,8 @@ export function blankProfile() {
   return {
     nickname: '',
     stars: 0, starsEarned: 0,
-    owned: ['stadium-sandlot', 'bat-wood', 'jersey-blue', 'ship-comet', 'blaster-spark', 'car-zip', 'track-meadow', 'paint-red'],
-    equipped: { stadium: 'stadium-sandlot', bat: 'bat-wood', jersey: 'jersey-blue', ship: 'ship-comet', blaster: 'blaster-spark', car: 'car-zip', track: 'track-meadow', paint: 'paint-red' },
+    owned: ['stadium-sandlot', 'bat-wood', 'jersey-blue', 'ship-comet', 'blaster-spark', 'car-zip', 'track-meadow', 'paint-red', 'court-gym', 'uniform-home', 'ball-classic'],
+    equipped: { stadium: 'stadium-sandlot', bat: 'bat-wood', jersey: 'jersey-blue', ship: 'ship-comet', blaster: 'blaster-spark', car: 'car-zip', track: 'track-meadow', paint: 'paint-red', court: 'court-gym', uniform: 'uniform-home', ball: 'ball-classic' },
     trophies: {},
     // challengeDays: different days with a finished daily challenge (lastChallengeDay is the newest of them).
     counters: { correct: 0, bestStreak: 0, homeRuns: 0, asteroids: 0, races: 0, wins: 0, challenges: 0, sectors: 0, challengeDays: 0, lastChallengeDay: '' },
@@ -43,6 +43,31 @@ export function blankSettings() {
   return { volume: 0.7, muted: false, narration: true, motion: 'auto', pace: 'relaxed', size: 'standard', fluencyGoalMs: 3000 };
 }
 export const blank = () => ({ ...E.blankState(), schema: SCHEMA, profile: blankProfile(), settings: blankSettings() });
+
+// ---- one book of learning data per operation (D64) -------------------------------------------------------------------
+// The saved object is the multiplication book itself (unchanged from every earlier save), with the division book in
+// `div`. A book holds the learning data: facts, days, sessions, today's challenge, assessments and plans. Stars, the
+// shop, trophies and settings are shared: the division book reaches them through two read-only links that are not
+// saved (not enumerable), so every screen can use either book the same way.
+export const BOOK_FIELDS = ['facts', 'days', 'sessions', 'current', 'assessments', 'plan', 'assessRun', 'goal', 'freeRun', 'namedPaid'];
+function bookOf(state) { const b = { op: 'div' }; for (const k of BOOK_FIELDS) if (state[k] !== undefined) b[k] = state[k]; b.schema = SCHEMA; return b; }
+function link(root) {
+  const d = root.div;
+  if (!d || Object.prototype.hasOwnProperty.call(d, 'profile')) return d;
+  Object.defineProperty(d, 'profile', { get: () => root.profile, enumerable: false, configurable: true });
+  Object.defineProperty(d, 'settings', { get: () => root.settings, enumerable: false, configurable: true });
+  return d;
+}
+/** The operation chosen on the home screen ('mul' or 'div'), remembered in the settings. */
+export const opNow = (root = load()) => (root.settings && root.settings.op === 'div' ? 'div' : 'mul');
+/** The book of learning data for an operation (default: the one chosen). The multiplication book is the saved object. */
+export function book(op = opNow()) {
+  const root = load();
+  if (op !== 'div') return root;
+  if (!root.div) root.div = { ...E.blankState('div'), schema: SCHEMA };
+  return link(root);
+}
+
 
 /** The nickname rule, used wherever a nickname comes in (the grown-up page and a backup file). */
 export const cleanNickname = (text) => String(text ?? '').replace(/[^\p{L}\p{N} '-]/gu, '').trim().slice(0, 16);
@@ -63,8 +88,10 @@ const BIG = 1e15;
  * Only the object's own, known fields are copied, so nothing in a file can add a field, change a type or reach the
  * prototype. Valid data comes out equal to what went in. Throws when the data is not arcade data at all.
  */
-export function normalize(input) {
+export function normalize(input, op = 'mul') {
   const tell = { bad: 0, fixed: 0 };
+  // A fact of this book's operation (the division book, `div`, holds only division facts: see bookFields below).
+  const factOk = (id) => { const f = E.getFact(id); return !!f && f.op === op; };
   const num = (v, { min = 0, max = BIG, int = false, def = 0 } = {}) => {
     let n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
     if (typeof v !== 'number' || !Number.isFinite(n)) tell.fixed++;
@@ -79,7 +106,7 @@ export function normalize(input) {
   const str = (v, max = 60) => { if (typeof v !== 'string') { tell.fixed++; return ''; } return v.slice(0, max); };
   const oneOf = (v, choices, def) => { if (choices.includes(v)) return v; tell.fixed++; return def; };
   const list = (v) => { if (Array.isArray(v)) return v; if (v !== undefined && v !== null) tell.bad++; return []; };
-  const factIds = (v, max = 400) => { const out = []; for (const id of list(v)) { if (typeof id === 'string' && E.getFact(id)) out.push(id); else tell.bad++; } return out.slice(0, max); };
+  const factIds = (v, max = 400) => { const out = []; for (const id of list(v)) { if (typeof id === 'string' && factOk(id)) out.push(id); else tell.bad++; } return out.slice(0, max); };
   const dayList = (v) => { const out = []; for (const d of list(v)) { if (isDay(d)) { if (!out.includes(d)) out.push(d); } else tell.bad++; } return out; };
   const game = (v) => (typeof v === 'string' && has(GAME_NAMES, v) ? v : '');
   const answerOk = (v) => v === null || v === undefined || Number.isInteger(v) && v >= 0 && v <= 999;
@@ -97,12 +124,13 @@ export function normalize(input) {
   if (!isObj(input) || input.schema !== SCHEMA) throw new Error('not arcade data');
   if (!isObj(input.facts) || !isObj(input.days)) throw new Error('not arcade data');
   const out = blank();
+  if (op === 'div') out.op = 'div';
 
   // facts: only the 144, every field the type the engine uses
   const BLANK = E.blankRecord('');
   for (const id of Object.keys(input.facts)) {
     const r = input.facts[id];
-    if (!E.getFact(id) || !isObj(r)) { tell.bad++; continue; }
+    if (!factOk(id) || !isObj(r)) { tell.bad++; continue; }
     const c = E.blankRecord(id);
     for (const k of Object.keys(BLANK)) {
       if (k === 'id' || k === 'history' || !has(r, k) || r[k] === undefined) continue;
@@ -148,7 +176,7 @@ export function normalize(input) {
     if (!isObj(a) || typeof a.id !== 'string' || !a.id || a.id.length > 40 || known.has(a.id) || !Array.isArray(a.items)) { tell.bad++; continue; }
     const items = [];
     for (const it of a.items) {
-      if (!isObj(it) || !E.getFact(it.id) || !answerOk(it.answer)) { tell.bad++; continue; }
+      if (!isObj(it) || !factOk(it.id) || !answerOk(it.answer)) { tell.bad++; continue; }
       items.push({ id: it.id, answer: it.answer ?? null, ms: opt(it, 'ms', (v) => num(v), 0) });
     }
     // Time and rate are checked against each other and against the score worked out from the answers: a file cannot
@@ -207,7 +235,7 @@ export function normalize(input) {
     if (!isObj(r) || !kinds.includes(r.kind) || !Array.isArray(r.items) || !Array.isArray(r.answers)) return null;
     const items = factIds(r.items, 200), answers = [];
     for (const x of r.answers) {
-      if (!isObj(x) || !E.getFact(x.id) || !answerOk(x.answer)) return null;
+      if (!isObj(x) || !factOk(x.id) || !answerOk(x.answer)) return null;
       answers.push({ id: x.id, answer: x.answer ?? null, ms: opt(x, 'ms', (v) => num(v), 0) });
     }
     if (!items.length || answers.length > items.length) return null;
@@ -226,14 +254,14 @@ export function normalize(input) {
   const cur = input.current;
   if (isObj(cur)) {
     const queue = [];
-    for (const q of list(cur.queue).slice(0, 600)) { if (isObj(q) && E.getFact(q.id)) queue.push({ id: q.id, part: oneOf(q.part, ['warmup', 'missed', 'fresh', 'mixed', 'again'], 'mixed'), mixed: q.mixed === true }); else tell.bad++; }
+    for (const q of list(cur.queue).slice(0, 600)) { if (isObj(q) && factOk(q.id)) queue.push({ id: q.id, part: oneOf(q.part, ['warmup', 'missed', 'fresh', 'mixed', 'again'], 'mixed'), mixed: q.mixed === true }); else tell.bad++; }
     const check = factIds(cur.check, 40);
     if (isDay(cur.day) && queue.length && check.length && isObj(cur.tally)) {
       const c = { id: str(cur.id, 40), day: cur.day, size: oneOf(cur.size, ['standard', 'short'], 'standard'), game: game(cur.game), startedAt: num(cur.startedAt), finishedAt: opt(cur, 'finishedAt', (v) => num(v), 0),
         activeMs: opt(cur, 'activeMs', (v) => num(v), 0), planDay: opt(cur, 'planDay', (v) => num(v, { min: 1, int: true, def: 1 }), 1),
         queue, index: opt(cur, 'index', (v) => num(v, { max: queue.length, int: true }), 0), requeues: {}, check, checkIndex: 0, checkAnswers: [],
         tally: tally(cur.tally, ['checkCorrect']), done: cur.done === true, intros: {}, pending: typeof cur.pending === 'string' && cur.pending.length <= 24 ? cur.pending : null };
-      if (isObj(cur.requeues)) for (const k of Object.keys(cur.requeues)) if (E.getFact(k)) c.requeues[k] = count(cur.requeues[k]);
+      if (isObj(cur.requeues)) for (const k of Object.keys(cur.requeues)) if (factOk(k)) c.requeues[k] = count(cur.requeues[k]);
       if (isObj(cur.intros)) for (const k of ['warmup', 'missed', 'fresh', 'mixed']) if (cur.intros[k]) c.intros[k] = 1;
       if (round(cur.round)) c.round = round(cur.round);
       if (cur.missionMet === true) c.missionMet = true;
@@ -251,10 +279,10 @@ export function normalize(input) {
   const fr = input.freeRun;
   if (isObj(fr)) {
     if (game(fr.game) && isDay(fr.day) && isObj(fr.tally)) {
-      const c = { game: fr.game, startedAt: num(fr.startedAt), at: num(fr.at), day: fr.day, n: opt(fr, 'n', (v) => num(v, { max: 10, int: true }), 0), cur: typeof fr.cur === 'string' && E.getFact(fr.cur) ? fr.cur : null,
+      const c = { game: fr.game, startedAt: num(fr.startedAt), at: num(fr.at), day: fr.day, n: opt(fr, 'n', (v) => num(v, { max: 10, int: true }), 0), cur: typeof fr.cur === 'string' && factOk(fr.cur) ? fr.cur : null,
         first: factIds(fr.first, 144), recent: factIds(fr.recent, 10), returns: [], tally: tally(fr.tally), activeMs: opt(fr, 'activeMs', (v) => num(v), 0),
         missed: fr.missed === true, missionMet: fr.missionMet === true, seed: opt(fr, 'seed', count, 0) };
-      for (const r of list(fr.returns).slice(0, 20)) { if (isObj(r) && E.getFact(r.id)) c.returns.push({ id: r.id, at: count(r.at) }); else tell.bad++; }
+      for (const r of list(fr.returns).slice(0, 20)) { if (isObj(r) && factOk(r.id)) c.returns.push({ id: r.id, at: count(r.at) }); else tell.bad++; }
       if (round(fr.round)) c.round = round(fr.round);
       if (race(fr.scene)) c.scene = race(fr.scene);
       if (typeof fr.named === 'boolean') c.named = fr.named;   // a first question named by the address (no mixed-practice credit)
@@ -302,8 +330,18 @@ export function normalize(input) {
   bs.pace = opt(s, 'pace', (v) => oneOf(v, ['relaxed', 'arcade'], 'relaxed'), 'relaxed');
   bs.size = opt(s, 'size', (v) => oneOf(v, ['standard', 'short'], 'standard'), 'standard');
   bs.fluencyGoalMs = opt(s, 'fluencyGoalMs', (v) => num(v, { min: 500, max: 20000, def: 3000 }), 3000);
+  if (has(s, 'op')) bs.op = oneOf(s.op, ['mul', 'div'], 'mul');
   extras(s, bs);
 
+  // Division (D64): its own book of learning data, checked by the same rules. Optional: a save without it (every save
+  // before division) has none, and the current production code, which does not know it, leaves it out on reading.
+  if (op === 'mul' && input.div !== undefined && input.div !== null) {
+    if (isObj(input.div) && isObj(input.div.facts) && isObj(input.div.days)) {
+      const sub = normalize({ ...input.div, schema: SCHEMA, profile: undefined, settings: undefined }, 'div');
+      tell.bad += sub.bad; tell.fixed += sub.fixed;
+      out.div = bookOf(sub.state);
+    } else tell.bad++;
+  }
   compact(out);
   // Last, prove the clean copy can be used: the numbers every screen starts from must work on it.
   const t = Date.now();
@@ -325,6 +363,7 @@ export function normalize(input) {
  */
 export function compact(state) {
   let cut = false;
+  if (state.div && state.div !== state && compact(state.div)) cut = true;
   const keep = Math.max(CAPS.factDays, E.CONFIG.mastery.distinctDays + 1);
   for (const id of Object.keys(state.facts)) {
     const r = state.facts[id];
@@ -513,7 +552,9 @@ export function exportText() { return JSON.stringify(load(), null, 1); }
 /** What a state holds, in a few numbers a grown-up can compare. */
 export function describe(state) {
   const days = Object.keys(state.days).filter((k) => state.days[k].attempts > 0).sort();
-  return { practiced: E.seenCount(state), mastered: E.masteredCount(state), stars: state.profile.stars, sessions: state.sessions.length, daysPracticed: days.length, lastDay: days[days.length - 1] || '', nickname: state.profile.nickname };
+  // division numbers only where there is a division book (D64)
+  const dv = state.div ? { divPracticed: E.seenCount(state.div), divMastered: E.masteredCount(state.div) } : {};
+  return { practiced: E.seenCount(state), mastered: E.masteredCount(state), ...dv, stars: state.profile.stars, sessions: state.sessions.length, daysPracticed: days.length, lastDay: days[days.length - 1] || '', nickname: state.profile.nickname };
 }
 /**
  * Read a backup file without changing anything. Returns { state, info } or throws an Error whose message can be shown.

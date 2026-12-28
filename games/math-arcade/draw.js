@@ -1,3 +1,4 @@
+import { factText } from './engine.js';
 // Shared canvas helpers for the three game scenes. Scenes draw in a 1600 × 900 space; play.js scales it to the screen.
 export const W = 1600, H = 900;
 export const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -13,15 +14,32 @@ export function rr(g, x, y, w, h, r) {
   g.closePath();
 }
 export function label(g, text, x, y, size, fill = '#fff', stroke = '', align = 'center') {
+  if (text && typeof text === 'object') { if (text.op === 'div') { ldiv(g, text, x, y, size, fill, align); return; } text = factText(text); }
   g.font = `800 ${size}px "Baloo 2", "Fredoka", system-ui, sans-serif`;
   g.textAlign = align; g.textBaseline = 'middle';
   if (stroke) { g.lineWidth = Math.max(4, size / 7); g.strokeStyle = stroke; g.lineJoin = 'round'; g.strokeText(text, x, y); }
   g.fillStyle = fill; g.fillText(text, x, y);
 }
+// A fact given as an object is drawn as a question: "7 × 8", or for division the long-division sign with the divisor
+// outside and the dividend under the bar (D64). The answer is never drawn.
+const ldivParts = (g, f, size) => { const dv = g.measureText(String(f.b)).width, dd = g.measureText(String(f.a)).width; return { dv, dd, gap: size * 0.16, curve: size * 0.3 }; };
+function ldivWidth(g, f, size) { const p = ldivParts(g, f, size); return p.dv + p.gap + p.curve + p.dd + size * 0.12; }
+function ldiv(g, f, x, y, size, fill, align) {
+  g.font = `800 ${size}px "Baloo 2", "Fredoka", system-ui, sans-serif`;
+  const p = ldivParts(g, f, size), w = ldivWidth(g, f, size);
+  const x0 = align === 'left' || align === 'start' ? x : align === 'right' || align === 'end' ? x - w : x - w / 2;
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = fill; g.strokeStyle = fill;
+  g.fillText(String(f.b), x0, y + size * 0.06);
+  const bx = x0 + p.dv + p.gap, top = y - size * 0.62, bottom = y + size * 0.55;
+  g.lineWidth = Math.max(3, size / 12); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(bx, top); g.quadraticCurveTo(bx + p.curve * 1.3, (top + bottom) / 2, bx, bottom); g.stroke();
+  g.beginPath(); g.moveTo(bx, top); g.lineTo(bx + p.curve + p.dd + size * 0.12, top); g.stroke();
+  g.fillText(String(f.a), bx + p.curve, y + size * 0.1);
+}
 /** A fact tag: a rounded sign with big numbers, used on the ball, the asteroid and the race gate. */
 export function factTag(g, text, x, y, size, bg = '#ffffff', fg = '#0f172a', ring = '#0f172a') {
   g.font = `800 ${size}px "Baloo 2", "Fredoka", system-ui, sans-serif`;
-  const w = g.measureText(text).width + size * 0.9, h = size * 1.5;
+  const w = (text && typeof text === 'object' ? (text.op === 'div' ? ldivWidth(g, text, size) : g.measureText(factText(text)).width) : g.measureText(text).width) + size * 0.9, h = size * 1.5;
   rr(g, x - w / 2, y - h / 2, w, h, h / 2.6);
   g.fillStyle = bg; g.fill(); g.lineWidth = Math.max(4, size / 9); g.strokeStyle = ring; g.stroke();
   label(g, text, x, y + size * 0.06, size, fg);

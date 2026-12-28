@@ -15,7 +15,7 @@ const STATUS = {
   mastered: { name: 'Mastered', mark: '★' },
 };
 const KIND = { i: 'Correct, independent', a: 'Correct with help', x: 'Missed' };
-const WHERE = { derby: 'Home Run Derby', galaxy: 'Math Galaxy', racers: 'Multiplication Racers', check: 'Daily check', part: 'Assessment', fluency: 'Timed fluency' };
+const WHERE = { derby: 'Home Run Derby', galaxy: 'Math Galaxy', racers: 'Math Racers', hoops: 'Basketball Shootout', check: 'Daily check', part: 'Assessment', fluency: 'Timed fluency' };
 const when = (t) => (t ? new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '–');
 
 function tile(label, value, note, key) { return h('div', { class: 'tile', dataset: { tile: key } }, h('small', {}, label), h('b', {}, value), note ? h('span', {}, note) : null); }
@@ -65,13 +65,64 @@ const WARN = {
   full: 'This device is out of room, so new progress is not being saved. Free up some space on the device (for example, clear other saved site data), then come back. The numbers below include what was done on this visit.',
 };
 
-export function dashboardView(root, { onBack, tools }) {
-  const db = store.load();
+/**
+ * The grown-up dashboard for one operation's book (multiplication or division, D64; the one chosen on the home screen
+ * unless `op` says). The two are reported apart; printing adds the other operation's report after this one.
+ */
+export function dashboardView(root, { onBack, tools, op = store.opNow() }) {
+  const db = store.book(op);
   const t = now(), sum = E.summary(db, t), ps = E.planStatus(db, t);
   const goalSec = Math.round(sum.goalMs / 100) / 10;
-  const hold = E.newFactHold(db, t, db.settings.size);
-  const again = () => dashboardView(root, { onBack, tools });
+  const again = () => dashboardView(root, { onBack, tools, op });
   const notice = store.loadNotice();
+  const mine = opReport(db, op, t), showFact = mine.showFact;
+  // Printing adds the other operation's report, so the paper copy holds both (it is not on the screen).
+  const otherOp = op === 'div' ? 'mul' : 'div';
+  const printOther = () => { if (!body.isConnected || body.querySelector('[data-print-op]')) return; body.insertBefore(h('div', { class: 'print-other', dataset: { printOp: otherOp } }, h('h2', { class: 'print-other-title' }, otherOp === 'div' ? 'Division report' : 'Multiplication report'), opReport(store.book(otherOp), otherOp, t).nodes), settingsBox); };
+  const dropOther = () => { body.querySelector('[data-print-op]')?.remove(); };
+  const name = db.profile.nickname || 'Your learner';
+  let settingsBox = null;
+  const body = h('section', { class: 'dash', dataset: { reportOp: op } },
+    h('header', { class: 'dash-head' },
+      h('button', { class: 'btn btn-quiet no-print', type: 'button', onclick: onBack }, '‹ Math Arcade'),
+      h('h1', {}, 'Grown-up Dashboard'),
+      h('button', { class: 'btn no-print', type: 'button', dataset: { act: 'print' }, onclick: () => window.print() }, '🖨 Print report')),
+    h('p', { class: 'dash-sub' }, `${name}'s ${op === 'div' ? 'division' : 'multiplication'} facts, 1 to 12. Report made ${fmtDay(E.dayKey(t))}. Saved only in this browser.`),
+    h('div', { class: 'op-switch no-print', role: 'group', 'aria-label': 'Which report' }, ['mul', 'div'].map((o) => h('button', { class: `btn btn-small${o === op ? ' on' : ''}`, type: 'button', 'aria-pressed': String(o === op), dataset: { report: o }, onclick: () => { dashboardView(root, { onBack, tools, op: o }); root.querySelector(`[data-report="${o}"]`)?.focus(); } }, o === 'div' ? '÷ Division report' : '× Multiplication report'))),
+    WARN[store.saveState()] ? h('p', { class: 'warn', dataset: { save: store.saveState() } }, WARN[store.saveState()]) : null,
+    notice ? h('div', { class: 'warn', dataset: { notice: 'aside' } },
+      h('p', {}, notice.copied ? 'Some saved progress on this device could not be read and was left out. A copy of the saved data as it was is kept on this device, so nothing is lost without a trace.' : 'Some saved progress on this device could not be read and was left out. There was no room to keep a copy of it.'),
+      notice.copied ? h('div', { class: 'row no-print' },
+        h('button', { class: 'btn btn-small', type: 'button', dataset: { act: 'aside-file' }, onclick: () => saveFile(store.asideText(), 'math-arcade-old-data.txt', 'text/plain') }, 'Save the old data as a file'),
+        h('button', { class: 'btn btn-small', type: 'button', dataset: { act: 'aside-clear' }, onclick: () => { store.clearAside(); again(); } }, 'Remove the old copy')) : null) : null,
+
+    ...mine.nodes,
+    settingsBox = h('div', { class: 'no-print' },
+      h('h2', {}, 'Settings for grown-ups'),
+      h('div', { class: 'settings-grid' },
+        h('label', {}, 'Nickname shown in the arcade (stays on this device) ', h('input', { type: 'text', maxlength: '16', value: db.profile.nickname, dataset: { act: 'nickname' }, autocomplete: 'off', onchange: (e) => { db.profile.nickname = store.cleanNickname(e.target.value); store.save(); again(); root.querySelector('[data-act="nickname"]')?.focus(); } })),
+        h('label', {}, 'Daily challenge length ', h('select', { dataset: { act: 'size' }, onchange: (e) => { db.settings.size = e.target.value; store.save(); } },
+          h('option', { value: 'standard', selected: db.settings.size === 'standard' }, 'Standard (about 15 to 20 minutes)'), h('option', { value: 'short', selected: db.settings.size === 'short' }, 'Short (about 8 minutes)'))),
+        h('label', {}, 'Recall-time goal for "automatic" facts (a report only: practice is never timed) ', h('select', { dataset: { act: 'goal' }, onchange: (e) => { db.settings.fluencyGoalMs = Number(e.target.value); store.save(); again(); } },
+          E.CONFIG.fluency.goalChoicesMs.map((ms) => h('option', { value: String(ms), selected: ms === sum.goalMs }, `${ms / 1000} seconds`)))),
+        h('label', {}, 'Mastery plan length ', h('select', { dataset: { act: 'plan-days' }, onchange: (e) => { E.ensureGoal(db, now()); db.goal.days = Number(e.target.value); store.save(); again(); } },
+          [10, 14, 21, 28].map((n) => h('option', { value: String(n), selected: n === ps.days }, `${n} days`)))),
+        confirmButton({ act: 'plan-restart', label: 'Start the plan again today (progress is kept)', ask: 'Start the plan again with today as day 1? All progress is kept. Only the plan\'s day count starts over. ', yes: 'Yes, start again today', no: 'Keep the plan as it is', run: () => { db.goal = { startDay: E.dayKey(now()), days: ps.days }; store.save(); again(); } }),
+        backupButton(),
+        restorePanel({ onDone: again }),
+        resetButton(again)),
+      tools ? h('div', { class: 'tools', dataset: { tools: 'true' } }, h('h3', {}, 'Testing tools'), h('p', {}, `For checking the two-day mastery rule. This tab's pretend date: ${fmtDay(E.dayKey(now()))}${shifted() ? ` (moved ${Math.round(shifted() / 86400000)} days ahead)` : ''}. It resets when the tab closes.`),
+        h('button', { class: 'btn', type: 'button', dataset: { act: 'tomorrow' }, onclick: () => { shiftDays(1); dashboardView(root, { onBack, tools }); } }, 'Pretend it is one day later'),
+        h('button', { class: 'btn', type: 'button', dataset: { act: 'realtime' }, onclick: () => { shiftDays(0); dashboardView(root, { onBack, tools }); } }, 'Back to the real date')) : null));
+  clear(root).append(body);
+  window.onbeforeprint = printOther; window.onafterprint = dropOther;
+  return { showFact };
+}
+/** One operation's report: tiles, plan, mastery grid with fact histories, review list, charts, sessions, assessments. */
+function opReport(db, op, t) {
+  const sum = E.summary(db, t), ps = E.planStatus(db, t);
+  const goalSec = Math.round(sum.goalMs / 100) / 10;
+  const hold = E.newFactHold(db, t, db.settings.size);
   const from = new Date(`${ps.startDay}T12:00:00`).getTime();
   const rows = E.dayRows(db, from, from + (Math.max(BREAK_DAYS, ps.days) - 1) * 86400000);
   const today = E.dayRows(db, t, t)[0];
@@ -80,7 +131,7 @@ export function dashboardView(root, { onBack, tools }) {
   function showFact(id) {
     const f = E.getFact(id), r = db.facts[id] || E.blankRecord(id), st = E.statusOf(r);
     clear(detail).append(
-      h('h3', {}, `${f.a} × ${f.b} = ${f.answer}`), h('p', { class: `pill st-${st}` }, STATUS[st].name),
+      h('h3', {}, E.factFull(f)), h('p', { class: `pill st-${st}` }, STATUS[st].name),
       h('dl', { class: 'facts-dl' },
         ...[['Times asked', r.attempts], ['Right on the first try', r.attempts ? `${r.firstCorrect} (${Math.round((r.firstCorrect / r.attempts) * 100)}%)` : '0'],
           ['Correct, independent', r.independentCorrect], ['Correct with help', r.assisted], ['Wrong answers', r.incorrect],
@@ -89,7 +140,7 @@ export function dashboardView(root, { onBack, tools }) {
           ['Average recall time (typing taken out)', fmtTime(r.recallCount ? r.recallTotal / r.recallCount : null)], [`Automatic (last ${E.CONFIG.fluency.run} answers alone, each within ${goalSec} s)`, E.isFluent(r, sum.goalMs) ? 'Yes' : 'Not yet'],
           ['Last practiced', when(r.lastPracticed)], ['Next review', r.attempts ? (r.nextReview <= t ? 'Due now' : fmtDay(E.dayKey(r.nextReview))) : '–'], ['Times mastery was lost', r.lapses],
         ].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, String(v))])),
-      r.history.length ? scrollBox(`Answer history for ${f.a} times ${f.b}`, h('table', { class: 'table' }, h('caption', {}, `Last ${r.history.length} answers (newest first)`),
+      r.history.length ? scrollBox(`Answer history for ${E.factWords(f)}`, h('table', { class: 'table' }, h('caption', {}, `Last ${r.history.length} answers (newest first)`),
         h('thead', {}, h('tr', {}, ['When', 'Result', 'Answer', 'Time', 'Recall', 'Where', 'Mixed'].map((x) => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, r.history.slice().reverse().map(([at, k, ms, game, mixed, given, recall]) => h('tr', {}, h('td', {}, when(at)), h('td', {}, KIND[k]), h('td', {}, given === -1 ? 'skipped' : String(given)), h('td', {}, fmtTime(ms)), h('td', {}, k === 'i' ? fmtTime(Number.isFinite(recall) ? recall : E.recallMs(ms, given)) : '–'), h('td', {}, (Object.hasOwn(WHERE, game) ? WHERE[game] : game) || '–'), h('td', {}, mixed ? 'Yes' : 'No'))))))
         : h('p', { class: 'muted' }, 'This fact has not been practiced yet.'));
@@ -97,28 +148,15 @@ export function dashboardView(root, { onBack, tools }) {
     grid.querySelector(`[data-fact="${id}"]`)?.setAttribute('aria-pressed', 'true');
   }
 
-  const grid = h('table', { class: 'grid' }, h('caption', { class: 'sr-only' }, 'Multiplication mastery grid, 1 to 12'),
-    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '×'), Array.from({ length: 12 }, (_, i) => h('th', { scope: 'col' }, i + 1)))),
+  const grid = h('table', { class: 'grid' }, h('caption', { class: 'sr-only' }, op === 'div' ? 'Division mastery grid: each row is one divisor, 1 to 12, and each cell shows the number divided' : 'Multiplication mastery grid, 1 to 12'),
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, op === 'div' ? '÷' : '×'), Array.from({ length: 12 }, (_, i) => h('th', { scope: 'col' }, i + 1)))),
     h('tbody', {}, Array.from({ length: 12 }, (_, i) => h('tr', {}, h('th', { scope: 'row' }, i + 1), Array.from({ length: 12 }, (_, j) => {
-      const id = E.factId(i + 1, j + 1), st = E.statusOf(db.facts[id]), quick = E.isFluent(db.facts[id], sum.goalMs);
-      return h('td', {}, h('button', { type: 'button', class: `cell st-${st}${quick ? ' is-fluent' : ''}`, dataset: { fact: id, status: st, fluent: String(quick) }, 'aria-pressed': 'false', 'aria-label': `${i + 1} times ${j + 1}: ${STATUS[st].name}${quick ? ', automatic' : ''}`, onclick: () => showFact(id) }, h('span', { class: 'cell-n' }, (i + 1) * (j + 1)), h('span', { class: 'cell-m', 'aria-hidden': 'true' }, STATUS[st].mark + (quick ? '⚡' : ''))));
+      const id = E.gridId(op, i + 1, j + 1), st = E.statusOf(db.facts[id]), quick = E.isFluent(db.facts[id], sum.goalMs);
+      return h('td', {}, h('button', { type: 'button', class: `cell st-${st}${quick ? ' is-fluent' : ''}`, dataset: { fact: id, status: st, fluent: String(quick) }, 'aria-pressed': 'false', 'aria-label': `${E.factWords(E.getFact(id))}: ${STATUS[st].name}${quick ? ', automatic' : ''}`, onclick: () => showFact(id) }, h('span', { class: 'cell-n' }, (i + 1) * (j + 1)), h('span', { class: 'cell-m', 'aria-hidden': 'true' }, STATUS[st].mark + (quick ? '⚡' : ''))));
     })))));
 
   const review = E.needsReview(db, t, 24);
-  const name = db.profile.nickname || 'Your learner';
-  const body = h('section', { class: 'dash' },
-    h('header', { class: 'dash-head' },
-      h('button', { class: 'btn btn-quiet no-print', type: 'button', onclick: onBack }, '‹ Math Arcade'),
-      h('h1', {}, 'Grown-up Dashboard'),
-      h('button', { class: 'btn no-print', type: 'button', dataset: { act: 'print' }, onclick: () => window.print() }, '🖨 Print report')),
-    h('p', { class: 'dash-sub' }, `${name}'s multiplication facts, 1 to 12. Report made ${fmtDay(E.dayKey(t))}. Saved only in this browser.`),
-    WARN[store.saveState()] ? h('p', { class: 'warn', dataset: { save: store.saveState() } }, WARN[store.saveState()]) : null,
-    notice ? h('div', { class: 'warn', dataset: { notice: 'aside' } },
-      h('p', {}, notice.copied ? 'Some saved progress on this device could not be read and was left out. A copy of the saved data as it was is kept on this device, so nothing is lost without a trace.' : 'Some saved progress on this device could not be read and was left out. There was no room to keep a copy of it.'),
-      notice.copied ? h('div', { class: 'row no-print' },
-        h('button', { class: 'btn btn-small', type: 'button', dataset: { act: 'aside-file' }, onclick: () => saveFile(store.asideText(), 'math-arcade-old-data.txt', 'text/plain') }, 'Save the old data as a file'),
-        h('button', { class: 'btn btn-small', type: 'button', dataset: { act: 'aside-clear' }, onclick: () => { store.clearAside(); again(); } }, 'Remove the old copy')) : null) : null,
-
+  const nodes = [
     h('div', { class: 'tiles' },
       tile('Overall mastery', `${sum.masteryPercent}%`, `${sum.counts.mastered} of 144 facts`, 'mastery'),
       tile('Facts practiced', `${144 - sum.counts.new}`, `of 144 (${sum.seenPercent}%)`, 'seen'),
@@ -153,7 +191,7 @@ export function dashboardView(root, { onBack, tools }) {
     h('div', { class: 'grid-wrap' }, scrollBox('Mastery grid', grid, 'grid-scroll'), detail),
 
     h('h2', {}, 'Facts needing review'),
-    review.length ? h('ul', { class: 'review-list' }, review.map((id) => { const f = E.getFact(id), r = db.facts[id]; return h('li', {}, h('button', { type: 'button', class: 'linkish', onclick: () => { showFact(id); detail.scrollIntoView({ block: 'nearest' }); } }, `${f.a} × ${f.b} = ${f.answer}`), h('span', {}, r.incorrect + r.assisted ? ` missed ${r.incorrect}, helped ${r.assisted}` : ' due for review')); }))
+    review.length ? h('ul', { class: 'review-list' }, review.map((id) => { const f = E.getFact(id), r = db.facts[id]; return h('li', {}, h('button', { type: 'button', class: 'linkish', onclick: () => { showFact(id); detail.scrollIntoView({ block: 'nearest' }); } }, E.factFull(f)), h('span', {}, r.incorrect + r.assisted ? ` missed ${r.incorrect}, helped ${r.assisted}` : ' due for review')); }))
       : h('p', { class: 'muted' }, sum.attempts ? 'No facts need extra review right now.' : 'No practice recorded yet.'),
 
     h('h2', {}, 'Two-week progress'),
@@ -178,29 +216,13 @@ export function dashboardView(root, { onBack, tools }) {
     db.assessments.length ? h('p', { class: 'muted', dataset: { note: 'assessment-history' } }, `This list keeps about the latest ${store.CAPS.parts} parts of the full assessment (fewer when the parts are long: ${store.CAPS.partItems} answers in all), about the latest ${store.CAPS.timed} timed rounds (fewer when the rounds are long: ${store.CAPS.timedItems} answers in all) and about the latest ${store.CAPS.assessments} daily Quick Checks. Each kind is counted on its own, so none crowds out another. Older ones are let go, oldest first, so the saved data stays small.`) : null,
     db.assessments.length ? scrollBox('Assessment scores', h('table', { class: 'table', dataset: { table: 'assessments' } },
       h('thead', {}, h('tr', {}, ['When', 'Assessment', 'Score', 'Percent', 'Time', 'Correct per minute', 'Missed facts'].map((x) => h('th', { scope: 'col' }, x)))),
-      h('tbody', {}, db.assessments.slice().reverse().map((a) => h('tr', { dataset: { assessment: a.id } }, h('td', {}, when(a.at)), h('td', {}, a.label), h('td', {}, `${a.correct} of ${a.total}`), h('td', {}, `${a.percent}%`), h('td', {}, Number.isFinite(a.seconds) ? fmtClock(a.seconds) : '–'), h('td', {}, a.perMinute ?? '–'), h('td', {}, a.missed.length ? a.missed.map((id) => { const f = E.getFact(id); return `${f.a}×${f.b}`; }).join(', ') : 'None'))))))
+      h('tbody', {}, db.assessments.slice().reverse().map((a) => h('tr', { dataset: { assessment: a.id } }, h('td', {}, when(a.at)), h('td', {}, a.label), h('td', {}, `${a.correct} of ${a.total}`), h('td', {}, `${a.percent}%`), h('td', {}, Number.isFinite(a.seconds) ? fmtClock(a.seconds) : '–'), h('td', {}, a.perMinute ?? '–'), h('td', {}, a.missed.length ? a.missed.map((id) => E.factText(E.getFact(id)).replace(/ /g, '')).join(', ') : 'None'))))))
       : h('p', { class: 'muted' }, 'No assessments yet. The daily challenge ends with a short check, and the full assessment is on the Math Arcade home screen.'),
 
-    h('div', { class: 'no-print' },
-      h('h2', {}, 'Settings for grown-ups'),
-      h('div', { class: 'settings-grid' },
-        h('label', {}, 'Nickname shown in the arcade (stays on this device) ', h('input', { type: 'text', maxlength: '16', value: db.profile.nickname, dataset: { act: 'nickname' }, autocomplete: 'off', onchange: (e) => { db.profile.nickname = store.cleanNickname(e.target.value); store.save(); again(); root.querySelector('[data-act="nickname"]')?.focus(); } })),
-        h('label', {}, 'Daily challenge length ', h('select', { dataset: { act: 'size' }, onchange: (e) => { db.settings.size = e.target.value; store.save(); } },
-          h('option', { value: 'standard', selected: db.settings.size === 'standard' }, 'Standard (about 15 to 20 minutes)'), h('option', { value: 'short', selected: db.settings.size === 'short' }, 'Short (about 8 minutes)'))),
-        h('label', {}, 'Recall-time goal for "automatic" facts (a report only: practice is never timed) ', h('select', { dataset: { act: 'goal' }, onchange: (e) => { db.settings.fluencyGoalMs = Number(e.target.value); store.save(); again(); } },
-          E.CONFIG.fluency.goalChoicesMs.map((ms) => h('option', { value: String(ms), selected: ms === sum.goalMs }, `${ms / 1000} seconds`)))),
-        h('label', {}, 'Mastery plan length ', h('select', { dataset: { act: 'plan-days' }, onchange: (e) => { E.ensureGoal(db, now()); db.goal.days = Number(e.target.value); store.save(); again(); } },
-          [10, 14, 21, 28].map((n) => h('option', { value: String(n), selected: n === ps.days }, `${n} days`)))),
-        confirmButton({ act: 'plan-restart', label: 'Start the plan again today (progress is kept)', ask: 'Start the plan again with today as day 1? All progress is kept. Only the plan\'s day count starts over. ', yes: 'Yes, start again today', no: 'Keep the plan as it is', run: () => { db.goal = { startDay: E.dayKey(now()), days: ps.days }; store.save(); again(); } }),
-        backupButton(),
-        restorePanel({ onDone: again }),
-        resetButton(again)),
-      tools ? h('div', { class: 'tools', dataset: { tools: 'true' } }, h('h3', {}, 'Testing tools'), h('p', {}, `For checking the two-day mastery rule. This tab's pretend date: ${fmtDay(E.dayKey(now()))}${shifted() ? ` (moved ${Math.round(shifted() / 86400000)} days ahead)` : ''}. It resets when the tab closes.`),
-        h('button', { class: 'btn', type: 'button', dataset: { act: 'tomorrow' }, onclick: () => { shiftDays(1); dashboardView(root, { onBack, tools }); } }, 'Pretend it is one day later'),
-        h('button', { class: 'btn', type: 'button', dataset: { act: 'realtime' }, onclick: () => { shiftDays(0); dashboardView(root, { onBack, tools }); } }, 'Back to the real date')) : null));
-  clear(root).append(body);
-  return { showFact };
+  ];
+  return { nodes, showFact };
 }
+
 
 function saveFile(text, name, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -254,7 +276,7 @@ export function restorePanel({ onDone }) {
     clear(box).append(title,
       h('p', {}, 'Restoring swaps everything saved here for what is in the file. This cannot be undone, so save a backup file of this device first if you may want it back.'),
       scrollBox('What is in the file and what is on this device', h('table', { class: 'table restore-table' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, ''), h('th', { scope: 'col' }, 'In the file'), h('th', { scope: 'col' }, 'On this device now'))),
-        h('tbody', {}, row('Facts practiced', there.practiced, here.practiced), row('Facts mastered', there.mastered, here.mastered), row('Stars', there.stars, here.stars), row('Sessions', there.sessions, here.sessions),
+        h('tbody', {}, row('Facts practiced', there.practiced, here.practiced), row('Facts mastered', there.mastered, here.mastered), there.divPracticed || here.divPracticed ? [row('Division facts practiced', there.divPracticed || 0, here.divPracticed || 0), row('Division facts mastered', there.divMastered || 0, here.divMastered || 0)] : null, row('Stars', there.stars, here.stars), row('Sessions', there.sessions, here.sessions),
           row('Days practiced', there.daysPracticed, here.daysPracticed), row('Last day practiced', fmtInfoDay(there.lastDay), fmtInfoDay(here.lastDay)), row('Nickname', there.nickname || 'none', here.nickname || 'none')))),
       read.fixed ? h('p', { dataset: { note: 'fixed' } }, 'Some values in the file were not valid (for example, a number written as text). They will be set right as the file is restored.') : null,
       h('div', { class: 'row' },

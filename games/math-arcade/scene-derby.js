@@ -170,7 +170,7 @@ export function createDerby({ profile, art, reduced }) {
     // (on a narrow screen it moves to the middle of what is visible)
     const jx = view.x0 <= 500 && view.x1 >= 1100 ? 800 : (view.x0 + view.x1) / 2;
     rr(g, jx - 280, 22, 560, 196, 22); g.fillStyle = '#0f172a'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#fde047'; g.stroke();
-    label(g, st.fact ? `${st.fact.a} × ${st.fact.b}` : 'PLAY BALL!', jx, 96, 104, '#fde047');
+    label(g, st.fact ? st.fact : 'PLAY BALL!', jx, 96, 104, '#fde047');
     label(g, `RUNS ${st.runs}   HR ${st.homers}`, jx, 182, 38, '#e2e8f0');
 
     // pitcher
@@ -212,7 +212,7 @@ export function createDerby({ profile, art, reduced }) {
         g.strokeStyle = '#ef4444'; g.lineWidth = Math.max(2, b.r / 9);
         g.beginPath(); g.arc(b.x - b.r * 0.9, b.y, b.r * 0.8, -0.9, 0.9); g.stroke(); g.beginPath(); g.arc(b.x + b.r * 0.9, b.y, b.r * 0.8, Math.PI - 0.9, Math.PI + 0.9); g.stroke();
       }
-      if (st.phase === 'pitch' && st.fact) factTag(g, `${st.fact.a} × ${st.fact.b}`, b.x, b.y - b.r - 44, 50);
+      if (st.phase === 'pitch' && st.fact) factTag(g, st.fact, b.x, b.y - b.r - 44, 50);
     }
     if (st.flash > 0) { g.globalAlpha = st.flash * 0.5; g.fillStyle = '#fff'; g.beginPath(); g.arc(ZONE.x, ZONE.y, 130 * (1.2 - st.flash), 0, 7); g.fill(); g.globalAlpha = 1; }
     fx.draw(g);

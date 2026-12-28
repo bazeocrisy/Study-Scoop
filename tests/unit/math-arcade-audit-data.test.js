@@ -208,7 +208,7 @@ test('R-01: a valid backup, an older backup and an empty backup still restore, a
     const b = await freshStore(progress);
     const db = b.store.load();
     b.store.importText('{"schema":1,"facts":{},"days":{},"sessions":[]}');
-    assert.deepEqual([E.seenCount(db), db.sessions.length, db.profile.stars, db.profile.owned.length], [0, 0, 0, 8], 'an empty backup restores to a clean start');
+    assert.deepEqual([E.seenCount(db), db.sessions.length, db.profile.stars, db.profile.owned.length], [0, 0, 0, 11], 'an empty backup restores to a clean start (the 11 free items: 8 from the first three games, 3 from Basketball Shootout)');
     assert.deepEqual(JSON.parse(b.ls.getItem(KEY)), JSON.parse(JSON.stringify(b.store.blank())));
   }
 });
@@ -614,7 +614,8 @@ test('R-43: day trophies need different days, and the wording says what is count
   assert.match(how['daily-5'], /5 different days/); assert.match(how['daily-10'], /10 different days/);
   for (const id of ['first-hit', 'hundred', 'five-hundred']) assert.match(how[id], /on your own/, `${id} says it counts answers given alone`);
   // the shop picture of every item with artwork has a name (the thumbnails are checked in math-arcade.test.js)
-  assert.equal(SHOP.filter((it) => shopArtId(it)).length, 24);
+  // 24 for the first three games, and 8 for Basketball Shootout (its 4 courts and 4 basketballs, slots still pending)
+  assert.equal(SHOP.filter((it) => shopArtId(it)).length, 32);
   assert.equal(shopArtId({ slot: 'constructor', id: 'constructor-x' }), '');
 });
 

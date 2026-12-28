@@ -12,14 +12,23 @@ import { dashboardView, restorePanel, resetButton, backupButton } from './dashbo
 import { SHOP, SLOT_NAMES, GAME_NAMES, TROPHIES, buy, equip, checkTrophies, shopArtId } from './rewards.js';
 
 const root = document.getElementById('arcade');
-const db = store.load();
+// `db` is the learning book of the operation chosen on the home screen (multiplication, or division: D64). Stars, the
+// shop, trophies and settings are shared by both books (store.book). It is looked up again on every screen.
+let db = store.book();
 audio.configure(db.settings);
+const OP_NAME = { mul: 'Multiplication', div: 'Division' };
+/** Free play can practice one table (multiplication: facts with that factor; division: that divisor), or all of them mixed. */
+const tableKey = () => (E.opOf(db) === 'div' ? 'tablesDiv' : 'tablesMul');
+const chosenTable = () => { const t = Number(db.settings[tableKey()]); return Number.isInteger(t) && t >= 1 && t <= 12 ? t : 0; };
+const tablePool = () => { const t = chosenTable(); return t ? new Set(E.factsFor(db).filter((f) => E.inTable(f, t)).map((f) => f.id)) : null; };
+function setOp(op) { if (store.opNow() === op) return; db.settings.op = op; store.save(); db = store.book(); }
 let active = null;   // the running game or quiz (closed before the next screen)
 
 const GAMES = [
   { id: 'derby', name: 'Home Run Derby', tag: 'Answer to swing. Smash it out of the park!', icon: '<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#38bdf8"/><path d="M0 60h120v30H0z" fill="#22c55e"/><circle cx="84" cy="30" r="15" fill="#fff" stroke="#ef4444" stroke-width="3"/><rect x="18" y="26" width="58" height="12" rx="6" transform="rotate(-32 47 32)" fill="#d9a25e"/><circle cx="28" cy="58" r="11" fill="#7a4a2a"/><path d="M17 56a11 11 0 0 1 22 0z" fill="#2563eb"/></svg>' },
   { id: 'galaxy', name: 'Math Galaxy', tag: 'Answer to fire. Blast the asteroids!', icon: '<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#1e1b4b"/><circle cx="20" cy="18" r="2" fill="#fff"/><circle cx="96" cy="14" r="2" fill="#fff"/><circle cx="64" cy="74" r="2" fill="#fff"/><path d="M14 46l34-12 16 12-16 12z" fill="#38bdf8"/><circle cx="40" cy="46" r="6" fill="#7a4a2a"/><path d="M64 46h18" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/><path d="M92 28l14 6 4 16-12 12-14-6-4-14z" fill="#94a3b8"/></svg>' },
-  { id: 'racers', name: 'Multiplication Racers', tag: 'Answer for turbo. Win the race!', icon: '<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#fde68a"/><path d="M0 54h120v36H0z" fill="#475569"/><path d="M8 72h18M40 72h18M72 72h18" stroke="#fff" stroke-width="4"/><rect x="26" y="38" width="66" height="20" rx="9" fill="#ef4444"/><rect x="42" y="24" width="34" height="20" rx="9" fill="#ef4444"/><circle cx="59" cy="34" r="6" fill="#7a4a2a"/><circle cx="42" cy="60" r="9" fill="#111"/><circle cx="78" cy="60" r="9" fill="#111"/></svg>' },
+  { id: 'racers', name: 'Math Racers', tag: 'Answer for turbo. Win the race!', icon: '<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#fde68a"/><path d="M0 54h120v36H0z" fill="#475569"/><path d="M8 72h18M40 72h18M72 72h18" stroke="#fff" stroke-width="4"/><rect x="26" y="38" width="66" height="20" rx="9" fill="#ef4444"/><rect x="42" y="24" width="34" height="20" rx="9" fill="#ef4444"/><circle cx="59" cy="34" r="6" fill="#7a4a2a"/><circle cx="42" cy="60" r="9" fill="#111"/><circle cx="78" cy="60" r="9" fill="#111"/></svg>' },
+  { id: 'hoops', name: 'Basketball Shootout', tag: 'Answer to shoot. Swish it through the net!', icon: '<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#1e293b"/><path d="M0 58h120v32H0z" fill="#e3b27a"/><path d="M0 64h120M0 72h120M0 81h120" stroke="#c98f55" stroke-width="1.5"/><rect x="72" y="12" width="34" height="24" rx="3" fill="#e0f2fe" stroke="#fff" stroke-width="2"/><rect x="83" y="22" width="12" height="9" fill="none" stroke="#ef4444" stroke-width="1.6"/><ellipse cx="89" cy="38" rx="10" ry="2.6" fill="none" stroke="#ea580c" stroke-width="2.4"/><path d="M80 39l4 12h10l4-12M84 39l5 12 5-12" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M40 34q22-30 46-3" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="66" cy="16" r="7" fill="#ea580c"/><path d="M59 16h14M66 9v14" stroke="#1c1917" stroke-width="1.2"/><rect x="24" y="40" width="16" height="20" rx="5" fill="#1d4ed8"/><circle cx="32" cy="32" r="8" fill="#7a4a2a"/><path d="M24 30a8 8 0 0 1 16 0z" fill="#1c1008"/><path d="M38 42l6-12" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><path d="M27 60v14M37 60v14" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/></svg>' },
 ];
 const PART = {
   warmup: { label: 'Warm-up', eyebrow: 'Part 1', title: 'Warm-up', text: 'Start with facts you know. Take your time.' },
@@ -109,7 +118,8 @@ function home() {
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', dataset: { act: 'settings' }, onclick: settingsDialog }, '⚙')),
     h('div', { class: `hero${hero ? ' has-art' : ''}` },
       hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900', onerror: (e) => { e.target.closest('.hero').classList.remove('has-art'); e.target.remove(); } }) : null,
-      h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : 'Multiplication facts 1 to 12'),
+      h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : `${OP_NAME[E.opOf(db)]} facts 1 to 12`),
+      h('div', { class: 'op-switch', role: 'group', 'aria-label': 'What to practice' }, ['mul', 'div'].map((op) => h('button', { class: `btn btn-small${E.opOf(db) === op ? ' on' : ''}`, type: 'button', 'aria-pressed': String(E.opOf(db) === op), dataset: { op }, onclick: () => { setOp(op); home(); root.querySelector(`[data-op="${op}"]`)?.focus(); } }, `${op === 'mul' ? '×' : '÷'} ${OP_NAME[op]}`))),
       h('h1', { class: 'hero-title' }, 'Math ', h('b', {}, 'Arcade')),
       h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'daily' }, onclick: () => { audio.unlock(); wantBonus = !cur && doneToday; go('#/daily'); } }, cur ? 'Keep Going: Today\'s Challenge' : doneToday ? 'Play a Bonus Challenge' : 'Start Today\'s Challenge'),
       h('p', { class: 'hero-note' }, cur ? dailyNote(cur) : doneToday ? 'Today\'s challenge is done. Great work!' : `About ${db.settings.size === 'short' ? '8' : '15 to 20'} minutes. You pick the game.`),
@@ -118,6 +128,9 @@ function home() {
     saveNote(),
     store.loadNotice() ? h('p', { class: 'warn', dataset: { notice: 'aside' } }, 'Some saved progress could not be read. A grown-up can look at this on the For Grown-ups page.') : null,
     h('h2', { class: 'section-title' }, 'Free play'),
+    h('label', { class: 'table-pick' }, 'Practice ', h('select', { dataset: { act: 'table' }, onchange: (e) => { db.settings[tableKey()] = e.target.value; store.save(); } },
+      h('option', { value: '', selected: !chosenTable() }, 'all tables, mixed'),
+      Array.from({ length: 12 }, (_, i) => h('option', { value: String(i + 1), selected: chosenTable() === i + 1 }, E.opOf(db) === 'div' ? `only dividing by ${i + 1}` : `only the ${i + 1}s table`)))),
     h('div', { class: 'game-cards' }, GAMES.map((gm) => gameCard(gm, `#/play/${gm.id}`))),
     h('nav', { class: 'home-links', 'aria-label': 'More' },
       h('a', { class: 'tile-link', href: '#/rewards' }, h('span', { 'aria-hidden': 'true' }, '🏆'), ' Rewards'),
@@ -337,7 +350,7 @@ function dailyDone() {
       : checkMissed ? h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, 'You finished all the practice. The Quick Check was hard today. Those facts will come back, and the coach will help you with them.')
         : h('p', { class: 'done-plan', dataset: { planDay: String(ps.day) } }, planLine(ps)),
     h('p', { class: 'done-stars' }, bonus ? `+${bonus} ⭐ challenge bonus` : 'No bonus stars this time. Get one Quick Check answer right to earn the bonus.', s.trophies && s.trophies.length ? ` · 🏆 ${s.trophies.join(', ')}` : ''),
-    a && a.missed.length ? h('p', {}, 'To practice next time: ', a.missed.map((id) => { const f = E.getFact(id); return `${f.a} × ${f.b}`; }).join(', '), '.') : a ? h('p', {}, 'A perfect Quick Check. Wow!') : null,
+    a && a.missed.length ? h('p', {}, 'To practice next time: ', a.missed.map((id) => E.factText(E.getFact(id))).join(', '), '.') : a ? h('p', {}, 'A perfect Quick Check. Wow!') : null,
     h('div', { class: 'row' }, h('a', { class: 'btn btn-go', href: '#/' }, 'Back to the arcade'), h('a', { class: 'btn', href: '#/rewards' }, 'Spend my stars'))));
 }
 
@@ -373,7 +386,7 @@ function freeSource(game, first = []) {
       if (!st.cur) {
         const due = st.returns.findIndex((r) => r.at <= st.n);
         const named = due < 0 && st.first.length > 0;   // asked for by the address, not chosen by the engine
-        const id = due >= 0 ? st.returns.splice(due, 1)[0].id : st.first.length ? st.first.shift() : E.pickNext(db, now(), { recent: st.recent }).id;
+        const id = due >= 0 ? st.returns.splice(due, 1)[0].id : st.first.length ? st.first.shift() : E.pickNext(db, now(), { recent: st.recent, pool: tablePool() }).id;
         st.cur = id; st.missed = false; st.named = named;
       }
       // Mixed-practice credit only when the fact really is among other facts (see E.freeMixed).
@@ -382,7 +395,8 @@ function freeSource(game, first = []) {
       // `paid`: a fact the address named that already earned its first-answer stars today as a named fact (db.namedPaid),
       // so opening the same address again and again pays those stars once a day; streak and game go on as usual.
       const repeat = (st.solo || []).includes(st.cur), paid = !repeat && !!st.named && namedPaidToday().includes(st.cur);
-      return { id: st.cur, mixed: E.freeMixed(st.cur, st.recent, !!st.named), repeat, paid, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
+      // One chosen table is practice of that table, not mixed practice: no mixed-practice credit (D64).
+      return { id: st.cur, mixed: !tablePool() && E.freeMixed(st.cur, st.recent, !!st.named), repeat, paid, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
     },
     miss(id) { st.at = now(); if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
     done(id, kind) {
@@ -410,7 +424,10 @@ function freePlay(game, query = '') {
   setTitle(GAME_NAMES[game]);
   shut(); document.body.dataset.screen = 'play';
   // Every entry is checked on its own: one that is not a fact (13x13, abc) is skipped and the valid ones are kept.
-  const first = (/(?:^|&)facts=([^&]*)/.exec(String(query).slice(0, QUERY_MAX)) || [, ''])[1].split(/,|%2C/i).filter((id) => E.getFact(id)).slice(0, 144);
+  let first = (/(?:^|&)facts=([^&]*)/.exec(String(query).slice(0, QUERY_MAX)) || [, ''])[1].split(/,|%2C/i).filter((id) => E.getFact(id)).slice(0, 144);
+  // An address that names division facts (56/7) practices division, and one naming multiplication facts multiplication.
+  if (first.length && E.getFact(first[0]).op !== E.opOf(db)) setOp(E.getFact(first[0]).op);
+  first = first.filter((id) => E.getFact(id).op === E.opOf(db));
   const src = freeSource(game, first);
   store.save();
   if (stopped()) return;
@@ -441,6 +458,9 @@ function swatch(it) {
     blaster: `<rect width="80" height="56" rx="8" fill="#1e1b4b"/><path d="M12 28h56" stroke="${c[0]}" stroke-width="8" stroke-linecap="round"/><path d="M12 28h56" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
     paint: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><circle cx="40" cy="28" r="18" fill="${c[0]}"/>`,
     track: `<rect width="80" height="56" rx="8" fill="${c[0]}"/><path d="M0 30h80v26H0z" fill="${c[1]}"/><path d="M0 38h80v12H0z" fill="${c[2]}"/>`,
+    court: `<rect width="80" height="56" rx="8" fill="${c[2]}"/><path d="M0 30h80v26H0z" fill="${c[0]}"/><path d="M40 34h40v18H36z" fill="${c[1]}"/><path d="M0 30h80" stroke="#fff" stroke-width="2"/><rect x="58" y="6" width="16" height="12" rx="2" fill="#e0f2fe"/><ellipse cx="64" cy="20" rx="6" ry="1.8" fill="none" stroke="#ea580c" stroke-width="2"/>`,
+    uniform: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><path d="M28 8h8a4 4 0 0 0 8 0h8l4 10v32H24V18z" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.5"/><rect x="34" y="24" width="12" height="16" rx="2" fill="${c[1]}"/>`,
+    ball: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><circle cx="40" cy="28" r="19" fill="${c[0]}"/>${c.length > 2 ? `<path d="M21.5 24h37v8h-37z" fill="${c[1]}"/><path d="M23 32h34a19 19 0 0 1-34 0z" fill="${c[2]}"/>` : ''}<path d="M21 28h38M40 9v38M27 14q9 14 0 28M53 14q-9 14 0 28" fill="none" stroke="${c[c.length > 2 ? 3 : 1]}" stroke-width="2"/>`,
     car: `<rect width="80" height="56" rx="8" fill="#e2e8f0"/><rect x="14" y="26" width="52" height="14" rx="7" fill="#ef4444"/><rect x="${it.shape === 'truck' ? 40 : 26}" y="${it.shape === 'formula' ? 20 : 14}" width="26" height="16" rx="7" fill="#ef4444"/><circle cx="26" cy="42" r="7" fill="#111"/><circle cx="56" cy="42" r="7" fill="#111"/>` };
   // With the artwork installed the shop shows a small copy of the real picture (art/thumb-<picture>.webp, 160 x 112,
   // made by scripts/make-arcade-thumbs.py): the full-size game pictures are never downloaded just to fill a swatch.
@@ -458,7 +478,7 @@ function rewards() {
   const act = (fn, id, sound) => () => { audio.unlock(); if (fn(p, id)) { audio.sfx(sound); store.save(); rewards(); } };
   screen(topbar('Rewards'), h('section', { class: 'rewards' },
     h('p', { class: 'rewards-note' }, 'Every correct answer earns stars. Answers on your own and streaks earn the most.'),
-    ['derby', 'galaxy', 'racers'].map((game) => h('div', { class: 'shop-game' }, h('h2', {}, GAME_NAMES[game]),
+    ['derby', 'galaxy', 'racers', 'hoops'].map((game) => h('div', { class: 'shop-game' }, h('h2', {}, GAME_NAMES[game]),
       [...new Set(SHOP.filter((i) => i.game === game).map((i) => i.slot))].map((slot) => h('div', { class: 'shop-row' }, h('h3', {}, SLOT_NAMES[slot]),
         h('ul', { class: 'shop-items' }, SHOP.filter((i) => i.game === game && i.slot === slot).map((it) => {
           const owned = p.owned.includes(it.id), on = p.equipped[slot] === it.id;
@@ -475,11 +495,11 @@ function rewards() {
 const coveredFacts = (plan) => new Set([...(plan.carried || []), ...plan.parts.filter((p) => p.assessmentId).flatMap((p) => p.items)]);
 function assess() {
   setTitle('Show What You Know');
-  if (!db.plan) { db.plan = E.buildPlan(now()); store.save(); }
+  if (!db.plan) { db.plan = E.buildPlan(now(), { op: E.opOf(db) }); store.save(); }
   const plan = db.plan, run = db.assessRun;
   const covered = coveredFacts(plan).size, carried = (plan.carried || []).length, latest = E.latestAssessed(db);
   // A new plan asks first when parts are finished (one stray tap must not hide them), and it keeps what was covered.
-  const newPlan = () => { db.plan = { ...E.buildPlan(now(), { parts: Number(root.querySelector('[data-act="plan-parts"]').value) }), carried: [...coveredFacts(plan)] }; store.save(); assess(); root.querySelector('[data-coverage]')?.focus(); };
+  const newPlan = () => { db.plan = { ...E.buildPlan(now(), { parts: Number(root.querySelector('[data-act="plan-parts"]').value), op: E.opOf(db) }), carried: [...coveredFacts(plan)] }; store.save(); assess(); root.querySelector('[data-coverage]')?.focus(); };
   const askNewPlan = (e) => {
     if (!plan.parts.some((p) => p.assessmentId)) { newPlan(); return; }
     const btn = e.currentTarget, box = h('span', { class: 'confirm', role: 'group', 'aria-label': 'Start a new plan?' });
@@ -495,7 +515,7 @@ function assess() {
     h('p', {}, 'This is the on-your-own test. No hints and no game: just you and the facts. It has no clock unless you pick the timed round.'),
     run ? h('div', { class: 'card' }, h('h2', {}, 'You have a test in progress'), h('p', { dataset: { run: run.kind } }, run.kind === 'fluency' ? `Timed round: ${run.answers.length} answered, ${Math.max(0, Math.ceil(run.seconds - (run.elapsed || 0) / 1000))} seconds left. The clock is stopped until you come back.` : `${run.answers.length} of ${run.items.length} answered.`), h('div', { class: 'row' }, h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'resume' }, onclick: playAssess }, 'Keep going'),
         run.kind === 'fluency' ? h('button', { class: 'btn', type: 'button', dataset: { act: 'end-run' }, onclick: () => endAssess() }, 'End the round now') : null)) : null,
-    h('h2', {}, 'Full assessment: all 144 facts'),
+    h('h2', {}, `Full assessment: all 144 ${E.opOf(db) === 'div' ? 'division ' : ''}facts`),
     h('p', { tabindex: '-1', dataset: { coverage: String(covered) } }, `${plan.parts.length} parts of ${plan.parts[0].items.length} questions. Finished: ${covered} of 144 facts${carried ? ` (${carried} of them on an earlier plan)` : ''}.`),
     h('ol', { class: 'parts' }, plan.parts.map((p, i) => {
       const a = p.assessmentId && db.assessments.find((x) => x.id === p.assessmentId);
@@ -509,12 +529,12 @@ function assess() {
       h('button', { class: 'btn btn-small', type: 'button', disabled: !!run, dataset: { act: 'new-plan' }, onclick: askNewPlan }, 'Start a new plan')),
     h('h2', {}, 'Timed fluency round (optional)'),
     h('p', {}, `Answer as many as you can in ${E.CONFIG.assessment.fluencySeconds / 60} minutes. Speed comes after accuracy, so try this once the facts feel easy.`),
-    h('button', { class: 'btn', type: 'button', disabled: !!run, dataset: { act: 'fluency' }, onclick: () => start({ kind: 'fluency', items: E.shuffle(E.FACTS.map((f) => f.id)), answers: [], elapsed: 0, qMs: 0, seconds: E.CONFIG.assessment.fluencySeconds }) }, 'Start the timed round'),
+    h('button', { class: 'btn', type: 'button', disabled: !!run, dataset: { act: 'fluency' }, onclick: () => start({ kind: 'fluency', items: E.shuffle(E.factsFor(db).map((f) => f.id)), answers: [], elapsed: 0, qMs: 0, seconds: E.CONFIG.assessment.fluencySeconds }) }, 'Start the timed round'),
     h('h2', {}, 'Report'),
     Object.keys(latest).length ? h('div', { class: 'assess-report' },
       h('p', {}, h('b', {}, `${known}`), ` of ${Object.keys(latest).length} assessed facts were answered correctly the last time they were tested. `, h('b', {}, `${E.masteredCount(db)}`), ' facts are mastered in practice.'),
-      weak.length ? h('div', {}, h('h3', {}, 'Still to learn'), h('ul', { class: 'result-list' }, weak.map((id) => { const f = E.getFact(id); return h('li', {}, `${f.a} × ${f.b} = ${f.answer}`); }))) : h('p', {}, 'No missed facts in the latest results.'),
-      h('table', { class: 'grid mini', 'aria-label': 'Latest assessment result for each fact' }, h('tbody', {}, Array.from({ length: 12 }, (_, i) => h('tr', {}, h('th', { scope: 'row' }, i + 1), Array.from({ length: 12 }, (_, j) => { const x = latest[E.factId(i + 1, j + 1)]; return h('td', { class: x ? (x.ok ? 'ok' : 'no') : '', 'aria-label': `${i + 1} times ${j + 1}: ${x ? (x.ok ? 'correct' : 'missed') : 'not tested yet'}` }, x ? (x.ok ? '✓' : '✗') : '·'); }))))))
+      weak.length ? h('div', {}, h('h3', {}, 'Still to learn'), h('ul', { class: 'result-list' }, weak.map((id) => h('li', {}, E.factFull(E.getFact(id)))))) : h('p', {}, 'No missed facts in the latest results.'),
+      h('table', { class: 'grid mini', 'aria-label': 'Latest assessment result for each fact' }, h('tbody', {}, Array.from({ length: 12 }, (_, i) => h('tr', {}, h('th', { scope: 'row' }, i + 1), Array.from({ length: 12 }, (_, j) => { const id = E.gridId(E.opOf(db), i + 1, j + 1), x = latest[id]; return h('td', { class: x ? (x.ok ? 'ok' : 'no') : '', 'aria-label': `${E.factWords(E.getFact(id))}: ${x ? (x.ok ? 'correct' : 'missed') : 'not tested yet'}` }, x ? (x.ok ? '✓' : '✗') : '·'); }))))))
       : h('p', { class: 'muted' }, 'No results yet.')));
 }
 const assessLabel = (run) => (run.kind === 'fluency' ? 'Timed fluency round' : `Full assessment, part ${run.part + 1}`);
@@ -627,6 +647,7 @@ function route() {
   // An address that is not a route (the skip link's "#arcade") changes nothing once a screen is showing.
   if (drawn && location.hash && !location.hash.startsWith('#/')) return;
   closeDialogs();
+  db = store.book();   // the chosen operation's book (a restore or reset replaces the saved object)
   try {
     const p = store.problem();
     // A tab that lost the saved progress to another tab stays stopped, whatever the address says.
@@ -647,7 +668,7 @@ if (skip) {
   skip.addEventListener('keydown', (e) => { if (e.key === 'Enter') toMain(e); });
 }
 // For testers and auditors: read-only views of the sound log and the saved data (docs/MATH-ARCADE.md).
-window.__arcade = { audio: audio.state, audioLog: audio.log, data: () => JSON.parse(JSON.stringify(db)), plan: () => E.planStatus(db, now()), stale: store.isStale, saveState: store.saveState };
+window.__arcade = { audio: audio.state, audioLog: audio.log, data: () => JSON.parse(JSON.stringify(store.load())), op: () => E.opOf(db), plan: () => E.planStatus(db, now()), stale: store.isStale, saveState: store.saveState };
 window.addEventListener('hashchange', route);
 window.addEventListener('pagehide', () => store.save());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) store.checkOwner(); });

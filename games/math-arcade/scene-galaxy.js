@@ -138,7 +138,7 @@ export function createGalaxy({ profile, art, reduced }) {
         g.fillStyle = 'rgba(0,0,0,.16)'; for (const [cx, cy, cr] of [[-40, -34, 22], [44, 30, 16], [-24, 50, 12], [52, -44, 10]]) { g.beginPath(); g.arc(cx, cy, cr, 0, 7); g.fill(); }
       }
       g.restore();
-      if (st.fact) { rr(g, -128, -52, 256, 104, 30); g.fillStyle = 'rgba(15,23,42,.82)'; g.fill(); label(g, `${st.fact.a} × ${st.fact.b}`, 0, 4, 78, '#fff'); }
+      if (st.fact) { rr(g, -128, -52, 256, 104, 30); g.fillStyle = 'rgba(15,23,42,.82)'; g.fill(); label(g, st.fact, 0, 4, 78, '#fff'); }
       g.restore();
     }
     // energy blast

@@ -319,7 +319,7 @@ test('history is capped and the engine is ready for another operation', () => {
   const s = E.blankState();
   for (let i = 0; i < 60; i++) right(s, '2x2', T0 + i);
   assert.equal(s.facts['2x2'].history.length, E.CONFIG.historyCap);
-  assert.equal(E.factId(56, 7, 'div'), 'div:56:7', 'a division fact would get its own id and record');
+  assert.equal(E.factId(56, 7, 'div'), '56/7', 'a division fact has its own id and record (D64)');
   assert.equal(JSON.parse(JSON.stringify(s)).facts['2x2'].attempts, 60, 'state is plain data (it can be saved as JSON)');
 });
 
@@ -348,7 +348,7 @@ test('Math Arcade keeps to Study Scoop rules: one progress key, no network, no p
 
 test('the artwork manifest names every picture slot with a path, size, ratio and transparency', () => {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'games/math-arcade/asset-manifest.json'), 'utf8'));
-  assert.equal(m.assets.length, 40, 'the 40 slots are kept');
+  assert.equal(m.assets.length, 51, 'the 40 slots are kept, and Basketball Shootout adds 11');
   const size = (file) => {
     const b = fs.readFileSync(file);
     if (b.toString('latin1', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20), b[25] === 6 || b[25] === 4];
@@ -371,7 +371,9 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
   const onDisk = inArt.filter((f) => !f.startsWith('thumb-'));
   assert.deepEqual(onDisk, m.assets.filter((a) => a.status === 'installed').map((a) => a.file.replace('art/', '')).sort(), 'every picture in art/ is an installed slot, and every installed slot has its picture');
   assert.equal(onDisk.length, 40, 'all 40 pictures are delivered');
-  assert.ok(m.assets.every((x) => x.status === 'installed'), 'every slot is installed');
+  // Basketball Shootout's slots wait for artwork (the game draws its own pictures); every other slot is installed.
+  assert.ok(m.assets.every((x) => x.status === (/^(hoops-|card-hoops$)/.test(x.id) ? 'pending' : 'installed')), 'every slot is installed, apart from the 11 Basketball Shootout slots (pending)');
+  assert.equal(m.assets.filter((x) => x.status === 'pending').length, 11);
   const ids = new Set();
   for (const a of m.assets) {
     assert.ok(!ids.has(a.id), a.id); ids.add(a.id);
@@ -415,7 +417,7 @@ test('rewards: independent answers and streaks earn the most; buying and trophie
   assert.deepEqual(checkTrophies(p, 12, 1).map((t) => t.id), ['first-hit', 'streak-5', 'master-12']);
   assert.deepEqual(checkTrophies(p, 12, 2), [], 'a trophy is awarded once');
   assert.equal(new Set(SHOP.map((i) => i.id)).size, SHOP.length);
-  for (const g of ['derby', 'galaxy', 'racers']) assert.ok(SHOP.filter((i) => i.game === g && i.cost > 0).length >= 5, `${g} has things to unlock`);
+  for (const g of ['derby', 'galaxy', 'racers', 'hoops']) assert.ok(SHOP.filter((i) => i.game === g && i.cost > 0).length >= 5, `${g} has things to unlock`);
   assert.ok(TROPHIES.length >= 12);
 });
 

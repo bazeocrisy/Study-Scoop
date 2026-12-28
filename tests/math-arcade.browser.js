@@ -93,7 +93,7 @@ try {
   await open();
   eq(await text('.hero-title'), 'Math Arcade', 'home title');
   eq(await text('[data-act="daily"]'), 'Start Today\'s Challenge', 'one prominent challenge button');
-  eq(await count('.game-card'), 3, 'three games');
+  eq(await count('.game-card'), 4, 'four games (Basketball Shootout is the fourth)');
   expect(await b.js('return !!document.querySelector(\'a.ss-home[href="../index.html#week"]\');'), 'Study Scoop Home link');
   expect((await text('.meter')).includes('0 of 144 facts mastered'), 'mastery meter starts at 0 of 144');
   await shot('home');
@@ -273,7 +273,7 @@ try {
   await open();
   await click('[data-act="daily"]');
   await b.waitFor('document.querySelector(".choose")');
-  eq(await count('.choose .game-card'), 3, 'the child picks the game');
+  eq(await count('.choose .game-card'), 4, 'the child picks the game (one of four)');
   db = await saved();
   const plan = db.current.queue.map((q) => `${q.part}:${q.id}`);
   const parts = [...new Set(db.current.queue.map((q) => q.part))];
@@ -901,7 +901,7 @@ try {
   {
     const manifest = JSON.parse(await b.js(`return await (await fetch(${JSON.stringify(server.origin + BASE + 'games/math-arcade/asset-manifest.json')})).text();`));
     const installed = manifest.assets.filter((x) => x.status === 'installed');
-    eq([manifest.assets.length, installed.length], [40, 40], 'the manifest keeps its 40 slots and all 40 are installed');
+    eq([manifest.assets.length, installed.length], [51, 40], 'the manifest keeps its 40 slots, all 40 installed, and Basketball Shootout adds 11 pending slots');
     const mark = b.requests.length, errs = b.errors.length, fails = b.failures.length;
     await setData(E.blankState());
     await open(); await b.wait(500);

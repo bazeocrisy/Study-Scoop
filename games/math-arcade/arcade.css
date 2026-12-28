@@ -556,3 +556,26 @@ img.game-pic { background: #cbd5e1; }
 .game-derby img.game-pic { background: linear-gradient(180deg, #7dd3fc 0 45%, #16a34a 45% 100%); }
 .game-galaxy img.game-pic { background: radial-gradient(circle at 70% 30%, #5b21b6, #1e1b4b 70%); }
 .game-racers img.game-pic { background: linear-gradient(180deg, #fde68a 0 60%, #475569 60% 100%); }
+
+/* ---- Basketball Shootout (scene-hoops.js) ---- */
+.game-hoops img.game-pic { background: linear-gradient(180deg, #1e293b 0 62%, #e3b27a 62% 100%); }
+
+/* Division (D64): traditional long division. The answer box sits above the bracket, the divisor outside it on the left,
+   the dividend inside it. Drawn a little smaller than the one-line multiplication question, so its two rows take about
+   the same room in the dock on every screen. */
+.ldiv { display: inline-grid; grid-template-columns: auto auto; grid-template-areas: ". ans" "dvs house"; column-gap: .08em; row-gap: .06em; align-items: end; font-size: .66em; line-height: 1; }
+.ldiv-ans { grid-area: ans; justify-self: stretch; display: flex; justify-content: center; }
+.ldiv-ans .q-ans { min-width: 2.2ch; }
+.ldiv-divisor { grid-area: dvs; padding-right: .12em; align-self: center; }
+.ldiv-house { grid-area: house; position: relative; border-top: .09em solid currentColor; padding: .1em .2em 0 .42em; }
+.ldiv-house::before { content: ""; position: absolute; left: 0; top: -.09em; bottom: -.04em; width: .26em; border-right: .09em solid currentColor; border-radius: 0 50% 50% 0 / 0 50% 50% 0; }
+.ldiv-dividend { display: block; }
+/* The Multiplication / Division choice on the home screen and the free-play table choice (D64). */
+.op-switch { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 10px; }
+.op-switch .btn { min-height: 44px; font-size: 18px; }
+.op-switch .btn.on { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+.table-pick { display: block; margin: -4px 0 10px; font-weight: 700; color: #fff; }
+.table-pick select { font: inherit; min-height: 44px; padding: 4px 8px; border-radius: 10px; border: 2px solid var(--ink); }
+/* Printing the dashboard adds the other operation's report (dashboard.js); it starts on a new page. */
+.print-other { break-before: page; }
+.dash .op-switch { justify-content: flex-start; }
