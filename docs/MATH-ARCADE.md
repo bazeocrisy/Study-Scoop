@@ -685,3 +685,45 @@ What changed for the learner and the grown-up, compared with sections 4 and 13:
   commit; data saved by the candidate opens in `1fc7149` with nothing lost (verified with really played data in both
   directions).
 
+## 15. Division and Basketball Shootout (D64)
+
+Branch `feature/math-arcade-division-basketball`. Built at the owner's request; not published until the owner approves.
+
+- **Two operations.** Home has a Multiplication / Division choice, remembered in the settings. The existing engine takes
+  the operation; nothing was rebuilt. Division uses all 144 ordered facts from the multiplication tables
+  (dividend = a x b, divisor a or b, quotient the other; a and b from 1 to 12), with ids such as `56/7`. No remainders,
+  decimals, fractions or division by zero.
+- **Long division notation** everywhere a question is asked (four games, daily challenge, Quick Check, assessment,
+  timed round): the dividend inside the bracket, the divisor outside on the left, the answer box above. Shared code:
+  `games/math-arcade/question.js`. The horizontal "56 ÷ 7" appears only in coach text and screen-reader labels
+  ("56 divided by 7").
+- **Division coaching:** fact family (7 x ? = 56, ? x 7 = 56, 56 ÷ ? = 7, 56 ÷ 7 = ?), missing factor (count by 7s),
+  equal groups (56 dots in 7 groups), with special first strategies for dividing by 1 and dividing a number by itself.
+  As for multiplication, the answer appears only on the second miss.
+- **Separate records:** division has its own facts, plan, daily challenge, sessions and assessments, saved as an optional
+  `div` field under the same storage key. The same mastery rule and review intervals apply. Multiplication records are
+  unchanged. Stars, the shop, trophies and settings are shared. The mastery trophies (Dozen Master to Multiplication
+  Master) count multiplication facts only.
+- **Practice choice:** free play can be "all tables, mixed" or one table (multiplication: facts containing that number;
+  division: that divisor). A one-table round gives no mixed-practice credit. The daily challenge always follows the plan.
+- **Grown-up dashboard:** a Multiplication / Division switch; division grid rows are divisors and cells show dividends;
+  printing includes both reports.
+- **Math Racers:** "Multiplication Racers" is shown as "Math Racers" for both operations (internal id `racers`).
+- **Basketball Shootout** (`hoops`, `games/math-arcade/scene-hoops.js`), built on the same scene interface: a correct
+  answer is a swish (2 points, streak up); a wrong answer rolls off the rim, then the coach; a helped answer is a recovery
+  shot off the backboard (1 point, assisted record, 2 stars, no independent credit, no records). Scoreboard: points,
+  baskets made / attempted, streak, best. Records (best streak, most baskets in a round, baskets on your own) and two
+  trophies (Nothing but Net, Hot Hand) use the existing counters. Shop: 4 courts, 4 jerseys, 4 basketballs (one of
+  each free). No timing skill; reduced motion, pause and the hidden tab behave as in the other games. The court, hoop,
+  ball and the Black player characters are drawn in code until final art is supplied: 11 picture slots are listed as
+  `pending` in `asset-manifest.json` (`card-hoops.webp` 800 x 600; `hoops-court-gym/park/arena/championship.webp`
+  1600 x 900; `hoops-hoop.png` 640 x 1120 transparent; `hoops-player.png` 2560 x 640 transparent, 5 frames;
+  `hoops-ball-classic/flag/glow/gold.png` 128 x 128 transparent). Install as for the other games (see `art/README.md`).
+- **Rollback:** production (`e55b993`) opens saved data from this version with no error and multiplication intact, but
+  it drops the division records and the Basketball Shootout shop items the next time it saves. Stars are kept.
+- **Tests:** `tests/unit/math-arcade-division.test.js` (division facts, strategies true for all 144, separate records,
+  migration, rollback), `tests/math-arcade-division.browser.js` and `tests/math-arcade-hoops.browser.js` (both in
+  `npm run test:browser`, `npm run test:site` and CI). Existing suites changed only where the fourth game or the rename
+  made a count or name wrong (game cards 3 to 4, picture slots 40 to 51 with 11 pending, free items 8 to 11, shop
+  picture items 24 to 32, one division id format).
+

@@ -283,7 +283,8 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (independent && !repeat && S.streak > 0 && S.streak % 3 === 0) audio.say(`${pick(PRAISE)} ${S.streak} in a row!`);
     const done = S.fact;   // the fact just answered: by the time the toast shows, S.fact can be the next question
     if (res.newlyMastered) earnToast(500, `⭐ ${E.factText(done)} mastered!`, () => audio.sfx('star'));
-    const trophies = checkTrophies(profile, E.masteredCount(db), now());
+    // The mastery trophies (Dozen Master ... Multiplication Master) count multiplication facts only, whichever operation is open.
+    const trophies = checkTrophies(profile, E.masteredCount(store.book('mul')), now());
     for (const tr of trophies) earnToast(900, `🏆 Trophy: ${tr.name}`, () => audio.sfx('unlock'));
     S.sessionCorrect++; S.answered++; R.answered++;
     if (independent) { if (!repeat) R.solo++; R.best = Math.max(R.best, S.streak); } else R.saves++;

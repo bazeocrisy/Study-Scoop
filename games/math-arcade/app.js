@@ -326,7 +326,7 @@ function dailyDone() {
     db.profile.stars += s.bonus; db.profile.starsEarned += s.bonus; c.challenges++;
     // Day trophies count different days, so several challenges in one day count once.
     if (c.lastChallengeDay !== s.day) { c.challengeDays = (c.challengeDays || 0) + 1; c.lastChallengeDay = s.day; }
-    s.trophies = checkTrophies(db.profile, E.masteredCount(db), now()).map((t) => t.name);
+    s.trophies = checkTrophies(db.profile, E.masteredCount(store.book('mul')), now()).map((t) => t.name);   // mastery trophies count multiplication facts
     store.save();
     audio.sfx('fanfare');
   }
