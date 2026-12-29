@@ -178,3 +178,78 @@ export const ENCOURAGE = [
   'Thanks for trying! Let\'s use a strategy.',
 ];
 export const PRAISE = ['Yes!', 'You got it!', 'Great thinking!', 'Boom!', 'That is it!', 'Nice work!', 'Correct!'];
+
+// ---- Division (D64) ---------------------------------------------------------------------------------------------------
+// n ÷ d = q is taught from multiplication: the fact family, the missing factor (d × ? = n) and n shared into d equal
+// groups. The same rule holds: `title`, `say` and `steps` never give the quotient; only `solved` and `final` do.
+// tests/unit/math-arcade-division.test.js checks every line of every division strategy for all 144 facts.
+const D = '÷';
+const finalDiv = (n, d) => `So ${n} ${D} ${d} = ${n / d}.`;
+const plural = (d) => `${d}s`;
+
+function family(n, d) {
+  const q = n / d, square = d === q;
+  return {
+    type: 'family',
+    title: 'Use the fact family',
+    say: square ? `The answer to ${n} divided by ${d} is the number you multiply ${d} by to get ${n}. What number is that?`
+      : `Multiplication and division are a fact family. ${d}, ${n} and one more number belong together. What number do you multiply ${d} by to get ${n}?`,
+    steps: square ? [{ text: `${d} ${X} ? = ${n}` }, { text: `${n} ${D} ${d} = ?` }]
+      : [{ text: `${d} ${X} ? = ${n}` }, { text: `? ${X} ${d} = ${n}` }, { text: `${n} ${D} ? = ${d}` }, { text: `${n} ${D} ${d} = ?` }],
+    solved: `${n} ${D} ${d} = ${q}`,
+    final: square ? `So ${n} ${D} ${d} = ${q}. The fact family: ${d} ${X} ${q} = ${n} and ${n} ${D} ${d} = ${q}.`
+      : `So ${n} ${D} ${d} = ${q}. The fact family: ${d} ${X} ${q} = ${n}, ${q} ${X} ${d} = ${n}, ${n} ${D} ${d} = ${q}, ${n} ${D} ${q} = ${d}.`,
+    visual: { kind: 'family', n, d, q },
+  };
+}
+function missing(n, d) {
+  const q = n / d;
+  return {
+    type: 'missing',
+    title: 'Find the missing factor',
+    say: `${n} divided by ${d} asks: ${d} times what number is ${n}? Count by ${plural(d)} until you reach ${n}. How many ${plural(d)} did you count?`,
+    steps: [{ text: `${n} ${D} ${d} asks: ${d} ${X} ? = ${n}` }, { text: `Count by ${plural(d)} to ${n}. How many ${plural(d)}?` }],
+    solved: `${d} ${X} ${q} = ${n}`,
+    final: finalDiv(n, d),
+    visual: { kind: 'hops', by: d, count: q },
+  };
+}
+function share(n, d) {
+  const q = n / d;
+  return {
+    type: 'share',
+    title: d === 1 ? `Put ${n} in 1 group` : `Share ${n} into ${d} equal groups`,
+    say: `${n} divided by ${d} means ${n} shared into ${d === 1 ? '1 group' : `${d} equal groups`}. How many are in each group?`,
+    steps: [{ text: `${n} ${D} ${d} means ${n} in ${d === 1 ? '1 group' : `${d} equal groups`}.` }, { text: 'How many in each group?' }],
+    solved: `Each group has ${q}.`,
+    final: finalDiv(n, d),
+    visual: { kind: 'share', total: n, groups: d, size: q },
+  };
+}
+
+/** Best-first coaching strategies for n ÷ d (d and the quotient both 1 to 12). */
+export function divStrategiesFor(n, d) {
+  const out = [];
+  if (d === 1) {
+    out.push({ type: 'known', title: 'Dividing by one', say: `${n} divided by 1 means ${n} in 1 group. Dividing by one leaves the number the same. What is ${n} divided by 1?`,
+      steps: [{ text: `${n} ${D} 1 means ${n} in 1 group.` }, { text: `Divide by one and the number stays the same. ${n} ${D} 1 = ?` }],
+      solved: `Divide by one and the number stays the same: ${n} ${D} 1 = ${n}.`, final: finalDiv(n, 1), visual: { kind: 'share', total: n, groups: 1, size: n } });
+  } else if (n === d) {
+    out.push({ type: 'known', title: 'Divide a number by itself', say: `${n} divided by ${n} asks: how many ${plural(n)} make ${n}?`,
+      steps: [{ text: `${n} ${D} ${n} asks: how many ${plural(n)} make ${n}?` }, { text: `${n} ${X} ? = ${n}` }],
+      solved: `${n} ${X} 1 = ${n}`, final: finalDiv(n, n), visual: { kind: 'share', total: n, groups: n, size: 1 } });
+  }
+  out.push(family(n, d), missing(n, d), share(n, d));
+  return out;
+}
+
+/** The coach's strategies for any fact object (multiplication or division). */
+export function coachStrategies(f) { return f.op === 'div' ? divStrategiesFor(f.a, f.b) : strategiesFor(f.a, f.b); }
+
+/** Every equation in a division strategy (× and ÷, numbers or "?"), as { text, left, op, right, result } for checking. */
+export function divEquationsIn(strategy) {
+  const texts = [...strategy.steps.map((s) => s.text), strategy.solved, strategy.final];
+  const found = [];
+  for (const t of texts) for (const m of t.matchAll(/(\d+|\?) ([×÷]) (\d+|\?) = (\d+|\?)/g)) found.push({ text: m[0], left: m[1], op: m[2], right: m[3], result: m[4] });
+  return found;
+}

@@ -9,17 +9,19 @@ import * as audio from './audio.js';
 import * as art from './assets.js';
 import { now } from './clock.js';
 import { h, clear } from './dom.js';
-import { strategiesFor, ENCOURAGE, PRAISE } from './strategies.js';
+import { ENCOURAGE, PRAISE } from './strategies.js';
+import { paintQuestion, coachStrategies } from './question.js';
 import { visualSvg } from './visuals.js';
 import { starsFor, tier, checkTrophies, GAME_NAMES, pickMission, MISSION_STARS } from './rewards.js';
 import { W, H } from './draw.js';
 import { createDerby } from './scene-derby.js';
 import { createGalaxy } from './scene-galaxy.js';
 import { createRacers } from './scene-racers.js';
+import { createHoops } from './scene-hoops.js';
 
-const SCENES = { derby: createDerby, galaxy: createGalaxy, racers: createRacers };
+const SCENES = { derby: createDerby, galaxy: createGalaxy, racers: createRacers, hoops: createHoops };
 // Each game speaks its own language: no baseball words in space or on the race track.
-const GAME_WORDS = { derby: { start: 'Play ball!', miss: 'Nice swing at it.' }, galaxy: { start: 'Blast off!', miss: 'Nice shot.' }, racers: { start: 'Start your engine!', miss: 'Nice try.' } };
+const GAME_WORDS = { derby: { start: 'Play ball!', miss: 'Nice swing at it.' }, galaxy: { start: 'Blast off!', miss: 'Nice shot.' }, racers: { start: 'Start your engine!', miss: 'Nice try.' }, hoops: { start: 'Tip off!', miss: 'Nice shot at it.' } };
 const THINK_SECONDS = 20;   // arcade pace: how long the ball, asteroid or rivals take to close in (never a penalty to the record)
 const FAST_MS = 5000;
 const SKIP_AFTER_MS = 450;  // a correct answer's celebration can be cut short by typing the next answer, after this long
@@ -41,7 +43,8 @@ export function reducedMotion(settings) {
  * onFinish(): the source has no more questions. onExit(): the learner left (progress is already saved).
  */
 export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode }) {
-  const db = store.load(), profile = db.profile, settings = db.settings;
+  // The learning book of the operation being practiced (multiplication or division); stars and settings are shared.
+  const db = store.book(), profile = db.profile, settings = db.settings;
   const reduced = reducedMotion(settings);
   const scene = SCENES[game]({ profile, art, reduced });
   const S = { phase: 'loading', q: null, fact: null, input: '', askedT: 0, clock: 0, clockAt: 0, running: false, tasks: [], taskTimer: 0, lastT: 0, lastActive: 0, pendingNext: false, padPointer: false, focusBack: null, helped: false, first: true, misses: 0, streak: 0, strategy: 0, count: 0, paused: false, closed: false, lastTick: 0, sinceSave: 0, sessionCorrect: 0, sessionAsked: 0, keyMs: NaN, nextTimer: 0, judgedAt: 0, canSkip: false, solo: 0, best: 0, saves: 0, answered: 0, toastFree: 0, startedAt: performance.now() };
@@ -53,6 +56,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   // So does the streak, and a scene's own standing (the Racers race): a resumed round carries on, it does not start over.
   if (Number.isInteger(R.streak) && R.streak > 0) S.streak = R.streak;
   if (scene.load && source.scene) scene.load(source.scene());
+  if (scene.resume) scene.resume(R);   // Basketball Shootout rebuilds its scoreboard from the round's own counts
 
   // ---- page ----
   const canvas = h('canvas', { class: 'stage-canvas', 'aria-hidden': 'true' });
@@ -68,7 +72,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const qFact = h('span', { class: 'q-fact' });
   const qAns = h('output', { class: 'q-ans', 'aria-live': 'off' });
   const qLine = h('div', { class: 'q-line', role: 'group', 'aria-label': 'Question' }, qFact, h('span', { class: 'q-eq', 'aria-hidden': 'true' }, '='), qAns);
-  const hearBtn = h('button', { class: 'hear', type: 'button', 'aria-label': 'Hear the question', onclick: () => { if (S.fact) hear(audio.factWords(S.fact.a, S.fact.b)); } }, '🔈');
+  const hearBtn = h('button', { class: 'hear', type: 'button', 'aria-label': 'Hear the question', onclick: () => { if (S.fact) hear(E.factWords(S.fact)); } }, '🔈');
   const live = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Number pad' });
   for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'go']) {
@@ -182,16 +186,15 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     const open = !!q.helped || E.helpOpen(db, q.id, now());
     S.helped = open; S.first = !open;
     coach.hidden = true; clear(coach); showBanner('');
-    qFact.textContent = `${S.fact.a} × ${S.fact.b}`;
-    qLine.setAttribute('aria-label', `${S.fact.a} times ${S.fact.b} equals`);
+    paintQuestion(qLine, S.fact, qAns);   // 7 × 8 = on one line, or long division with the answer above the bracket
     // Free play tells the scene how many questions follow this one, so Racers can end its race with the round.
     scene.ask(S.fact, { left: mode === 'free' && q.total ? Math.max(0, q.total - q.n) : null });
     S.askedT = T();   // the question is on the screen from here; only visible, unpaused time counts after this
     paintChips(); paintProgress();
     setPhase('asking');
-    live.textContent = `${S.fact.a} times ${S.fact.b}`;
-    audio.sfx(game === 'derby' ? 'pitch' : game === 'galaxy' ? 'whoosh' : 'engine');
-    audio.say(audio.factWords(S.fact.a, S.fact.b));
+    live.textContent = E.factWords(S.fact);
+    audio.sfx(game === 'derby' ? 'pitch' : game === 'galaxy' ? 'whoosh' : game === 'hoops' ? 'tap' : 'engine');
+    audio.say(E.factWords(S.fact));
     if (S.helped) teach(false);
     focusGame();
   }
@@ -268,16 +271,20 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (game === 'derby' && out.homer) c.homeRuns++;
     if (game === 'galaxy' && !drill) { c.asteroids++; c.sectors = Math.max(c.sectors, out.sector || 0); }
     if (game === 'racers' && out.raceOver) { c.races++; if (out.won) c.wins++; }
+    // Basketball Shootout records: baskets made on your own (not a recovery shot or a drill), the longest run of them,
+    // and the most baskets in one round. They are counters like the others (saved with the profile, shown as BEST).
+    if (game === 'hoops' && !drill) { if (out.swish && !repeat && !paid) c.baskets = (c.baskets || 0) + 1; c.hoopsStreak = Math.max(c.hoopsStreak || 0, S.streak); c.hoopsRound = Math.max(c.hoopsRound || 0, scene.records().made); }
     R.streak = S.streak;
     if (scene.save && source.scene) source.scene(scene.save());   // saved with the round (store.save below)
     for (const s of out.sound || []) audio.sfx(s);
     coach.hidden = true;
     showBanner(out.banner, [out.sub, `+${stars} ⭐`].filter(Boolean).join('  ·  '));
-    live.textContent = `Correct. ${S.fact.a} times ${S.fact.b} is ${S.fact.answer}.`;
+    live.textContent = `Correct. ${E.factWords(S.fact)} is ${S.fact.answer}.`;
     if (independent && !repeat && S.streak > 0 && S.streak % 3 === 0) audio.say(`${pick(PRAISE)} ${S.streak} in a row!`);
     const done = S.fact;   // the fact just answered: by the time the toast shows, S.fact can be the next question
-    if (res.newlyMastered) earnToast(500, `⭐ ${done.a} × ${done.b} mastered!`, () => audio.sfx('star'));
-    const trophies = checkTrophies(profile, E.masteredCount(db), now());
+    if (res.newlyMastered) earnToast(500, `⭐ ${E.factText(done)} mastered!`, () => audio.sfx('star'));
+    // The mastery trophies (Dozen Master ... Multiplication Master) count multiplication facts only, whichever operation is open.
+    const trophies = checkTrophies(profile, E.masteredCount(store.book('mul')), now());
     for (const tr of trophies) earnToast(900, `🏆 Trophy: ${tr.name}`, () => audio.sfx('unlock'));
     S.sessionCorrect++; S.answered++; R.answered++;
     if (independent) { if (!repeat) R.solo++; R.best = Math.max(R.best, S.streak); } else R.saves++;
@@ -305,7 +312,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
 
   /** The coach: a kind word, one strategy with a picture, then another try. A second miss shows the whole solution. */
   function teach(afterMiss) {
-    const list = strategiesFor(S.fact.a, S.fact.b);
+    const list = coachStrategies(S.fact);
     const reveal = S.misses >= 2;
     const s = list[Math.min(S.misses > 0 ? S.misses - 1 : 0, list.length - 1) % list.length];
     const f = S.fact;
@@ -317,7 +324,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
           h('ol', { class: 'coach-steps' }, s.steps.map((st, i) => h('li', { class: !reveal && i === s.steps.length - 1 ? 'ask' : '' }, reveal && i === s.steps.length - 1 ? s.solved : st.text)), reveal ? h('li', { class: 'final' }, s.final) : null)),
         h('div', { class: 'coach-foot' },
           h('button', { class: 'btn btn-small', type: 'button', onclick: () => hear(reveal ? revealWords(s, f) : s.say) }, '🔈 Hear it'),
-          h('p', { class: 'coach-try' }, reveal ? `Now type it: ${f.a} × ${f.b} = ${f.answer}` : `Your turn: ${f.a} × ${f.b} = ?`))));
+          h('p', { class: 'coach-try' }, reveal ? `Now type it: ${E.factFull(f)}` : `Your turn: ${E.factText(f)} = ?`))));
     coach.hidden = false;
     coach.dataset.reveal = String(reveal);
     coach.dataset.strategy = s.type;
@@ -327,7 +334,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     fitCoach();
     // What a screen reader hears is what the card shows: with the answer once it is revealed, never before.
     live.textContent = reveal
-      ? `${s.title}. ${[...s.steps.slice(0, -1).map((x) => x.text), s.solved, s.final].filter(Boolean).join(' ')} ${f.a} times ${f.b} equals ${f.answer}. Now type ${f.answer}.`
+      ? `${s.title}. ${[...s.steps.slice(0, -1).map((x) => x.text), s.solved, s.final].filter(Boolean).join(' ')} ${E.factWords(f)} equals ${f.answer}. Now type ${f.answer}.`
       : `${s.title}. ${s.steps.map((x) => x.text).join(' ')}`;
     audio.sfx('oops');
     audio.say(reveal ? revealWords(s, f) : s.say);
@@ -361,7 +368,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (card) card.classList.toggle('has-more', card.scrollHeight - card.clientHeight - card.scrollTop > 4);
   }
   /** What the voice says once the answer is shown: the solved strategy as the card now shows it, then the fact. */
-  function revealWords(s, f) { return `${s.saySolved || s.say} ${f.a} times ${f.b} equals ${f.answer}.`; }
+  function revealWords(s, f) { return `${s.saySolved || s.say} ${E.factWords(f)} equals ${f.answer}.`; }
   function coachFace() {
     const url = art.url('coach');
     const drawn = () => h('span', { class: 'coach-face', 'aria-hidden': 'true', html: '<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="#fde68a"/><circle cx="36" cy="40" r="20" fill="#7a4a2a"/><path d="M15 34a21 21 0 0 1 42 0z" fill="#16a34a"/><rect x="34" y="27" width="30" height="7" rx="3.5" fill="#15803d"/><circle cx="29" cy="40" r="2.6" fill="#111"/><circle cx="43" cy="40" r="2.6" fill="#111"/><path d="M28 48q8 7 16 0" fill="none" stroke="#3b1d0f" stroke-width="2.6" stroke-linecap="round"/></svg>' });

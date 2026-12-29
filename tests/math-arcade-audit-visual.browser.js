@@ -777,7 +777,7 @@ try {
 
   // ---- R-63: home game cards are never blank white while their picture loads ----------------------------------------
   const cards = await b.js('return [...document.querySelectorAll(".game-card img.game-pic")].map((img) => { const c = getComputedStyle(img); return c.backgroundImage !== "none" || (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "rgb(255, 255, 255)"); });');
-  expect(cards.length === 3 && cards.every(Boolean), 'each game card picture has a colored placeholder behind it');
+  expect(cards.length === 4 && cards.every(Boolean), 'each game card picture has a colored placeholder behind it');
 
   // ---- R-58: a "YOU" tag on the learner's car; R-50: the banner never covers the fact sign ---------------------------
   for (const [w, h] of [[390, 844], [768, 1024], [844, 390], [1366, 768]]) {
@@ -1193,3 +1193,4 @@ try {
   await b.close(); server.close();
 }
 console.log(`math-arcade-audit-visual.browser.js: ${checks} checks passed`);
+

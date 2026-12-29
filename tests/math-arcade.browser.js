@@ -93,7 +93,7 @@ try {
   await open();
   eq(await text('.hero-title'), 'Math Arcade', 'home title');
   eq(await text('[data-act="daily"]'), 'Start Today\'s Challenge', 'one prominent challenge button');
-  eq(await count('.game-card'), 3, 'three games');
+  eq(await count('.game-card'), 4, 'four games (Basketball Shootout is the fourth)');
   expect(await b.js('return !!document.querySelector(\'a.ss-home[href="../index.html#week"]\');'), 'Study Scoop Home link');
   expect((await text('.meter')).includes('0 of 144 facts mastered'), 'mastery meter starts at 0 of 144');
   await shot('home');
@@ -273,7 +273,7 @@ try {
   await open();
   await click('[data-act="daily"]');
   await b.waitFor('document.querySelector(".choose")');
-  eq(await count('.choose .game-card'), 3, 'the child picks the game');
+  eq(await count('.choose .game-card'), 4, 'the child picks the game (one of four)');
   db = await saved();
   const plan = db.current.queue.map((q) => `${q.part}:${q.id}`);
   const parts = [...new Set(db.current.queue.map((q) => q.part))];
@@ -901,14 +901,14 @@ try {
   {
     const manifest = JSON.parse(await b.js(`return await (await fetch(${JSON.stringify(server.origin + BASE + 'games/math-arcade/asset-manifest.json')})).text();`));
     const installed = manifest.assets.filter((x) => x.status === 'installed');
-    eq([manifest.assets.length, installed.length], [40, 40], 'the manifest keeps its 40 slots and all 40 are installed');
+    eq([manifest.assets.length, installed.length], [51, 50], '51 slots, 50 installed');
     const mark = b.requests.length, errs = b.errors.length, fails = b.failures.length;
     await setData(E.blankState());
     await open(); await b.wait(500);
     expect(await b.js('const i = document.querySelector(".hero-art"); return !!i && i.complete && i.naturalWidth === 1600;'), 'the home screen shows the hero picture');
-    eq(await b.js('return [...document.querySelectorAll("img.game-pic")].filter((i) => i.complete && i.naturalWidth === 800).length;'), 3, 'and the three game cards');
+    eq(await b.js('return [...document.querySelectorAll("img.game-pic")].filter((i) => i.complete && i.naturalWidth === 800).length;'), 4, 'and the four game cards');
     const fetched = () => [...new Set(b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1].split('?')[0]))].sort();
-    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-racers.webp'], 'the home screen downloads only its own four pictures, not all 40');
+    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp'], 'the home screen downloads only its own five pictures');
 
     // Home Run Derby: every stadium, jersey and bat, each on its own field
     const plates = {};
@@ -920,7 +920,7 @@ try {
       eq(sc.art, { stadium: true, batter: true, bat: true, pitcher: true, ball: true }, `derby ${stadium}: every picture is showing (no drawn stand-in)`);
       expect((await colors()) > 60, `derby ${stadium}: the scene is painted with artwork`);
       plates[stadium] = sc.field.px;
-      if (stadium === 'sandlot') eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-racers.webp', 'derby-ball.png', 'derby-bat-wood.png', 'derby-batter-blue.png', 'derby-pitcher.png', 'derby-stadium-sandlot.webp'].sort(), 'a first game downloads only the equipped stadium, batter and bat');
+      if (stadium === 'sandlot') eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'derby-ball.png', 'derby-bat-wood.png', 'derby-batter-blue.png', 'derby-pitcher.png', 'derby-stadium-sandlot.webp'].sort(), 'a first game downloads only the equipped stadium, batter and bat');
       // the players stand on this stadium's own mound and plate, and the bat meets the ball beside the plate
       expect(sc.field.mx > sc.field.px && sc.field.my < sc.field.py - 200, `derby ${stadium}: the mound is beyond the plate (${sc.field.mx}, ${sc.field.my} and ${sc.field.px}, ${sc.field.py})`);
       expect(Math.abs(sc.zone[0] - sc.field.px) < 160 && sc.zone[1] < sc.field.py && sc.zone[1] > sc.field.py - 260, `derby ${stadium}: bat meets ball at the plate (${sc.zone})`);
@@ -984,18 +984,18 @@ try {
     }
 
     const asked = b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1]);
-    eq([...new Set(asked)].sort(), installed.map((x) => x.file.replace('art/', '')).sort(), 'all 40 pictures are loaded');
+    eq([...new Set(asked)].sort(), installed.filter(x => !x.id.startsWith('hoops-')).map((x) => x.file.replace('art/', '')).sort(), 'all original game artwork and four covers are loaded');
     eq(b.failures.slice(fails).filter((f) => String(f).includes('/art/')), [], 'no picture failed to load');
     eq(b.errors.slice(errs), [], 'no errors with the artwork');
 
     // Unlock, equip and keep: through the Rewards screen, on synthetic data, and the game then shows the new pictures
     await setData(withGear({}, { stars: 2000 }));
     await open('#/rewards');
-    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].length;'), 24, 'the shop shows the real picture of every stadium, bat, jersey, ship, car and track');
+    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].length;'), 32, 'the shop shows the real picture of every stadium, bat, jersey, ship, car and track');
     // thumbnails further down the page are fetched as they come near the screen, so scroll through the shop first
     for (const y of [0.33, 0.66, 1, 0]) { await b.js(`window.scrollTo(0, document.documentElement.scrollHeight * ${y});`); await b.wait(350); }
     await b.waitFor('[...document.querySelectorAll("img.swatch-art")].every((i) => i.complete)', 15000);
-    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].filter((i) => i.naturalWidth > 0).length;'), 24, 'and all 24 thumbnails have loaded');
+    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].filter((i) => i.naturalWidth > 0).length;'), 32, 'and all 32 thumbnails have loaded');
     await shot('rewards-art', 400);
     for (const id of ['stadium-night', 'jersey-gold', 'bat-flame']) await click(`.shop-item[data-item="${id}"] button`);
     let db = await saved();
@@ -1023,7 +1023,7 @@ try {
       await b.viewport(w, hgt, true);
       await open(); await b.waitFor('[...document.querySelectorAll("img.game-pic")].every((i) => i.complete && i.naturalWidth > 0)', 8000);
       const pics = await b.js('return [...document.querySelectorAll("img.game-pic")].map((i) => { const r = i.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });');
-      expect(pics.length === 3 && pics.every(([pw, ph]) => pw >= 110 && Math.abs(pw / ph - 4 / 3) < 0.05), `${w} px: the game-card pictures keep their 4:3 shape (${JSON.stringify(pics)})`);
+      expect(pics.length === 4 && pics.every(([pw, ph]) => pw >= 110 && Math.abs(pw / ph - 4 / 3) < 0.05), `${w} px: the game-card pictures keep their 4:3 shape (${JSON.stringify(pics)})`);
       expect(await b.js('return [...document.querySelectorAll(".game-card")].every((c) => c.getBoundingClientRect().height < 220);'), `${w} px: the game cards are compact`);
       eq(await b.js('return document.documentElement.scrollWidth <= window.innerWidth;'), true, `${w} px: home fits the width`);
       await shot(`home-${w}`);
@@ -1088,3 +1088,4 @@ try {
 } finally {
   b.close(); server.close();
 }
+

@@ -29,7 +29,7 @@ jobs:
     name: Test, build and verify
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
@@ -75,12 +75,14 @@ jobs:
           node tests/math-arcade-audit-engine.browser.js --site _site
           node tests/math-arcade-audit-play.browser.js --site _site
           node tests/math-arcade-audit-visual.browser.js --site _site
+          node tests/math-arcade-hoops.browser.js --site _site
+          node tests/math-arcade-division.browser.js --site _site
 
   build:
     name: Test and build production
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: read
     steps:
@@ -122,6 +124,8 @@ jobs:
           node tests/math-arcade-audit-engine.browser.js --site "$GITHUB_WORKSPACE/_site"
           node tests/math-arcade-audit-play.browser.js --site "$GITHUB_WORKSPACE/_site"
           node tests/math-arcade-audit-visual.browser.js --site "$GITHUB_WORKSPACE/_site"
+          node tests/math-arcade-hoops.browser.js --site "$GITHUB_WORKSPACE/_site"
+          node tests/math-arcade-division.browser.js --site "$GITHUB_WORKSPACE/_site"
       - name: Production only (no /preview/, D45)
         run: |
           test -f "$GITHUB_WORKSPACE/_site/index.html"

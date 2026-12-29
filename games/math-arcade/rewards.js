@@ -23,7 +23,7 @@ export const SHOP = [
   { id: 'blaster-spark', game: 'galaxy', slot: 'blaster', name: 'Spark Blaster', cost: 0, colors: ['#7dd3fc'] },
   { id: 'blaster-plasma', game: 'galaxy', slot: 'blaster', name: 'Plasma Beam', cost: 200, colors: ['#f472b6'] },
   { id: 'blaster-sun', game: 'galaxy', slot: 'blaster', name: 'Sun Cannon', cost: 500, colors: ['#fde047'] },
-  // Multiplication Racers
+  // Math Racers
   { id: 'car-zip', game: 'racers', slot: 'car', name: 'Zip', cost: 0, shape: 'hatch' },
   { id: 'car-bolt', game: 'racers', slot: 'car', name: 'Thunderbolt', cost: 150, shape: 'sport' },
   { id: 'car-rumble', game: 'racers', slot: 'car', name: 'Rumble Truck', cost: 400, shape: 'truck' },
@@ -36,13 +36,26 @@ export const SHOP = [
   { id: 'track-desert', game: 'racers', slot: 'track', name: 'Desert Dash', cost: 200, colors: ['#ffc680', '#e7b56a', '#6b5a4c'] },
   { id: 'track-city', game: 'racers', slot: 'track', name: 'Midnight City', cost: 450, colors: ['#1f2452', '#2b3566', '#3a3f58'] },
   { id: 'track-rainbow', game: 'racers', slot: 'track', name: 'Rainbow Speedway', cost: 900, colors: ['#3b1d6e', '#6d28d9', '#312e81'] },
+  // Basketball Shootout (courts: floor, painted lane, wall; basketballs: color and seams, or three panels and seams)
+  { id: 'court-gym', game: 'hoops', slot: 'court', name: 'School Gym', cost: 0, colors: ['#e3b27a', '#2563eb', '#334155'] },
+  { id: 'court-park', game: 'hoops', slot: 'court', name: 'City Park', cost: 200, colors: ['#5b6474', '#16a34a', '#7dd3fc'] },
+  { id: 'court-arena', game: 'hoops', slot: 'court', name: 'Big Arena', cost: 450, colors: ['#d9a066', '#7c3aed', '#1e1b4b'] },
+  { id: 'court-championship', game: 'hoops', slot: 'court', name: 'Championship Night', cost: 900, colors: ['#c78f55', '#b91c1c', '#0b1026'] },
+  { id: 'uniform-home', game: 'hoops', slot: 'uniform', name: 'Home White', cost: 0, colors: ['#f8fafc', '#1d4ed8'] },
+  { id: 'uniform-royal', game: 'hoops', slot: 'uniform', name: 'Royal Blue', cost: 120, colors: ['#1d4ed8', '#fde047'] },
+  { id: 'uniform-crimson', game: 'hoops', slot: 'uniform', name: 'Crimson Crew', cost: 250, colors: ['#b91c1c', '#ffffff'] },
+  { id: 'uniform-gold', game: 'hoops', slot: 'uniform', name: 'All-Star Gold', cost: 600, colors: ['#f59e0b', '#111827'] },
+  { id: 'ball-classic', game: 'hoops', slot: 'ball', name: 'Classic Orange', cost: 0, colors: ['#ea580c', '#1c1917'] },
+  { id: 'ball-flag', game: 'hoops', slot: 'ball', name: 'Red, White and Blue', cost: 100, colors: ['#dc2626', '#f8fafc', '#2563eb', '#0f172a'] },
+  { id: 'ball-glow', game: 'hoops', slot: 'ball', name: 'Glow Ball', cost: 300, colors: ['#22d3ee', '#0e7490'] },
+  { id: 'ball-gold', game: 'hoops', slot: 'ball', name: 'Golden Ball', cost: 700, colors: ['#fbbf24', '#92400e'] },
 ];
-export const SLOT_NAMES = { stadium: 'Stadiums', bat: 'Bats', jersey: 'Jerseys', ship: 'Ships', blaster: 'Blasters', car: 'Cars', paint: 'Paint', track: 'Tracks' };
-export const GAME_NAMES = { derby: 'Home Run Derby', galaxy: 'Math Galaxy', racers: 'Multiplication Racers' };
+export const SLOT_NAMES = { stadium: 'Stadiums', bat: 'Bats', jersey: 'Jerseys', ship: 'Ships', blaster: 'Blasters', car: 'Cars', paint: 'Paint', track: 'Tracks', court: 'Courts', uniform: 'Jerseys', ball: 'Basketballs' };
+export const GAME_NAMES = { derby: 'Home Run Derby', galaxy: 'Math Galaxy', racers: 'Math Racers', hoops: 'Basketball Shootout' };
 export const item = (id) => SHOP.find((i) => i.id === id);
 // The game picture that shows a shop item (blasters and paint have none: they are drawn). The shop itself shows a small
 // copy, art/thumb-<picture>.webp, made by scripts/make-arcade-thumbs.py.
-export const SHOP_ART = { stadium: 'derby-stadium-', bat: 'derby-bat-', jersey: 'derby-batter-', ship: 'galaxy-ship-', car: 'racers-car-', track: 'racers-bg-' };
+export const SHOP_ART = { stadium: 'derby-stadium-', bat: 'derby-bat-', jersey: 'derby-batter-', ship: 'galaxy-ship-', car: 'racers-car-', track: 'racers-bg-', court: 'hoops-court-', ball: 'hoops-ball-' };
 export const shopArtId = (it) => (it && Object.hasOwn(SHOP_ART, it.slot) ? SHOP_ART[it.slot] + it.id.slice(it.slot.length + 1) : '');
 
 // Trophies match the work. `correct` counts answers given on your own (an answer copied from the coach earns stars for
@@ -60,6 +73,10 @@ export const TROPHIES = [
   { id: 'explorer', name: 'Galaxy Explorer', how: 'Reach the fourth space sector.', test: (c) => c.sectors >= 3 },
   { id: 'checkered', name: 'Checkered Flag', how: 'Win a race.', test: (c) => c.wins >= 1 },
   { id: 'champion', name: 'Racing Champion', how: 'Win 10 races.', test: (c) => c.wins >= 10 },
+  // Basketball Shootout: `baskets` counts baskets made on your own (a recovery shot is not one); `hoopsStreak` is the
+  // longest run of them in a row (the personal record the scoreboard shows as BEST).
+  { id: 'nothing-but-net', name: 'Nothing but Net', how: 'Make 25 baskets on your own.', test: (c) => (c.baskets || 0) >= 25 },
+  { id: 'hot-hand', name: 'Hot Hand', how: 'Make 8 baskets in a row.', test: (c) => (c.hoopsStreak || 0) >= 8 },
   { id: 'daily-1', name: 'Challenge Accepted', how: 'Finish a daily challenge.', test: (c) => c.challenges >= 1 },
   { id: 'daily-5', name: 'Five-Day Star', how: 'Finish a daily challenge on 5 different days.', test: (c) => (c.challengeDays || 0) >= 5 },
   { id: 'daily-10', name: 'Winter Break Hero', how: 'Finish a daily challenge on 10 different days.', test: (c) => (c.challengeDays || 0) >= 10 },

@@ -13,10 +13,10 @@ export const PER_SECTOR = 8;
 // Ship pictures are 720 x 540, drawn half size. `tip` is where the blast leaves the ship and `rear` the engine nozzle
 // (picture pixels); `drawn` is the code-drawn ship.
 const SHIPS = {
-  'ship-comet': { tip: [700, 322], rear: [44, 300] },
-  'ship-falcon': { tip: [710, 317], rear: [70, 292] },
-  'ship-viper': { tip: [698, 296], rear: [22, 300] },
-  'ship-titan': { tip: [712, 345], rear: [52, 326] },
+  'ship-comet': { tip: [707, 302], rear: [19, 290] },
+  'ship-falcon': { tip: [704, 300], rear: [22, 290] },
+  'ship-viper': { tip: [705, 297], rear: [22, 292] },
+  'ship-titan': { tip: [702, 295], rear: [18, 284] },
   drawn: { tip: [740, 270], rear: [60, 270] },
 };
 
@@ -49,7 +49,7 @@ export function createGalaxy({ profile, art, reduced }) {
       return { ms: 800 / speed, banner: '', sub: '', sound: ['laser', 'shield'] };
     }
     st.beam = 1; st.beamKind = type === 'assist' ? 'soft' : tier >= 2 ? 'mega' : 'hit';
-    st.phase = 'boom'; r.show = false;
+    st.impactAge=0; st.phase = 'boom'; r.show = false;
     const colors = [SECTORS[st.sector].rock, '#fde047', '#fb923c', '#fff', blaster.colors[0]];
     if (!reduced) {
       fx.emit(r.x, r.y, type === 'assist' ? 26 : 50 + tier * 22, { colors, speed: 520 + tier * 120, life: 1.1, gravity: 0, size: 12, shape: 'chunk' });
@@ -71,6 +71,7 @@ export function createGalaxy({ profile, art, reduced }) {
 
   function update(dt, think) {
     st.t += dt; fx.update(dt);
+    if (st.phase==='boom') st.impactAge += dt;
     st.beam = Math.max(0, st.beam - dt * 4 * speed); st.ring = Math.max(0, st.ring - dt * 1.4 * speed);
     st.warp = Math.max(0, st.warp - dt * 0.6 * speed); st.shieldFlash = Math.max(0, st.shieldFlash - dt * 2);
     const r = st.rock;
@@ -104,14 +105,22 @@ export function createGalaxy({ profile, art, reduced }) {
       else { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(1270, 150, 34, 0, 7); g.arc(1350, 250, 20, 0, 7); g.fill(); }
     }
     const span = view.x1 - view.x0;
-    for (const s of stars) { g.globalAlpha = 0.35 + s.z * 0.2; g.fillStyle = '#fff'; g.fillRect(view.x0 + (s.x / W) * span, (view.y0 || 0) + (s.y / H) * (H - (view.y0 || 0)), s.z * 2 + st.warp * 90 * s.z, s.z * 2); }
+    for (const s of stars) { g.globalAlpha = 0.18 + s.z * 0.16; g.fillStyle = '#fff'; g.fillRect(view.x0 + (s.x / W) * span, (view.y0 || 0) + (s.y / H) * (H - (view.y0 || 0)), s.z + st.warp * 90 * s.z, s.z); }
     g.globalAlpha = 1;
 
     // ship (with its young pilot in the window)
-    const bob = reduced ? 0 : Math.sin(st.t * 2) * 12, sx = SHIP.x, sy = SHIP.y + bob;
+    const bob = reduced ? 0 : Math.sin(st.t*1.7)*18;
+    const sx = SHIP.x + (reduced ? 0 : 12*Math.sin(st.t*.9) - st.beam*24 + st.warp*54);
+    const sy = SHIP.y + bob;
     const P = points(), onArt = art.has(shipArt), ex = sx + P.rx + 14, ey = sy + P.ry;
     // engine flame, from the nozzle of the ship that is showing
-    if (!reduced) { g.fillStyle = onArt ? '#38bdf8' : '#fb923c'; g.beginPath(); g.moveTo(ex, ey - 24); g.lineTo(ex - 80 - Math.random() * 50 - st.warp * 200, ey); g.lineTo(ex, ey + 24); g.fill(); g.fillStyle = onArt ? '#e0f2fe' : '#fde047'; g.beginPath(); g.moveTo(ex, ey - 12); g.lineTo(ex - 45 - Math.random() * 26, ey); g.lineTo(ex, ey + 12); g.fill(); }
+    if (!reduced) {
+      g.save(); g.translate(ex,ey); g.scale(1,.26); g.globalCompositeOperation='lighter';
+      const len=129 + 12*Math.sin(st.t*35) + st.warp*185 + st.beam*65;
+      const jet=g.createRadialGradient(0,0,0,0,0,len);
+      jet.addColorStop(0,'#fff'); jet.addColorStop(.18,'#a5f3fc'); jet.addColorStop(.42,'#0284c7bd'); jet.addColorStop(1,'#3b82f600');
+      g.fillStyle=jet; g.fillRect(-len,-len,len*1.15,len*2);g.restore();
+    }
     if (!art.draw(g, shipArt, sx - 180, sy - 135, 360, 270)) {
       g.fillStyle = ship.colors[1]; g.beginPath(); g.moveTo(sx - 110, sy - 20); g.lineTo(sx - 170, sy - 110); g.lineTo(sx - 40, sy - 30); g.fill(); g.beginPath(); g.moveTo(sx - 110, sy + 20); g.lineTo(sx - 170, sy + 110); g.lineTo(sx - 40, sy + 30); g.fill();
       g.fillStyle = ship.colors[0]; g.beginPath(); g.moveTo(sx + 175, sy); g.quadraticCurveTo(sx + 40, sy - 84, sx - 150, sy - 46); g.lineTo(sx - 150, sy + 46); g.quadraticCurveTo(sx + 40, sy + 84, sx + 175, sy); g.fill();
@@ -138,17 +147,30 @@ export function createGalaxy({ profile, art, reduced }) {
         g.fillStyle = 'rgba(0,0,0,.16)'; for (const [cx, cy, cr] of [[-40, -34, 22], [44, 30, 16], [-24, 50, 12], [52, -44, 10]]) { g.beginPath(); g.arc(cx, cy, cr, 0, 7); g.fill(); }
       }
       g.restore();
-      if (st.fact) { rr(g, -128, -52, 256, 104, 30); g.fillStyle = 'rgba(15,23,42,.82)'; g.fill(); label(g, `${st.fact.a} × ${st.fact.b}`, 0, 4, 78, '#fff'); }
+      if (st.fact) { rr(g, -147, -57, 294, 114, 25); g.fillStyle = 'rgba(15,23,42,.82)'; g.fill(); label(g, st.fact, 0, 4, 65, '#fff'); }
       g.restore();
     }
     // energy blast
     if (st.beam > 0) {
       const y2 = st.beamKind === 'wide' ? r.y - 190 : r.y, x2 = st.beamKind === 'wide' ? view.x1 + 40 : r.x;
-      g.globalAlpha = st.beam; g.lineCap = 'round';
+      g.save(); g.globalAlpha = st.beam; g.lineCap = 'round'; g.shadowBlur=22; g.shadowColor=blaster.colors[0];
       g.strokeStyle = blaster.colors[0]; g.lineWidth = st.beamKind === 'mega' ? 44 : st.beamKind === 'soft' ? 12 : 24;
       g.beginPath(); g.moveTo(sx + P.tx, sy + P.ty); g.lineTo(x2, y2); g.stroke();
       g.strokeStyle = '#fff'; g.lineWidth = g.lineWidth / 3; g.beginPath(); g.moveTo(sx + P.tx, sy + P.ty); g.lineTo(x2, y2); g.stroke();
-      g.globalAlpha = 1;
+      g.restore();
+    }
+    // Hot fragments travel outward with independent spin and cool as they coast.
+    if (!reduced && st.phase==='boom' && st.impactAge<1) {
+      const age=st.impactAge;
+      g.save();g.translate(r.x,r.y);
+      for (let i=0;i<12;i++) {
+        const a=i*2.4, radius=(80+age*(150+(i*57)%300)), side=(22+i%4*12)*(1-age*.65);
+        g.save();g.translate(Math.cos(a)*radius,Math.sin(a)*radius);g.rotate(a+age*(i%2?4:-5));
+        g.globalAlpha=1-age;art.draw(g,'galaxy-asteroid',-side/2,-side/2,side,side);g.restore();
+      }
+      const radius=50+age*260, flash=g.createRadialGradient(0,0,0,0,0,radius);
+      flash.addColorStop(0,'#fff7cc');flash.addColorStop(.34,'#fb923c');flash.addColorStop(1,'#fb630000');
+      g.globalCompositeOperation='lighter';g.globalAlpha=Math.max(0,1-age*2);g.fillStyle=flash;g.fillRect(-radius,-radius,2*radius,2*radius);g.restore();
     }
     if (st.ring > 0) { g.globalAlpha = st.ring; g.strokeStyle = '#fde047'; g.lineWidth = 14; g.beginPath(); g.arc(r.x, r.y, (1 - st.ring) * 460 + 60, 0, 7); g.stroke(); g.globalAlpha = 1; }
     fx.draw(g);
@@ -165,3 +187,4 @@ export function createGalaxy({ profile, art, reduced }) {
     state: () => ({ sector: st.sector, inSector: st.inSector, blasted: st.blasted, shields: st.shields, phase: st.phase, rockX: Math.round(st.rock.x), rockShown: st.rock.show, particles: fx.list.length, ship: ship.id, blaster: blaster.id, bumped: !!st.bumped, tip: points(), art: { ship: art.has(shipArt), sector: art.has(`galaxy-bg-sector-${st.sector + 1}`), asteroid: art.has('galaxy-asteroid') } }),
   };
 }
+

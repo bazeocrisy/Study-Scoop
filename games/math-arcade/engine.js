@@ -3,7 +3,8 @@
 // rules can be tested across pretend days.
 //
 // A fact is ordered: 7 × 8 and 8 × 7 are two facts with their own records (the reversed fact is practiced on its own;
-// teaching may point at its turnaround partner). `op` is kept on every fact so division can join later without a new shape.
+// teaching may point at its turnaround partner). `op` is on every fact: 'mul' or 'div' (division, D64). Each operation
+// has its own book of records (a state with `op: 'div'` is the division book); the same rules run on both.
 
 export const CONFIG = {
   minFactor: 1,
@@ -55,10 +56,14 @@ export const CONFIG = {
 
 const DAY = 86400000;
 
-export const factId = (a, b, op = 'mul') => (op === 'mul' ? `${a}x${b}` : `${op}:${a}:${b}`);
+// Division (D64): all 144 ordered division facts made from the multiplication table. A division fact is read
+// a ÷ b = answer: `a` is the dividend (a whole product of two factors 1 to 12), `b` the divisor, `answer` the quotient.
+// Its id is "56/7", which can never be a multiplication id ("7x8"). No remainders, no zero, no fractions.
+export const OPS = ['mul', 'div'];
+export const factId = (a, b, op = 'mul') => (op === 'mul' ? `${a}x${b}` : `${a}/${b}`);
 export function parseFact(id) {
   const m = /^(\d+)x(\d+)$/.exec(id);
-  if (!m) return null;
+  if (!m) return getFact(id);
   const a = +m[1], b = +m[2];
   return { id, op: 'mul', a, b, answer: a * b };
 }
@@ -71,10 +76,33 @@ export function allFacts(cfg = CONFIG) {
   }
   return out;
 }
+/** All 144 ordered division facts: for divisor d and quotient q (both 1 to 12), (d × q) ÷ d = q. */
+export function allDivFacts(cfg = CONFIG) {
+  const out = [];
+  for (let d = cfg.minFactor; d <= cfg.maxFactor; d++) for (let q = cfg.minFactor; q <= cfg.maxFactor; q++) {
+    out.push({ id: factId(d * q, d, 'div'), op: 'div', a: d * q, b: d, answer: q });
+  }
+  return out;
+}
 export const FACTS = allFacts();
-const BY_ID = new Map(FACTS.map((f) => [f.id, f]));
+export const DIV_FACTS = allDivFacts();
+const BY_ID = new Map([...FACTS, ...DIV_FACTS].map((f) => [f.id, f]));
 export const getFact = (id) => BY_ID.get(id) || null;
-export const turnaround = (id) => { const f = getFact(id); return factId(f.b, f.a); };
+/** The operation a saved book is for: a book without `op` is the multiplication book (every save before division). */
+export const opOf = (state) => (state && state.op === 'div' ? 'div' : 'mul');
+export const factsFor = (stateOrOp) => ((typeof stateOrOp === 'string' ? stateOrOp : opOf(stateOrOp)) === 'div' ? DIV_FACTS : FACTS);
+/** Multiplication: the reversed fact (7 × 8 and 8 × 7). Division: the other division of the same fact family (56 ÷ 7 and 56 ÷ 8). */
+export const turnaround = (id) => { const f = getFact(id); return f.op === 'div' ? factId(f.a, f.answer, 'div') : factId(f.b, f.a); };
+/** The two factors of a fact's multiplication (division: divisor and quotient). */
+export const factorsOf = (f) => (f.op === 'div' ? [f.b, f.answer] : [f.a, f.b]);
+/** A fact of the `table` (1 to 12): multiplication, either factor; division, the divisor. */
+export const inTable = (f, t) => (f.op === 'div' ? f.b === t : f.a === t || f.b === t);
+/** Grid cell (row, col), 1 to 12: multiplication row × col; division (row × col) ÷ row, so a row is one divisor. */
+export const gridId = (op, row, col) => (op === 'div' ? factId(row * col, row, 'div') : factId(row, col));
+/** "7 × 8" or "56 ÷ 7": the question as words on one line (coaching, lists, canvas tags; never the main question). */
+export const factText = (f) => (f.op === 'div' ? `${f.a} ÷ ${f.b}` : `${f.a} × ${f.b}`);
+export const factFull = (f) => `${factText(f)} = ${f.answer}`;
+export const factWords = (f) => (f.op === 'div' ? `${f.a} divided by ${f.b}` : `${f.a} times ${f.b}`);
 
 /** Local calendar day, e.g. "2026-12-21". Mastery days and daily totals use the family's own clock. */
 export function dayKey(now) {
@@ -114,12 +142,16 @@ const BLANK = blankRecord('');
 /** Records saved by an earlier version gain the newer fields (as zeros) the first time they are read. */
 function upgrade(r) { for (const k in BLANK) if (r[k] === undefined) r[k] = Array.isArray(BLANK[k]) ? [] : BLANK[k]; return r; }
 
-export function blankState() {
-  return { schema: 1, facts: {}, days: {}, sessions: [], current: null, assessments: [], plan: null, assessRun: null, goal: null, freeRun: null };
+/** A blank book of learning data. `op` 'div' makes the division book (kept apart from multiplication's: see store.js). */
+export function blankState(op = 'mul') {
+  const s = { schema: 1, facts: {}, days: {}, sessions: [], current: null, assessments: [], plan: null, assessRun: null, goal: null, freeRun: null };
+  if (op === 'div') s.op = 'div';
+  return s;
 }
+const ofBook = (state, id) => { const f = getFact(id); return f && f.op === opOf(state) ? f : null; };
 
 export function record(state, id) {
-  if (!getFact(id)) throw new Error(`unknown fact ${id}`);
+  if (!ofBook(state, id)) throw new Error(`unknown fact ${id}`);
   return state.facts[id] ? upgrade(state.facts[id]) : (state.facts[id] = blankRecord(id));
 }
 const peek = (state, id) => (state.facts[id] ? upgrade(state.facts[id]) : blankRecord(id));
@@ -191,7 +223,7 @@ export function parseAnswer(text) {
  * Returns { ok, valid, kind, correctAnswer, newlyMastered, lostMastery }. An answer that is not a whole number changes nothing.
  */
 export function submit(state, id, { answer, first = true, helped = false, mixed = false, ms = 0, keyMs = NaN, coached = false, game = '', now, blank = false, named = false }, cfg = CONFIG) {
-  const fact = getFact(id);
+  const fact = ofBook(state, id);
   if (!fact) throw new Error(`unknown fact ${id}`);
   if (!Number.isFinite(now)) throw new Error('submit needs the time');
   // `blank`: an assessment question left unanswered ("I don't know yet"). It counts as a miss and is stored as -1.
@@ -271,11 +303,13 @@ export function shuffle(list, rand = Math.random) {
 }
 
 /** New facts in teaching order: easier tables first, and a fact next to its turnaround partner. */
-export function introOrder(cfg = CONFIG) {
+export function introOrder(cfg = CONFIG, op = 'mul') {
   const rank = (n) => { const i = cfg.tableOrder.indexOf(n); return i < 0 ? 99 : i; };
-  return FACTS.slice().sort((p, q) => {
-    const kp = [Math.max(rank(p.a), rank(p.b)), Math.min(rank(p.a), rank(p.b)), p.a <= p.b ? 0 : 1];
-    const kq = [Math.max(rank(q.a), rank(q.b)), Math.min(rank(q.a), rank(q.b)), q.a <= q.b ? 0 : 1];
+  // Division uses the same order on its two factors (divisor, quotient), so 10 ÷ 2 comes before 56 ÷ 7.
+  return factsFor(op).slice().sort((fp, fq) => {
+    const [pa, pb] = factorsOf(fp), [qa, qb] = factorsOf(fq);
+    const kp = [Math.max(rank(pa), rank(pb)), Math.min(rank(pa), rank(pb)), pa <= pb ? 0 : 1];
+    const kq = [Math.max(rank(qa), rank(qb)), Math.min(rank(qa), rank(qb)), qa <= qb ? 0 : 1];
     return kp[0] - kq[0] || kp[1] - kq[1] || kp[2] - kq[2];
   }).map((f) => f.id);
 }
@@ -294,7 +328,7 @@ export function introOrder(cfg = CONFIG) {
 export function groups(state, now, cfg = CONFIG) {
   const missed = [], due = [], fresh = [], mastered = [], resting = [], advance = [], masteredDue = [];
   const today = dayKey(now);
-  for (const id of introOrder(cfg)) {
+  for (const id of introOrder(cfg, opOf(state))) {
     const r = peek(state, id);
     if (r.attempts === 0) fresh.push(id);
     else if (!r.mastered && (r.level === 0 || r.lastKind !== 'independent')) missed.push(id);
@@ -400,7 +434,7 @@ export function ensureGoal(state, now, cfg = CONFIG) {
 export function planDay(state, now, cfg = CONFIG) { return Math.max(1, daysBetween(goalOf(state, now, cfg).startDay, dayKey(now)) + 1); }
 /** Where the learner should be by the end of plan day d: every fact introduced by `introduceByDay`, every fact mastered by the last day. */
 export function planTargets(d, goal) {
-  const n = FACTS.length;
+  const n = FACTS.length;   // 144 for either operation
   return {
     seen: Math.min(n, Math.ceil((n * d) / goal.introduceByDay)),
     mastered: d <= 1 ? 0 : Math.min(n, Math.ceil((n * (d - 1)) / Math.max(1, goal.days - 1))),
@@ -429,7 +463,7 @@ export function planStatus(state, now, cfg = CONFIG) {
   const before = day <= 1 ? { seen: 0, mastered: 0 } : planTargets(Math.min(day - 1, goal.days), goal);
   return {
     startDay: goal.startDay, days: goal.days, introduceByDay: goal.introduceByDay, day, daysLeft: Math.max(0, goal.days - day),
-    finished: mastered >= FACTS.length, over: day > goal.days,
+    finished: mastered >= factsFor(state).length, over: day > goal.days,
     seen, mastered, fluent: fluentCount(state, cfg), targetSeen: t.seen, targetMastered: t.mastered,
     onTrack: seen >= before.seen && mastered >= before.mastered,
     retention: { checks, kept, percent: checks ? Math.round((kept / checks) * 100) : null },
@@ -572,10 +606,11 @@ export function freeMixed(id, recent = [], named = false) {
 }
 
 /** Free play: the next fact by the same priorities (missed, due, new, then mastered review), avoiding recent repeats. */
-export function pickNext(state, now, { recent = [], rand = Math.random } = {}, cfg = CONFIG) {
+export function pickNext(state, now, { recent = [], rand = Math.random, pool = null } = {}, cfg = CONFIG) {
   const g = groups(state, now, cfg);
+  // `pool`: the facts of the tables a learner chose (a Set of ids); without it, every fact (mixed practice).
   const skip = new Set(recent.flatMap((id) => [id, turnaround(id)]));
-  const ok = (list) => list.filter((id) => !skip.has(id));
+  const ok = pool ? (list) => list.filter((id) => pool.has(id) && !skip.has(id)) : (list) => list.filter((id) => !skip.has(id));
   const missed = ok(g.missed), due = ok(g.due), fresh = ok(g.fresh), mastered = ok(g.mastered), resting = ok(g.resting), advance = ok(g.advance);
   const roll = rand();
   if (mastered.length && roll < 0.1) return { id: mastered[0], why: 'mastered-review' };
@@ -587,15 +622,16 @@ export function pickNext(state, now, { recent = [], rand = Math.random } = {}, c
   if (fresh.length) return { id: fresh[Math.floor(rand() * Math.min(4, fresh.length))], why: 'new' };
   const rest = [...resting, ...mastered];
   if (rest.length) return { id: rest[Math.floor(rand() * rest.length)], why: 'review' };
-  const any = FACTS[Math.floor(rand() * FACTS.length)].id;
+  const all = pool ? factsFor(state).filter((f) => pool.has(f.id)) : factsFor(state);
+  const any = (all.length ? all : factsFor(state))[Math.floor(rand() * (all.length || 144))].id;
   return { id: any, why: 'review' };
 }
 
 // ---- Assessment ---------------------------------------------------------------------------------------------------
 
 /** Split all 144 facts, in a random order, into equal parts. Finishing every part covers every fact exactly once. */
-export function buildPlan(now, { parts = CONFIG.assessment.parts, seed } = {}) {
-  const order = shuffle(FACTS.map((f) => f.id), rng(seed));
+export function buildPlan(now, { parts = CONFIG.assessment.parts, seed, op = 'mul' } = {}) {
+  const order = shuffle(factsFor(op).map((f) => f.id), rng(seed));
   const size = Math.ceil(order.length / parts);
   const out = [];
   for (let i = 0; i < order.length; i += size) out.push({ items: order.slice(i, i + size), assessmentId: null });
@@ -622,6 +658,7 @@ export function latestAssessed(state) {
 function fluencyNumbers(state, cfg) {
   const goalMs = fluencyGoal(state, cfg);
   let total = 0, count = 0, fluent = 0, accurate = 0;
+  const FACTS = factsFor(state);
   for (const f of FACTS) {
     const r = peek(state, f.id);
     total += r.recallTotal; count += r.recallCount;
@@ -634,6 +671,7 @@ function fluencyNumbers(state, cfg) {
 export function summary(state, now, cfg = CONFIG) {
   const counts = { new: 0, learning: 0, practicing: 0, mastered: 0 };
   let attempts = 0, firstCorrect = 0, independent = 0, assisted = 0, incorrect = 0, rtTotal = 0, rtCount = 0, dueNow = 0;
+  const FACTS = factsFor(state);
   for (const f of FACTS) {
     const r = peek(state, f.id);
     counts[statusOf(r)]++;
@@ -654,7 +692,7 @@ export function summary(state, now, cfg = CONFIG) {
 
 /** Facts that need review most: missed or helped, most trouble first. */
 export function needsReview(state, now, limit = 20) {
-  return FACTS.map((f) => peek(state, f.id))
+  return factsFor(state).map((f) => peek(state, f.id))
     .filter((r) => r.attempts > 0 && !r.mastered && (r.incorrect + r.assisted > 0 || isDue(r, now)))
     .sort((p, q) => (q.incorrect + q.assisted) - (p.incorrect + p.assisted) || p.nextReview - q.nextReview)
     .slice(0, limit).map((r) => r.id);

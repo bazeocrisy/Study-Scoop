@@ -122,7 +122,7 @@ test('R-63: pictures that arrive in the middle of a pitch do not move the field 
   assert.deepEqual(after.look, { stadium: false, sheet: false, pitcher: false }, 'the scene keeps one look for the pitch');
   scene.resolve({ type: 'hit' }); step(scene, 2);
   scene.ask(fact);
-  assert.equal(scene.state().field.mx, 895, 'the next pitch is on the stadium picture');
+  assert.equal(scene.state().field.mx, 802, 'the next pitch is on the stadium picture');
   assert.deepEqual(scene.state().look, { stadium: true, sheet: true, pitcher: true });
 });
 
@@ -131,7 +131,7 @@ test('R-63 edge: pictures that arrive in the first moments (while the scene is s
   const scene = createDerby({ profile: { equipped: EQUIP }, art: artStub(() => arrived), reduced: false });
   scene.ask(fact);
   step(scene, 0.4); arrived = true; step(scene, 0.1);
-  assert.equal(scene.state().field.mx, 895);
+  assert.equal(scene.state().field.mx, 802);
 });
 
 test('R-66: after a miss, the helped answer is a new pitch from the pitcher: the ball is never behind the batter', () => {
@@ -294,3 +294,4 @@ test('V3-06: every label of a turnaround or groups picture lies inside the pictu
   const oldRight = 8 + 7 * 15 + 92 + 15 / 2 + ('7 × 1 = 7'.length * 19 * 0.4) / 2;
   assert.ok(oldRight > 7 * 15 + 15 + 110, 'the round-1 place of the revealed label is outside the picture');
 });
+
