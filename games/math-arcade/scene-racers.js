@@ -27,7 +27,7 @@ const TIRE_LINE = 23;   // where the bottom of every tire sits, in the car's dra
 // Scrolling backgrounds: `ground` is the picture row where the scenery ends (the game's own road starts there), and
 // `period` how many picture pixels pass before the scenery repeats. `once` is a sun or moon ([x, y, radius]) that is
 // taken out of every second copy, so two are never on screen together.
-const TRACKS = Object.fromEntries(['meadow','city','desert','rainbow'].map(name=>['track-'+name,{ground:900,period:3200}]));
+export const TRACKS = Object.freeze(Object.fromEntries(['meadow', 'city', 'desert', 'rainbow'].map(name => ['track-' + name, Object.freeze({ ground: 900, period: 3200 })])));
 const ROAD_TOP = 545, ME_X0 = 440;
 
 export function createRacers({ profile, art, reduced }) {

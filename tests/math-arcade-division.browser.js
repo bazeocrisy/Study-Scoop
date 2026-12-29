@@ -269,10 +269,12 @@ try {
   expect((await text('.practice-status')).includes('All facts mixed'), 'all mixed clears custom choices');
 
   // ---- H. Rollback: the production arcade opens a save with division data ---------------------------------------------
-  let ref = null;
-  for (const r of ['origin/main', 'main']) { try { execFileSync('git', ['cat-file', '-e', `${r}:games/math-arcade/store.js`], { cwd: ROOT, stdio: 'ignore' }); ref = r; break; } catch { /* not here */ } }
-  if (ref) {
-    execFileSync('sh', ['-c', `git archive ${ref} games/math-arcade.html games/math-arcade | tar -x -C "${dir}"`], { cwd: ROOT });
+  // The pre-division production release is immutable; the moving main ref is already division-aware after merge.
+  // CI fetches full history so this compatibility test runs rather than silently skipping.
+  const ref = 'e55b9938b7e2b1ad0f8b5713dff22bcd577f01e1';
+  {
+    execFileSync('git', ['cat-file', '-e', `${ref}:games/math-arcade/store.js`], { cwd: ROOT, stdio: 'ignore' });
+    execFileSync('sh', ['-c', `git archive ${ref} games/math-arcade.html games/math-arcade images/cone.svg | tar -x -C "${dir}"`], { cwd: ROOT });
     prod = await startServer({ root: dir });
     const text0 = JSON.stringify(await saved());
     await seedOn(prod.origin, text0);
@@ -285,7 +287,7 @@ try {
     eq([pdb.profile.stars, pdb.profile.starsEarned], [mine.profile.stars, mine.profile.starsEarned], 'and the stars');
     expect((await text('.meter')).includes(`${E.masteredCount(mine)} of 144`), 'its home screen shows the multiplication mastery');
     eq(b.errors.slice(errs), [], 'no script errors in production with division data');
-  } else console.log('math-arcade-division.browser: no production copy in this checkout; rollback step skipped');
+  }
 
   eq(b.errors, [], 'no script or console errors');
   console.log(`math-arcade-division.browser: ${checks} checks passed`);
