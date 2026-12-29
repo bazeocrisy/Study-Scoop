@@ -161,11 +161,14 @@ try {
   // ---- R-15: every Racers background strip, the whole repeat, has no black or empty patch -----------------------------------
   if (part('R-15')) {
     await open('#/');
-    const TRACKS = { meadow: { period: 3200 }, desert: { period: 1600, once: [952, 348, 112] }, city: { period: 1600, once: [1410, 172, 100] }, rainbow: { period: 1600 } };
-    // The numbers above are the ones the game uses.
-    const src = fs.readFileSync(path.join(SITE, 'games', 'math-arcade', 'scene-racers.js'), 'utf8');
-    for (const [name, T] of Object.entries(TRACKS)) {
-      expect(src.includes(`'track-${name}': {`) && src.includes(`period: ${T.period}${T.once ? `, once: [${T.once.join(', ')}]` : ''} }`), `the test uses the game's own numbers for ${name}`);
+    // Read the actual track geometry from the scene in this served build. The redesigned artwork uses full-width panoramas.
+    const tracks = await b.js("return (await import('./math-arcade/scene-racers.js')).TRACKS;");
+    eq(Object.keys(tracks).sort(), ['track-city', 'track-desert', 'track-meadow', 'track-rainbow'], 'R-15: all four tracks are checked');
+    const manifest = JSON.parse(fs.readFileSync(path.join(SITE, 'games', 'math-arcade', 'asset-manifest.json'), 'utf8'));
+    for (const [key, T] of Object.entries(tracks)) {
+      const name = key.replace('track-', '');
+      const image = manifest.assets.find(x => x.id === 'racers-bg-' + name);
+      expect(image?.status === 'installed' && T.period === image.width && T.ground === image.height, `R-15: ${name}: full panorama geometry matches the installed artwork`);
       const r = await b.js(`
         const art = await import('./math-arcade/assets.js'); await art.loadManifest();
         const id = 'racers-bg-${name}'; art.want(id);
@@ -192,7 +195,7 @@ try {
           disc = { kept: Math.round(inside(ox)), keptSky: Math.round(beside(ox)), erased: Math.round(inside(wid + ox)), erasedSky: Math.round(beside(wid + ox)) };
         }
         return { W, H, black, longest, clear, nan, disc };`);
-      expect(!r.error && r.H > 300, `R-15: the ${name} strip was drawn (${JSON.stringify(r)})`);
+      expect(!r.error && r.H === T.ground, `R-15: the entire ${name} strip was drawn (${JSON.stringify(r)})`);
       eq([r.clear, r.nan], [0, 0], `R-15: ${name}: no empty or broken pixels anywhere in the strip`);
       expect(r.longest < 12, `R-15: ${name}: no run of pure-black pixels (longest ${r.longest}, ${r.black} in all)`);
       if (r.disc) {

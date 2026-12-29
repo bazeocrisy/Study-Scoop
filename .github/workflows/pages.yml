@@ -1,14 +1,6 @@
 # Study Scoop: one GitHub Pages site, production only (docs/DEPLOYMENT.md, DECISIONS D15, D45).
-#
-#   Production  https://bazeocrisy.github.io/Study-Scoop/  built from main
-#
-# The public /preview/ (built from develop) was retired by the Product Owner (D45, 2026-11-30). The develop branch
-# and its history stay in the repository for rollback; they are no longer built or published.
-#
-# - Pull requests: run all tests and build/verify the site. Nothing is uploaded or published.
-# - Push to main: test main, build it from the allowlist (scripts/build-site.js), test the built site in a browser,
-#   then publish it. If any test fails, nothing is published.
-# - Run workflow (manual): rebuilds and republishes production, e.g. after a GitHub outage.
+# PRs run the complete repository and publishable-site checks; pushes to main publish only after all production checks.
+# Each test lane checks the identical commit and content digest. Lanes run concurrently, never fail open or skip tests.
 # Merging into main still needs the owner's approval of each pull request; this file never merges anything.
 name: Study Scoop site
 
@@ -22,123 +14,149 @@ permissions: {}
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # Only obsolete PR checks may be superseded.
 
 jobs:
-  check:
-    name: Test, build and verify
-    if: github.event_name == 'pull_request'
+  build:
+    name: ${{ github.event_name == 'pull_request' && 'Unit tests and candidate build' || 'Test and build production' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 100
     permissions:
       contents: read
+    outputs:
+      revision: ${{ steps.snapshot.outputs.revision }}
+      digest: ${{ steps.snapshot.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.sha }}
+          fetch-depth: 0 # Required by the immutable pre-division compatibility test.
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
       - name: Unit tests
         run: npm test
-      - name: Browser tests (repository)
-        env:
-          SS_SHOTS: ${{ runner.temp }}/dec07-homework-review
-        run: npm run test:browser
       - name: Build and verify the publishable site (allowlist only)
         run: node scripts/build-site.js _site
-      - name: Browser tests (built site, as published)
-        run: node tests/browser.test.js --site _site
-      - name: Weekly labs and responsive layout (built site)
-        run: node tests/weekly-labs.browser.js --site _site && node tests/layout.browser.js --site _site
-      - name: November homework journeys (built site)
-        run: node tests/homework-nov02.browser.js --site _site
-      - name: December homework journeys (built site)
-        env:
-          SS_SHOTS: ${{ runner.temp }}/dec07-homework-review
-        run: node tests/homework-dec07.browser.js --site _site
-      - name: Upload December homework review evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: dec07-homework-review
-          path: ${{ runner.temp }}/dec07-homework-review
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Focused learning checks (built site)
-        run: node tests/simple-learning.browser.js --site _site
-      - name: Math Arcade (built site)
-        run: node tests/math-arcade.browser.js --site _site
-      - name: Math Arcade audit regressions (built site)
-        run: |
-          node tests/math-arcade-audit-data.browser.js --site _site
-          node tests/math-arcade-audit-engine.browser.js --site _site
-          node tests/math-arcade-audit-play.browser.js --site _site
-          node tests/math-arcade-audit-visual.browser.js --site _site
-          node tests/math-arcade-hoops.browser.js --site _site
-          node tests/math-arcade-division.browser.js --site _site
-
-  build:
-    name: Test and build production
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 100
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: main
-          persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22
-      - name: Unit tests (main)
-        working-directory: main
-        run: npm test
-      - name: Build production from main (allowlist only, verified)
-        run: node main/scripts/build-site.js "$GITHUB_WORKSPACE/_site"
-      - name: Browser tests (production, as published)
-        working-directory: main
-        run: node tests/browser.test.js --site "$GITHUB_WORKSPACE/_site"
-      - name: November homework journeys (production build)
-        working-directory: main
-        run: node tests/homework-nov02.browser.js --site "$GITHUB_WORKSPACE/_site"
-      - name: December homework journeys (production build)
-        working-directory: main
-        run: node tests/homework-dec07.browser.js --site "$GITHUB_WORKSPACE/_site"
-      - name: Weekly labs and responsive layout (production build)
-        working-directory: main
-        run: node tests/weekly-labs.browser.js --site "$GITHUB_WORKSPACE/_site" && node tests/layout.browser.js --site "$GITHUB_WORKSPACE/_site"
-      - name: Focused learning checks (production build)
-        working-directory: main
-        run: node tests/simple-learning.browser.js --site "$GITHUB_WORKSPACE/_site"
-      - name: Math Arcade (production build)
-        working-directory: main
-        run: node tests/math-arcade.browser.js --site "$GITHUB_WORKSPACE/_site"
-      - name: Math Arcade audit regressions (production build)
-        working-directory: main
-        run: |
-          node tests/math-arcade-audit-data.browser.js --site "$GITHUB_WORKSPACE/_site"
-          node tests/math-arcade-audit-engine.browser.js --site "$GITHUB_WORKSPACE/_site"
-          node tests/math-arcade-audit-play.browser.js --site "$GITHUB_WORKSPACE/_site"
-          node tests/math-arcade-audit-visual.browser.js --site "$GITHUB_WORKSPACE/_site"
-          node tests/math-arcade-hoops.browser.js --site "$GITHUB_WORKSPACE/_site"
-          node tests/math-arcade-division.browser.js --site "$GITHUB_WORKSPACE/_site"
       - name: Production only (no /preview/, D45)
         run: |
-          test -f "$GITHUB_WORKSPACE/_site/index.html"
-          test ! -e "$GITHUB_WORKSPACE/_site/preview"
-          echo "Publishing $(find "$GITHUB_WORKSPACE/_site" -type f | wc -l) files (production only)"
+          test -f _site/index.html
+          test ! -e _site/preview
+          echo "Verified $(find _site -type f | wc -l) files (production only)"
+      - name: Identify the exact verified site
+        id: snapshot
+        run: |
+          set -euo pipefail
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "digest=$(cd _site && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Upload the site for publishing
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
 
+  browser:
+    name: Browser tests (${{ matrix.name }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: homework-dec
+            repo: homework-dec07.browser.js homework-nov30.browser.js
+            site: homework-dec07.browser.js
+          - name: homework-nov
+            repo: homework-nov02.browser.js homework-nov09.browser.js
+            site: homework-nov02.browser.js
+          - name: navigation
+            repo: browser.test.js weekly-labs.browser.js layout.browser.js
+            site: browser.test.js weekly-labs.browser.js layout.browser.js
+          - name: learning
+            repo: simple-learning.browser.js chapter-8-hub.browser.js projects.browser.js fraction-championship.browser.js fraction-flavors.browser.js
+            site: simple-learning.browser.js
+          - name: arcade-core
+            repo: math-arcade.browser.js math-arcade-audit-data.browser.js math-arcade-audit-engine.browser.js
+            site: math-arcade.browser.js math-arcade-audit-data.browser.js math-arcade-audit-engine.browser.js
+          - name: arcade-play-visual
+            repo: math-arcade-audit-play.browser.js math-arcade-audit-visual.browser.js
+            site: math-arcade-audit-play.browser.js math-arcade-audit-visual.browser.js
+          - name: arcade-hoops
+            repo: math-arcade-hoops.browser.js
+            site: math-arcade-hoops.browser.js
+          - name: arcade-division
+            repo: math-arcade-division.browser.js
+            site: math-arcade-division.browser.js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.revision }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: Browser tests (repository)
+        if: github.event_name == 'pull_request'
+        env:
+          TESTS: ${{ matrix.repo }}
+          SS_SHOTS: ${{ runner.temp }}/browser-review
+        run: |
+          set -euo pipefail
+          for file in $TESTS; do node "tests/$file"; done
+      - name: Build and confirm byte-identical publishable site
+        env:
+          REVISION: ${{ needs.build.outputs.revision }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          node scripts/build-site.js _site
+          test "$(cd _site && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)" = "$DIGEST"
+      - name: Browser tests (built site, as published)
+        env:
+          TESTS: ${{ matrix.site }}
+        run: |
+          set -euo pipefail
+          for file in $TESTS; do
+            if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$file" = homework-dec07.browser.js ]; then
+              SS_SHOTS="$RUNNER_TEMP/browser-review" node "tests/$file" --site _site
+            else
+              node "tests/$file" --site _site
+            fi
+          done
+      - name: Upload browser review evidence
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.name == 'homework-dec' && 'dec07-homework-review' || format('browser-review-{0}', matrix.name) }}
+          path: ${{ runner.temp }}/browser-review
+          if-no-files-found: ignore
+          retention-days: 7
+
+  check:
+    name: Test, build and verify
+    if: always() && github.event_name == 'pull_request'
+    needs: [build, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every check to pass
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          test "$BUILD_RESULT" = success
+          test "$BROWSER_RESULT" = success
+
   deploy:
     name: Publish to GitHub Pages
-    needs: build
+    if: github.event_name != 'pull_request'
+    needs: [build, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -2,17 +2,11 @@
 // table choice, and saved data that older and newer versions both read safely.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as E from '../../games/math-arcade/engine.js';
 import { divStrategiesFor, coachStrategies, divEquationsIn, strategiesFor } from '../../games/math-arcade/strategies.js';
 import { visualSvg } from '../../games/math-arcade/visuals.js';
 import { simulate } from '../lib/arcade-sim.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DAY = 86400000;
 const T0 = new Date(2026, 11, 28, 10, 0, 0).getTime();
 const KEY = 'studyscoop-math-arcade-v1';
@@ -235,21 +229,16 @@ test('saved data: division is an optional book; old saves load unchanged; multip
   assert.equal(again.normalize(odd).state.settings.op, 'mul');
 });
 
-test('rollback: the production store (main) reads a save with division data without trouble, multiplication intact', async (t) => {
-  // production is the newest main this copy knows (origin/main, else main) that holds the arcade
-  const show = (ref, f) => execFileSync('git', ['show', `${ref}:games/math-arcade/${f}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  let src, ref;
-  for (const r of ['origin/main', 'main']) { try { src = show(r, 'store.js'); ref = r; break; } catch { /* not here */ } }
-  if (!src) { t.skip('no production copy of the arcade in this checkout'); return; }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arcade-main-'));
-  for (const f of ['store.js', 'engine.js', 'rewards.js']) fs.writeFileSync(path.join(dir, f), show(ref, f));
-  assert.ok(src.length > 1000);
+test('rollback: the last pre-division production store reads a save with division data without trouble, multiplication intact', async () => {
+  // Use the exact, unmodified modules from the last successful pre-division deployment.
+  // main advances after merge; a checked-in fixture keeps this test deterministic in every checkout.
+  const legacyStoreUrl = new URL('../fixtures/math-arcade-d63/store.js', import.meta.url).href;
   const sim = simulate({ days: 4, accuracy: 0.8, seed: 9 });
   const { store: cur } = await freshStore();
   const state = { ...cur.blank(), ...sim.state, settings: { ...cur.blank().settings, op: 'div' }, div: { ...E.blankState('div') } };
   right(state.div, '56/7', T0); right(state.div, '81/9', T0);
   const text = JSON.stringify(cur.normalize(state).state);
-  const { store: prod } = await freshStore(text, pathToFileURL(path.join(dir, 'store.js')).href);
+  const { store: prod } = await freshStore(text, legacyStoreUrl);
   const db = prod.load();
   assert.equal(prod.problem(), null, 'not refused'); assert.equal(prod.loadNotice(), null, 'nothing reported as left out');
   const mine = cur.normalize(JSON.parse(text)).state;
@@ -257,5 +246,4 @@ test('rollback: the production store (main) reads a save with division data with
   // (the shop items production does not know, such as a newer game's, are its own business: stars and trophies are kept)
   for (const k of ['stars', 'starsEarned', 'trophies', 'nickname']) assert.deepEqual(db.profile[k], mine.profile[k], `profile ${k}`);
   assert.equal(db.div, undefined, 'production leaves the division book out (it does not know it)');
-  fs.rmSync(dir, { recursive: true, force: true });
 });
