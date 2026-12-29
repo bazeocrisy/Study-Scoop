@@ -1,6 +1,6 @@
 // Home Run Derby: the pitcher throws a ball carrying a fact; a correct answer is the swing that hits it.
 // The math decides the hit: the scene only shows what play.js tells it (hit, miss or a helped hit).
-import { W, H, clamp, lerp, easeOut, rr, label, factTag, Particles, kid, crowd, SKIN } from './draw.js';
+import { W, H, clamp, lerp, easeOut, rr, label, Particles, kid, crowd, SKIN } from './draw.js';
 import { item } from './rewards.js';
 
 const SHIRTS = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
@@ -8,24 +8,23 @@ const SHIRTS = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'
 // Where the mound and home plate are in each stadium picture (scene units, 1600 x 900), and how far left of the plate
 // the batter stands (`stand`, where the plate is near the middle of the picture). `drawn` is the code-drawn field.
 const FIELDS = {
-  'stadium-sandlot': { mound: [895, 500], plate: [590, 775] },
-  'stadium-city': { mound: [830, 525], plate: [780, 800], stand: -290 },
-  'stadium-night': { mound: [915, 515], plate: [650, 795], stand: -230 },
-  'stadium-dome': { mound: [870, 525], plate: [760, 805], stand: -280 },
+  'stadium-sandlot': { mound: [802, 512], plate: [797, 812], stand: -255 },
+  'stadium-city': { mound: [799, 548], plate: [798, 810], stand: -252 },
+  'stadium-night': { mound: [810, 548], plate: [804, 814], stand: -256 },
+  'stadium-dome': { mound: [806, 554], plate: [801, 811], stand: -253 },
   drawn: { mound: [1075, 550], plate: [590, 775] },
 };
 // Batter artwork: four 512 px frames (ready, swing start, contact, follow-through). `size` is the box the frame is
 // drawn in, `foot` the frame row the shoes stand on. Each grip is where the hands are in that frame (frame pixels), the
 // angle the bat points (radians, 0 = toward the pitcher) and whether the bat is behind the batter in that frame.
 const G = (x, y, a, behind) => ({ x, y, a, behind });
-const SHEETS = {
-  'jersey-blue': { size: 420, foot: 485, grips: [G(186, 190, -1.85, true), G(250, 262, 2.75, false), G(366, 240, 0.12, false), G(352, 158, -2.95, true)] },
-  'jersey-red': { size: 384, foot: 502, grips: [G(162, 172, -1.85, true), G(141, 224, -2.2, true), G(355, 218, 0.1, false), G(308, 150, -2.95, true)] },
-  'jersey-green': { size: 384, foot: 502, grips: [G(175, 176, -1.85, true), G(236, 266, 2.75, false), G(348, 226, 0.12, false), G(318, 146, -2.95, true)] },
-  'jersey-gold': { size: 384, foot: 502, grips: [G(175, 176, -1.85, true), G(266, 267, 2.75, false), G(350, 240, 0.12, false), G(325, 130, -2.95, true)] },
-};
+// The four uniforms share the same pose geometry and the same contact point.
+const KIT = { size: 414, foot: 500, grips: [
+  G(174, 108, -1.92, true), G(114, 173, -2.08, false),
+  G(360, 204, 0.08, false), G(126, 91, -2.65, true)
+] };
 // The batter stands in the left box beside the plate; the pitcher stands on the mound.
-const STANCE = { dx: -210, dy: 53 }, PITCHER_SIZE = 240, PITCHER_FOOT = 0.967, BAT_REACH = 150;
+const STANCE = { dx: -210, dy: 53 }, PITCHER_SIZE = 294, PITCHER_FOOT = 0.967, BAT_REACH = 122;
 
 export function createDerby({ profile, art, reduced }) {
   const stadium = item(profile.equipped.stadium) || item('stadium-sandlot');
@@ -38,7 +37,7 @@ export function createDerby({ profile, art, reduced }) {
   let PITCH = { x: 1046, y: 492 };
   const ZONE = { x: 540, y: 640 };
   const stadiumArt = stadium.id.replace('stadium-', 'derby-stadium-'), sheetArt = `derby-batter-${jersey.id.replace('jersey-', '')}`;
-  const SHEET = SHEETS[jersey.id] || SHEETS['jersey-blue'];
+  const SHEET = KIT;
   let view = { x0: 0, x1: W, y0: 0 };
   // Everything is placed from the mound and the plate of the stadium that is showing (the picture's, or the drawn field's).
   // Which pictures the scene is using. They can finish loading at any moment, and the stadium picture has its mound and
@@ -49,7 +48,7 @@ export function createDerby({ profile, art, reduced }) {
   function refresh() { look.stadium = art.has(stadiumArt); look.sheet = art.has(sheetArt); look.pitcher = art.has('derby-pitcher'); }
   const field = () => { const f = look.stadium ? FIELDS[stadium.id] || FIELDS.drawn : FIELDS.drawn; return { mx: f.mound[0], my: f.mound[1], px: f.plate[0], py: f.plate[1], dx: f.stand || STANCE.dx }; };
   // Pitcher artwork: a square box with the feet on the mound.
-  const PITCHER = { get x() { return field().mx + 10 - PITCHER_SIZE / 2; }, get y() { return field().my + 18 - PITCHER_SIZE * PITCHER_FOOT; }, size: PITCHER_SIZE, hand: [0.03, 0.35] };
+  const PITCHER = { get x() { return field().mx + 10 - PITCHER_SIZE / 2; }, get y() { return field().my + 18 - PITCHER_SIZE * PITCHER_FOOT; }, size: PITCHER_SIZE, hand: [0.35, 0.30] };
   // Batter artwork: the frame box, placed so the shoes are in the batter's box.
   const batterBox = () => { const f = field(), k = SHEET.size / 512; return { x: f.px + f.dx - 256 * k, y: f.py + STANCE.dy - SHEET.foot * k, size: SHEET.size, k }; };
   /** Where bat meets ball: out along the bat from the hands of the contact frame. */
@@ -77,13 +76,14 @@ export function createDerby({ profile, art, reduced }) {
     st.swing = 0; st.wait = 0; st.phase = 'swing';
     // After a miss the first ball has gone past the batter. The helped answer gets a new pitch from the pitcher's hand
     // (the old ball does not come back from behind the batter).
-    const fresh = type !== 'miss' && !st.ball.show;
+    const fresh = type === 'assist' && !st.ball.show;
+    st.windup = 1;
     if (fresh) { st.ball.x = PITCH.x; st.ball.y = PITCH.y; st.ball.r = 14; st.windup = 0.9; st.swing = -1; st.wait = 0.2 / speed; }
     if (type !== 'miss') st.ball.show = true;
     const from = { x: st.ball.x, y: st.ball.y, r: st.ball.r };
     if (type === 'hit') {
       const homer = tier >= 1 || fast;
-      st.fly = { kind: homer ? 'homer' : 'hit', t: 0, from, dur: (homer ? 2.1 : 1.5) / speed, to: homer ? { x: Math.min(1180, view.x1 - 240) + Math.random() * 200, y: 150 } : { x: Math.min(900 + Math.random() * 380, view.x1 - 70), y: field().my - 40 }, peak: homer ? 520 : 300, tier };
+      st.fly = { kind: homer ? 'homer' : 'hit', t: 0, from, dur: (homer ? 2.1 : 1.5) / speed, to: homer ? { x: Math.min(1180, view.x1 - 240) + Math.random() * 200, y: 150 } : { x: Math.min(900 + Math.random() * 380, view.x1 - 70), y: field().my - 40 }, peak: homer ? 295 : 205, tier };
       st.runs += homer ? 2 + tier : 1; if (homer) st.homers++;
       st.cheer = 1;
       const names = ['HOME RUN!', 'HOME RUN!', 'MOON SHOT!', 'GRAND SLAM!'];
@@ -107,11 +107,12 @@ export function createDerby({ profile, art, reduced }) {
     if (st.phase === 'pitch') {
       st.windup = Math.min(1, st.windup + dt * 2.2 * speed);
       // Relaxed pace: the ball floats in and waits. Arcade pace: it drifts closer as thinking time passes (think 0 to 1).
-      const target = think === null ? 0.62 : 0.3 + 0.7 * think;
-      st.pt += (target - st.pt) * Math.min(1, dt * (think === null ? 1.6 : 4) * speed);
+      const target = think === null ? 0.69 : 0.3 + 0.7 * think;
+      if (st.windup >= 0.8) st.pt += (target - st.pt) * Math.min(1, dt * (think === null ? 1.6 : 4) * speed);
       const p = st.pt, bob = reduced ? 0 : Math.sin(st.t * 2.4) * 10;
-      st.ball.x = lerp(PITCH.x, ZONE.x, p); st.ball.y = lerp(PITCH.y, ZONE.y, p) - Math.sin(p * Math.PI) * 70 + bob;
-      st.ball.r = lerp(14, 46, p);
+      st.ball.show = st.windup >= 0.8;
+      st.ball.x = lerp(PITCH.x, ZONE.x, p) - Math.sin(p*Math.PI)*53; st.ball.y = lerp(PITCH.y, ZONE.y, p) - Math.sin(p * Math.PI) * 16 + bob;
+      st.ball.r = lerp(12, 35, p);
     }
     if (st.wait > 0) { st.wait -= dt; if (st.wait <= 0) st.swing = 0; }   // the swing waits for a new pitch to arrive
     else if (st.swing >= 0) st.swing = Math.min(1, st.swing + dt * 4.5 * speed);
@@ -173,9 +174,16 @@ export function createDerby({ profile, art, reduced }) {
     label(g, st.fact ? st.fact : 'PLAY BALL!', jx, 96, 104, '#fde047');
     label(g, `RUNS ${st.runs}   HR ${st.homers}`, jx, 182, 38, '#e2e8f0');
 
+    // Ground the two athletes at the depth of their respective positions.
+    for (const [x,y,r] of [[field().mx,field().my+17,57],[field().px+field().dx,field().py+46,146]]) {
+      g.save(); g.translate(x,y); g.scale(1,.14);
+      const shade=g.createRadialGradient(0,0,0,0,0,r);
+      shade.addColorStop(0,'rgba(22,12,4,.55)'); shade.addColorStop(1,'rgba(22,12,4,0)');
+      g.fillStyle=shade; g.fillRect(-r,-r,r*2,r*2); g.restore();
+    }
     // pitcher
     const pitchArm = st.phase === 'pitch' ? lerp(-2.4, 0.5, easeOut(st.windup)) : 0.4;
-    if (!(look.pitcher && art.draw(g, 'derby-pitcher', PITCHER.x, PITCHER.y, PITCHER.size, PITCHER.size, { frame: st.windup < 0.4 ? 0 : st.windup < 0.9 ? 1 : 2 }))) {
+    if (!(look.pitcher && art.draw(g, 'derby-pitcher', PITCHER.x, PITCHER.y, PITCHER.size, PITCHER.size, { frame: st.windup < 0.4 || st.pt > .45 ? 0 : st.windup < 0.9 ? 1 : 2 }))) {
       kid(g, field().mx + 15, field().my + 16, 0.52, { skin: SKIN[3], shirt: '#dc2626', cap: '#991b1b', face: -1, arm: pitchArm });
     }
     // batter
@@ -187,7 +195,7 @@ export function createDerby({ profile, art, reduced }) {
     // With batter artwork the bat goes behind the batter while it is held back, and follows the hands of each frame.
     const sheetOn = look.sheet && art.has(sheet), grip = sheetOn ? SHEET.grips[frame] : null;
     const drawBat = () => {
-      g.save(); g.translate(hand.x, hand.y); g.rotate(batA);
+      g.save(); g.translate(hand.x, hand.y); g.rotate(batA); g.scale(.83,.63);
       if (!art.drawTrim(g, bat.id.replace('bat-', 'derby-bat-'), -16, -32, 236, 64)) {
         g.fillStyle = bat.colors[0]; rr(g, 0, -9, 90, 18, 8); g.fill(); rr(g, 70, -17, 170, 34, 17); g.fill();
         g.fillStyle = 'rgba(255,255,255,.35)'; rr(g, 90, -12, 130, 8, 4); g.fill(); g.fillStyle = '#1f2937'; rr(g, -8, -11, 14, 22, 5); g.fill();
@@ -196,6 +204,11 @@ export function createDerby({ profile, art, reduced }) {
     };
     if (sheetOn) {
       hand = { x: BATTER.x + grip.x * BATTER.k, y: BATTER.y + grip.y * BATTER.k }; batA = grip.a;
+      if (!reduced && st.fly && frame === 1) {
+        // The barrel accelerates out of the load into the contact pose.
+        batA += 1.75 * Math.pow(st.swing / .4, 2);
+      }
+      if (!reduced && st.fly && frame === 2) batA -= Math.max(0, st.swing-.6)*3.9;
       if (grip.behind) drawBat();
       art.draw(g, sheet, BATTER.x, BATTER.y, BATTER.size, BATTER.size, { frame });
       if (!grip.behind) drawBat();
@@ -207,12 +220,16 @@ export function createDerby({ profile, art, reduced }) {
     if (st.ball.show) {
       const b = st.ball;
       g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(b.x, Math.min(860, b.y + 170 - b.r), b.r * 0.9, b.r * 0.28, 0, 0, 7); g.fill();
-      if (!art.draw(g, 'derby-ball', b.x - b.r, b.y - b.r, b.r * 2, b.r * 2)) {
+      g.save(); g.translate(b.x,b.y);
+      if (!reduced) g.rotate(st.t * (st.fly ? 12 : 3));
+      const textured = art.draw(g,'derby-ball',-b.r,-b.r,b.r*2,b.r*2);
+      g.restore();
+      if (!textured) {
         g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); g.strokeStyle = '#94a3b8'; g.lineWidth = 3; g.stroke();
         g.strokeStyle = '#ef4444'; g.lineWidth = Math.max(2, b.r / 9);
         g.beginPath(); g.arc(b.x - b.r * 0.9, b.y, b.r * 0.8, -0.9, 0.9); g.stroke(); g.beginPath(); g.arc(b.x + b.r * 0.9, b.y, b.r * 0.8, Math.PI - 0.9, Math.PI + 0.9); g.stroke();
       }
-      if (st.phase === 'pitch' && st.fact) factTag(g, st.fact, b.x, b.y - b.r - 44, 50);
+      // The scoreboard keeps the question stationary throughout the pitch.
     }
     if (st.flash > 0) { g.globalAlpha = st.flash * 0.5; g.fillStyle = '#fff'; g.beginPath(); g.arc(ZONE.x, ZONE.y, 130 * (1.2 - st.flash), 0, 7); g.fill(); g.globalAlpha = 1; }
     fx.draw(g);
@@ -226,3 +243,4 @@ export function createDerby({ profile, art, reduced }) {
     state: () => ({ look: { ...look }, batGrip: (() => { const fr = st.swing < 0 ? 0 : st.swing < 0.4 ? 1 : st.swing < 0.8 ? 2 : 3, gp = SHEET.grips[fr], bb = batterBox(); return { x: bb.x + gp.x * bb.k, y: bb.y + gp.y * bb.k, a: gp.a, behind: gp.behind }; })(), ball: [Math.round(st.ball.x), Math.round(st.ball.y)], pitchFrom: [Math.round(PITCH.x), Math.round(PITCH.y)], players: span(), runs: st.runs, homers: st.homers, pitches: st.pitches, phase: st.phase, ballX: Math.round(st.ball.x), ballShown: st.ball.show, swing: st.swing, particles: fx.list.length, stadium: stadium.id, bat: bat.id, jersey: jersey.id, zone: [Math.round(ZONE.x), Math.round(ZONE.y)], field: field(), frame: st.swing < 0 ? 0 : st.swing < 0.4 ? 1 : st.swing < 0.8 ? 2 : 3, art: { stadium: art.has(stadiumArt), batter: art.has(sheetArt), bat: art.has(bat.id.replace('bat-', 'derby-bat-')), pitcher: art.has('derby-pitcher'), ball: art.has('derby-ball') } }),
   };
 }
+

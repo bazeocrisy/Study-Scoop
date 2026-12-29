@@ -226,7 +226,7 @@ export function verifySite(dir) {
   // Math Arcade: the Rewards shop shows a small copy (art/thumb-<picture>.webp, made by scripts/make-arcade-thumbs.py) of
   // each stadium, bat, batter, ship, car and track. Each copy must be published and small, and none may be a stray.
   if (has('games/math-arcade/asset-manifest.json')) {
-    const SHOP_PICTURES = /^(?:derby-stadium|derby-bat|derby-batter|galaxy-ship|racers-car|racers-bg|hoops-court)-[a-z0-9]+$/;
+    const SHOP_PICTURES = /^(?:derby-stadium|derby-bat|derby-batter|galaxy-ship|racers-car|racers-bg|hoops-court|hoops-ball)-[a-z0-9]+$/;
     const want = (readJSON(path.join(dir, 'games/math-arcade/asset-manifest.json')).assets || []).filter((a) => a.status === 'installed' && SHOP_PICTURES.test(a.id)).map((a) => `games/math-arcade/art/thumb-${a.id}.webp`);
     for (const rel of want) {
       if (!has(rel)) problems.push(`${rel} is missing: run python3 scripts/make-arcade-thumbs.py`);

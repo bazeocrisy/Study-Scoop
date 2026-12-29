@@ -32,10 +32,10 @@ const open = async (hash = '') => {
 };
 const st = () => b.js('return window.__arcadePlay ? __arcadePlay.state() : null;');
 const saved = () => b.js(`return JSON.parse(localStorage.getItem(${JSON.stringify(KEY)}));`);
-const seed = async (fn) => {
+const seed = async (fn, arg = null) => {
   for (const url of ['about:blank', server.origin + BASE + 'games/math-arcade/asset-manifest.json']) await b.send('Page.navigate', { url });
   await b.waitFor('document.readyState === "complete" && location.pathname.endsWith(".json")');
-  await b.js(`const db = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); (${fn})(db); localStorage.setItem(${JSON.stringify(KEY)}, JSON.stringify(db));`);
+  await b.js(`const db = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})); (${fn})(db, ${JSON.stringify(arg)}); localStorage.setItem(${JSON.stringify(KEY)}, JSON.stringify(db));`);
 };
 const answerOf = (id) => E.getFact(id).answer;
 const tap = (digits) => b.js(`for (const d of ${JSON.stringify(String(digits))}) document.querySelector('.pad [data-k="' + d + '"]').click(); document.querySelector('.pad [data-k="go"]').click();`);
@@ -56,8 +56,6 @@ const counters = async () => (await saved()).profile.counters;
 const sceneColor = (x, y) => b.js(`const s = __arcadePlay.state(), c = document.querySelector('.stage-canvas'), v = s.view;
   const k = c.width / (v.x1 - v.x0 - 4), oy = c.height - 900 * k, px = Math.round((${x} - (v.x0 + 2)) * k), py = Math.round(${y} * k + oy);
   return [...c.getContext('2d').getImageData(px, py, 1, 1).data].slice(0, 3);`);
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const near = (a, b2, tol = 40) => a.every((v, i) => Math.abs(v - b2[i]) <= tol);
 
 /** One correct answer (touch or keys); returns the play state after the shot has scored. */
 async function correct(how = 'touch') {
@@ -185,7 +183,8 @@ try {
   eq(await b.js('return [...document.querySelectorAll(".shop-game h2")].map((x) => x.textContent);').then((x) => x.slice(-1)), ['Basketball Shootout'], 'the shop has a Basketball Shootout section');
   eq(await b.js('const g = [...document.querySelectorAll(".shop-game")].pop(); return [...g.querySelectorAll("h3")].map((x) => x.textContent);'), ['Courts', 'Jerseys', 'Basketballs'], 'with courts, jerseys and basketballs');
   eq(await count('.shop-item[data-item^="court-"] img.swatch-art'), 4, 'all four courts have photo thumbnails');
-  eq(await count('.shop-item[data-item^="uniform-"] .swatch svg, .shop-item[data-item^="ball-"] .swatch svg'), 8, 'jerseys and balls have drawn previews');
+  eq(await count('.shop-item[data-item^="uniform-"] .swatch svg'), 4, 'jerseys have drawn previews');
+  eq(await count('.shop-item[data-item^="ball-"] img.swatch-art'), 4, 'all four balls have photo previews');
   await shot('shop-1366', 300);
   const picks = { court: 'court-park', uniform: 'uniform-royal', ball: 'ball-glow' };
   for (const id of Object.values(picks)) {
@@ -206,13 +205,13 @@ try {
     expect(shirt[2] > shirt[0], `${w}: royal blue uniform tint visible (${shirt})`);
     const [bx, by] = s.scene.ball;
     const ballPx = await sceneColor(Math.round(bx + 27 * 0.25), Math.round(by - 27 * 0.6));
-    expect(near(ballPx, hex('#22d3ee'), 50), `${w}: the glow ball is drawn (${ballPx})`);
+    expect(s.scene.art.ball && ballPx[2] > ballPx[0] + 20 && ballPx[1] > ballPx[0], `${w}: the glow ball is drawn (${ballPx})`);
     await shot(`equipped-${w}`, 0);
     await b.js('__arcadePlay.pose(null)');
   }
 
   for (const court of ['gym','arena','championship']) {
-    await seed(d => { const id='court-'+court; if (!d.profile.owned.includes(id)) d.profile.owned.push(id); d.profile.equipped.court=id; d.freeRun=null; });
+    await seed((d, selected) => { const id='court-'+selected; if (!d.profile.owned.includes(id)) d.profile.owned.push(id); d.profile.equipped.court=id; d.freeRun=null; }, court);
     await open('#/play/hoops'); await asking();
     await b.waitFor('__arcadePlay.state().scene.art.court && __arcadePlay.state().scene.art.player',8000);
     eq((await st()).scene.court,'court-'+court,'equipped realistic '+court+' court loads');

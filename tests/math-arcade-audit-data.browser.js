@@ -903,12 +903,12 @@ try {
       for (const y of [0.25, 0.5, 0.75, 1, 0]) { await b.js(`window.scrollTo(0, document.documentElement.scrollHeight * ${y});`); await b.wait(300); }
       await b.waitFor('[...document.querySelectorAll("img.swatch-art")].every((i) => i.complete)', 15000);
       const pics = await b.js('return [...document.querySelectorAll("img.swatch-art")].map((i) => ({ src: i.getAttribute("src").split("/").pop(), w: i.naturalWidth, h: i.naturalHeight }));');
-      eq([pics.length, pics.every((p) => /^thumb-[a-z0-9-]+\.webp$/.test(p.src) && p.w === 160 && p.h === 112)], [24, true], `R-25 ${w}px: all 24 shop pictures are 160 x 112 thumbnails`);
+      eq([pics.length, pics.every((p) => /^thumb-[a-z0-9-]+\.webp$/.test(p.src) && p.w === 160 && p.h === 112)], [32, true], `R-25 ${w}px: all 32 shop pictures are 160 x 112 thumbnails`);
       const art = [...new Set(b.requests.slice(reqs).filter((u) => u.includes('/math-arcade/art/')).map((u) => u.split('/').pop()))];
       eq(art.filter((n) => !n.startsWith('thumb-')), [], `R-25 ${w}px: no full-size game picture is downloaded for the shop`);
       const bytes = await b.js('return performance.getEntriesByType("resource").filter((r) => r.name.includes("/art/")).reduce((n, r) => n + (r.encodedBodySize || r.transferSize || 0), 0);');
       const onDisk = art.reduce((n, f) => n + fs.statSync(path.join(arg < 0 ? ROOT : path.resolve(process.argv[arg + 1]), 'games/math-arcade/art', f)).size, 0);
-      expect(art.length === 24 && onDisk < 150000, `R-25 ${w}px: the shop's pictures come to ${onDisk} bytes (it was over 5,000,000)`);
+      expect(art.length === 32 && onDisk < 150000, `R-25 ${w}px: the shop's pictures come to ${onDisk} bytes (it was over 5,000,000)`);
       console.log(`  R-25 ${w}x${hgt}: ${art.length} shop pictures, ${onDisk} bytes on disk, ${bytes} bytes as the browser measured`);
     }
     await b.viewport(1280, 800, false);
@@ -1167,3 +1167,4 @@ try {
   b.close(); server.close();
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+

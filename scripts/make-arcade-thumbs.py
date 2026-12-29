@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the small shop pictures for the Math Arcade Rewards screen.
 
-The shop shows 28 swatches (stadiums, bats, jerseys, ships, cars, tracks, courts). Each used to download the full-size game
+The shop shows 32 swatches (stadiums, bats, jerseys, ships, cars, tracks, courts, basketballs). Each used to download the full-size game
 picture (up to 780 KB each, 5 to 6 MB in all). This script makes a 160 x 112 WebP copy of each one,
 games/math-arcade/art/thumb-<picture>.webp, and the shop shows those instead. The game pictures are not changed.
 
@@ -24,7 +24,7 @@ ARCADE = os.path.join(ROOT, 'games', 'math-arcade')
 W, H = 160, 112
 MARGIN = 6
 # The same picture families as SHOP_ART in games/math-arcade/rewards.js.
-PREFIXES = ('derby-stadium-', 'derby-bat-', 'derby-batter-', 'galaxy-ship-', 'racers-car-', 'racers-bg-', 'hoops-court-')
+PREFIXES = ('derby-stadium-', 'derby-bat-', 'derby-batter-', 'galaxy-ship-', 'racers-car-', 'racers-bg-', 'hoops-court-', 'hoops-ball-')
 
 
 def thumb(meta):
@@ -59,7 +59,7 @@ def main():
         total_full += os.path.getsize(os.path.join(ARCADE, meta['file']))
         total_small += os.path.getsize(dest)
     print(f'{len(picked)} thumbnails, {total_small} bytes in all (the full pictures: {total_full} bytes)')
-    return 0 if len(picked) == 28 else 1
+    return 0 if len(picked) == 32 else 1
 
 
 if __name__ == '__main__':

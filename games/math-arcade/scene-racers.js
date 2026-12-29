@@ -15,24 +15,19 @@ const PLACE = ['1st', '2nd', '3rd', '4th'];
 // picture's wheel wells. `drawn` is the code-drawn car. Every car is then set down so its tires touch the road.
 const WHEELS = {
   drawn: { x: [-74, 76], y: -10, r: 26 },
-  'racers-car-zip': { x: [-70, 72], y: -4, r: 27 },
-  'racers-car-bolt': { x: [-68, 75], y: -16, r: 29 },
-  'racers-car-rumble': { x: [-61, 71], y: -1, r: 30 },
-  'racers-car-rocket': { x: [-69, 71], y: -19, r: 26 },
-  'racers-rival-1': { x: [-70, 67], y: -2, r: 27 },
-  'racers-rival-2': { x: [-75, 70], y: -4, r: 27 },
-  'racers-rival-3': { x: [-76, 76], y: -3, r: 27 },
+  'racers-car-zip': { x: [-96,86], y: -20, r: 36 },
+  'racers-car-bolt': { x: [-88,83], y: -15, r: 30 },
+  'racers-car-rumble': { x: [-74,77], y: -14, r: 33 },
+  'racers-car-rocket': { x: [-104,82], y: -13, r: 32 },
+  'racers-rival-1': { x: [-88,83], y: -15, r: 30 },
+  'racers-rival-2': { x: [-96,86], y: -20, r: 36 },
+  'racers-rival-3': { x: [-74,77], y: -14, r: 33 },
 };
 const TIRE_LINE = 23;   // where the bottom of every tire sits, in the car's drawing space
 // Scrolling backgrounds: `ground` is the picture row where the scenery ends (the game's own road starts there), and
 // `period` how many picture pixels pass before the scenery repeats. `once` is a sun or moon ([x, y, radius]) that is
 // taken out of every second copy, so two are never on screen together.
-const TRACKS = {
-  'track-meadow': { ground: 545, period: 3200 },
-  'track-desert': { ground: 672, period: 1600, once: [952, 348, 112] },
-  'track-city': { ground: 690, period: 1600, once: [1410, 172, 100] },
-  'track-rainbow': { ground: 612, period: 1600 },
-};
+const TRACKS = Object.fromEntries(['meadow','city','desert','rainbow'].map(name=>['track-'+name,{ground:900,period:3200}]));
 const ROAD_TOP = 545, ME_X0 = 440;
 
 export function createRacers({ profile, art, reduced }) {
@@ -123,14 +118,15 @@ export function createRacers({ profile, art, reduced }) {
   }
 
   function drawCar(g, x, y, color, shape, mine, boost) {
-    g.save(); g.translate(x, y); g.scale(0.86, 0.86);
+    g.save(); g.translate(x, y); const size=mine ? .89 : .73; g.scale(size,size);
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, TIRE_LINE - 2, 130, 12, 0, 0, 7); g.fill();
-    if (boost > 0 && !reduced) { g.fillStyle = '#fb923c'; g.beginPath(); g.moveTo(-118, -34); g.lineTo(-170 - boost * 130 - Math.random() * 40, -22); g.lineTo(-118, -8); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.moveTo(-118, -28); g.lineTo(-150 - boost * 60, -22); g.lineTo(-118, -14); g.fill(); }
+    if (boost > 0 && !reduced) { const flame=g.createLinearGradient(-125,0,-285,0); flame.addColorStop(0,'#fff9cf'); flame.addColorStop(.4,'#fb923c'); flame.addColorStop(1,'#f43f5e00'); g.fillStyle = flame; g.beginPath(); g.moveTo(-118, -34); g.lineTo(-170 - boost * 130 - Math.random() * 40, -22); g.lineTo(-118, -8); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.moveTo(-118, -28); g.lineTo(-150 - boost * 60, -22); g.lineTo(-118, -14); g.fill(); }
     
     const id = mine ? car.id.replace('car-', 'racers-car-') : `racers-rival-${RIVALS.findIndex((r) => r.color === color) + 1}`;
     const wh = art.has(id) && WHEELS[id] ? WHEELS[id] : WHEELS.drawn;
     g.translate(0, TIRE_LINE - (wh.y + wh.r));
-    if (!art.draw(g, id, -140, -120, 280, 140, mine ? { tint: color } : {})) {
+    const photo = art.draw(g, id, -140, -120, 280, 140, mine ? { tint: color } : {});
+    if (!photo) {
       g.fillStyle = color;
       if (shape === 'truck') { rr(g, -120, -74, 236, 58, 12); g.fill(); rr(g, 6, -118, 96, 56, 14); g.fill(); }
       else if (shape === 'formula') { rr(g, -128, -46, 256, 30, 14); g.fill(); g.beginPath(); g.moveTo(-40, -46); g.lineTo(-10, -78); g.lineTo(50, -78); g.lineTo(90, -46); g.fill(); g.fillRect(-132, -86, 14, 50); rr(g, -146, -92, 44, 12, 5); g.fill(); }
@@ -146,6 +142,12 @@ export function createRacers({ profile, art, reduced }) {
     // wheels (always drawn so they can spin); with artwork they sit in that picture's wheel wells
     for (const wxx of wh.x) {
       const hub = wh.r * 0.44, a = reduced ? 0 : st.scroll / wh.r;
+      if (photo) {
+        // Rotate only the wheel interior. Body, tires and suspension stay planted.
+        g.save();g.translate(wxx,wh.y);g.beginPath();g.arc(0,0,wh.r*.68,0,Math.PI*2);g.clip();
+        g.rotate(a);art.draw(g,id,-140-wxx,-120-wh.y,280,140,mine?{tint:color}:{});g.restore();
+        continue;
+      }
       g.fillStyle = '#111827'; g.beginPath(); g.arc(wxx, wh.y, wh.r, 0, 7); g.fill();
       g.strokeStyle = '#374151'; g.lineWidth = 3; g.beginPath(); g.arc(wxx, wh.y, wh.r - 5, 0, 7); g.stroke();
       g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(wxx, wh.y, hub, 0, 7); g.fill();
@@ -183,11 +185,20 @@ export function createRacers({ profile, art, reduced }) {
     }
     // road with four lanes, and the verge below it
     g.fillStyle = dark ? '#0f172a' : '#3f6212'; g.fillRect(X0, 878, XW, 22);
-    g.fillStyle = track.colors[2]; g.fillRect(X0, 560, XW, 318);
+    const asphalt=g.createLinearGradient(0,560,0,878);
+    asphalt.addColorStop(0,dark?'#121628':'#363941'); asphalt.addColorStop(.45,dark?'#34344b':'#63646a'); asphalt.addColorStop(1,dark?'#181b2b':'#393a40');
+    g.fillStyle=asphalt;g.fillRect(X0,560,XW,318);
+    for (let i=0;i<170;i++) {
+      const x=X0+((i*719-st.scroll+1e7)%(XW+200))-100;
+      g.fillStyle=i%2?'#ffffff18':'#00000025';g.fillRect(x,565+(i*173)%302,14+(i*43)%84,1.5);
+    }
+    for (const y of [609,687,768,847]) {
+      g.fillStyle='#050a181f';g.fillRect(X0,y,XW,11);g.fillRect(X0,y-20,XW,4);
+    }
     g.fillStyle = '#fff'; g.fillRect(X0, 560, XW, 8); g.fillRect(X0, 870, XW, 8);
     const dash = st.scroll % 160;
-    g.fillStyle = 'rgba(255,255,255,.75)';
-    for (const y of [640, 717, 794]) for (let x = Math.floor(X0 / 160) * 160 - dash; x < view.x1; x += 160) g.fillRect(x, y, 80, 7);
+    g.fillStyle = 'rgba(255,255,255,.6)';
+    for (const y of [640, 717, 794]) for (let x = Math.floor(X0 / 160) * 160 - dash; x < view.x1; x += 160) g.fillRect(x, y, 80, 4);
     // curb stripes
     for (let x = Math.floor(X0 / 80) * 80 - (st.scroll % 80); x < view.x1; x += 80) { g.fillStyle = '#ef4444'; g.fillRect(x, 540, 40, 20); g.fillStyle = '#fff'; g.fillRect(x + 40, 540, 40, 20); }
 
@@ -204,15 +215,15 @@ export function createRacers({ profile, art, reduced }) {
     if (st.light > 0 && st.me.shown < 60) { rr(g, mid - 100, 330, 200, 80, 20); g.fillStyle = '#0f172a'; g.fill(); ['#ef4444', '#fde047', '#22c55e'].forEach((c, i) => { g.fillStyle = st.light < 0.75 - i * 0.25 ? c : '#334155'; g.beginPath(); g.arc(mid - 55 + i * 55, 370, 20, 0, 7); g.fill(); }); }
 
     // cars, back lane first
-    const lanes = [622, 700, 862], grid = [80, -60, 130];
+    const lanes = [622, 700, 862], grid = [95, 375, 244];
     // Rivals sway a little so they look alive. The sway is only on screen: it never changes a position or the result.
     const sway = (i) => (reduced || st.over ? 0 : Math.sin(st.t * (1.1 + i * 0.37) + i * 2.1) * 9);
     // The starting grid is staggered for looks; it closes up as the race goes on, so at the finish each car is drawn
     // exactly as far ahead or behind as it really is.
-    const stagger = clamp(1 - st.me.shown / (RACE.unit * 2));
+    const stagger = clamp(1 - st.me.shown / Math.max(1, st.finish));
     const rivalX = (i) => clamp(ME_X + grid[i] * stagger + (st.rivals[i].shown - st.me.shown) * PX + sway(i), view.x0 - 200, view.x1 + 200);
     st.rivals.forEach((r, i) => { if (i < 2) drawCar(g, rivalX(i), lanes[i], r.color, r.shape, false, 0); });
-    const bob = reduced ? 0 : Math.sin(st.t * 18) * 2;
+    const bob = reduced ? 0 : Math.sin(st.t * 18) * .85;
     drawCar(g, ME_X - st.slow * 30, 782 + bob, paint.colors[0], car.shape, true, st.turbo);
     drawCar(g, rivalX(2), lanes[2], st.rivals[2].color, st.rivals[2].shape, false, 0);
     // "YOU": a tag that points at the learner's own car, so it is never mistaken for a rival
@@ -241,3 +252,4 @@ export function createRacers({ profile, art, reduced }) {
     state: () => ({ you: [ME_X0 - st.slow * 30, 782 - 142], sign: st.fact && !st.over && !st.answered ? [st.narrow ? 'narrow' : 'wide'] : null, race: st.race, me: Math.round(st.me.m), rivals: st.rivals.map((r) => Math.round(r.m)), place: placeNow(), over: st.over, wins: st.wins, finish: Math.round(st.finish), left: st.left, asked: st.asked, turbo: st.turbo, car: car.id, paint: paint.id, track: track.id, scroll: st.scroll, art: { car: art.has(car.id.replace('car-', 'racers-car-')), track: art.has(track.id.replace('track-', 'racers-bg-')), rivals: [1, 2, 3].every((n) => art.has(`racers-rival-${n}`)) } }),
   };
 }
+

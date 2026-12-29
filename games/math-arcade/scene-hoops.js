@@ -13,7 +13,7 @@ const RIM = { x: 1270, y: 330, rx: 50, ry: 12 };          // the middle of the r
 const BOARD = { x: 1196, y: 196, w: 150, h: 112 };         // the backboard
 const POLE = { x: 1420, top: 236, foot: 690 };
 const SHOOTER = { x: 640, y: 830, s: 1.02 };               // where the shooter's shoes are
-const MATES = [{ x: 250, y: 752, s: 0.74, skin: SKIN[3], hair: 'puffs' }, { x: 410, y: 742, s: 0.7, skin: SKIN[2], hair: 'locs' }];
+const PASS_FROM = { x: 125, y: 510 };
 const BALL_R = 27;
 // What a basket is worth on the scoreboard (a game score only: stars and mastery come from play.js and the engine).
 export const POINTS = { basket: 2, recovery: 1 };
@@ -45,7 +45,7 @@ export function createHoops({ profile, art, reduced }) {
     const s = st.shot;
     if (!s) return 0;
     if (s.t < s.windup) return clamp(s.t / s.windup) * 3;
-    return 3 - clamp((s.t - s.windup) / (0.9 / speed)) * 1.6;   // after the release the arm comes down slowly
+    return 3 - clamp((s.t - s.windup - .18/speed) / (.72/speed)) * 3;   // after the release the arm comes down slowly
   }
   function lerpPose(p) {
     const i = Math.min(2, Math.floor(p)), u = p - i, a = POSES[i], b = POSES[i + 1];
@@ -54,11 +54,17 @@ export function createHoops({ profile, art, reduced }) {
   // The realistic sprite frames have their own hand landmarks; keep the original drawn player's
   // anchors as the fallback. The same shot path, timing and scoring are used for both.
   const spriteHands = [[338,208],[315,315],[338,61],[393,15]];
+  function jumpHeight() {
+    if (reduced || !st.shot || st.posed !== null) return 0;
+    const t=(st.shot.t-st.shot.windup)*speed;
+    const u=clamp((t+.19)/.49);
+    return 40*4*u*(1-u);
+  }
   const handBall = (p = poseNow()) => {
     if (art.has('hoops-player')) {
       const i = Math.min(2, Math.floor(p)), u = p - i;
       const [x,y] = spriteHands[i].map((v,k) => lerp(v,spriteHands[i+1][k],u));
-      return [SHOOTER.x + (x-256)*448/512, SHOOTER.y + (y-620)*560/640];
+      return [SHOOTER.x + (x-256)*448/512, SHOOTER.y + (y-620)*560/640 - jumpHeight()];
     }
     const q = lerpPose(p); return [SHOOTER.x + q.ball[0] * SHOOTER.s, SHOOTER.y + (q.ball[1] - q.jump) * SHOOTER.s];
   };
@@ -76,7 +82,7 @@ export function createHoops({ profile, art, reduced }) {
     st.points = (answered - saves) * POINTS.basket + saves * POINTS.recovery; st.swishes = answered - saves; st.run = n(R.streak);
   }
   function ask(fact) {
-    st.fact = fact; st.phase = 'ready'; st.shot = null;
+    st.fact = fact; st.phase = 'ready'; st.shot = null; st.cheer = 0;
     st.pass = reduced ? 1 : 0;   // a teammate passes the next ball in (at once with reduced motion)
   }
   /** type: 'hit' | 'miss' | 'assist'. Returns how long the shot takes and the words for the banner. */
@@ -84,6 +90,7 @@ export function createHoops({ profile, art, reduced }) {
     st.tries++; st.pass = 1; st.phase = 'shot';
     const windup = 0.42 / speed, flight = (type === 'assist' ? 0.85 : 1) / speed;
     const from = handBall(3);
+    if (!reduced && art.has('hoops-player')) from[1]-=40*4*(.19/.49)*(1-.19/.49);
     if (type === 'hit') {
       st.made++; st.points += POINTS.basket; st.swishes++; st.last = 'swish';
       if (!drill) st.run++;
@@ -218,11 +225,14 @@ export function createHoops({ profile, art, reduced }) {
     if (!front) {
       if (!art.draw(g, 'hoops-hoop', 1140, 150, 320, 560)) {
         // pole with padding, the arm, and the glass backboard with its border and target square
-        g.fillStyle = '#334155'; g.fillRect(POLE.x - 14, POLE.top, 28, POLE.foot - POLE.top);
+        const steel=g.createLinearGradient(POLE.x-14,0,POLE.x+14,0);
+        steel.addColorStop(0,'#1e293b');steel.addColorStop(.38,'#b9c3ce');steel.addColorStop(.72,'#526175');steel.addColorStop(1,'#172033');
+        g.fillStyle=steel; g.fillRect(POLE.x - 14, POLE.top, 28, POLE.foot - POLE.top);
         g.fillStyle = '#1e293b'; rr(g, POLE.x - 22, POLE.foot - 190, 44, 190, 10); g.fill();
         g.strokeStyle = '#475569'; g.lineWidth = 16; g.beginPath(); g.moveTo(BOARD.x + BOARD.w - 6, POLE.top + 10); g.lineTo(POLE.x, POLE.top + 10); g.stroke();
         g.lineWidth = 8; g.beginPath(); g.moveTo(BOARD.x + BOARD.w - 6, POLE.top + 62); g.lineTo(POLE.x, POLE.top + 18); g.stroke();
-        rr(g, BOARD.x, BOARD.y, BOARD.w, BOARD.h, 6); g.fillStyle = 'rgba(224,242,254,.85)'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#f8fafc'; g.stroke();
+        rr(g, BOARD.x, BOARD.y, BOARD.w, BOARD.h, 6); const glass=g.createLinearGradient(BOARD.x,BOARD.y,BOARD.x+150,BOARD.y+120);
+        glass.addColorStop(0,'#e0f2fecc');glass.addColorStop(.48,'#c7eaff50');glass.addColorStop(1,'#6699aa80');g.fillStyle=glass; g.fill(); g.lineWidth = 7; g.strokeStyle = '#f8fafc'; g.stroke();
         g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(BOARD.x + 12, BOARD.y + 10); g.lineTo(BOARD.x + 50, BOARD.y + 10); g.lineTo(BOARD.x + 26, BOARD.y + BOARD.h - 10); g.lineTo(BOARD.x + 8, BOARD.y + BOARD.h - 10); g.fill();
         g.strokeStyle = '#ef4444'; g.lineWidth = 5; g.strokeRect(RIM.x - 32, BOARD.y + 50, 64, 46);
       }
@@ -231,7 +241,7 @@ export function createHoops({ profile, art, reduced }) {
       return;
     }
     // the net (it stretches and sways when the ball goes through), then the front of the rim
-    const sway = reduced ? 0 : Math.sin(st.t * 3) * 2, n = st.net, len = 92 + n * 26;
+    const n = st.net, sway = reduced ? 0 : Math.sin(st.t*3)*2 + Math.sin((1-n)*13)*n*13, len = 92 + n*26;
     const top = (i) => [RIM.x - RIM.rx + (i / 8) * RIM.rx * 2, RIM.y + Math.sin((i / 8) * Math.PI) * RIM.ry * 0.9];
     const bot = (i) => [RIM.x - 28 + (i / 8) * 56 + sway + (reduced ? 0 : Math.sin(st.t * 18 + i) * n * 6), RIM.y + len - Math.abs(4 - i) * 2];
     g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3.2; g.beginPath();
@@ -347,16 +357,24 @@ export function createHoops({ profile, art, reduced }) {
 
   function draw(g, view = { x0: 0, x1: W, y0: 0 }) {
     arena(g, view);
-    // teammates beside the court: they pass the next ball in and cheer every basket
-    const cheering = st.cheer > 0.25;
-    MATES.forEach((m, i) => sheet(g, m.x, m.y, m.s, cheering ? 4 : 0) || player(g, m.x, m.y, m.s, { skin: m.skin, hair: m.hair, jersey: uniform.colors[0], trim: uniform.colors[1], number: i ? '4' : '21', pose: cheering ? 'cheer' : 'clap', jump: !reduced && cheering ? Math.abs(Math.sin(st.t * 8 + i * 1.3)) * 22 * st.cheer : 0 }));
+    // Solo free throw. The next ball is passed in from the sideline.
+    const lift = jumpHeight();
+    for (const [x,y,w] of [[SHOOTER.x, SHOOTER.y,112-lift*.4],[POLE.x,POLE.foot,78]]) {
+      g.save(); g.translate(x,y); g.scale(1,.17);
+      const shade=g.createRadialGradient(0,0,0,0,0,w);shade.addColorStop(0,'#10091788');shade.addColorStop(1,'#10091700');
+      g.fillStyle=shade;g.fillRect(-w,-w,w*2,w*2);g.restore();
+    }
     hoop(g, false);
     const s = st.shot, p = poseNow(), P = lerpPose(p);
-    if (!sheet(g, SHOOTER.x, SHOOTER.y, SHOOTER.s, Math.round(p))) player(g, SHOOTER.x, SHOOTER.y, SHOOTER.s, { skin: SKIN[0], hair: 'fade', jersey: uniform.colors[0], trim: uniform.colors[1], number: '12', pose: p, jump: P.jump });
+    const poseFrame = st.shot && st.posed === null && st.cheer>.5 && !reduced ? 4 : Math.round(p);
+    if (!sheet(g, SHOOTER.x, SHOOTER.y-lift, SHOOTER.s, poseFrame)) player(g, SHOOTER.x, SHOOTER.y, SHOOTER.s, { skin: SKIN[0], hair: 'fade', jersey: uniform.colors[0], trim: uniform.colors[1], number: '12', pose: p, jump: P.jump });
     // the ball: being passed in, in the shooter's hands, or in the air
     let at = handBall(p), front = true;
     if (s && st.posed === null) ({ at, front } = shotBall(s));
-    if (st.pass < 1 && (!s || s.t < s.windup)) { const k = easeOut(st.pass), h0 = handBall(0); at = [lerp(MATES[1].x + 50, h0[0], k), lerp(MATES[1].y - 230, h0[1], k) - Math.sin(k * Math.PI) * 70]; }
+    if (st.pass < 1 && (!s || s.t < s.windup)) { const k = easeOut(st.pass), h0 = handBall(0); at = [lerp(PASS_FROM.x, h0[0], k), lerp(PASS_FROM.y, h0[1], k) - Math.sin(k * Math.PI) * 70]; }
+    const depth=clamp((at[0]-SHOOTER.x)/(RIM.x-SHOOTER.x));
+    const floorY=lerp(SHOOTER.y,POLE.foot,depth);
+    g.save();g.fillStyle='rgba(10,10,25,.22)';g.beginPath();g.ellipse(at[0],floorY,22+clamp((floorY-at[1])/500)*12,6,0,0,Math.PI*2);g.fill();g.restore();
     if (!front) drawBall(g, at[0], at[1], BALL_R, st.spin);
     hoop(g, true);
     if (front) drawBall(g, at[0], at[1], BALL_R, st.spin);

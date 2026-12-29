@@ -901,7 +901,7 @@ try {
   {
     const manifest = JSON.parse(await b.js(`return await (await fetch(${JSON.stringify(server.origin + BASE + 'games/math-arcade/asset-manifest.json')})).text();`));
     const installed = manifest.assets.filter((x) => x.status === 'installed');
-    eq([manifest.assets.length, installed.length], [51, 46], '51 slots, 46 installed');
+    eq([manifest.assets.length, installed.length], [51, 50], '51 slots, 50 installed');
     const mark = b.requests.length, errs = b.errors.length, fails = b.failures.length;
     await setData(E.blankState());
     await open(); await b.wait(500);
@@ -991,11 +991,11 @@ try {
     // Unlock, equip and keep: through the Rewards screen, on synthetic data, and the game then shows the new pictures
     await setData(withGear({}, { stars: 2000 }));
     await open('#/rewards');
-    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].length;'), 28, 'the shop shows the real picture of every stadium, bat, jersey, ship, car and track');
+    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].length;'), 32, 'the shop shows the real picture of every stadium, bat, jersey, ship, car and track');
     // thumbnails further down the page are fetched as they come near the screen, so scroll through the shop first
     for (const y of [0.33, 0.66, 1, 0]) { await b.js(`window.scrollTo(0, document.documentElement.scrollHeight * ${y});`); await b.wait(350); }
     await b.waitFor('[...document.querySelectorAll("img.swatch-art")].every((i) => i.complete)', 15000);
-    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].filter((i) => i.naturalWidth > 0).length;'), 28, 'and all 28 thumbnails have loaded');
+    eq(await b.js('return [...document.querySelectorAll("img.swatch-art")].filter((i) => i.naturalWidth > 0).length;'), 32, 'and all 32 thumbnails have loaded');
     await shot('rewards-art', 400);
     for (const id of ['stadium-night', 'jersey-gold', 'bat-flame']) await click(`.shop-item[data-item="${id}"] button`);
     let db = await saved();

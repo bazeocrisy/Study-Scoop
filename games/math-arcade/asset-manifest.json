@@ -81,7 +81,7 @@
       "transparent": false,
       "format": "WebP, quality about 82",
       "placement": "Home Run Derby: whole scene background, from the batter's side. The game draws the scoreboard, players, ball and effects on top.",
-      "purpose": "Sunny neighborhood sandlot, day. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
+      "purpose": "Photographic field behind home plate. The mound and plate are measured in scene-derby.js.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
       "status": "installed"
@@ -95,7 +95,7 @@
       "transparent": false,
       "format": "WebP, quality about 82",
       "placement": "Home Run Derby: whole scene background, from the batter's side. The game draws the scoreboard, players, ball and effects on top.",
-      "purpose": "City park ballfield at sunset, skyline behind. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
+      "purpose": "Photographic field behind home plate. The mound and plate are measured in scene-derby.js.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
       "status": "installed"
@@ -109,7 +109,7 @@
       "transparent": false,
       "format": "WebP, quality about 82",
       "placement": "Home Run Derby: whole scene background, from the batter's side. The game draws the scoreboard, players, ball and effects on top.",
-      "purpose": "Stadium under night lights. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
+      "purpose": "Photographic field behind home plate. The mound and plate are measured in scene-derby.js.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
       "status": "installed"
@@ -123,7 +123,7 @@
       "transparent": false,
       "format": "WebP, quality about 82",
       "placement": "Home Run Derby: whole scene background, from the batter's side. The game draws the scoreboard, players, ball and effects on top.",
-      "purpose": "Championship dome with banners. Fans in the stands (mostly Black families and children), outfield wall across y 400 to 446, grass below, infield dirt at the bottom. No players, ball, text or numbers.",
+      "purpose": "Photographic field behind home plate. The mound and plate are measured in scene-derby.js.",
       "layoutNotes": "Leave x 520 to 1080, y 22 to 218 plain sky (the scoreboard is drawn there). Batter stands near x 350, y 832 (feet). Pitcher mound center x 1080, y 566. Home plate x 470, y 826.",
       "fallback": "Drawn sky, stands with a cheering crowd, wall, striped grass and infield.",
       "status": "installed"
@@ -136,8 +136,8 @@
       "ratio": "4:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Home Run Derby: batter, drawn in a 420 x 420 box at x 170, y 430 (scene units, 1600 x 900).",
-      "purpose": "Black child batter in a blue jersey and cap, side view facing right, WITHOUT a bat in the picture (the bat is a separate picture so unlocked bats show). Four frames left to right: ready stance, swing start, contact, follow-through. Hands near frame point (250, 170) in frame 1 moving to (330, 250) by frame 3.",
+      "placement": "The batter stands in the left box, anchored to each stadium by scene-derby.js.",
+      "purpose": "Helmeted batter in four poses with a separate bat. Grip landmarks are in scene-derby.js.",
       "frames": {
         "count": 4,
         "frameWidth": 512,
@@ -154,8 +154,8 @@
       "ratio": "4:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Home Run Derby: batter, drawn in a 420 x 420 box at x 170, y 430 (scene units, 1600 x 900).",
-      "purpose": "Black child batter in a red jersey and cap, side view facing right, WITHOUT a bat in the picture (the bat is a separate picture so unlocked bats show). Four frames left to right: ready stance, swing start, contact, follow-through. Hands near frame point (250, 170) in frame 1 moving to (330, 250) by frame 3.",
+      "placement": "The batter stands in the left box, anchored to each stadium by scene-derby.js.",
+      "purpose": "Helmeted batter in four poses with a separate bat. Grip landmarks are in scene-derby.js.",
       "frames": {
         "count": 4,
         "frameWidth": 512,
@@ -172,8 +172,8 @@
       "ratio": "4:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Home Run Derby: batter, drawn in a 420 x 420 box at x 170, y 430 (scene units, 1600 x 900).",
-      "purpose": "Black child batter in a green jersey and cap, side view facing right, WITHOUT a bat in the picture (the bat is a separate picture so unlocked bats show). Four frames left to right: ready stance, swing start, contact, follow-through. Hands near frame point (250, 170) in frame 1 moving to (330, 250) by frame 3.",
+      "placement": "The batter stands in the left box, anchored to each stadium by scene-derby.js.",
+      "purpose": "Helmeted batter in four poses with a separate bat. Grip landmarks are in scene-derby.js.",
       "frames": {
         "count": 4,
         "frameWidth": 512,
@@ -190,8 +190,8 @@
       "ratio": "4:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Home Run Derby: batter, drawn in a 420 x 420 box at x 170, y 430 (scene units, 1600 x 900).",
-      "purpose": "Black child batter in a gold jersey and cap, side view facing right, WITHOUT a bat in the picture (the bat is a separate picture so unlocked bats show). Four frames left to right: ready stance, swing start, contact, follow-through. Hands near frame point (250, 170) in frame 1 moving to (330, 250) by frame 3.",
+      "placement": "The batter stands in the left box, anchored to each stadium by scene-derby.js.",
+      "purpose": "Helmeted batter in four poses with a separate bat. Grip landmarks are in scene-derby.js.",
       "frames": {
         "count": 4,
         "frameWidth": 512,
@@ -208,8 +208,8 @@
       "ratio": "3:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Home Run Derby: pitcher on the mound, drawn in a 170 x 190 box at x 1000, y 380.",
-      "purpose": "Black child pitcher in a red jersey, facing left toward the batter. Three frames: wind-up, arm forward, follow-through.",
+      "placement": "Pitcher on the mound facing home plate.",
+      "purpose": "Set, windup and delivery in three frames.",
       "frames": {
         "count": 3,
         "frameWidth": 512,
@@ -361,8 +361,8 @@
       "ratio": "4:3",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
-      "purpose": "A small light-blue starter ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
+      "placement": "Side view with cockpit, engine and nose. See scene-galaxy.js for alignment.",
+      "purpose": "Metallic spacecraft with a visible pilot.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
       "status": "installed"
     },
@@ -374,8 +374,8 @@
       "ratio": "4:3",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
-      "purpose": "A orange and yellow fast ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
+      "placement": "Side view with cockpit, engine and nose. See scene-galaxy.js for alignment.",
+      "purpose": "Metallic spacecraft with a visible pilot.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
       "status": "installed"
     },
@@ -387,8 +387,8 @@
       "ratio": "4:3",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
-      "purpose": "A green neon ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
+      "placement": "Side view with cockpit, engine and nose. See scene-galaxy.js for alignment.",
+      "purpose": "Metallic spacecraft with a visible pilot.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
       "status": "installed"
     },
@@ -400,8 +400,8 @@
       "ratio": "4:3",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Math Galaxy: the player's ship, drawn in a 360 x 270 box centered at x 330, y 470, nose pointing right.",
-      "purpose": "A purple and gold royal ship with a clear cockpit window showing a smiling Black child pilot. Blaster tip at the right edge, middle height.",
+      "placement": "Side view with cockpit, engine and nose. See scene-galaxy.js for alignment.",
+      "purpose": "Metallic spacecraft with a visible pilot.",
       "fallback": "Drawn ship in the ship's colors with a child pilot in the window.",
       "status": "installed"
     },
@@ -426,8 +426,8 @@
       "ratio": "32:9",
       "transparent": false,
       "format": "WebP, quality about 82",
-      "placement": "Multiplication Racers: scrolling background, drawn twice side by side. The road (y 540 to 860), cars and signs are drawn by the game.",
-      "purpose": "green hills, blue sky, a few trees. Must tile left to right with no seam. Only the top 540 px shows above the road. No cars, text or numbers.",
+      "placement": "Full scrolling strip above the road.",
+      "purpose": "Side-on panorama with a safety rail along the bottom edge.",
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
@@ -441,8 +441,8 @@
       "ratio": "32:9",
       "transparent": false,
       "format": "WebP, quality about 82",
-      "placement": "Multiplication Racers: scrolling background, drawn twice side by side. The road (y 540 to 860), cars and signs are drawn by the game.",
-      "purpose": "sand dunes, cactus, warm sky. Must tile left to right with no seam. Only the top 540 px shows above the road. No cars, text or numbers.",
+      "placement": "Full scrolling strip above the road.",
+      "purpose": "Side-on panorama with a safety rail along the bottom edge.",
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
@@ -456,8 +456,8 @@
       "ratio": "32:9",
       "transparent": false,
       "format": "WebP, quality about 82",
-      "placement": "Multiplication Racers: scrolling background, drawn twice side by side. The road (y 540 to 860), cars and signs are drawn by the game.",
-      "purpose": "city skyline at night with lit windows. Must tile left to right with no seam. Only the top 540 px shows above the road. No cars, text or numbers.",
+      "placement": "Full scrolling strip above the road.",
+      "purpose": "Side-on panorama with a safety rail along the bottom edge.",
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
@@ -471,8 +471,8 @@
       "ratio": "32:9",
       "transparent": false,
       "format": "WebP, quality about 82",
-      "placement": "Multiplication Racers: scrolling background, drawn twice side by side. The road (y 540 to 860), cars and signs are drawn by the game.",
-      "purpose": "purple night sky with a rainbow and stars. Must tile left to right with no seam. Only the top 540 px shows above the road. No cars, text or numbers.",
+      "placement": "Full scrolling strip above the road.",
+      "purpose": "Side-on panorama with a safety rail along the bottom edge.",
       "tiles": "horizontal",
       "layoutNotes": "Keep x 40 to 660, y 30 to 126 of every screen-width calm (the race map).",
       "fallback": "Drawn sky with scrolling hills, dunes or buildings.",
@@ -486,18 +486,10 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: the player's car, drawn in a 280 x 140 box, facing right. Wheels are drawn by the game at 33% and 77% of the width so they can spin.",
-      "purpose": "A small hatchback with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [
-        [
-          200,
-          40,
-          140,
-          95
-        ]
-      ],
       "status": "installed"
     },
     {
@@ -508,18 +500,10 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: the player's car, drawn in a 280 x 140 box, facing right. Wheels are drawn by the game at 33% and 77% of the width so they can spin.",
-      "purpose": "A sleek sports car with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [
-        [
-          245,
-          30,
-          100,
-          95
-        ]
-      ],
       "status": "installed"
     },
     {
@@ -530,18 +514,10 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: the player's car, drawn in a 280 x 140 box, facing right. Wheels are drawn by the game at 33% and 77% of the width so they can spin.",
-      "purpose": "A chunky monster-style truck with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [
-        [
-          240,
-          55,
-          88,
-          80
-        ]
-      ],
       "status": "installed"
     },
     {
@@ -552,18 +528,10 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: the player's car, drawn in a 280 x 140 box, facing right. Wheels are drawn by the game at 33% and 77% of the width so they can spin.",
-      "purpose": "A open-wheel formula racer with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [
-        [
-          205,
-          22,
-          122,
-          100
-        ]
-      ],
       "status": "installed"
     },
     {
@@ -574,8 +542,8 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: rival car 1, same box and wheel positions as the player's car.",
-      "purpose": "A purple sports car with a child driver, already in its final color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "fallback": "Drawn car shape.",
       "status": "installed"
     },
@@ -587,8 +555,8 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: rival car 2, same box and wheel positions as the player's car.",
-      "purpose": "A teal hatchback with a child driver, already in its final color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "fallback": "Drawn car shape.",
       "status": "installed"
     },
@@ -600,8 +568,8 @@
       "ratio": "2:1",
       "transparent": true,
       "format": "PNG-24 with alpha",
-      "placement": "Multiplication Racers: rival car 3, same box and wheel positions as the player's car.",
-      "purpose": "A orange truck with a child driver, already in its final color. Leave the two wheel wells empty.",
+      "placement": "Wheel centers and contact points are defined in scene-racers.js.",
+      "purpose": "Side profile including helmeted driver and wheels. The game spins the rims over the tires.",
       "fallback": "Drawn car shape.",
       "status": "installed"
     },
@@ -713,7 +681,7 @@
       "placement": "Basketball Shootout: the ball, drawn 54 x 54 and turned as it spins (in the shooter's hands and in the air).",
       "purpose": "A classic orange basketball seen straight on, round, trimmed to its edge. No words or logos.",
       "fallback": "Drawn ball in the item's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-ball-flag",
@@ -726,7 +694,7 @@
       "placement": "Basketball Shootout: the ball, drawn 54 x 54 and turned as it spins (in the shooter's hands and in the air).",
       "purpose": "A red, white and blue basketball seen straight on, round, trimmed to its edge. No words or logos.",
       "fallback": "Drawn ball in the item's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-ball-glow",
@@ -739,7 +707,7 @@
       "placement": "Basketball Shootout: the ball, drawn 54 x 54 and turned as it spins (in the shooter's hands and in the air).",
       "purpose": "A glowing cyan basketball seen straight on, round, trimmed to its edge. No words or logos.",
       "fallback": "Drawn ball in the item's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-ball-gold",
@@ -752,7 +720,7 @@
       "placement": "Basketball Shootout: the ball, drawn 54 x 54 and turned as it spins (in the shooter's hands and in the air).",
       "purpose": "A golden basketball seen straight on, round, trimmed to its edge. No words or logos.",
       "fallback": "Drawn ball in the item's colors.",
-      "status": "pending"
+      "status": "installed"
     }
   ]
 }
