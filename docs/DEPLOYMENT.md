@@ -32,7 +32,7 @@ The verifier fails the build if a forbidden path appears, a reference is missing
 ## Workflow (`.github/workflows/pages.yml`)
 
 - **Pull requests:** all tests, build and verify. Nothing is published.
-- **Push to `main`:** unit tests, the allowlist build, browser tests against the built site, then one publish of production at `/`. The build fails if a `preview/` folder appears.
+- **Push to `main`:** unit tests, the allowlist build, every existing production browser test in parallel lanes, then one publish of production at `/`. A failed or cancelled lane blocks publication. The build fails if a `preview/` folder appears. Each lane checks the exact verified revision and compares the digest of its built files to the publishing artifact.
 - **Run workflow (Actions tab):** rebuilds and republishes production; use after a GitHub outage.
 - Actions are pinned to commit SHAs; each job has least-privilege permissions. Only `main` publishes.
 

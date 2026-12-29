@@ -283,7 +283,12 @@ try {
     const pdb = await b.js('return window.__arcade.data();');
     const mine = JSON.parse(text0);
     eq([await b.js('return document.body.dataset.recover || document.body.dataset.error || "";'), pdb.div], ['', undefined], `production (${ref}) opens it, without the division book`);
-    for (const k of ['facts', 'days', 'sessions', 'assessments', 'goal']) eq(JSON.stringify(pdb[k]), JSON.stringify(mine[k]), `production keeps multiplication ${k}`);
+    for (const k of ['facts', 'days', 'assessments', 'goal']) eq(JSON.stringify(pdb[k]), JSON.stringify(mine[k]), `production keeps multiplication ${k}`);
+    // The pre-basketball reader only recognizes derby, galaxy and racers. It retains the full session
+    // record and normalizes the unfamiliar game label to an empty string. No score, time or tally may change.
+    expect(mine.sessions.some((session) => session.game === 'hoops'), 'the new save contains a basketball session');
+    const legacySessions = mine.sessions.map((session) => session.game === 'hoops' ? { ...session, game: '' } : session);
+    eq(pdb.sessions, legacySessions, 'production keeps every multiplication session, including basketball scores and times, with only the unknown game label normalized');
     eq([pdb.profile.stars, pdb.profile.starsEarned], [mine.profile.stars, mine.profile.starsEarned], 'and the stars');
     expect((await text('.meter')).includes(`${E.masteredCount(mine)} of 144`), 'its home screen shows the multiplication mastery');
     eq(b.errors.slice(errs), [], 'no script errors in production with division data');
