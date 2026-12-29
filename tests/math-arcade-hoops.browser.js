@@ -201,8 +201,12 @@ try {
     s = await st();
     eq([s.scene.court, s.scene.uniform, s.scene.ballItem], Object.values(picks), `${w}: the scene uses the equipped court, jersey and ball`);
     eq([s.scene.art.court, s.scene.art.player], [true,true], `${w}: real court and player artwork loaded`);
-    const shirt = await sceneColor(640, 665);
-    expect(shirt[2] > shirt[0], `${w}: royal blue uniform tint visible (${shirt})`);
+    // The installed set-pose sprite's neutral top and shorts are at these scene points.
+    // The old (640,665) point is now the player's bare leg, which must NOT be tinted.
+    const jersey = await Promise.all([[600, 541], [600, 559], [617, 602]].map(([x,y]) => sceneColor(x,y)));
+    expect(jersey.every(([r,g,b]) => b > r + 20 && b > g + 20), `${w}: royal blue uniform tint visible (${JSON.stringify(jersey)})`);
+    const skin = await sceneColor(640, 665);
+    expect(skin[0] > skin[2] + 10, `${w}: player skin is not tinted (${skin})`);
     const [bx, by] = s.scene.ball;
     const ballPx = await sceneColor(Math.round(bx + 27 * 0.25), Math.round(by - 27 * 0.6));
     expect(s.scene.art.ball && ballPx[2] > ballPx[0] + 20 && ballPx[1] > ballPx[0], `${w}: the glow ball is drawn (${ballPx})`);
