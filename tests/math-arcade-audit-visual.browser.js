@@ -63,7 +63,10 @@ const grab = async (name, clip) => {
   await b.js(`const img = await createImageBitmap(new Blob([Uint8Array.from(atob('${r.result.data}'), (c) => c.charCodeAt(0))], { type: 'image/png' })); const c = new OffscreenCanvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); (window.__px || (window.__px = {}))[${JSON.stringify(name)}] = g.getImageData(0, 0, img.width, img.height);`);
 };
 /** The focusable controls on the screen (inside the open dialog, if there is one): one of each kind. */
-const FOCUSABLES = `(() => { const vis = (el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || p.inert) return false; } return true; };
+const FOCUSABLES = `(() => { const vis = (el) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || p.inert) return false;
+    // A closed disclosure can report a nonzero layout box for its hidden descendants. Only its first summary is visible.
+    if (p.tagName === 'DETAILS' && !p.open) { const summary = [...p.children].find(x => x.tagName === 'SUMMARY'); if (!summary?.contains(el)) return false; }
+  } return true; };
   const top = document.querySelector('.overlay:not([hidden])'), seen = new Set(), out = [];
   for (const el of document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')) { if (el.disabled || !vis(el) || el.classList.contains('skip') || (top && !top.contains(el)) || (window.__only && !el.matches(window.__only))) continue;
     const kind = el.tagName + '.' + [...el.classList].filter((c) => !/^(st-|is-|on$|met$|key-\\d|game-(derby|galaxy|racers))/.test(c)).join('.') + (el.type && el.tagName === 'INPUT' ? ':' + el.type : '') + (el.classList.contains('cell') ? (el.classList.contains('is-fluent') ? '+automatic' : '') + (el.getAttribute('aria-pressed') === 'true' ? '+selected' : '') : '') + '@' + (el.closest('.coach-card, .card, .dash, .rewards, .assess, .hud, .dock, .quiz, .hero, .home-links, .ss-bar, .topbar, .choose') || document.body).className.split(' ')[0];
@@ -631,7 +634,16 @@ try {
   for (let i = 0; i < 8; i++) { const c0 = (await st()).count; await answer(); if (i < 7) await b.waitFor(`__arcadePlay.state().count > ${c0} && __arcadePlay.state().phase === 'asking'`, 15000); else await b.wait(600); }
   for (const [w, h] of [[1024, 768], [390, 844]]) {
     await b.viewport(w, h, w < 1000);
-    await open('#/'); await rings(`home ${w}`);
+    await open('#/');
+    expect(await b.js('const d = document.querySelector(".exact-practice"), select = d.querySelector("select"); select.focus(); return !d.open && document.activeElement !== select;'), `home ${w}: a collapsed individual-fact selector cannot receive focus`);
+    await rings(`home ${w}`);
+    // Open the new disclosure and explicitly measure its native select, fact buttons and clear button.
+    await click('.exact-practice summary'); await b.waitFor('document.querySelector(".exact-practice").open');
+    await click('.exact-grid .practice-chip'); await b.waitFor('document.querySelector(".chosen-facts button")');
+    const exact = await ringsOnScreen(`individual facts ${w}`, '.exact-practice select, .exact-grid button, .chosen-facts button');
+    eq(exact.bad, [], `individual facts ${w}: the expanded controls have visible keyboard focus rings`);
+    expect(exact.names.some(n => n.startsWith('select.')) && exact.names.some(n => n.includes('practice-chip')) && exact.names.some(n => n.includes('Clear individual')), `individual facts ${w}: select, chips and clear were measured`);
+    await click('.chosen-facts button'); await click('.exact-practice summary');
     await click('[data-act="settings"]'); await b.waitFor('document.querySelector(".overlay:not([hidden]) input")'); await rings(`settings ${w}`);
     await open('#/rewards'); const shop = await rings(`rewards ${w}`);
     expect(shop.names.some((n) => /btn-small/.test(n)), 'the shop price buttons (white card) were among the controls measured');
