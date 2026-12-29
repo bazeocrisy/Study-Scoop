@@ -51,7 +51,17 @@ export function createHoops({ profile, art, reduced }) {
     const i = Math.min(2, Math.floor(p)), u = p - i, a = POSES[i], b = POSES[i + 1];
     return { ball: [lerp(a.ball[0], b.ball[0], u), lerp(a.ball[1], b.ball[1], u)], jump: lerp(a.jump, b.jump, u), arm: lerp(a.arm, b.arm, u) };
   }
-  const handBall = (p = poseNow()) => { const q = lerpPose(p); return [SHOOTER.x + q.ball[0] * SHOOTER.s, SHOOTER.y + (q.ball[1] - q.jump) * SHOOTER.s]; };
+  // The realistic sprite frames have their own hand landmarks; keep the original drawn player's
+  // anchors as the fallback. The same shot path, timing and scoring are used for both.
+  const spriteHands = [[338,208],[315,315],[338,61],[393,15]];
+  const handBall = (p = poseNow()) => {
+    if (art.has('hoops-player')) {
+      const i = Math.min(2, Math.floor(p)), u = p - i;
+      const [x,y] = spriteHands[i].map((v,k) => lerp(v,spriteHands[i+1][k],u));
+      return [SHOOTER.x + (x-256)*448/512, SHOOTER.y + (y-620)*560/640];
+    }
+    const q = lerpPose(p); return [SHOOTER.x + q.ball[0] * SHOOTER.s, SHOOTER.y + (q.ball[1] - q.jump) * SHOOTER.s];
+  };
   const bez = (p0, c, p1, u) => [(1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p1[0], (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p1[1]];
 
   /**
@@ -377,3 +387,4 @@ function shade(hex, amount) {
   const f = (v) => Math.round(clamp(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount, 0, 255)).toString(16).padStart(2, '0');
   return `#${f(parseInt(m[1], 16))}${f(parseInt(m[2], 16))}${f(parseInt(m[3], 16))}`;
 }
+

@@ -72,8 +72,8 @@ try {
   eq((await saved()).settings.op, 'div', 'the choice is remembered');
   expect((await text('.meter')).includes('0 of 144 facts mastered'), 'division mastery starts at 0 of 144');
   eq(await b.js('return document.activeElement && document.activeElement.dataset.op;'), 'div', 'focus stays on the chosen button');
-  eq(await b.js('return document.querySelectorAll(".table-pick option").length;'), 13, 'free play: all tables mixed, or one of 12');
-  expect((await text('.table-pick option[value="7"]')).includes('dividing by 7'), 'division tables are divisors');
+  eq(await b.js('return document.querySelectorAll(".table-grid button").length;'), 13, 'free play: all mixed or one or more tables');
+  expect((await text('.table-grid [data-pick="table-7"]')).includes('÷ 7'), 'division tables are divisors');
 
   // ---- B. Each game in division: bracket, a miss, the coach, a helped answer, then an independent one -----------------
   const games = await b.js('return [...document.querySelectorAll(".game-card")].map((x) => x.dataset.game);');
@@ -238,7 +238,7 @@ try {
   expect(/^\d+x\d+$/.test((await st()).fact) && (await text('.q-fact')).includes('×') && !(await b.js('return !!document.querySelector(".ldiv");')), 'multiplication is asked on one line, as before');
   // a single table: only that table's facts, and no mixed-practice credit
   await open('#/');
-  await b.js('const s = document.querySelector(".table-pick select"); s.value = "9"; s.dispatchEvent(new Event("change"));');
+  await click('.table-grid [data-pick="table-9"]');
   await open('#/play/galaxy');
   for (let i = 0; i < 3; i++) {
     await asking(); const s = await st();
@@ -247,6 +247,26 @@ try {
   }
   db = await saved();
   expect(db.freeRun && db.freeRun.solo.every((id) => db.facts[id].history.slice(-1)[0][4] === 0), 'one chosen table earns no mixed-practice credit');
+
+  // Multiple tables and an exact problem are selectable without touching the daily challenge.
+  await open('#/');
+  await click('.table-grid [data-pick="table-7"]');
+  eq(await b.js('return [...document.querySelectorAll(".table-grid button[aria-pressed=true]")].map(x=>x.dataset.pick).sort();'), ['table-7','table-9'], 'two table choices are active');
+  await open('#/');
+  eq(await b.js('return [...document.querySelectorAll(".table-grid button[aria-pressed=true]")].map(x=>x.dataset.pick).sort();'), ['table-7','table-9'], 'two table choices survive reload');
+  await click('.exact-practice summary');
+  await click('.exact-grid [data-pick="fact-7x8"]');
+  expect((await text('.practice-status')).includes('1 chosen fact'), 'individual choice is shown');
+  await open('#/play/hoops');
+  for (let i=0;i<2;i++) {
+    await asking(); const q=await st();
+    eq(q.fact,'7x8','exact chosen fact is used in Basketball Shootout');
+    await tap(answerOf(q.fact)); await go(); await b.waitFor(`__arcadePlay.state().count > ${q.count}`,15000);
+  }
+  await open('#/');
+  expect((await text('.practice-status')).includes('1 chosen fact'), 'individual choice survives reload');
+  await click('.table-grid [data-pick="all"]');
+  expect((await text('.practice-status')).includes('All facts mixed'), 'all mixed clears custom choices');
 
   // ---- H. Rollback: the production arcade opens a save with division data ---------------------------------------------
   let ref = null;
@@ -273,3 +293,4 @@ try {
   b.close(); server.close(); if (prod) prod.close();
   fs.rmSync(dir, { recursive: true, force: true });
 }
+

@@ -2,6 +2,7 @@
 // Routes (after the #): / · /daily · /play/<game> · /rewards · /assess · /grownups
 import * as E from './engine.js';
 import * as store from './store.js';
+import { practiceKey, readPractice, practicePool, toggleTable, toggleFact, exactFactsFor } from './practice.js';
 import * as audio from './audio.js';
 import * as art from './assets.js';
 import { now } from './clock.js';
@@ -17,10 +18,7 @@ const root = document.getElementById('arcade');
 let db = store.book();
 audio.configure(db.settings);
 const OP_NAME = { mul: 'Multiplication', div: 'Division' };
-/** Free play can practice one table (multiplication: facts with that factor; division: that divisor), or all of them mixed. */
-const tableKey = () => (E.opOf(db) === 'div' ? 'tablesDiv' : 'tablesMul');
-const chosenTable = () => { const t = Number(db.settings[tableKey()]); return Number.isInteger(t) && t >= 1 && t <= 12 ? t : 0; };
-const tablePool = () => { const t = chosenTable(); return t ? new Set(E.factsFor(db).filter((f) => E.inTable(f, t)).map((f) => f.id)) : null; };
+const tablePool = () => practicePool(db);
 function setOp(op) { if (store.opNow() === op) return; db.settings.op = op; store.save(); db = store.book(); }
 let active = null;   // the running game or quiz (closed before the next screen)
 
@@ -127,16 +125,60 @@ function home() {
       h('p', { class: 'hero-plan', dataset: { planDay: String(ps.day), onTrack: String(ps.onTrack) } }, planLine(ps))),
     saveNote(),
     store.loadNotice() ? h('p', { class: 'warn', dataset: { notice: 'aside' } }, 'Some saved progress could not be read. A grown-up can look at this on the For Grown-ups page.') : null,
-    h('h2', { class: 'section-title' }, 'Free play'),
-    h('label', { class: 'table-pick' }, 'Practice ', h('select', { dataset: { act: 'table' }, onchange: (e) => { db.settings[tableKey()] = e.target.value; store.save(); } },
-      h('option', { value: '', selected: !chosenTable() }, 'all tables, mixed'),
-      Array.from({ length: 12 }, (_, i) => h('option', { value: String(i + 1), selected: chosenTable() === i + 1 }, E.opOf(db) === 'div' ? `only dividing by ${i + 1}` : `only the ${i + 1}s table`)))),
+    practicePanel(),
+    h('h2', { class: 'section-title pick-game-title' }, 'Choose your game'),
     h('div', { class: 'game-cards' }, GAMES.map((gm) => gameCard(gm, `#/play/${gm.id}`))),
     h('nav', { class: 'home-links', 'aria-label': 'More' },
       h('a', { class: 'tile-link', href: '#/rewards' }, h('span', { 'aria-hidden': 'true' }, '🏆'), ' Rewards'),
       h('a', { class: 'tile-link', href: '#/assess' }, h('span', { 'aria-hidden': 'true' }, '📝'), ' Show What You Know'),
       h('a', { class: 'tile-link', href: '#/grownups' }, h('span', { 'aria-hidden': 'true' }, '📊'), ' For Grown-ups'))));
   const bar = root.querySelector('.meter i'); bar.style.width = `${Math.max(2, sum.masteryPercent)}%`;
+}
+// Keep the selection on the home screen: no extra navigation, no change to the adaptive daily challenge.
+function practicePanel() {
+  const op = E.opOf(db), sign = op === 'div' ? '÷' : '×';
+  let choice = readPractice(db), factTable = choice.facts.length ? (op === 'div' ? E.getFact(choice.facts[0]).b : E.getFact(choice.facts[0]).a) : choice.tables[0] || 1, expanded = false;
+  const panel = h('section', { class:'practice-panel', 'aria-labelledby':'practice-heading' });
+  const set = (next, focusPick) => {
+    if (stopped()) return;
+    if (JSON.stringify(next) !== JSON.stringify(choice)) {
+      // Selecting different practice ends an interrupted free round so stale questions cannot leak into the new pool.
+      // Answers already recorded remain in the learning book. The child's daily challenge stays intact.
+      settleFree(true);
+      choice = next;
+      db.settings[practiceKey(op)] = choice;
+      store.save();
+    }
+    paint(focusPick);
+  };
+  const text = () => choice.facts.length
+    ? `${choice.facts.length} chosen fact${choice.facts.length===1?'':'s'}`
+    : choice.tables.length ? `${sign} ${choice.tables.join(', ')} selected` : 'All facts mixed';
+  function button(label, active, pick, action) {
+    return h('button', {class:'practice-chip',type:'button','aria-pressed':String(active),dataset:{pick},onclick:action},label);
+  }
+  function paint(focusPick) {
+    const detail = h('details',{class:'exact-practice',open:expanded},
+      h('summary',{},'Pick individual facts'));
+    detail.addEventListener('toggle',()=>{if (detail.isConnected) expanded=detail.open;});
+    const tableSelect=h('select',{'aria-label':'Individual fact table',onchange:e=>{factTable=Number(e.target.value);expanded=true;paint('exact-table');},dataset:{pick:'exact-table'}},
+      Array.from({length:12},(_,i)=>h('option',{value:String(i+1),selected:factTable===i+1},`${sign} ${i+1}`)));
+    detail.append(h('div',{class:'exact-options'},h('label',{class:'exact-table-label'},'Show table ',tableSelect),
+      h('p',{class:'exact-note'},'Tap the exact questions you want. You can choose from more than one table.'),
+      h('div',{class:'exact-grid',role:'group','aria-label':'Choose individual facts'},
+        exactFactsFor(op,factTable).map(f=>button(E.factText(f),choice.facts.includes(f.id),`fact-${f.id}`,()=>{expanded=true;set(toggleFact(choice,f.id,op),`fact-${f.id}`);}))),
+      choice.facts.length ? h('div',{class:'chosen-facts'},h('p',{},choice.facts.map(id=>E.factText(E.getFact(id))).join(' · ')),h('button',{class:'btn btn-small',type:'button',dataset:{pick:'clear-facts'},onclick:()=>set({tables:choice.tables,facts:[]},'all')},'Clear individual facts')) : null));
+    clear(panel).append(
+      h('div',{class:'practice-heading'},h('h2',{id:'practice-heading'},'Choose your facts'),h('span',{class:'practice-status',role:'status'},text())),
+      h('p',{class:'practice-guide'},'Tap one or more tables, then pick a game.'),
+      h('div',{class:'table-grid',role:'group','aria-label':'Practice tables'},
+        button('All mixed',!choice.tables.length&&!choice.facts.length,'all',()=>set({tables:[],facts:[]},'all')),
+        Array.from({length:12},(_,i)=>{const n=i+1;return button(`${sign} ${n}`,!choice.facts.length&&choice.tables.includes(n),`table-${n}`,()=>{factTable=n;set(toggleTable(choice,n,op),`table-${n}`);});})),
+      detail);
+    if (focusPick) [...panel.querySelectorAll('[data-pick]')].find(el=>el.dataset.pick===focusPick)?.focus({preventScroll:true});
+  }
+  paint();
+  return panel;
 }
 function gameCard(gm, href, onPick) {
   const pic = art.url(`card-${gm.id}`);
@@ -396,7 +438,7 @@ function freeSource(game, first = []) {
       // so opening the same address again and again pays those stars once a day; streak and game go on as usual.
       const repeat = (st.solo || []).includes(st.cur), paid = !repeat && !!st.named && namedPaidToday().includes(st.cur);
       // One chosen table is practice of that table, not mixed practice: no mixed-practice credit (D64).
-      return { id: st.cur, mixed: !tablePool() && E.freeMixed(st.cur, st.recent, !!st.named), repeat, paid, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
+      return { id: st.cur, mixed: (readPractice(db).facts.length === 0 && readPractice(db).tables.length !== 1) && E.freeMixed(st.cur, st.recent, !!st.named), repeat, paid, named: !!st.named, part: 'free', label: 'Free play', n: st.n + 1, total: ROUND, helped: E.helpOpen(db, st.cur, now()), intro: null };
     },
     miss(id) { st.at = now(); if (st.missed) return; st.missed = true; st.tally.incorrect++; st.returns.push({ id, at: st.n + 4 }); },
     done(id, kind) {
@@ -684,3 +726,4 @@ Promise.race([pictures, new Promise((r) => setTimeout(r, MANIFEST_WAIT_MS))]).th
   // The list came after the first screen: show the home pictures if the learner is still on the untouched home screen.
   if (late) pictures.then(() => { if (listed && !dialog && !store.isStale() && !store.problem() && document.body.dataset.screen === 'menu' && root.querySelector('.home') && (document.activeElement === root || document.activeElement === document.body)) route(); });
 });
+

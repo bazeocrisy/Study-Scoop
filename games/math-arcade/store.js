@@ -4,6 +4,7 @@
 // Saved data is never trusted as it is read: `normalize` builds a clean copy from known fields only (the 144 facts,
 // numbers that are numbers, lists that are lists). The same check runs on a backup file before anything is replaced.
 import * as E from './engine.js';
+import { cleanPractice, practiceKey } from './practice.js';
 import { SHOP, TROPHIES, GAME_NAMES } from './rewards.js';
 
 export const KEY = 'studyscoop-math-arcade-v1';
@@ -331,6 +332,10 @@ export function normalize(input, op = 'mul') {
   bs.size = opt(s, 'size', (v) => oneOf(v, ['standard', 'short'], 'standard'), 'standard');
   bs.fluencyGoalMs = opt(s, 'fluencyGoalMs', (v) => num(v, { min: 500, max: 20000, def: 3000 }), 3000);
   if (has(s, 'op')) bs.op = oneOf(s.op, ['mul', 'div'], 'mul');
+  for (const mode of ['mul','div']) {
+    const key = practiceKey(mode);
+    if (has(s,key)) bs[key] = cleanPractice(s[key],mode);
+  }
   extras(s, bs);
 
   // Division (D64): its own book of learning data, checked by the same rules. Optional: a save without it (every save
@@ -599,3 +604,4 @@ export function restore(state) {
   return replace(res.state);
 }
 export function importText(text) { return restore(readBackup(text).state); }
+

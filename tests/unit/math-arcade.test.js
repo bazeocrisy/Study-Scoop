@@ -357,11 +357,11 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
     if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1, !!((v >> 28) & 1)]; }
     return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, !!(b[20] & 0x10)];
   };
-  // Shop thumbnails (thumb-<picture>.webp, audit R-25) are small copies, not slots: one for each of the 24 shop pictures.
+  // Shop thumbnails (thumb-<picture>.webp, audit R-25) are small copies, not slots: one for each of the 28 shop pictures.
   const inArt = fs.readdirSync(path.join(ROOT, 'games/math-arcade/art')).filter((f) => f !== 'README.md').sort();
   const thumbs = inArt.filter((f) => f.startsWith('thumb-'));
-  const shopPictures = m.assets.filter((a) => /^(derby-stadium|derby-bat|derby-batter|galaxy-ship|racers-car|racers-bg)-/.test(a.id)).map((a) => a.id).sort();
-  assert.equal(shopPictures.length, 24, 'the shop shows 24 pictures');
+  const shopPictures = m.assets.filter((a) => /^(derby-stadium|derby-bat|derby-batter|galaxy-ship|racers-car|racers-bg|hoops-court)-/.test(a.id)).map((a) => a.id).sort();
+  assert.equal(shopPictures.length, 28, 'the shop shows 28 pictures');
   assert.deepEqual(thumbs, shopPictures.map((id) => `thumb-${id}.webp`), 'every shop picture has its thumbnail, and there are no others');
   for (const f of thumbs) {
     const file = path.join(ROOT, 'games/math-arcade/art', f);
@@ -370,10 +370,8 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
   }
   const onDisk = inArt.filter((f) => !f.startsWith('thumb-'));
   assert.deepEqual(onDisk, m.assets.filter((a) => a.status === 'installed').map((a) => a.file.replace('art/', '')).sort(), 'every picture in art/ is an installed slot, and every installed slot has its picture');
-  assert.equal(onDisk.length, 40, 'all 40 pictures are delivered');
-  // Basketball Shootout's slots wait for artwork (the game draws its own pictures); every other slot is installed.
-  assert.ok(m.assets.every((x) => x.status === (/^(hoops-|card-hoops$)/.test(x.id) ? 'pending' : 'installed')), 'every slot is installed, apart from the 11 Basketball Shootout slots (pending)');
-  assert.equal(m.assets.filter((x) => x.status === 'pending').length, 11);
+  assert.equal(onDisk.length, 46, '46 pictures are delivered');
+  assert.deepEqual(m.assets.filter((x) => x.status === 'pending').map(x => x.id).sort(), ['hoops-ball-classic','hoops-ball-flag','hoops-ball-glow','hoops-ball-gold','hoops-hoop']);
   const ids = new Set();
   for (const a of m.assets) {
     assert.ok(!ids.has(a.id), a.id); ids.add(a.id);
@@ -433,3 +431,4 @@ test('Math Arcade text passes the proofreading gate', () => {
     }
   }
 });
+

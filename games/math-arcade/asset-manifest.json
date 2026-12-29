@@ -490,7 +490,14 @@
       "purpose": "A small hatchback with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [[200, 40, 140, 95]],
+      "noTint": [
+        [
+          200,
+          40,
+          140,
+          95
+        ]
+      ],
       "status": "installed"
     },
     {
@@ -505,7 +512,14 @@
       "purpose": "A sleek sports car with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [[245, 30, 100, 95]],
+      "noTint": [
+        [
+          245,
+          30,
+          100,
+          95
+        ]
+      ],
       "status": "installed"
     },
     {
@@ -520,7 +534,14 @@
       "purpose": "A chunky monster-style truck with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [[240, 55, 88, 80]],
+      "noTint": [
+        [
+          240,
+          55,
+          88,
+          80
+        ]
+      ],
       "status": "installed"
     },
     {
@@ -535,7 +556,14 @@
       "purpose": "A open-wheel formula racer with a Black child driver visible, painted WHITE or light gray: the game tints it with the chosen paint color. Leave the two wheel wells empty.",
       "tint": "multiplied by the equipped paint color",
       "fallback": "Drawn car shape in the paint color.",
-      "noTint": [[205, 22, 122, 100]],
+      "noTint": [
+        [
+          205,
+          22,
+          122,
+          100
+        ]
+      ],
       "status": "installed"
     },
     {
@@ -588,7 +616,7 @@
       "placement": "Game card picture for hoops on the home screen and the pick-your-game screen (top of the card, rounded corners).",
       "purpose": "Thumbnail: a Black child basketball player shooting toward a hoop in a bright gym. No words or numbers.",
       "fallback": "Small drawn icon of the game.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-court-gym",
@@ -601,7 +629,7 @@
       "placement": "Basketball Shootout: the School Gym court, the whole scene behind the hoop and the players (scene units, 1600 x 900). The floor starts at y 470; the game draws the hoop (x 1140 to 1460, y 150 to 710), the players and the ball on top.",
       "purpose": "A bright school gym with fans in the stands and a blue painted lane. Wood or blacktop floor with court lines, seen from the side; leave the right third calm behind the hoop. No hoop, no players, no words, numbers or logos.",
       "fallback": "Drawn arena (or park), floor and court lines in the court's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-court-park",
@@ -614,7 +642,7 @@
       "placement": "Basketball Shootout: the City Park court, the whole scene behind the hoop and the players (scene units, 1600 x 900). The floor starts at y 470; the game draws the hoop (x 1140 to 1460, y 150 to 710), the players and the ball on top.",
       "purpose": "A sunny outdoor city court: blue sky, buildings and trees behind a chain-link fence, green painted lane. Wood or blacktop floor with court lines, seen from the side; leave the right third calm behind the hoop. No hoop, no players, no words, numbers or logos.",
       "fallback": "Drawn arena (or park), floor and court lines in the court's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-court-arena",
@@ -627,7 +655,7 @@
       "placement": "Basketball Shootout: the Big Arena court, the whole scene behind the hoop and the players (scene units, 1600 x 900). The floor starts at y 470; the game draws the hoop (x 1140 to 1460, y 150 to 710), the players and the ball on top.",
       "purpose": "A big indoor arena with a full crowd and bright lights, purple painted lane. Wood or blacktop floor with court lines, seen from the side; leave the right third calm behind the hoop. No hoop, no players, no words, numbers or logos.",
       "fallback": "Drawn arena (or park), floor and court lines in the court's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-court-championship",
@@ -640,7 +668,7 @@
       "placement": "Basketball Shootout: the Championship Night court, the whole scene behind the hoop and the players (scene units, 1600 x 900). The floor starts at y 470; the game draws the hoop (x 1140 to 1460, y 150 to 710), the players and the ball on top.",
       "purpose": "A dark championship arena under spotlights, plain colored pennants, red painted lane. Wood or blacktop floor with court lines, seen from the side; leave the right third calm behind the hoop. No hoop, no players, no words, numbers or logos.",
       "fallback": "Drawn arena (or park), floor and court lines in the court's colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-hoop",
@@ -664,7 +692,7 @@
       "transparent": true,
       "format": "PNG-24 with alpha",
       "placement": "Basketball Shootout: the shooter, drawn in a 448 x 560 box with the shoes at scene point (640, 830) (frame point 256, 620); the two teammates use the same picture, smaller (frame 1 standing, frame 5 cheering).",
-      "purpose": "A Black child basketball player in a WHITE tank top and shorts (the game paints the equipped jersey color), side view facing right, WITHOUT a ball (the ball is drawn by the game so unlocked balls show). Five frames left to right: set (hands at frame point 319, 322), dip (314, 352), rise (310, 135), release (363, 25), cheering with both arms up.",
+      "purpose": "A Black child basketball player in a WHITE tank top and shorts (the game paints the equipped jersey color), side view facing right, WITHOUT a ball (the ball is drawn by the game so unlocked balls show). Five frames left to right: set (hands at frame point 338, 208), dip (315, 315), rise (338, 61), release (393, 15), cheering with both arms up.",
       "frames": {
         "count": 5,
         "frameWidth": 512,
@@ -672,7 +700,7 @@
       },
       "tint": "multiplied by the equipped jersey color",
       "fallback": "Drawn player in the jersey colors.",
-      "status": "pending"
+      "status": "installed"
     },
     {
       "id": "hoops-ball-classic",

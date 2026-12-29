@@ -72,7 +72,8 @@ try {
   await open();
   eq(await count('.game-card'), 4, 'four games on the home screen');
   eq(await b.js('return document.querySelector(\'.game-card[data-game="hoops"] strong\').textContent;'), 'Basketball Shootout', 'the new card is named Basketball Shootout');
-  expect(await b.js('return !!document.querySelector(\'.game-card[data-game="hoops"] .game-pic svg\');'), 'its card picture is drawn in code (its artwork slot is pending)');
+  await b.waitFor('document.querySelector(".game-hoops img.game-pic")?.naturalWidth === 800', 8000);
+  expect(await b.js('return document.querySelector(".game-hoops img.game-pic").naturalWidth === 800;'), 'real basketball cover loaded');
   eq(await b.js('return document.querySelector(\'.game-card[data-game="hoops"]\').getAttribute("href");'), '#/play/hoops', 'free play route');
   await shot('home-390', 400);
 
@@ -83,6 +84,7 @@ try {
   let s = await st();
   eq([s.scene.made, s.scene.tries, s.scene.points, s.scene.court, s.scene.uniform, s.scene.ballItem], [0, 0, 0, 'court-gym', 'uniform-home', 'ball-classic'], 'a new player starts in the School Gym with the free jersey and ball');
   expect((await b.js('const r = document.querySelector(".q-line").getBoundingClientRect(), p = document.querySelector(".pad").getBoundingClientRect(); return r.bottom <= innerHeight && p.bottom <= innerHeight + 1 && r.top >= 0;')), '390x844: question, answer and number pad on screen together');
+  await b.waitFor('__arcadePlay.state().scene.art.court && __arcadePlay.state().scene.art.player',8000);
   await shot('ready-390', 900);
   const stars0 = (await saved()).profile.stars;
   // 1) correct: a swish
@@ -182,7 +184,8 @@ try {
   await open('#/rewards');
   eq(await b.js('return [...document.querySelectorAll(".shop-game h2")].map((x) => x.textContent);').then((x) => x.slice(-1)), ['Basketball Shootout'], 'the shop has a Basketball Shootout section');
   eq(await b.js('const g = [...document.querySelectorAll(".shop-game")].pop(); return [...g.querySelectorAll("h3")].map((x) => x.textContent);'), ['Courts', 'Jerseys', 'Basketballs'], 'with courts, jerseys and basketballs');
-  eq(await count('.shop-item[data-item^="court-"] .swatch svg, .shop-item[data-item^="uniform-"] .swatch svg, .shop-item[data-item^="ball-"] .swatch svg'), 12, 'every basketball item has a drawn picture in the shop');
+  eq(await count('.shop-item[data-item^="court-"] img.swatch-art'), 4, 'all four courts have photo thumbnails');
+  eq(await count('.shop-item[data-item^="uniform-"] .swatch svg, .shop-item[data-item^="ball-"] .swatch svg'), 8, 'jerseys and balls have drawn previews');
   await shot('shop-1366', 300);
   const picks = { court: 'court-park', uniform: 'uniform-royal', ball: 'ball-glow' };
   for (const id of Object.values(picks)) {
@@ -198,15 +201,21 @@ try {
     await b.js('__arcadePlay.pose(0)'); await b.wait(150);
     s = await st();
     eq([s.scene.court, s.scene.uniform, s.scene.ballItem], Object.values(picks), `${w}: the scene uses the equipped court, jersey and ball`);
-    const floor = await sceneColor(Math.round(s.view.x0 + 60), 880);
-    expect(near(floor, hex('#5b6474'), 30), `${w}: the City Park blacktop is drawn (${floor})`);
-    const shirt = await sceneColor(640, 830 - Math.round(160 * 1.02));   // the shorts, below the arms
-    expect(near(shirt, hex('#1d4ed8'), 40), `${w}: the royal blue jersey is drawn (${shirt})`);
+    eq([s.scene.art.court, s.scene.art.player], [true,true], `${w}: real court and player artwork loaded`);
+    const shirt = await sceneColor(640, 665);
+    expect(shirt[2] > shirt[0], `${w}: royal blue uniform tint visible (${shirt})`);
     const [bx, by] = s.scene.ball;
     const ballPx = await sceneColor(Math.round(bx + 27 * 0.25), Math.round(by - 27 * 0.6));
     expect(near(ballPx, hex('#22d3ee'), 50), `${w}: the glow ball is drawn (${ballPx})`);
     await shot(`equipped-${w}`, 0);
     await b.js('__arcadePlay.pose(null)');
+  }
+
+  for (const court of ['gym','arena','championship']) {
+    await seed(d => { const id='court-'+court; if (!d.profile.owned.includes(id)) d.profile.owned.push(id); d.profile.equipped.court=id; d.freeRun=null; });
+    await open('#/play/hoops'); await asking();
+    await b.waitFor('__arcadePlay.state().scene.art.court && __arcadePlay.state().scene.art.player',8000);
+    eq((await st()).scene.court,'court-'+court,'equipped realistic '+court+' court loads');
   }
 
   // ---- F. Other screens: daily challenge game choice, the grown-up page, and screenshots of each size --------------
@@ -267,3 +276,4 @@ try {
 } finally {
   b.close(); server.close();
 }
+
