@@ -66,7 +66,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i', {}));
   const partLabel = h('span', { class: 'part-label' });
   const banner = h('div', { class: 'banner', role: 'status', 'aria-live': 'polite' });
-  const toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
+  const toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const soundBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Sound on or off', 'aria-pressed': String(!settings.muted), onclick: () => { settings.muted = !settings.muted; audio.configure(settings); audio.unlock(); store.save(); paintSound(); } });
   const pauseBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Pause', onclick: () => pause() }, '⏸');
   const qFact = h('span', { class: 'q-fact' });
@@ -181,10 +181,11 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   }
   // Toasts take turns: each one stays for its whole time (TOAST_MS, the length of its animation) before the next is
   // shown, so "mastered!" is not wiped out by a trophy earned on the same answer, and a screen reader hears each one.
+  // The toast has its own status region. Keep the question and hints in their own region.
   function showToast(text, onShow) {
     const wait = Math.max(0, S.toastFree - T());
     S.toastFree = T() + wait + TOAST_MS;
-    const show = () => { owed.delete(text); clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); live.textContent = text; if (onShow) onShow(); };
+    const show = () => { owed.delete(text); clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); if (onShow) onShow(); };
     if (wait > 0) later(wait, show); else show();
   }
   // Toasts take turns, so one earned on a round's last question can still be waiting when the round ends (W1-05).

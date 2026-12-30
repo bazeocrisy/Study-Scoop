@@ -265,6 +265,21 @@ try {
     eq(errorsFrom(from), [], 'R-01/R-12: no script errors through the restores');
   }
 
+  // Losing ownership before the event arrives must also block destructive operations.
+  for (const action of ['reset', 'clearAside', 'startFresh']) {
+    await setData(action === 'startFresh' ? 'unreadable' : progress());
+    await open('#/grownups');
+    const result = await b.js(`
+      const s = await import('./math-arcade/store.js');
+      localStorage.setItem(s.TAB_KEY, 'other-tab');
+      localStorage.setItem(s.KEY, 'new progress');
+      localStorage.setItem(s.ASIDE_KEY, 'new backup');
+      s.${action}();
+      return [s.isStale(), localStorage.getItem(s.KEY), localStorage.getItem(s.ASIDE_KEY)];
+    `);
+    eq(result, [true, 'new progress', 'new backup'], action + ' cannot erase a newer tab’s data');
+  }
+
   // ==== R-02: a tab that lost ownership never plays or saves =============================================================
   {
     await setData(blank());

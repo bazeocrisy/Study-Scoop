@@ -503,7 +503,8 @@ try {
   const ahead = (await st()).fact;
   await b.waitFor('document.querySelector(".toast").textContent.includes("mastered")', 3000).catch(() => {});
   eq([(await data()).facts['6x7'].mastered, ahead, await text('.toast')], [true, '9x9', '⭐ 6 × 7 mastered!'], 'R-30: typing ahead to the next question, the toast still names the mastered fact');
-  expect((await b.js('return document.querySelector(".play > .sr-only[role=status]").textContent;')).includes('6 × 7 mastered'), 'R-30: and so does the screen-reader announcement');
+  eq([await text('.toast[role=status][aria-live=polite]'), await text('.play > .sr-only[role=status]')],
+    ['⭐ 6 × 7 mastered!', '9 times 9'], 'R-30: mastery and the new question stay in separate live regions');
   });
 
   await section('R-41 + R-18', async () => {
@@ -769,7 +770,7 @@ try {
   await b.waitFor('/Trophy: First Hit/.test(document.querySelector(".toast").textContent)', 6000);
   const gap = Date.now() - t0;
   expect(gap >= 2300 && gap < 4500, `V3-07: the trophy toast follows when the first one is over (${gap} ms later)`);
-  const liveNow = await b.js('return document.querySelector(".play > .sr-only[role=status]").textContent;');
+  const liveNow = await text('.toast[role=status][aria-live=polite]');
   expect(/Trophy: First Hit/.test(liveNow), `V3-07: and a screen reader is told each one in turn (${liveNow})`);
   // ---- V3-08: once the answer is shown, the voice reads the skip count as the card shows it
   await seed(null);

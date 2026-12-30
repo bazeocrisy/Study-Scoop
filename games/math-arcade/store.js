@@ -472,7 +472,7 @@ function setAside(raw) {
 }
 /** The saved text that was set aside ('' when there is none), for a grown-up to keep as a file. */
 export function asideText() { if (held) return held.raw; try { return localStorage.getItem(ASIDE_KEY) || ''; } catch { return ''; } }
-export function clearAside() { try { localStorage.removeItem(ASIDE_KEY); } catch { /* ignore */ } notice = null; }
+export function clearAside() { if (!checkOwner()) return; try { localStorage.removeItem(ASIDE_KEY); } catch { /* ignore */ } notice = null; }
 
 export function load() {
   if (memory) return memory;
@@ -525,7 +525,8 @@ export function save() {
 function replace(next) { if (!memory) { memory = next; return memory; } for (const k of Object.keys(memory)) delete memory[k]; return Object.assign(memory, next); }
 /** Erase all progress (and any copy of unreadable data that was set aside). Does nothing in a tab that was taken over. */
 export function reset() {
-  if (stale) return memory;
+  // A second tab may have claimed the save before its storage event arrived.
+  if (!checkOwner()) return memory;
   replace(blank()); held = null; notice = null;
   try { localStorage.removeItem(KEY); localStorage.removeItem(ASIDE_KEY); } catch { /* ignore */ }
   return memory;
@@ -537,7 +538,7 @@ export function reset() {
  * copy, so the caller asks the grown-up first and then calls `startFresh(true)` (W1-03).
  */
 export function startFresh(withoutCopy = false) {
-  if (stale || !held) return false;
+  if (!checkOwner() || !held) return false;
   let copied = held.copied || setAside(held.raw);
   // No room for a second copy (a full device): the old text is moved aside instead of copied, so the fresh start can be
   // written and the text is still kept. If it cannot be moved either, it is put back where it was.
