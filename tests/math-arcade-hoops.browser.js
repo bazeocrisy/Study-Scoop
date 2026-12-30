@@ -91,7 +91,12 @@ try {
   await shot('ready-390', 900);
   const stars0 = (await saved()).profile.stars;
   // 1) correct: a swish
-  s = await correct('touch');
+  const startX = (await st()).scene.player[0];
+  await key('ArrowRight');
+  expect((await st()).scene.player[0] > startX, 'keyboard moves the shooter before a shot');
+  s = await st();
+  for (const d of String(answerOf(s.fact))) await click('.pad [data-k="' + d + '"]');
+  await b.waitFor('__arcadePlay.state().scene.last === "swish"', 4000);
   await b.waitFor('__arcadePlay.state().scene.net > 0', 6000);
   let sc = (await st()).scene;
   eq([sc.last, sc.made, sc.tries, sc.points, sc.run], ['swish', 1, 1, 2, 1], 'a correct answer is a basket: +2 points, 1 of 1, streak 1');
@@ -117,6 +122,12 @@ try {
   sc = (await st()).scene;
   eq([sc.last, sc.run, sc.rimOuts, await b.js('return !document.querySelector(".coach").hidden;')], ['rim-out', 0, 1, true], 'a wrong answer misses off the rim, the streak ends and the coach opens');
   await shot('coach-390', 200);
+  eq(await count('.court-line'), 1, 'a single correction step');
+  const firstHint = await b.js('return document.querySelector(".court-line").textContent;');
+  await click('.court-help .btn-go');
+  expect(await b.js('return document.querySelector(".court-line").textContent;') !== firstHint, 'next advances the hint');
+  await click('.court-help .row button');
+  eq(await b.js('return document.querySelector(".court-line").textContent;'), firstHint, 'back restores the first hint');
   // 5) the answer worked out with the coach: a recovery shot, assisted, 2 stars
   const ptsBefore = sc.points, madeBefore = sc.made;
   await tap(answerOf(missFact));
@@ -277,6 +288,27 @@ try {
       expect(book, 'division: the recovery shot is recorded as assisted');
     } else console.log('math-arcade-hoops.browser: division facts exist but the question area does not show them yet: division steps skipped');
   } else console.log('math-arcade-hoops.browser: division mode not present: division steps skipped');
+
+  // Touch movement and auto-submit use real browser events without pressing GO.
+  await b.viewport(390, 844, true);
+  await open('#/play/hoops?facts=12x12,7x8');
+  await asking();
+  await b.waitFor('__arcadePlay.state().view && __arcadePlay.state().fact === "12x12"');
+  const beforeMove = (await st()).scene.player;
+  const point = await b.js('const r=document.querySelector(".stage-canvas").getBoundingClientRect(); return {x:r.left+r.width*.3,y:r.top+r.height*.65};');
+  await b.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
+  await b.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{x:point.x+54,y:point.y-22}] });
+  await b.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+  await b.waitFor('__arcadePlay.state().scene.player[0] > ' + beforeMove[0]);
+  expect((await st()).scene.player[1] < beforeMove[1], 'dragging moves the shooter up and right');
+  await key('1'); await key('4'); await b.wait(850);
+  eq((await st()).scene.tries, 0, 'a partial answer waits for the last digit');
+  await b.js('for(const k of ["5","del"]) document.querySelector(".pad [data-k=\\""+k+"\\"]").click();');
+  await b.wait(850);
+  eq([(await st()).input, (await st()).scene.tries], ['14', 0], 'erasing cancels the pending shot');
+  await key('4');
+  await b.waitFor('__arcadePlay.state().scene.last === "swish"', 4000);
+  eq((await st()).scene.tries, 1, 'a complete keyboard answer shoots exactly once without Enter');
 
   eq(b.errors, [], 'no script or console errors');
   eq(b.failures.filter((f) => !/\/games\/math-arcade\/art\//.test(String(f))), [], 'no failed requests');

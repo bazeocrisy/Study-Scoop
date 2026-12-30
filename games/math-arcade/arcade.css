@@ -654,3 +654,22 @@ img.game-pic { background: #cbd5e1; }
 @media(min-width:850px) { .quest .game-cards { grid-template-columns:repeat(4,minmax(0,1fr)); } .quest .game-card strong { font-size:21px; } }
 @media(max-width:780px) { .quest .op-switch { grid-template-columns:1fr; gap:14px; } .quest-op { padding:10px 15px; } }
 @media(max-width:370px) { .quest-op { font-size:20px; gap:8px; padding:10px; } .quest .practice-chip { padding:2px; font-size:17px; } }
+
+/* Basketball: move on the court, keep the answer pad separate. */
+.play-hoops .stage-canvas { touch-action:none; cursor:grab; }
+.play-hoops .stage-canvas:active { cursor:grabbing; }
+.court-tip { display:none; flex:1; color:white; font:700 16px/1.2 var(--body); text-align:center; }
+.play-hoops[data-phase="asking"] .court-tip:not([hidden]) { display:block; }
+.play-hoops[data-phase="asking"] .court-tip:not([hidden]) + .chips { display:none; }
+.play-hoops[data-phase="retry"] .chips { visibility:hidden; }
+.play-hoops .coach { background:#101634; place-items:center; }
+.play-hoops .court-help { display:block; text-align:center; width:min(94%,460px); padding:clamp(10px,2vh,22px); border:0; border-radius:20px; }
+.court-help h2 { margin:0; font-size:clamp(18px,3vh,25px); color:#4338ca; }
+.court-line { font:700 clamp(21px,4vh,32px)/1.18 var(--display); margin:12px 0 16px; text-wrap:balance; }
+.court-help .btn { min-width:46px; min-height:46px; }
+@media(max-height:440px) {
+  .court-line { font-size:20px; margin:6px 0 10px; }
+  .court-help .row { gap:8px; }
+  .court-help .btn { padding:4px 9px; }
+  .court-tip { font-size:14px; top:2px; }
+}
