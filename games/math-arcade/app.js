@@ -100,9 +100,13 @@ function dailyNote(cur) {
   const answered = cur.checkRun ? cur.checkRun.answers.length : 0;
   return `Practice is done. Next: Quick Check question ${Math.min(answered + 1, cur.check.length)} of ${cur.check.length}.`;
 }
-function home() {
+function home(step = 1) {
   settleFree(); settleDaily();
-  setTitle('');
+  setTitle(['', 'Choose your facts', 'Choose your game'][step - 1]);
+  const op = E.opOf(db), choice = readPractice(db);
+  const selected = choice.facts.length
+    ? choice.facts.length <= 3 ? choice.facts.map(id => E.factText(E.getFact(id))).join(' · ') : choice.facts.length + ' chosen facts'
+    : choice.tables.length ? (op === 'div' ? '÷ ' : '× ') + choice.tables.join(', ') : 'All facts mixed';
   const sum = E.summary(db, now()), ps = E.planStatus(db, now());
   // "Keep going" only for a challenge that was really begun (a game picked or a question answered), not one only looked at.
   const open = db.current && db.current.day === today() && !db.current.done ? db.current : null;
@@ -110,31 +114,52 @@ function home() {
   const doneToday = db.sessions.some((s) => s.type === 'daily' && s.day === today() && !s.unfinished);
   const name = db.profile.nickname;
   const hero = art.url('arcade-hero');
-  screen(h('section', { class: 'home' },
+  screen(h('section', { class: 'home quest', dataset: { step } },
     h('header', { class: 'home-top' },
+      step > 1 ? h('a', { class: 'btn btn-small', href: step === 2 ? '#/' : '#/facts' }, '‹ Back') : null,
       h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', dataset: { act: 'settings' }, onclick: settingsDialog }, '⚙')),
-    h('div', { class: `hero${hero ? ' has-art' : ''}` },
-      hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900', onerror: (e) => { e.target.closest('.hero').classList.remove('has-art'); e.target.remove(); } }) : null,
-      h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : `${OP_NAME[E.opOf(db)]} facts 1 to 12`),
-      h('div', { class: 'op-switch', role: 'group', 'aria-label': 'What to practice' }, ['mul', 'div'].map((op) => h('button', { class: `btn btn-small${E.opOf(db) === op ? ' on' : ''}`, type: 'button', 'aria-pressed': String(E.opOf(db) === op), dataset: { op }, onclick: () => { setOp(op); home(); root.querySelector(`[data-op="${op}"]`)?.focus(); } }, `${op === 'mul' ? '×' : '÷'} ${OP_NAME[op]}`))),
-      h('h1', { class: 'hero-title' }, 'Math ', h('b', {}, 'Arcade')),
+    h('div', { class: 'quest-banner', hidden: step !== 1 },
+      hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900', onerror: e => e.target.remove() }) : null,
+      h('h1', { class: 'hero-title' }, 'Math ', h('b', {}, 'Arcade'))),
+    h('ol', { class: 'quest-path', 'aria-label': 'Steps to play' },
+      ['Math', 'Facts', 'Game'].map((label, i) =>
+        h('li', { 'aria-current': step === i + 1 ? 'step' : null },
+          h('b', { 'aria-hidden': 'true' }, i + 1 < step ? '✓' : i + 1), label))),
+    h('section', { hidden: step !== 1 },
+      h('h2', { class: 'quest-title' }, 'What do you want to practice?'),
+      h('div', { class: 'op-switch', role: 'group', 'aria-label': 'What to practice' },
+        ['mul', 'div'].map(id => h('button', {
+          class: 'quest-op', type: 'button', dataset: { op: id },
+          onclick: () => { if (!stopped()) { setOp(id); go('#/facts'); } }
+        }, h('b', { 'aria-hidden': 'true' }, id === 'mul' ? '×' : '÷'),
+        h('span', {}, h('strong', {}, OP_NAME[id]), h('small', {}, id === 'mul' ? '3 × 4 = 12' : '12 ÷ 3 = 4')),
+        h('i', { 'aria-hidden': 'true' }, '›'))))),
+    h('section', { hidden: step !== 2 },
+      h('h1', { class: 'quest-title', tabindex: '-1' }, OP_NAME[op]),
+      practicePanel(),
+      h('a', { class: 'btn quest-next', href: '#/games' }, 'Next: Pick a game →')),
+    h('section', { hidden: step !== 3 },
+      h('h1', { class: 'quest-title', tabindex: '-1' }, 'Pick a game to play!'),
+      h('p', { class: 'quest-summary' }, OP_NAME[op] + ' · ' + selected),
+      h('div', { class: 'game-cards' }, GAMES.map(gm => gameCard(gm, '#/play/' + gm.id)))),
+    h('div', { class: 'hero', hidden: step !== 1 },
+      h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : `${OP_NAME[op]} facts 1 to 12`),
+      name ? h('p', { class: 'quest-book' }, OP_NAME[op]) : null,
       h('button', { class: 'btn btn-go btn-huge', type: 'button', dataset: { act: 'daily' }, onclick: () => { audio.unlock(); wantBonus = !cur && doneToday; go('#/daily'); } }, cur ? 'Keep Going: Today\'s Challenge' : doneToday ? 'Play a Bonus Challenge' : 'Start Today\'s Challenge'),
       h('p', { class: 'hero-note' }, cur ? dailyNote(cur) : doneToday ? 'Today\'s challenge is done. Great work!' : `About ${db.settings.size === 'short' ? '8' : '15 to 20'} minutes. You pick the game.`),
       h('div', { class: 'meter', role: 'img', 'aria-label': `${sum.counts.mastered} of 144 facts mastered` }, h('i', { dataset: { pct: String(sum.masteryPercent) } }), h('span', {}, `${sum.counts.mastered} of 144 facts mastered`)),
       h('p', { class: 'hero-plan', dataset: { planDay: String(ps.day), onTrack: String(ps.onTrack) } }, planLine(ps))),
     saveNote(),
     store.loadNotice() ? h('p', { class: 'warn', dataset: { notice: 'aside' } }, 'Some saved progress could not be read. A grown-up can look at this on the For Grown-ups page.') : null,
-    practicePanel(),
-    h('h2', { class: 'section-title pick-game-title' }, 'Choose your game'),
-    h('div', { class: 'game-cards' }, GAMES.map((gm) => gameCard(gm, `#/play/${gm.id}`))),
-    h('nav', { class: 'home-links', 'aria-label': 'More' },
+    h('nav', { class: 'home-links', hidden: step !== 1, 'aria-label': 'More' },
       h('a', { class: 'tile-link', href: '#/rewards' }, h('span', { 'aria-hidden': 'true' }, '🏆'), ' Rewards'),
       h('a', { class: 'tile-link', href: '#/assess' }, h('span', { 'aria-hidden': 'true' }, '📝'), ' Show What You Know'),
       h('a', { class: 'tile-link', href: '#/grownups' }, h('span', { 'aria-hidden': 'true' }, '📊'), ' For Grown-ups'))));
+  if (step > 1) root.querySelector('section:not([hidden]) > h1.quest-title')?.focus({ preventScroll: true });
   const bar = root.querySelector('.meter i'); bar.style.width = `${Math.max(2, sum.masteryPercent)}%`;
 }
-// Keep the selection on the home screen: no extra navigation, no change to the adaptive daily challenge.
+// The practice picker only changes free play.
 function practicePanel() {
   const op = E.opOf(db), sign = op === 'div' ? '÷' : '×';
   let choice = readPractice(db), factTable = choice.facts.length ? (op === 'div' ? E.getFact(choice.facts[0]).b : E.getFact(choice.facts[0]).a) : choice.tables[0] || 1, expanded = false;
@@ -170,7 +195,7 @@ function practicePanel() {
       choice.facts.length ? h('div',{class:'chosen-facts'},h('p',{},choice.facts.map(id=>E.factText(E.getFact(id))).join(' · ')),h('button',{class:'btn btn-small',type:'button',dataset:{pick:'clear-facts'},onclick:()=>set({tables:choice.tables,facts:[]},'all')},'Clear individual facts')) : null));
     clear(panel).append(
       h('div',{class:'practice-heading'},h('h2',{id:'practice-heading'},'Choose your facts'),h('span',{class:'practice-status',role:'status'},text())),
-      h('p',{class:'practice-guide'},'Tap one or more tables, then pick a game.'),
+      h('p',{class:'practice-guide'},'Tap one or more numbers, or try All mixed.'),
       h('div',{class:'table-grid',role:'group','aria-label':'Practice tables'},
         button('All mixed',!choice.tables.length&&!choice.facts.length,'all',()=>set({tables:[],facts:[]},'all')),
         Array.from({length:12},(_,i)=>{const n=i+1;return button(`${sign} ${n}`,!choice.facts.length&&choice.tables.includes(n),`table-${n}`,()=>{factTable=n;set(toggleTable(choice,n,op),`table-${n}`);});})),
@@ -677,6 +702,8 @@ function draw() {
   const [path, query] = (location.hash.replace(/^#/, '') || '/').split('?');
   const parts = path.split('/').filter(Boolean);
   if (!parts.length) home();
+  else if (parts[0] === 'facts') home(2);
+  else if (parts[0] === 'games') home(3);
   else if (parts[0] === 'daily') daily();
   else if (parts[0] === 'play') freePlay(parts[1], query);
   else if (parts[0] === 'rewards') rewards();

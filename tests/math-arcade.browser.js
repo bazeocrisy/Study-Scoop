@@ -634,6 +634,10 @@ try {
   await b.js('sessionStorage.setItem("block-storage", "1");');
   await open();
   expect((await text('.warn')).includes('not saving progress'), 'with storage blocked the home screen says so');
+  await click('.op-switch [data-op="mul"]');
+  await b.waitFor('document.querySelector(".practice-panel")?.offsetWidth > 0');
+  await click('.quest-next');
+  await b.waitFor('document.querySelector(".game-card")?.offsetWidth > 0');
   await click('.game-card[data-game="derby"]');
   await asking();
   await step();
@@ -646,7 +650,8 @@ try {
     await b.viewport(w, h, w < 1100);
     await open();
     eq(await b.js('return document.documentElement.scrollWidth <= window.innerWidth;'), true, `${name}: home fits the width`);
-    expect(await b.js('const r = document.querySelector(\'[data-act="daily"]\').getBoundingClientRect(); return r.width >= 200 && r.height >= 60 && r.top >= 0 && r.bottom <= window.innerHeight * 1.6;'), `${name}: the challenge button is large and near the top`);
+    expect(await b.js('return [...document.querySelectorAll(".quest-op")].filter(x => x.offsetWidth >= 200 && x.offsetHeight >= 60 && x.getBoundingClientRect().top < innerHeight * 1.6).length === 2;'), `${name}: both math choices are large and near the top`);
+    expect(await b.js('const r = document.querySelector(\'[data-act="daily"]\').getBoundingClientRect(); return r.width >= 200 && r.height >= 60 && r.top >= 0 && r.bottom <= document.documentElement.scrollHeight;'), `${name}: the secondary challenge button is large and reachable`);
     if (w === 360) await shot('home-phone');
     for (const game of ['derby', 'galaxy', 'racers']) {
       await open(`#/play/${game}?facts=12x12`);
@@ -1021,7 +1026,7 @@ try {
     await setData(E.blankState());
     for (const [w, hgt] of [[360, 740], [390, 844]]) {
       await b.viewport(w, hgt, true);
-      await open(); await b.waitFor('[...document.querySelectorAll("img.game-pic")].every((i) => i.complete && i.naturalWidth > 0)', 8000);
+      await open("#/games"); await b.waitFor('[...document.querySelectorAll("img.game-pic")].every((i) => i.complete && i.naturalWidth > 0)', 8000);
       const pics = await b.js('return [...document.querySelectorAll("img.game-pic")].map((i) => { const r = i.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });');
       expect(pics.length === 4 && pics.every(([pw, ph]) => pw >= 110 && Math.abs(pw / ph - 4 / 3) < 0.05), `${w} px: the game-card pictures keep their 4:3 shape (${JSON.stringify(pics)})`);
       expect(await b.js('return [...document.querySelectorAll(".game-card")].every((c) => c.getBoundingClientRect().height < 220);'), `${w} px: the game cards are compact`);

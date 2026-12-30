@@ -637,6 +637,8 @@ try {
     await open('#/');
     expect(await b.js('const d = document.querySelector(".exact-practice"), select = d.querySelector("select"); select.focus(); return !d.open && document.activeElement !== select;'), `home ${w}: a collapsed individual-fact selector cannot receive focus`);
     await rings(`home ${w}`);
+    await open('#/facts');
+    await rings(`fact picker ${w}`);
     // Open the new disclosure and explicitly measure its native select, fact buttons and clear button.
     await click('.exact-practice summary'); await b.waitFor('document.querySelector(".exact-practice").open');
     await click('.exact-grid .practice-chip'); await b.waitFor('document.querySelector(".chosen-facts button")');
