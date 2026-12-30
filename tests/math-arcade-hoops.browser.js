@@ -289,6 +289,27 @@ try {
     } else console.log('math-arcade-hoops.browser: division facts exist but the question area does not show them yet: division steps skipped');
   } else console.log('math-arcade-hoops.browser: division mode not present: division steps skipped');
 
+  // Touch movement and auto-submit use real browser events without pressing GO.
+  await b.viewport(390, 844, true);
+  await open('#/play/hoops?facts=12x12,7x8');
+  await asking();
+  await b.waitFor('__arcadePlay.state().view && __arcadePlay.state().fact === "12x12"');
+  const beforeMove = (await st()).scene.player;
+  const point = await b.js('const r=document.querySelector(".stage-canvas").getBoundingClientRect(); return {x:r.left+r.width*.3,y:r.top+r.height*.65};');
+  await b.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
+  await b.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{x:point.x+54,y:point.y-22}] });
+  await b.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+  await b.waitFor('__arcadePlay.state().scene.player[0] > ' + beforeMove[0]);
+  expect((await st()).scene.player[1] < beforeMove[1], 'dragging moves the shooter up and right');
+  await key('1'); await key('4'); await b.wait(850);
+  eq((await st()).scene.tries, 0, 'a partial answer waits for the last digit');
+  await b.js('for(const k of ["5","del"]) document.querySelector(".pad [data-k=\\""+k+"\\"]").click();');
+  await b.wait(850);
+  eq([(await st()).input, (await st()).scene.tries], ['14', 0], 'erasing cancels the pending shot');
+  await key('4');
+  await b.waitFor('__arcadePlay.state().scene.last === "swish"', 4000);
+  eq((await st()).scene.tries, 1, 'a complete keyboard answer shoots exactly once without Enter');
+
   eq(b.errors, [], 'no script or console errors');
   eq(b.failures.filter((f) => !/\/games\/math-arcade\/art\//.test(String(f))), [], 'no failed requests');
   console.log(`math-arcade-hoops.browser: ${checks} checks passed`);
