@@ -68,7 +68,12 @@ try {
   // ---- A. Home: the fourth game card, the free-play route --------------------------------------------------------
   await b.viewport(390, 844, true);
   await open();
-  eq(await count('.game-card'), 4, 'four games on the home screen');
+  eq(await b.js('return document.querySelector(".game-card").offsetWidth;'), 0, 'games wait until the learner chooses facts');
+  await click('.op-switch [data-op="mul"]');
+  await b.waitFor('document.querySelector(".practice-panel")?.offsetWidth > 0');
+  await click('.quest-next');
+  await b.waitFor('document.querySelector(".game-card")?.offsetWidth > 0');
+  eq(await count('.game-card'), 4, 'four games on step three');
   eq(await b.js('return document.querySelector(\'.game-card[data-game="hoops"] strong\').textContent;'), 'Basketball Shootout', 'the new card is named Basketball Shootout');
   await b.waitFor('document.querySelector(".game-hoops img.game-pic")?.naturalWidth === 800', 8000);
   expect(await b.js('return document.querySelector(".game-hoops img.game-pic").naturalWidth === 800;'), 'real basketball cover loaded');

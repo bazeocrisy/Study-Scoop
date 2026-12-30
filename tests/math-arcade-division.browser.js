@@ -65,13 +65,13 @@ try {
   const masteredBefore = E.masteredCount(before);
   expect((await text('.meter')).includes(`${masteredBefore} of 144`), 'home shows multiplication mastery');
   eq(await text('.hero-kicker'), 'Multiplication facts 1 to 12', 'multiplication is the default');
-  eq(await b.js('return [...document.querySelectorAll(".op-switch [data-op]")].map((x) => [x.dataset.op, x.getAttribute("aria-pressed")]);'), [['mul', 'true'], ['div', 'false']], 'a clear Multiplication / Division choice');
+  eq(await b.js('return [...document.querySelectorAll(".op-switch [data-op]")].map((x) => [x.dataset.op, x.offsetWidth > 0]);'), [['mul', true], ['div', true]], 'a clear Multiplication / Division choice');
   eq(await b.js('return [...document.querySelectorAll(".game-card strong")].map((x) => x.textContent).slice(0, 3);'), ['Home Run Derby', 'Math Galaxy', 'Math Racers'], '"Math Racers" is the name shown');
   await click('.op-switch [data-op="div"]');
   await b.waitFor('document.querySelector(".hero-kicker").textContent === "Division facts 1 to 12"');
   eq((await saved()).settings.op, 'div', 'the choice is remembered');
   expect((await text('.meter')).includes('0 of 144 facts mastered'), 'division mastery starts at 0 of 144');
-  eq(await b.js('return document.activeElement && document.activeElement.dataset.op;'), 'div', 'focus stays on the chosen button');
+  eq(await b.js('return document.activeElement?.textContent;'), 'Division', 'focus moves to the new step heading');
   eq(await b.js('return document.querySelectorAll(".table-grid button").length;'), 13, 'free play: all mixed or one or more tables');
   expect((await text('.table-grid [data-pick="table-7"]')).includes('÷ 7'), 'division tables are divisors');
 
@@ -237,7 +237,7 @@ try {
   await asking();
   expect(/^\d+x\d+$/.test((await st()).fact) && (await text('.q-fact')).includes('×') && !(await b.js('return !!document.querySelector(".ldiv");')), 'multiplication is asked on one line, as before');
   // a single table: only that table's facts, and no mixed-practice credit
-  await open('#/');
+  await open('#/facts');
   await click('.table-grid [data-pick="table-9"]');
   await open('#/play/galaxy');
   for (let i = 0; i < 3; i++) {
@@ -249,10 +249,10 @@ try {
   expect(db.freeRun && db.freeRun.solo.every((id) => db.facts[id].history.slice(-1)[0][4] === 0), 'one chosen table earns no mixed-practice credit');
 
   // Multiple tables and an exact problem are selectable without touching the daily challenge.
-  await open('#/');
+  await open('#/facts');
   await click('.table-grid [data-pick="table-7"]');
   eq(await b.js('return [...document.querySelectorAll(".table-grid button[aria-pressed=true]")].map(x=>x.dataset.pick).sort();'), ['table-7','table-9'], 'two table choices are active');
-  await open('#/');
+  await open('#/facts');
   eq(await b.js('return [...document.querySelectorAll(".table-grid button[aria-pressed=true]")].map(x=>x.dataset.pick).sort();'), ['table-7','table-9'], 'two table choices survive reload');
   await click('.exact-practice summary');
   await click('.exact-grid [data-pick="fact-7x8"]');
@@ -263,7 +263,7 @@ try {
     eq(q.fact,'7x8','exact chosen fact is used in Basketball Shootout');
     await tap(answerOf(q.fact)); await go(); await b.waitFor(`__arcadePlay.state().count > ${q.count}`,15000);
   }
-  await open('#/');
+  await open('#/facts');
   expect((await text('.practice-status')).includes('1 chosen fact'), 'individual choice survives reload');
   await click('.table-grid [data-pick="all"]');
   expect((await text('.practice-status')).includes('All facts mixed'), 'all mixed clears custom choices');
