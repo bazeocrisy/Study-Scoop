@@ -91,7 +91,12 @@ try {
   await shot('ready-390', 900);
   const stars0 = (await saved()).profile.stars;
   // 1) correct: a swish
-  s = await correct('touch');
+  const startX = (await st()).scene.player[0];
+  await key('ArrowRight');
+  expect((await st()).scene.player[0] > startX, 'keyboard moves the shooter before a shot');
+  s = await st();
+  for (const d of String(answerOf(s.fact))) await click('.pad [data-k="' + d + '"]');
+  await b.waitFor('__arcadePlay.state().scene.last === "swish"', 4000);
   await b.waitFor('__arcadePlay.state().scene.net > 0', 6000);
   let sc = (await st()).scene;
   eq([sc.last, sc.made, sc.tries, sc.points, sc.run], ['swish', 1, 1, 2, 1], 'a correct answer is a basket: +2 points, 1 of 1, streak 1');
@@ -117,6 +122,12 @@ try {
   sc = (await st()).scene;
   eq([sc.last, sc.run, sc.rimOuts, await b.js('return !document.querySelector(".coach").hidden;')], ['rim-out', 0, 1, true], 'a wrong answer misses off the rim, the streak ends and the coach opens');
   await shot('coach-390', 200);
+  eq(await count('.court-line'), 1, 'a single correction step');
+  const firstHint = await b.js('return document.querySelector(".court-line").textContent;');
+  await click('.court-help .btn-go');
+  expect(await b.js('return document.querySelector(".court-line").textContent;') !== firstHint, 'next advances the hint');
+  await click('.court-help .row button');
+  eq(await b.js('return document.querySelector(".court-line").textContent;'), firstHint, 'back restores the first hint');
   // 5) the answer worked out with the coach: a recovery shot, assisted, 2 stars
   const ptsBefore = sc.points, madeBefore = sc.made;
   await tap(answerOf(missFact));

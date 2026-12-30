@@ -12,13 +12,20 @@ const FLOOR = 470;
 const RIM = { x: 1270, y: 330, rx: 50, ry: 12 };          // the middle of the rim
 const BOARD = { x: 1196, y: 196, w: 150, h: 112 };         // the backboard
 const POLE = { x: 1420, top: 236, foot: 690 };
-const SHOOTER = { x: 640, y: 830, s: 1.02 };               // where the shooter's shoes are
+const START = { x: 640, y: 830, s: 1.02 };               // where the shooter's shoes are
 const PASS_FROM = { x: 125, y: 510 };
 const BALL_R = 27;
 // What a basket is worth on the scoreboard (a game score only: stars and mastery come from play.js and the engine).
 export const POINTS = { basket: 2, recovery: 1 };
 
 export function createHoops({ profile, art, reduced }) {
+  // Position belongs to this round. Keep the player's silhouette in the narrowest camera view.
+  const SHOOTER = { ...START };
+  function move(dx, dy, left) {
+    if (st.phase !== 'ready') return;
+    SHOOTER.x = clamp(SHOOTER.x + dx, Math.max(230, left + 120), 1060);
+    SHOOTER.y = clamp(SHOOTER.y + dy, 650, 840);
+  }
   const court = item(profile.equipped.court) || item('court-gym');
   const uniform = item(profile.equipped.uniform) || item('uniform-home');
   const ball = item(profile.equipped.ball) || item('ball-classic');
@@ -94,7 +101,7 @@ export function createHoops({ profile, art, reduced }) {
     if (type === 'hit') {
       st.made++; st.points += POINTS.basket; st.swishes++; st.last = 'swish';
       if (!drill) st.run++;
-      st.shot = { kind: 'swish', t: 0, windup, flight, from, ctrl: [1000, -60], to: [RIM.x, RIM.y - 6], tier };
+      st.shot = { kind: 'swish', t: 0, windup, flight, from, ctrl: [1000 + (SHOOTER.x - START.x) * .5, -60], to: [RIM.x, RIM.y - 6], tier };
       const names = ['SWISH!', 'NOTHING BUT NET!', 'ON FIRE!', 'UNSTOPPABLE!'];
       return { ms: (windup + flight + 0.75 / speed) * 1000, banner: names[tier], sub: `+${POINTS.basket} points`, swish: true, sound: tier >= 2 ? ['whoosh', 'bigcheer'] : ['whoosh', 'cheer'] };
     }
@@ -102,11 +109,11 @@ export function createHoops({ profile, art, reduced }) {
       // The recovery shot: a fresh ball and a short bank shot off the backboard. It scores, but the streak starts again.
       st.made++; st.points += POINTS.recovery; st.recoveries++; st.run = 0; st.last = 'recovery';
       st.pass = reduced ? 1 : 0.35;
-      st.shot = { kind: 'bank', t: 0, windup: windup + 0.25 / speed, flight, from, ctrl: [1060, 40], to: [BOARD.x + 92, BOARD.y + 56], tier: 0 };
+      st.shot = { kind: 'bank', t: 0, windup: windup + 0.25 / speed, flight, from, ctrl: [1060 + (SHOOTER.x - START.x) * .5, 40], to: [BOARD.x + 92, BOARD.y + 56], tier: 0 };
       return { ms: (windup + 0.25 / speed + flight + 0.9 / speed) * 1000, banner: 'YOU WORKED IT OUT!', sub: `Recovery shot: +${POINTS.recovery} point`, recovery: true, sound: ['whoosh', 'cheer'] };
     }
     st.run = 0; st.rimOuts++; st.last = 'rim-out';
-    st.shot = { kind: 'rimout', t: 0, windup, flight, from, ctrl: [960, -30], to: [RIM.x - RIM.rx + 2, RIM.y - 10], tier: 0 };
+    st.shot = { kind: 'rimout', t: 0, windup, flight, from, ctrl: [960 + (SHOOTER.x - START.x) * .5, -30], to: [RIM.x - RIM.rx + 2, RIM.y - 10], tier: 0 };
     return { ms: (windup + flight + 0.45 / speed) * 1000, banner: '', sub: '', sound: ['whoosh', 'miss'] };
   }
 
@@ -356,6 +363,8 @@ export function createHoops({ profile, art, reduced }) {
   }
 
   function draw(g, view = { x0: 0, x1: W, y0: 0 }) {
+    // Reframe on rotation, keeping an in-flight shot anchored to its release point.
+    if (st.phase === 'ready') move(0, 0, view.x0 + 2);
     arena(g, view);
     // Solo free throw. The next ball is passed in from the sideline.
     const lift = jumpHeight();
@@ -384,14 +393,14 @@ export function createHoops({ profile, art, reduced }) {
   }
 
   return {
-    name: 'hoops', ask, resolve, resume, update, draw, backdrop,
+    name: 'hoops', move, ask, resolve, resume, update, draw, backdrop,
     focus: { x: 1010, min: 980 },   // a narrow screen keeps the shooter and the hoop in view
     /** Tests only: hold the shooter in shot pose 0 to 3 (null lets go). */
     pose(n) { st.posed = n == null ? null : clamp(n, 0, 3); },
     stats: () => [['Points', st.points], ['Baskets', `${st.made}/${st.tries}`]],
     /** What the records are made of: the shooting streak and the baskets made in this round (play.js saves them). */
     records: () => ({ run: st.run, made: st.made }),
-    state: () => ({ phase: st.phase, shot: st.shot ? st.shot.kind : '', shotT: st.shot ? Math.round(st.shot.t * 1000) : 0, last: st.last, ball: st.ballAt.map(Math.round), rim: [RIM.x, RIM.y],
+    state: () => ({ player: [SHOOTER.x, SHOOTER.y], phase: st.phase, shot: st.shot ? st.shot.kind : '', shotT: st.shot ? Math.round(st.shot.t * 1000) : 0, last: st.last, ball: st.ballAt.map(Math.round), rim: [RIM.x, RIM.y],
       points: st.points, best: Math.max(st.run, counters.hoopsStreak || 0), made: st.made, tries: st.tries, run: st.run, swishes: st.swishes, rimOuts: st.rimOuts, recoveries: st.recoveries, net: st.net, posed: st.posed,
       court: court.id, uniform: uniform.id, ballItem: ball.id, colors: { floor: court.colors[0], jersey: uniform.colors[0], ball: ball.colors[0] },
       art: { court: art.has(courtArt), ball: art.has(ballArt), hoop: art.has('hoops-hoop'), player: art.has('hoops-player') } }),

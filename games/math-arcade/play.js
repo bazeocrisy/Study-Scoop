@@ -87,6 +87,29 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   clear(root).append(view);
   const g = canvas.getContext('2d');
 
+  let pendingShot = null;
+  const arrows = { ArrowLeft: [-38, 0], ArrowRight: [38, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+  const movable = () => game === 'hoops' && S.view && S.phase === 'asking' && !S.paused && !S.closed;
+  if (game === 'hoops') {
+    const tip = h('span', { class: 'court-tip' }, 'Drag or use arrow keys to move. Type to shoot!');
+    hud.insertBefore(tip, chips);
+    let drag = null;
+    canvas.addEventListener('pointerdown', e => {
+      if (!movable() || !e.isPrimary || e.button !== 0) return;
+      canvas.setPointerCapture(e.pointerId);
+      drag = e;
+    });
+    canvas.addEventListener('lostpointercapture', () => { drag = null; });
+    canvas.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.pointerId || !movable()) return;
+      const scale = (S.view.x1 - S.view.x0 - 4) / canvas.getBoundingClientRect().width;
+      scene.move((e.clientX - drag.clientX) * scale, (e.clientY - drag.clientY) * scale, S.view.x0 + 2);
+      drag = e;
+      tip.hidden = true;
+      S.lastActive = T();
+    });
+  }
+
   function paintSound() { soundBtn.textContent = settings.muted ? '🔇' : '🔊'; soundBtn.setAttribute('aria-pressed', String(!settings.muted)); }
   function paintChips() {
     const m = Math.min(mission.goal, mission.count(R));
@@ -180,6 +203,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (q.intro) { intro(q); return; }
     S.q = q; S.fact = E.getFact(q.id);
     S.count++;
+    if (game === 'hoops' && S.count > 1) hud.querySelector('.court-tip').hidden = true;
     S.input = ''; S.misses = 0; S.strategy = 0; S.keyMs = NaN; S.canSkip = false;
     // Coaching that was interrupted (a refresh, a closed tab, another game) resumes as a helped question, in every mode,
     // so restarting the question can never turn it into an independent answer. The engine enforces the same rule.
@@ -230,9 +254,20 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     }
     audio.sfx('tap');
     paintInput();
+    if (game === 'hoops') {
+      // Wait for the whole answer. Erasing cancels the shot, and GO still submits immediately.
+      if (pendingShot) cancel(pendingShot);
+      pendingShot = null;
+      if (k !== 'del' && S.input.length >= String(S.fact.answer).length) {
+        const typedAt = T();
+        pendingShot = later(650, () => submit(typedAt));
+      }
+    }
   }
 
-  function submit() {
+  function submit(typedAt = T()) {
+    if (pendingShot) cancel(pendingShot);
+    pendingShot = null;
     // Only one answer per question state: the phase changes before anything else, so a double tap or a held Enter key
     // cannot score twice.
     if (S.paused || !(S.phase === 'asking' || S.phase === 'retry')) return;
@@ -240,7 +275,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (answer === null) return;
     const wasRetry = S.phase === 'retry';
     setPhase('judging');
-    const ms = Math.max(1, T() - S.askedT);
+    const ms = Math.max(1, typedAt - S.askedT);
     const res = E.submit(db, S.fact.id, { answer, first: S.first, helped: S.helped, mixed: !!S.q.mixed, ms, keyMs: wasRetry ? NaN : S.keyMs, coached: true, game, now: now(), named: mode === 'free' && S.q.named === true });
     S.judgedAt = T();
     S.first = false;
@@ -310,10 +345,54 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     } else { audio.sfx('oops'); teach(true); }
   }
 
+  // Basketball keeps the keypad available while the learner walks through one hint at a time.
+  function hoopsCoach(strategy, reveal) {
+    const f = S.fact;
+    const steps = f.op === 'div'
+      ? [strategy.steps[0].text, `Count by ${f.b} until you reach ${f.a}. How many jumps?`]
+      : strategy.steps.map(step => step.text);
+    if (reveal) {
+      const worked = f.op === 'div' ? `${f.b} × ${f.answer} = ${f.a}` : strategy.solved;
+      steps.splice(0, steps.length, worked, E.factFull(f));
+    }
+    let index = S.misses >= 3 ? steps.length - 1 : 0;
+    const line = h('p', { class: 'court-line' });
+    const heading = h('h2');
+    const back = h('button', { type: 'button', class: 'btn btn-small', onclick: () => show(index - 1) }, 'Back');
+    const nextHint = h('button', { type: 'button', class: 'btn btn-small btn-go', onclick: () => show(index + 1) }, 'Next →');
+    const listen = h('button', { type: 'button', class: 'btn btn-small', 'aria-label': 'Hear this hint', onclick: () => hear(words()) }, '🔈');
+    const words = () => steps[index].replaceAll('×', ' times ').replaceAll('÷', ' divided by ').replace(/\?(?= *[×=])/g, ' what ').replace(/= *\?/g, ' equals what ').replaceAll('=', ' equals ');
+    const card = h('div', { class: 'coach-card court-help', role: 'group', 'aria-label': 'Coach steps' },
+      heading, line, h('div', { class: 'row' }, back, listen, nextHint));
+    function show(i) {
+      index = Math.max(0, Math.min(steps.length - 1, i));
+      const last = index === steps.length - 1;
+      heading.textContent = last ? (reveal ? 'Now type the answer' : 'Your turn!')
+        : reveal ? 'See how it works' : index === 0 ? strategy.title : 'Step ' + (index + 1);
+      line.textContent = steps[index];
+      coach.dataset.reveal = String(last && reveal);
+      const focused = document.activeElement;
+      back.hidden = index === 0;
+      nextHint.hidden = last;
+      if ((last && focused === nextHint) || (!index && focused === back)) listen.focus();
+      card.scrollTop = 0;
+      live.textContent = heading.textContent + '. ' + line.textContent;
+      audio.say(words());
+    }
+    coach.replaceChildren(card);
+    coach.hidden = false;
+    coach.dataset.strategy = strategy.type;
+    S.input = '';
+    setPhase('retry');
+    audio.sfx('oops');
+    show(index);
+  }
+
   /** The coach: a kind word, one strategy with a picture, then another try. A second miss shows the whole solution. */
   function teach(afterMiss) {
     const list = coachStrategies(S.fact);
     const reveal = S.misses >= 2;
+    if (game === 'hoops') return hoopsCoach(list[0], reveal);
     const s = list[Math.min(S.misses > 0 ? S.misses - 1 : 0, list.length - 1) % list.length];
     const f = S.fact;
     clear(coach).append(
@@ -446,6 +525,12 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { e.preventDefault(); S.paused ? resume() : pause(); return; }
     if (!overlay.hidden) { if (e.key === 'Tab') trapTab(e); return; }   // dialogs use their own buttons
+    if (movable() && Object.hasOwn(arrows, e.key)) {
+      e.preventDefault();
+      scene.move(...arrows[e.key], S.view.x0 + 2);
+      hud.querySelector('.court-tip').hidden = true;
+      return;
+    }
     const t = e.target, button = t instanceof HTMLButtonElement, padKey = button && t.dataset.k;
     if (padKey && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();   // handled here, once (the browser's own click for the key is cancelled)

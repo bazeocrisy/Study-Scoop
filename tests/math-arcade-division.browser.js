@@ -92,7 +92,11 @@ try {
     await b.waitFor('__arcadePlay.state().phase === "retry"', 12000);
     const coach = await b.js('return { strategy: document.querySelector(".coach").dataset.strategy, reveal: document.querySelector(".coach").dataset.reveal, text: document.querySelector(".coach").innerText, svg: document.querySelector(".coach-viz svg") ? document.querySelector(".coach-viz svg").getAttribute("aria-label") : "" };');
     eq([coach.strategy, coach.reveal], ['family', 'false'], `${game}: the coach teaches with the fact family first`);
-    expect(coach.text.includes(`${f.b} × ? = ${f.a}`) && coach.text.includes(`Your turn: ${f.a} ÷ ${f.b} = ?`), `${game}: missing factor and the try-again line`);
+    if (game === 'hoops') {
+      expect(coach.text.includes(`${f.b} × ? = ${f.a}`) && !coach.text.includes('How many jumps'), 'basketball shows only the first hint');
+      await click('.court-help .btn-go');
+      expect((await text('.court-line')).includes('How many jumps'), 'next gives a single counting prompt');
+    } else expect(coach.text.includes(`${f.b} × ? = ${f.a}`) && coach.text.includes(`Your turn: ${f.a} ÷ ${f.b} = ?`), `${game}: missing factor and the try-again line`);
     expect(!(coach.text.match(/\d+/g) || []).map(Number).includes(f.answer), `${game}: the coach does not give the answer before the reveal`);
     await tap(f.answer); await go();
     await b.waitFor(`__arcadePlay.state().fact === ${JSON.stringify(solo)} && __arcadePlay.state().phase === "asking"`, 15000);
