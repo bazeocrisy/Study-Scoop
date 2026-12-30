@@ -263,13 +263,21 @@ export function restorePanel({ onDone }) {
   const cancel = (text = '') => { clear(box); box.hidden = true; input.value = ''; say(text, false); input.focus(); };
   input.addEventListener('change', async () => {
     const file = input.files[0];
+    // A previous selection can finish reading after the next one, especially on cloud drives.
+    const current = () => input.isConnected && input.files[0] === file;
     clear(box); box.hidden = true; say('', false);
     if (!file) return;
     let read;
     try {
       if (file.size > store.CAPS.backupChars * 4) throw new Error('That file is too big to be a Math Arcade backup. Nothing was changed.');
-      read = store.readBackup(await file.text());
-    } catch (err) { say(err && err.message ? err.message : 'That file is not a Math Arcade backup.', true); input.value = ''; input.focus(); return; }   // focus never falls to the page body when a pending question is withdrawn
+      const text = await file.text();
+      if (!current()) return;
+      read = store.readBackup(text);
+    } catch (err) {
+      if (!current()) return;
+      say(err && err.message ? err.message : 'That file is not a Math Arcade backup.', true);
+      input.value = ''; input.focus(); return;
+    }
     const here = store.describe(store.load()), there = read.info;
     const row = (label, a, b) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, String(a)), h('td', {}, String(b)));
     const title = h('h3', { tabindex: '-1' }, 'Replace the progress on this device?');

@@ -202,6 +202,41 @@ try {
     await walk('R-01 after the refused files');
     eq(Object.keys((await saved()).facts).length, Object.keys(mine.facts).length, 'R-01: and it is still saved after visiting every screen');
 
+    // A slow first selection must never replace a newer confirmation or clear it on failure.
+    for (const fail of [false, true]) {
+      await open('#/grownups');
+      const confirmed = await b.js(`
+        const input = document.querySelector('[data-act="restore"]');
+        const original = File.prototype.text;
+        const contents = new Map();
+        let release;
+        const slow = new Promise(resolve => { release = resolve; });
+        File.prototype.text = async function () {
+          if (this.name === 'First.json') {
+            await slow;
+            if (${fail}) throw new Error('Read failed');
+          }
+          return contents.get(this.name);
+        };
+        function select(name) {
+          const data = __arcade.data();
+          data.profile.nickname = name;
+          const transfer = new DataTransfer();
+          transfer.items.add(new File([JSON.stringify(data)], name + '.json'));
+          contents.set(name + '.json', JSON.stringify(data));
+          input.files = transfer.files;
+          input.dispatchEvent(new Event('change'));
+        }
+        select('First'); select('Second');
+        await new Promise(resolve => setTimeout(resolve, 0));
+        release();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        File.prototype.text = original;
+        return [input.files[0]?.name, document.querySelector('.restore-table tr:last-child td')?.textContent];
+      `);
+      eq(confirmed, ['Second.json', 'Second'], 'A late read cannot change the selected backup or confirmation');
+    }
+
     // ---- R-12: a usable file asks first, showing the file beside this device ---------------------------------------
     await setData(mine);
     await open('#/grownups');
@@ -270,7 +305,7 @@ try {
     await setData(action === 'startFresh' ? 'unreadable' : progress());
     await open('#/grownups');
     const result = await b.js(`
-      const s = await import('./math-arcade/store.js');
+      const s = await import(new URL('./math-arcade/store.js', location.href).href);
       localStorage.setItem(s.TAB_KEY, 'other-tab');
       localStorage.setItem(s.KEY, 'new progress');
       localStorage.setItem(s.ASIDE_KEY, 'new backup');
