@@ -614,7 +614,14 @@ try {
 
   // ---- L. Mastered facts lose mastery after a later miss; due facts lead free play -----------------------------------
   await b.js(`sessionStorage.setItem(${JSON.stringify(CLOCK)}, String(${9 * DAY}));`);
-  await seed((db) => { db.settings.motion = 'on'; });
+  // Use the restored 12x12 record with enough unrelated review facts for all six draws.
+  // Random earlier rounds can otherwise leave too few eligible facts after turnaround exclusions.
+  const review = E.blankState();
+  review.facts['12x12'] = (await saved()).facts['12x12'];
+  for (let n = 2; n <= 9; n++) {
+    E.submit(review, n + 'x' + n, { answer: n % 2 ? n * n : 0, now: Date.now(), ms: 2400, mixed: true, game: 'derby' });
+  }
+  await seed(`(db) => { db.settings.motion = 'on'; db.facts = ${JSON.stringify(review.facts)}; db.freeRun = null; }`);
   const lapsesBefore = (await saved()).facts['12x12'].lapses;
   await open('#/play/galaxy?facts=12x12');
   await asking();
@@ -624,8 +631,7 @@ try {
   const g = E.groups(db, Date.now() + 9 * DAY);
   const seen = [];
   for (let i = 0; i < 6 && await st(); i++) { seen.push((await st()).fact); await step(); }
-  // Free play leads with facts that need work: missed, due for review, or one answer from moving on (D61). Which of
-  // those come up depends on the random games played above, so all three groups count.
+  // Check the real picker, including the scheduled return of the missed 12x12.
   const needy = new Set([...g.missed, ...g.due, ...g.advance]);
   expect(seen.filter((id) => needy.has(id)).length >= 5, `free play asks missed, due and nearly-there facts first (${seen})`);
   expect(seen.includes('12x12'), `the fact just missed comes back in free play (${seen})`);
