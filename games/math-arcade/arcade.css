@@ -681,3 +681,30 @@ img.game-pic { background: #cbd5e1; }
 }
 .reset-entry { white-space:nowrap; padding-inline:10px; }
 .reset-progress .restore { text-align:left; width:100%; }
+
+/* Keep the arcade identity readable even when the landscape art is unavailable. */
+.brand { text-align:center; }
+.quest-logo { display:block; width:min(70vw, 42vw + 62px, 448px, max(250px, 49vw - 38px)); height:auto; margin:auto; filter:drop-shadow(0 4px 6px #100c46a8); }
+.brand p { display:inline-block; margin:4px 0 0; padding:4px 13px; border-radius:20px; background:#10113bee; color:#fff; font:600 clamp(13px,1.7vw,17px)/1.25 var(--display); }
+.home-top { flex-wrap:wrap; gap:8px; }
+.learner-switch { gap:8px; min-width:0; max-width:100%; text-align:left; line-height:1.1; }
+.learner-switch > span:first-child { font-size:24px; }
+.learner-switch strong, .learner-switch small { display:block; overflow-wrap:anywhere; }
+.learner-switch small { font-size:13px; }
+.learner-card { display:grid; gap:10px; color:var(--ink); min-width:0; }
+.learner-card :is(h2,p) { margin:0; }
+.learner-card .btn { white-space:normal; overflow-wrap:anywhere; min-width:0; }
+.learner-card [aria-current] { background:#ffdc57; color:#17143f; }
+.learner-card label { margin-top:8px; font-weight:700; }
+.learner-card input { width:100%; min-width:0; padding:10px; border:2px solid var(--ink); border-radius:12px; font:inherit; }
+.learner-card p { font-size:16px; line-height:1.35; }
+.learner-card [role=alert]:empty { display:none; }
+@media(max-width:600px) {
+  .home-top .learner-switch { max-width:calc(100% - 142px); padding:6px; gap:5px; }
+  .home-top .reset-entry { order:1; margin-left:auto; }
+  .quest[data-step="1"] .home-top { display:grid; grid-template-columns:1fr auto auto; }
+  .quest[data-step="1"] .home-top .learner-switch { max-width:100%; justify-self:start; }
+  .home-top .reset-entry { grid-column:1/-1; }
+}
+.learner-switch > span:last-child { min-width:0; }
+.learner-switch strong { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:15ch; }

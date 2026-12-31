@@ -1,4 +1,4 @@
-// Math Arcade progress, saved only in this browser (one key, below). Nothing is sent anywhere. If storage is blocked
+// Math Arcade progress, saved only in this browser (one key per learner). Nothing is sent anywhere. If storage is blocked
 // (private mode, a school policy) or full, everything still works for this visit and the screens say so.
 //
 // Saved data is never trusted as it is read: `normalize` builds a clean copy from known fields only (the 144 facts,
@@ -7,7 +7,21 @@ import * as E from './engine.js';
 import { cleanPractice, practiceKey } from './practice.js';
 import { SHOP, TROPHIES, GAME_NAMES } from './rewards.js';
 
-export const KEY = 'studyscoop-math-arcade-v1';
+// Learner 1 uses the original key in place. A tab's destination never changes, even during pagehide.
+const BASE_KEY = 'studyscoop-math-arcade-v1';
+const ACTIVE_KEY = BASE_KEY + '-active-learner';
+export const LEARNER_LIMIT = 5;
+const slots = Array.from({ length: LEARNER_LIMIT }, (_, i) => i + 1);
+const learnerKey = id => id === 1 ? BASE_KEY : BASE_KEY + '-learner-' + id;
+function activeLearner() {
+  try {
+    const id = Number(localStorage.getItem(ACTIVE_KEY));
+    if (slots.includes(id) && localStorage.getItem(learnerKey(id)) !== null) return id;
+  } catch { /* load() reports blocked storage */ }
+  return 1;
+}
+export const learnerId = activeLearner();
+export const KEY = learnerKey(learnerId);
 export const SCHEMA = 1;
 // Saved text this page could not read (damaged, or written by another version) is copied here before anything new is saved.
 export const ASIDE_KEY = KEY + '-unreadable';
@@ -51,22 +65,22 @@ export const blank = () => ({ ...E.blankState(), schema: SCHEMA, profile: blankP
 // shop, trophies and settings are shared: the division book reaches them through two read-only links that are not
 // saved (not enumerable), so every screen can use either book the same way.
 export const BOOK_FIELDS = ['facts', 'days', 'sessions', 'current', 'assessments', 'plan', 'assessRun', 'goal', 'freeRun', 'namedPaid'];
-function bookOf(state) { const b = { op: 'div' }; for (const k of BOOK_FIELDS) if (state[k] !== undefined) b[k] = state[k]; b.schema = SCHEMA; return b; }
-function link(root) {
-  const d = root.div;
+function bookOf(state, op) { const b = { op }; for (const k of BOOK_FIELDS) if (state[k] !== undefined) b[k] = state[k]; b.schema = SCHEMA; return b; }
+function link(root, op) {
+  const d = root[op];
   if (!d || Object.prototype.hasOwnProperty.call(d, 'profile')) return d;
   Object.defineProperty(d, 'profile', { get: () => root.profile, enumerable: false, configurable: true });
   Object.defineProperty(d, 'settings', { get: () => root.settings, enumerable: false, configurable: true });
   return d;
 }
 /** The operation chosen on the home screen ('mul' or 'div'), remembered in the settings. */
-export const opNow = (root = load()) => (root.settings && root.settings.op === 'div' ? 'div' : 'mul');
+export const opNow = (root = load()) => E.opOf(root.settings);
 /** The book of learning data for an operation (default: the one chosen). The multiplication book is the saved object. */
 export function book(op = opNow()) {
   const root = load();
-  if (op !== 'div') return root;
-  if (!root.div) root.div = { ...E.blankState('div'), schema: SCHEMA };
-  return link(root);
+  if (op === 'mul' || !E.OPS.includes(op)) return root;
+  if (!root[op]) root[op] = { ...E.blankState(op), schema: SCHEMA };
+  return link(root, op);
 }
 
 
@@ -125,7 +139,7 @@ export function normalize(input, op = 'mul') {
   if (!isObj(input) || input.schema !== SCHEMA) throw new Error('not arcade data');
   if (!isObj(input.facts) || !isObj(input.days)) throw new Error('not arcade data');
   const out = blank();
-  if (op === 'div') out.op = 'div';
+  if (op !== 'mul' && E.OPS.includes(op)) out.op = op;
 
   // facts: only the 144, every field the type the engine uses
   const BLANK = E.blankRecord('');
@@ -331,20 +345,21 @@ export function normalize(input, op = 'mul') {
   bs.pace = opt(s, 'pace', (v) => oneOf(v, ['relaxed', 'arcade'], 'relaxed'), 'relaxed');
   bs.size = opt(s, 'size', (v) => oneOf(v, ['standard', 'short'], 'standard'), 'standard');
   bs.fluencyGoalMs = opt(s, 'fluencyGoalMs', (v) => num(v, { min: 500, max: 20000, def: 3000 }), 3000);
-  if (has(s, 'op')) bs.op = oneOf(s.op, ['mul', 'div'], 'mul');
-  for (const mode of ['mul','div']) {
+  if (has(s, 'op')) bs.op = oneOf(s.op, E.OPS, 'mul');
+  for (const mode of E.OPS) {
     const key = practiceKey(mode);
     if (has(s,key)) bs[key] = cleanPractice(s[key],mode);
   }
   extras(s, bs);
 
-  // Division (D64): its own book of learning data, checked by the same rules. Optional: a save without it (every save
-  // before division) has none, and the current production code, which does not know it, leaves it out on reading.
-  if (op === 'mul' && input.div !== undefined && input.div !== null) {
-    if (isObj(input.div) && isObj(input.div.facts) && isObj(input.div.days)) {
-      const sub = normalize({ ...input.div, schema: SCHEMA, profile: undefined, settings: undefined }, 'div');
+  // Only the root owns optional skill books. Never recurse into books from an imported child.
+  if (op === 'mul') for (const mode of E.OPS) {
+    if (mode === 'mul' || input[mode] == null) continue;
+    const child = input[mode];
+    if (isObj(child) && isObj(child.facts) && isObj(child.days)) {
+      const sub = normalize({ ...child, schema: SCHEMA, profile: undefined, settings: undefined }, mode);
       tell.bad += sub.bad; tell.fixed += sub.fixed;
-      out.div = bookOf(sub.state);
+      out[mode] = bookOf(sub.state, mode);
     } else tell.bad++;
   }
   compact(out);
@@ -368,7 +383,7 @@ export function normalize(input, op = 'mul') {
  */
 export function compact(state) {
   let cut = false;
-  if (state.div && state.div !== state && compact(state.div)) cut = true;
+  for (const op of E.OPS) if (op !== 'mul' && state[op] && state[op] !== state && compact(state[op])) cut = true;
   const keep = Math.max(CAPS.factDays, E.CONFIG.mastery.distinctDays + 1);
   for (const id of Object.keys(state.facts)) {
     const r = state.facts[id];
@@ -425,7 +440,7 @@ const isFull = (e) => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_
 // One tab at a time owns the saved progress. Every tab holds its own copy in memory and saves all of it, so two tabs
 // would overwrite each other. The newest tab to open the arcade becomes the owner (a small marker, TAB_KEY, holding only
 // a random tab id); any other tab then stops saving and asks to be reloaded, which reads the latest progress.
-export const TAB_KEY = KEY + '-tab';
+export const TAB_KEY = BASE_KEY + '-tab';
 const TAB = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 let stale = false;
 const staleListeners = new Set();
@@ -606,3 +621,37 @@ export function restore(state) {
 }
 export function importText(text) { return restore(readBackup(text).state); }
 
+
+// Read only display names from other saves. Unreadable saves still occupy their slot and can be recovered.
+export function learners() {
+  const result = [];
+  for (const id of slots) {
+    let raw;
+    try { raw = localStorage.getItem(learnerKey(id)); } catch { raw = null; }
+    if (id !== 1 && id !== learnerId && raw === null) continue;
+    let name = '';
+    try { name = cleanNickname(id === learnerId ? load().profile.nickname : JSON.parse(raw)?.profile?.nickname); }
+    catch { /* use the numbered label */ }
+    result.push({ id, name });
+  }
+  return result;
+}
+export function learnerLabel() {
+  const nick = load().profile.nickname;
+  return (nick ? nick + ' · ' : '') + 'Learner ' + learnerId;
+}
+// Commit the departing learner first. The caller reloads to detach all game callbacks and audio settings.
+export function selectLearner(id, nickname = null) {
+  if (!slots.includes(id) || id === learnerId || !checkOwner() || (!held && !save())) return false;
+  try {
+    const key = learnerKey(id), exists = localStorage.getItem(key) !== null;
+    if (nickname !== null) {
+      if (id === 1 || exists) return false;
+      const fresh = blank();
+      fresh.profile.nickname = cleanNickname(nickname);
+      localStorage.setItem(key, JSON.stringify(fresh));
+    } else if (id !== 1 && !exists) return false;
+    localStorage.setItem(ACTIVE_KEY, String(id));
+    return true;
+  } catch { return false; }
+}

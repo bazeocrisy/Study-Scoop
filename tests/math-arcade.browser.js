@@ -91,7 +91,7 @@ try {
   expect(await b.js('return !!document.querySelector(\'.math-games a[href="games/math-arcade.html"]\');'), 'the Math page links to Math Arcade');
   eq(await count('.math-games a'), 3, 'and still links the two earlier fact games');
   await open();
-  eq(await text('.hero-title'), 'Math Arcade', 'home title');
+  eq(await text('.hero-title'), 'MathQuest Arcade', 'home title');
   eq(await text('[data-act="daily"]'), 'Start Today\'s Challenge', 'one prominent challenge button');
   eq(await count('.game-card'), 4, 'four games (Basketball Shootout is the fourth)');
   expect(await b.js('return !!document.querySelector(\'a.ss-home[href="../index.html#week"]\');'), 'Study Scoop Home link');

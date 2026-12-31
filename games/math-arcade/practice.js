@@ -1,6 +1,6 @@
 // Free-play choices only. Daily challenge, mastery rules and records are deliberately unchanged.
-import { factsFor, getFact, inTable, opOf } from './engine.js';
-export const practiceKey = op => op === 'div' ? 'practiceDiv' : 'practiceMul';
+import { factsFor, getFact, inTable, opOf, skillFor } from './engine.js';
+export const practiceKey = op => skillFor(op).practice;
 export function cleanPractice(raw, op) {
   const value = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const tables = [...new Set((Array.isArray(value.tables) ? value.tables : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 12))].sort((a,b)=>a-b);
@@ -11,7 +11,7 @@ export function readPractice(state) {
   const op = opOf(state), settings = state.settings || {}, key = practiceKey(op);
   if (Object.hasOwn(settings,key)) return cleanPractice(settings[key],op);
   // Older versions stored one table in a plain string. Preserve that preference.
-  const t = Number(settings[op === 'div' ? 'tablesDiv' : 'tablesMul']);
+  const t = Number(settings[skillFor(op).legacyTable]);
   return cleanPractice({tables:[t]},op);
 }
 export function practicePool(state) {
@@ -28,5 +28,5 @@ export function toggleFact(choice,id,op) {
   return cleanPractice({tables:choice.tables,facts},op);
 }
 export function exactFactsFor(op, table) {
-  return factsFor(op).filter(f => op==='div' ? f.b===table : f.a===table);
+  return factsFor(op).filter(f => skillFor(op).table(f) === table);
 }

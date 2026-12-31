@@ -59,7 +59,6 @@ const DAY = 86400000;
 // Division (D64): all 144 ordered division facts made from the multiplication table. A division fact is read
 // a ÷ b = answer: `a` is the dividend (a whole product of two factors 1 to 12), `b` the divisor, `answer` the quotient.
 // Its id is "56/7", which can never be a multiplication id ("7x8"). No remainders, no zero, no fractions.
-export const OPS = ['mul', 'div'];
 export const factId = (a, b, op = 'mul') => (op === 'mul' ? `${a}x${b}` : `${a}/${b}`);
 export function parseFact(id) {
   const m = /^(\d+)x(\d+)$/.exec(id);
@@ -86,23 +85,40 @@ export function allDivFacts(cfg = CONFIG) {
 }
 export const FACTS = allFacts();
 export const DIV_FACTS = allDivFacts();
-const BY_ID = new Map([...FACTS, ...DIV_FACTS].map((f) => [f.id, f]));
+// Stable skill IDs are also save keys. Keep each fact ID unique across the whole catalogue.
+export const SKILLS = Object.freeze({
+  mul: Object.freeze({
+    name: 'Multiplication', sign: '×', spoken: 'times', example: '3 × 4 = 12', layout: 'inline',
+    facts: FACTS, practice: 'practiceMul', legacyTable: 'tablesMul', table: f => f.a,
+    includes: (f, t) => f.a === t || f.b === t, grid: (row, col) => factId(row, col),
+    pair: f => [f.a, f.b], related: f => factId(f.b, f.a)
+  }),
+  div: Object.freeze({
+    name: 'Division', sign: '÷', spoken: 'divided by', example: '12 ÷ 3 = 4', layout: 'long-division',
+    facts: DIV_FACTS, practice: 'practiceDiv', legacyTable: 'tablesDiv', table: f => f.b,
+    includes: (f, t) => f.b === t, grid: (row, col) => factId(row * col, row, 'div'),
+    pair: f => [f.b, f.answer], related: f => factId(f.a, f.answer, 'div')
+  })
+});
+export const OPS = Object.freeze(Object.keys(SKILLS));
+export const skillFor = op => OPS.includes(op) ? SKILLS[op] : SKILLS.mul;
+const BY_ID = new Map(OPS.flatMap(op => SKILLS[op].facts.map(f => [f.id, f])));
 export const getFact = (id) => BY_ID.get(id) || null;
 /** The operation a saved book is for: a book without `op` is the multiplication book (every save before division). */
-export const opOf = (state) => (state && state.op === 'div' ? 'div' : 'mul');
-export const factsFor = (stateOrOp) => ((typeof stateOrOp === 'string' ? stateOrOp : opOf(stateOrOp)) === 'div' ? DIV_FACTS : FACTS);
+export const opOf = (state) => (OPS.includes(state?.op) ? state.op : 'mul');
+export const factsFor = (stateOrOp) => skillFor(typeof stateOrOp === 'string' ? stateOrOp : opOf(stateOrOp)).facts;
 /** Multiplication: the reversed fact (7 × 8 and 8 × 7). Division: the other division of the same fact family (56 ÷ 7 and 56 ÷ 8). */
-export const turnaround = (id) => { const f = getFact(id); return f.op === 'div' ? factId(f.a, f.answer, 'div') : factId(f.b, f.a); };
+export const turnaround = (id) => { const f = getFact(id); return skillFor(f.op).related(f); };
 /** The two factors of a fact's multiplication (division: divisor and quotient). */
-export const factorsOf = (f) => (f.op === 'div' ? [f.b, f.answer] : [f.a, f.b]);
+export const factorsOf = (f) => skillFor(f.op).pair(f);
 /** A fact of the `table` (1 to 12): multiplication, either factor; division, the divisor. */
-export const inTable = (f, t) => (f.op === 'div' ? f.b === t : f.a === t || f.b === t);
+export const inTable = (f, t) => skillFor(f.op).includes(f, t);
 /** Grid cell (row, col), 1 to 12: multiplication row × col; division (row × col) ÷ row, so a row is one divisor. */
-export const gridId = (op, row, col) => (op === 'div' ? factId(row * col, row, 'div') : factId(row, col));
+export const gridId = (op, row, col) => skillFor(op).grid(row, col);
 /** "7 × 8" or "56 ÷ 7": the question as words on one line (coaching, lists, canvas tags; never the main question). */
-export const factText = (f) => (f.op === 'div' ? `${f.a} ÷ ${f.b}` : `${f.a} × ${f.b}`);
+export const factText = (f) => `${f.a} ${skillFor(f.op).sign} ${f.b}`;
 export const factFull = (f) => `${factText(f)} = ${f.answer}`;
-export const factWords = (f) => (f.op === 'div' ? `${f.a} divided by ${f.b}` : `${f.a} times ${f.b}`);
+export const factWords = (f) => `${f.a} ${skillFor(f.op).spoken} ${f.b}`;
 
 /** Local calendar day, e.g. "2026-12-21". Mastery days and daily totals use the family's own clock. */
 export function dayKey(now) {
@@ -145,7 +161,7 @@ function upgrade(r) { for (const k in BLANK) if (r[k] === undefined) r[k] = Arra
 /** A blank book of learning data. `op` 'div' makes the division book (kept apart from multiplication's: see store.js). */
 export function blankState(op = 'mul') {
   const s = { schema: 1, facts: {}, days: {}, sessions: [], current: null, assessments: [], plan: null, assessRun: null, goal: null, freeRun: null };
-  if (op === 'div') s.op = 'div';
+  if (op !== 'mul' && OPS.includes(op)) s.op = op;
   return s;
 }
 const ofBook = (state, id) => { const f = getFact(id); return f && f.op === opOf(state) ? f : null; };

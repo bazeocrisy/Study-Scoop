@@ -209,6 +209,46 @@ try {
     await b.viewport(1280, 800, false);
   }
 
+  // Real profile changes reload the document. Wait across the transition without evaluating in a dying context.
+  {
+    await setData(progress());
+    await open('#/');
+    await b.waitFor('document.querySelector(".quest-logo")?.naturalWidth > 0');
+    eq(await text('.brand p'), 'by Transforming Youth, Inc.', 'Arcade publisher credit');
+    const change = async (selector, slot) => {
+      await b.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)}).click()` });
+      const until = Date.now() + 15000;
+      while (Date.now() < until) {
+        const r = await b.send('Runtime.evaluate', { expression: 'document.querySelector("[data-slot]")?.dataset.slot' });
+        if (r.result?.result?.value === String(slot)) return;
+        await b.wait(50);
+      }
+      throw new Error('Learner ' + slot + ' did not load');
+    };
+    await click('[data-act=learners]');
+    await b.js('document.querySelector("#new-nickname").value = "Rocket";');
+    await change('[data-act=add-learner]', 2);
+    const first = await rawSaved();
+    eq([JSON.parse(first).profile.nickname, JSON.parse(first).profile.stars], ['Tester', 321], 'The existing save remains Learner 1');
+    const profile = () => b.js('const d = __arcade.data(); return [d.profile.nickname, d.profile.stars, Object.keys(d.facts).length];');
+    eq(await profile(), ['Rocket', 0, 0], 'Learner 2 has an independent profile');
+    await hash('#/play/derby?facts=2x3'); await asking(); await tap(6); await go();
+    await b.waitFor('__arcadePlay.state().answered === 1');
+    await hash('#/');
+    await click('[data-act=learners]');
+    await change('[data-learner="1"]', 1);
+    eq((await profile()).slice(0, 2), ['Tester', 321], 'Switching restores the first profile');
+    await click('[data-act=learners]');
+    await change('[data-learner="2"]', 2);
+    eq((await profile())[2], 1, 'Practice survives switching away and back');
+    await hash('#/reset');
+    await click('[data-act=reset]'); await click('[data-act=reset-yes]');
+    await b.waitFor('document.querySelector(".home")');
+    eq(await profile(), ['', 0, 0], 'Only selected profile resets');
+    eq(await rawSaved(), first, 'Sibling save stays byte-for-byte intact');
+    await setData(null);
+  }
+
   // ==== R-01 / R-29: a damaged backup never destroys progress ==========================================================
   {
     const mine = progress();
@@ -363,8 +403,13 @@ try {
     const from = b.errors.length;
     // a normal single tab is unaffected: it routes, plays and saves
     await open('#/');
-    await hash('#/rewards');
-    await hash('#/play/derby?facts=3x3,4x4'); await asking();
+    // An early location.hash assignment can replace the initial entry while the page loads.
+    // Create both entries explicitly so Back twice always reaches this document's home.
+    await b.waitFor('document.readyState === "complete"');
+    for (const route of ['#/rewards', '#/play/derby?facts=3x3,4x4']) {
+      await b.js(`history.pushState(null, '', ${JSON.stringify(route)}); window.dispatchEvent(new HashChangeEvent("hashchange"));`);
+    }
+    await asking();
     await tap(9); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
     eq([(await saved()).facts['3x3'].independentCorrect, await b.js('return __arcade.stale();'), await b.js('return document.body?.dataset.stale || "";')], [1, false, ''], 'R-02: a single tab plays and saves as before');
     // a second copy of the arcade opens (another document sharing the storage, as a second tab does) and plays
@@ -399,7 +444,7 @@ try {
     // nothing the stopped tab does is saved: its own save calls, the page being hidden, the page being left
     await b.js('window.dispatchEvent(new Event("pagehide")); document.dispatchEvent(new Event("visibilitychange"));');
     eq(await rawSaved(), newer, 'R-02: the stopped tab saved nothing over the newer progress');
-    eq(await b.js('return document.title;'), 'Open in another tab · Math Arcade · Study Scoop', 'R-02: the page title says so too');
+    eq(await b.js('return document.title;'), 'Open in another tab · MathQuest Arcade · Transforming Youth, Inc.', 'R-02: the page title says so too');
     // "Play here instead" reloads: the tab reads the newest progress and owns it again
     await b.js('location.hash = "#/play/derby?facts=4x4";'); await b.wait(150);
     const readyBefore = await b.js('return document.body?.dataset.ready;');
@@ -493,7 +538,7 @@ try {
     await b.js('sessionStorage.setItem("aa-break", "date");');
     const errs = b.errors.length;
     await open('#/grownups');
-    eq([await text('#arcade h1'), await b.js('return document.body?.dataset.error;'), await count('#arcade .loading'), await b.js('return document.title;')], ['Something went wrong', 'true', 0, 'Something went wrong · Math Arcade · Study Scoop'], 'R-06: a screen that cannot be drawn shows a plain error screen, not "Warming up"');
+    eq([await text('#arcade h1'), await b.js('return document.body?.dataset.error;'), await count('#arcade .loading'), await b.js('return document.title;')], ['Something went wrong', 'true', 0, 'Something went wrong · MathQuest Arcade · Transforming Youth, Inc.'], 'R-06: a screen that cannot be drawn shows a plain error screen, not "Warming up"');
     expect((await text('.oops')).includes('Your saved progress has not been changed'), 'R-06: it says the progress is safe');
     eq([await count('[data-act="error-home"]'), await count('[data-act="error-grownups"]'), await count('.oops [data-act="backup"]'), await count('.oops [data-act="restore"]'), await count('.oops [data-act="reset"]')], [1, 1, 1, 1, 1], 'R-06: with Home, For Grown-ups, and the tools to back up, restore or erase');
     expect(b.errors.slice(errs).some((e) => /pretend drawing error/.test(e)), 'R-06: (the error is still reported to the console for a developer)');
@@ -974,7 +1019,7 @@ try {
     state.assessments.push({ id: 'a100', at: Date.now() - 5000, kind: 'part', label: 'Full assessment, part 1', part: 0, ...E.scoreAssessment(answers), answered: 24, skipped: 0, unanswered: 0, seconds: 60, elapsedMs: 60000, limitSeconds: null, perMinute: 24 });
     state.plan.parts[0].assessmentId = 'a100';
     await setData(state);
-    const T = (name) => (name ? `${name} · Math Arcade · Study Scoop` : 'Math Arcade · Study Scoop');
+    const T = (name) => (name ? `${name} · MathQuest Arcade · Transforming Youth, Inc.` : 'MathQuest Arcade · Transforming Youth, Inc.');
     const look = () => b.js('return [document.title, document.querySelectorAll("h1").length];');
     await open('#/');
     eq(await look(), [T(''), 1], 'R-57: Home');
