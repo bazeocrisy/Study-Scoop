@@ -403,13 +403,13 @@ try {
     const from = b.errors.length;
     // a normal single tab is unaffected: it routes, plays and saves
     await open('#/');
-    // An early location.hash assignment can replace the initial entry while the page loads.
-    // Create both entries explicitly so Back twice always reaches this document's home.
+    // Isolate this navigation scenario from earlier fixtures. Chromium can evict same-document
+    // entries when a long test fills its history, sending Back into an unrelated fixture.
     await b.waitFor('document.readyState === "complete"');
-    for (const route of ['#/rewards', '#/play/derby?facts=3x3,4x4']) {
-      await b.js(`history.pushState(null, '', ${JSON.stringify(route)}); window.dispatchEvent(new HashChangeEvent("hashchange"));`);
-    }
-    await asking();
+    const resetHistory = await b.send('Page.resetNavigationHistory');
+    if (resetHistory.error) throw new Error(resetHistory.error.message);
+    await hash('#/rewards');
+    await hash('#/play/derby?facts=3x3,4x4'); await asking();
     await tap(9); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
     eq([(await saved()).facts['3x3'].independentCorrect, await b.js('return __arcade.stale();'), await b.js('return document.body?.dataset.stale || "";')], [1, false, ''], 'R-02: a single tab plays and saves as before');
     // a second copy of the arcade opens (another document sharing the storage, as a second tab does) and plays
