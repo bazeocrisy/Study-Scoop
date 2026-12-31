@@ -906,14 +906,14 @@ try {
   {
     const manifest = JSON.parse(await b.js(`return await (await fetch(${JSON.stringify(server.origin + BASE + 'games/math-arcade/asset-manifest.json')})).text();`));
     const installed = manifest.assets.filter((x) => x.status === 'installed');
-    eq([manifest.assets.length, installed.length], [51, 50], '51 slots, 50 installed');
+    eq([manifest.assets.length, installed.length], [52, 51], '52 slots, 51 installed');
     const mark = b.requests.length, errs = b.errors.length, fails = b.failures.length;
     await setData(E.blankState());
     await open(); await b.wait(500);
     expect(await b.js('const i = document.querySelector(".hero-art"); return !!i && i.complete && i.naturalWidth === 1600;'), 'the home screen shows the hero picture');
     eq(await b.js('return [...document.querySelectorAll("img.game-pic")].filter((i) => i.complete && i.naturalWidth === 800).length;'), 4, 'and the four game cards');
     const fetched = () => [...new Set(b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1].split('?')[0]))].sort();
-    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp'], 'the home screen downloads only its own five pictures');
+    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'mathquest-logo.webp'], 'the home screen downloads only its artwork and MathQuest logo');
 
     // Home Run Derby: every stadium, jersey and bat, each on its own field
     const plates = {};
@@ -925,7 +925,7 @@ try {
       eq(sc.art, { stadium: true, batter: true, bat: true, pitcher: true, ball: true }, `derby ${stadium}: every picture is showing (no drawn stand-in)`);
       expect((await colors()) > 60, `derby ${stadium}: the scene is painted with artwork`);
       plates[stadium] = sc.field.px;
-      if (stadium === 'sandlot') eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'derby-ball.png', 'derby-bat-wood.png', 'derby-batter-blue.png', 'derby-pitcher.png', 'derby-stadium-sandlot.webp'].sort(), 'a first game downloads only the equipped stadium, batter and bat');
+      if (stadium === 'sandlot') eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'mathquest-logo.webp', 'derby-ball.png', 'derby-bat-wood.png', 'derby-batter-blue.png', 'derby-pitcher.png', 'derby-stadium-sandlot.webp'].sort(), 'a first game downloads only the equipped stadium, batter and bat');
       // the players stand on this stadium's own mound and plate, and the bat meets the ball beside the plate
       expect(sc.field.mx > sc.field.px && sc.field.my < sc.field.py - 200, `derby ${stadium}: the mound is beyond the plate (${sc.field.mx}, ${sc.field.my} and ${sc.field.px}, ${sc.field.py})`);
       expect(Math.abs(sc.zone[0] - sc.field.px) < 160 && sc.zone[1] < sc.field.py && sc.zone[1] > sc.field.py - 260, `derby ${stadium}: bat meets ball at the plate (${sc.zone})`);
@@ -989,7 +989,7 @@ try {
     }
 
     const asked = b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1]);
-    eq([...new Set(asked)].sort(), installed.filter(x => !x.id.startsWith('hoops-')).map((x) => x.file.replace('art/', '')).sort(), 'all original game artwork and four covers are loaded');
+    eq([...new Set(asked)].sort(), installed.filter(x => !x.id.startsWith('hoops-')).map((x) => x.file.replace('art/', '')).sort(), 'all original game artwork, four covers and the logo are loaded');
     eq(b.failures.slice(fails).filter((f) => String(f).includes('/art/')), [], 'no picture failed to load');
     eq(b.errors.slice(errs), [], 'no errors with the artwork');
 

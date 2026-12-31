@@ -1,11 +1,23 @@
 {
-  "about": "Math Arcade artwork slots. Each entry is one picture the games can show. While status is \"pending\" the game draws its own temporary picture in the same place; to install final artwork, save the file at games/math-arcade/<file> with exactly this size and change status to \"installed\". No code or layout changes are needed. All game scenes use a 1600 x 900 scene space that is scaled to the screen. Numbers, facts, scores and teaching pictures (arrays, groups, skip counting) are never artwork: they are always drawn from the math. Human characters should be Black children and adults with varied skin tones and hairstyles. No words, numbers, logos or real team names in any picture.",
+  "about": "Math Arcade artwork slots. Each entry is one picture the games can show. While status is \"pending\" the game draws its own temporary picture in the same place; to install final artwork, save the file at games/math-arcade/<file> with exactly this size and change status to \"installed\". No code or layout changes are needed. All game scenes use a 1600 x 900 scene space that is scaled to the screen. Numbers, facts, scores and teaching pictures (arrays, groups, skip counting) are never artwork: they are always drawn from the math. Human characters should be Black children and adults with varied skin tones and hairstyles. Keep words, numbers, logos and real team names out of gameplay artwork. The title logo is a separate overlay.",
   "formats": {
     "backgrounds": "WebP, about quality 82, no alpha",
     "characters": "PNG-24 or WebP with alpha, trimmed to the listed size",
     "spriteSheets": "Frames left to right in one row, each frame the listed frameWidth"
   },
   "assets": [
+    {
+      "id": "mathquest-logo",
+      "file": "art/mathquest-logo.webp",
+      "width": 900,
+      "height": 332,
+      "ratio": "225:83",
+      "transparent": true,
+      "format": "WebP with alpha",
+      "placement": "Centered above the publisher credit on the arcade home screen.",
+      "purpose": "MathQuest Arcade title logo.",
+      "status": "installed"
+    },
     {
       "id": "arcade-hero",
       "file": "art/arcade-hero.webp",
