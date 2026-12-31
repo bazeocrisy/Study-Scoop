@@ -761,23 +761,28 @@ function resetProgress() {
 // ---- routes --------------------------------------------------------------------------------------------------------
 function helpScreen() {
   setTitle('Help & install');
-  const status = h('p', { role: 'status', class: 'hero-note' }, 'Optional: download the arcade for offline play while connected to Wi-Fi.');
+  const status = h('p', { role: 'status', class: 'offline-status' }, 'Optional: download the arcade for offline play while connected to Wi-Fi.');
   const button = h('button', { type: 'button', class: 'btn btn-go', onclick: async () => {
     button.disabled = true; status.textContent = 'Downloading the games. Keep this page open…';
     try { status.textContent = await prepareOffline(); }
     catch (err) { status.textContent = 'Could not prepare offline play. Check your connection, device storage and browser settings, then try again.'; }
     finally { button.disabled = false; }
   } }, 'Prepare offline play');
-  screen(topbar('Help & install'), h('section', { class: 'done' },
-    h('h2', {}, 'Make math a daily habit'),
-    h('p', {}, 'Pick multiplication or division, choose facts, then choose a game. Try the daily challenge or a short practice round. Turn on the coach when a fact is hard.'),
-    h('h2', {}, 'For families and teachers'),
-    h('p', {}, 'Each learner can have a separate profile on this browser. Switch learners on the arcade home. Progress stays on this device, not in an online account. Back up progress in For Grown-ups before clearing browser data or changing devices.'),
-    h('a', {class: 'btn', href: '#/grownups?tools'}, 'Progress & backup tools'),
+  screen(topbar('Help & install'), h('section', { class: 'done help-content' },
+    h('h2', {}, 'Play offline'),
+    h('p', {}, 'Download the four games while connected to Wi-Fi. Installing is optional. Links to Study Scoop still need the internet.'),
+    button, status,
     h('h2', {}, 'Install on your device'),
-    h('p', {}, 'iPhone and iPad: open in Safari, use Share, then Add to Home Screen. Android: in Chrome, open the menu and choose Install app or Add to Home screen if available. Desktop: look for the browser’s install option.'),
-    h('p', {}, 'Installing is optional. Offline play requires the download below. The first download uses device storage; browser cleanup may remove it. Links to Study Scoop need an internet connection.'),
-    button, status));
+    h('ul', {},
+      h('li', {}, h('strong', {}, 'iPhone and iPad: '), 'Open in Safari, choose Share, then Add to Home Screen.'),
+      h('li', {}, h('strong', {}, 'Android: '), 'In Chrome, open the menu and choose Install app or Add to Home screen if available.'),
+      h('li', {}, h('strong', {}, 'Desktop: '), 'Look for the browser’s install option.')),
+    h('p', {}, 'Offline downloads use device storage. Browser cleanup may remove them.'),
+    h('h2', {}, 'For families and teachers'),
+    h('p', {}, 'Choose the correct learner on the arcade home. Each learner has separate progress in this browser. There is no online account or device sync. Back up before clearing browser data or changing devices.'),
+    h('a', {class: 'btn', href: '#/grownups?tools'}, 'Progress & backup tools'),
+    h('h2', {}, 'Practice a little each day'),
+    h('p', {}, 'Pick multiplication or division, choose facts and a game. Try the daily challenge or a short practice round. Use the coach when a fact is hard.')));
 }
 
 function draw() {

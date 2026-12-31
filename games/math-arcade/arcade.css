@@ -89,6 +89,12 @@ select { min-height: 44px; }
 .tile-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; padding: 10px; border-radius: 18px; background: rgba(255,255,255,.95); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 20px; text-decoration: none; border: 3px solid var(--ink); text-align: center; }
 .choose { text-align: center; }
 .done { text-align: center; }
+.help-content { max-width: 760px; text-align: left; }
+.help-content h2:not(:first-child) { margin-top: 28px; }
+.help-content p, .help-content li { max-width: 62ch; }
+.help-content ul { padding-left: 1.3em; }
+.help-content li + li { margin-top: 10px; }
+.help-content .offline-status { background: #f1f5f9; color: #0f172a; padding: 12px; border: 1px solid #64748b; border-radius: 12px; margin-top: 18px; }
 .done-burst { font-size: 72px; margin: 0; }
 .earned { list-style: none; margin: 10px auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .earned li { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 2.6vw, 22px); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 4px 16px; }
