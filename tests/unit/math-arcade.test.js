@@ -332,7 +332,8 @@ test('Math Arcade keeps to Study Scoop rules: one local save per learner, no rem
     assert.ok(!NAMES.test(src), `${f} has no personal name`);
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
     assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(code), `${f} loads nothing from another site`);
-    assert.ok(!/indexedDB|document\.cookie|serviceWorker|sendBeacon|XMLHttpRequest|gtag|analytics/i.test(code), `${f} has no tracking or other storage`);
+    assert.ok(!/indexedDB|document\.cookie|sendBeacon|XMLHttpRequest|gtag|analytics/i.test(code), `${f} has no tracking or other storage`);
+    if (!f.endsWith('/install.js')) assert.ok(!/serviceWorker|\bcaches\b/.test(code), `${f} leaves offline setup to install.js`);
     if (f.endsWith('.js') && !/\/(store|clock)\.js$/.test(f)) assert.ok(!/localStorage|sessionStorage/.test(code), `${f} leaves storage to store.js`);
     if (f.endsWith('.js') && !f.endsWith('/assets.js')) assert.ok(!/\bfetch\(/.test(code), `${f} makes no requests`);
   }

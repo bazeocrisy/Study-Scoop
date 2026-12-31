@@ -565,9 +565,12 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     cw = Math.max(1, Math.round(r.width * dpr)); ch = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   }
-  const ro = new ResizeObserver(() => { size(); fitCoach(); }); ro.observe(canvas); size();
+  let needsSize = true;
+  // Resize only immediately before drawing: changing a canvas backing store clears it.
+  const ro = new ResizeObserver(() => { needsSize = true; fitCoach(); }); ro.observe(canvas);
   function frame(t) {
     raf = requestAnimationFrame(frame);
+    if (needsSize) { size(); needsSize = false; }
     last = t;
     // Real time since the last frame, on the game clock (so paused and hidden time is already left out).
     const tt = T(), gap = Math.max(0, tt - S.lastT); S.lastT = tt;

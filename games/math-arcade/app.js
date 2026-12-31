@@ -8,6 +8,7 @@ import * as art from './assets.js';
 import { now } from './clock.js';
 import { h, clear } from './dom.js';
 import { startPlay } from './play.js';
+import { prepareOffline } from './install.js';
 import { runQuiz, finishRun, resultView } from './assess.js';
 import { dashboardView, restorePanel, resetButton, backupButton } from './dashboard.js';
 import { SHOP, SLOT_NAMES, GAME_NAMES, TROPHIES, buy, equip, checkTrophies, shopArtId } from './rewards.js';
@@ -163,7 +164,8 @@ function home(step = 1) {
     h('nav', { class: 'home-links', hidden: step !== 1, 'aria-label': 'More' },
       h('a', { class: 'tile-link', href: '#/rewards' }, h('span', { 'aria-hidden': 'true' }, '🏆'), ' Rewards'),
       h('a', { class: 'tile-link', href: '#/assess' }, h('span', { 'aria-hidden': 'true' }, '📝'), ' Show What You Know'),
-      h('a', { class: 'tile-link', href: '#/grownups' }, h('span', { 'aria-hidden': 'true' }, '📊'), ' For Grown-ups'))));
+      h('a', { class: 'tile-link', href: '#/grownups' }, h('span', { 'aria-hidden': 'true' }, '📊'), ' For Grown-ups'),
+      h('a', { class: 'tile-link', href: '#/help' }, 'Help & install'))));
   if (step > 1) root.querySelector('section:not([hidden]) > h1.quest-title')?.focus({ preventScroll: true });
   const bar = root.querySelector('.meter i'); bar.style.width = `${Math.max(2, sum.masteryPercent)}%`;
 }
@@ -757,6 +759,27 @@ function resetProgress() {
 }
 
 // ---- routes --------------------------------------------------------------------------------------------------------
+function helpScreen() {
+  setTitle('Help & install');
+  const status = h('p', { role: 'status', class: 'hero-note' }, 'Optional: download the arcade for offline play while connected to Wi-Fi.');
+  const button = h('button', { type: 'button', class: 'btn btn-go', onclick: async () => {
+    button.disabled = true; status.textContent = 'Downloading the games. Keep this page open…';
+    try { status.textContent = await prepareOffline(); }
+    catch (err) { status.textContent = 'Could not prepare offline play. Check your connection, device storage and browser settings, then try again.'; }
+    finally { button.disabled = false; }
+  } }, 'Prepare offline play');
+  screen(topbar('Help & install'), h('section', { class: 'done' },
+    h('h2', {}, 'Make math a daily habit'),
+    h('p', {}, 'Pick multiplication or division, choose facts, then choose a game. Try the daily challenge or a short practice round. Turn on the coach when a fact is hard.'),
+    h('h2', {}, 'For families and teachers'),
+    h('p', {}, 'Each learner can have a separate profile on this browser. Switch learners on the arcade home. Progress stays on this device, not in an online account. Back up progress in For Grown-ups before clearing browser data or changing devices.'),
+    h('a', {class: 'btn', href: '#/grownups?tools'}, 'Progress & backup tools'),
+    h('h2', {}, 'Install on your device'),
+    h('p', {}, 'iPhone and iPad: open in Safari, use Share, then Add to Home Screen. Android: in Chrome, open the menu and choose Install app or Add to Home screen if available. Desktop: look for the browser’s install option.'),
+    h('p', {}, 'Installing is optional. Offline play requires the download below. The first download uses device storage; browser cleanup may remove it. Links to Study Scoop need an internet connection.'),
+    button, status));
+}
+
 function draw() {
   const [path, query] = (location.hash.replace(/^#/, '') || '/').split('?');
   const parts = path.split('/').filter(Boolean);
@@ -768,6 +791,7 @@ function draw() {
   else if (parts[0] === 'rewards') rewards();
   else if (parts[0] === 'assess') assess();
   else if (parts[0] === 'reset') resetProgress();
+  else if (parts[0] === 'help') helpScreen();
   else if (parts[0] === 'grownups') { shut(); document.body.dataset.screen = 'menu'; setTitle('Grown-up Dashboard'); dashboardView(root, { onBack: () => go('#/'), tools: query === 'tools' }); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   else home();
 }

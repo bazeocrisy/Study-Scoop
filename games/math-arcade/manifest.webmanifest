@@ -1,0 +1,15 @@
+{
+  "id": "../math-arcade.html",
+  "name": "MathQuest Arcade",
+  "short_name": "MathQuest",
+  "description": "Math practice by Transforming Youth, Inc.",
+  "start_url": "../math-arcade.html#/",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#141b39",
+  "theme_color": "#1e1b4b",
+  "icons": [
+    {"src":"brand/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"brand/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
