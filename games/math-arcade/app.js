@@ -114,7 +114,7 @@ function home(step = 1) {
   const cur = open && (open.index > 0 || open.game || open.checkRun) ? open : null;
   const doneToday = db.sessions.some((s) => s.type === 'daily' && s.day === today() && !s.unfinished);
   const name = db.profile.nickname;
-  const hero = art.url('arcade-hero');
+  const hero = step === 1 ? art.url('arcade-hero') : null;
   screen(h('section', { class: 'home quest', dataset: { step } },
     h('header', { class: 'home-top' },
       step === 1 && learnerButton(),
@@ -151,7 +151,7 @@ function home(step = 1) {
       step === 3 && h('h1', { class: 'quest-title', tabindex: '-1' }, 'Pick a game to play!'),
       h('p', { class: 'quest-summary' }, OP_NAME[op] + ' · ' + selected),
       h('div', { class: 'row' }, h('a', { class: 'btn btn-small', href: '#/' }, '⌂ Arcade home')),
-      h('div', { class: 'game-cards' }, GAMES.map(gm => gameCard(gm, '#/play/' + gm.id)))),
+      h('div', { class: 'game-cards' }, GAMES.map(gm => gameCard(gm, '#/play/' + gm.id, null, step === 3)))),
     h('div', { class: 'hero', hidden: step !== 1 },
       h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : `${OP_NAME[op]} facts 1 to 12`),
       name ? h('p', { class: 'quest-book' }, OP_NAME[op]) : null,
@@ -215,8 +215,8 @@ function practicePanel() {
   paint();
   return panel;
 }
-function gameCard(gm, href, onPick) {
-  const pic = art.url(`card-${gm.id}`);
+function gameCard(gm, href, onPick, showArt = true) {
+  const pic = showArt ? art.url(`card-${gm.id}`) : null;
   const drawn = () => h('span', { class: 'game-pic', 'aria-hidden': 'true', html: gm.icon });
   const img = pic ? h('img', { class: 'game-pic', src: pic, alt: '', width: '800', height: '600' }) : null;
   // if the picture cannot be loaded, the drawn card picture takes its place

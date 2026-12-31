@@ -917,9 +917,11 @@ try {
     await setData(E.blankState());
     await open(); await b.wait(500);
     expect(await b.js('const i = document.querySelector(".hero-art"); return !!i && i.complete && i.naturalWidth === 1600;'), 'the home screen shows the hero picture');
-    eq(await b.js('return [...document.querySelectorAll("img.game-pic")].filter((i) => i.complete && i.naturalWidth === 800).length;'), 4, 'and the four game cards');
     const fetched = () => [...new Set(b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1].split('?')[0]))].sort();
-    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'mathquest-logo.webp'], 'the home screen downloads only its artwork and MathQuest logo');
+    eq(await fetched(), ['arcade-hero.webp', 'mathquest-logo.webp'], 'the home screen downloads only its visible artwork');
+    await open('#/games');
+    await b.waitFor('[...document.querySelectorAll("img.game-pic")].length === 4 && [...document.querySelectorAll("img.game-pic")].every(i => i.complete && i.naturalWidth === 800)',8000);
+    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'mathquest-logo.webp'], 'the four game covers download when the chooser is opened');
 
     // Home Run Derby: every stadium, jersey and bat, each on its own field
     const plates = {};
