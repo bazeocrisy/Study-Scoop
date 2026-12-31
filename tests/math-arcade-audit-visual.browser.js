@@ -789,7 +789,8 @@ try {
   expect(zero.slashed > 0, 'control: the reading font alone draws a slash through the middle of 0');
   eq([zero.own, zero.light], [0, 0], 'the 0 a child sees has an empty middle, bold and regular');
 
-  // ---- R-63: home game cards are never blank white while their picture loads ----------------------------------------
+  // ---- R-63: visible game chooser cards are never blank white while their picture loads -----------------------------
+  await open('#/games');
   const cards = await b.js('return [...document.querySelectorAll(".game-card img.game-pic")].map((img) => { const c = getComputedStyle(img); return c.backgroundImage !== "none" || (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "rgb(255, 255, 255)"); });');
   expect(cards.length === 4 && cards.every(Boolean), 'each game card picture has a colored placeholder behind it');
 

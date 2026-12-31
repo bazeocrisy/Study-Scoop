@@ -1072,7 +1072,7 @@ try {
     const errs = b.errors.length;
     try {
       const at = (hash) => broken.origin + BASE + 'games/math-arcade.html' + hash;
-      for (const url of ['about:blank', at('#/')]) await b.send('Page.navigate', { url });
+      for (const url of ['about:blank', at('#/games')]) await b.send('Page.navigate', { url });
       await b.waitFor('document.body && document.body.dataset.ready', 10000); await b.wait(600);
       expect(await b.js('return !document.querySelector(".game-derby img.game-pic") && !!document.querySelector(".game-derby .game-pic svg");'), 'a missing card picture is replaced by the drawn one');
       for (const [game, miss] of [['derby', { stadium: false, batter: false, pitcher: false }], ['galaxy', { ship: false, sector: false }], ['racers', { car: false, track: false }]]) {
