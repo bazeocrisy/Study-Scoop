@@ -167,6 +167,88 @@ let setDataQuietly = async () => {};
 try {
   await b.viewport(1280, 800, false);
 
+  // Shared-browser family workflow: Home always saves, reset is explicit and scoped.
+  {
+    await setData(blank());
+    await open('#/');
+    for (const [w, hgt] of [[320, 568], [768, 1024], [1280, 800]]) {
+      await b.viewport(w, hgt, w < 1024);
+      eq(await b.js('const e = document.querySelector("[data-act=open-reset]"); const r=e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth;'), true, 'Reset progress is visible and reachable on the home screen');
+    }
+    for (const game of ['derby', 'galaxy', 'racers', 'hoops']) {
+      await open('#/play/' + game + '?facts=2x3');
+      await asking();
+      await tap(6); await go();
+      await b.waitFor('__arcadePlay.state().answered === 1');
+      eq(await b.js('const el=document.querySelector("[data-act=arcade-home]"); const r=el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));'), true, 'Desktop Home is visible and clickable in ' + game);
+      await b.clickAt('[data-act="arcade-home"]');
+      await b.waitFor('document.querySelector(".home")?.dataset.step === "1"');
+      expect((await saved()).facts['2x3'].attempts > 0, 'Home saves practice in ' + game);
+    }
+    await b.viewport(390, 844, true);
+    await open('#/play/hoops?facts=7x8'); await asking();
+    await click('.hud [aria-label="Pause"]');
+    await b.js('[...document.querySelectorAll(".pause-card button")].find(b=>b.textContent.includes("Home")).click();');
+    await b.waitFor('document.querySelector(".home")?.dataset.step === "1"');
+    await open('#/play/derby?facts=56/7'); await asking();
+    await tap(8); await go(); await b.waitFor('__arcadePlay.state().answered === 1');
+    await open('#/');
+    await click('[data-act="open-reset"]');
+    await b.waitFor('document.querySelector(".reset-progress")');
+    const before = await rawSaved();
+    expect(Object.keys(JSON.parse(before).div?.facts || {}).length > 0, "Division progress exists before reset");
+    await b.js('localStorage.setItem("unrelated-study-scoop-data","keep");');
+    await click('[data-act="reset"]');
+    await click('[data-act="reset-no"]');
+    eq(await rawSaved(), before, 'Cancel reset keeps the existing record');
+    await click('[data-act="reset"]'); await click('[data-act="reset-yes"]');
+    await b.waitFor('document.querySelector(".home")?.dataset.step === "1"');
+    const after = await saved();
+    eq([Object.keys(after.facts).length, Object.keys(after.div?.facts || {}).length, after.profile.stars, after.profile.nickname], [0, 0, 0, ''], 'Reset returns both operations and profile to fresh state');
+    eq(await b.js('return localStorage.getItem("unrelated-study-scoop-data");'), 'keep', 'Reset does not clear unrelated Study Scoop storage');
+    await b.viewport(1280, 800, false);
+  }
+
+  // Real profile changes reload the document. Wait across the transition without evaluating in a dying context.
+  {
+    await setData(progress());
+    await open('#/');
+    await b.waitFor('document.querySelector(".quest-logo")?.naturalWidth > 0');
+    eq(await text('.brand p'), 'by Transforming Youth, Inc.', 'Arcade publisher credit');
+    const change = async (selector, slot) => {
+      await b.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)}).click()` });
+      const until = Date.now() + 15000;
+      while (Date.now() < until) {
+        const r = await b.send('Runtime.evaluate', { expression: 'document.querySelector("[data-slot]")?.dataset.slot' });
+        if (r.result?.result?.value === String(slot)) return;
+        await b.wait(50);
+      }
+      throw new Error('Learner ' + slot + ' did not load');
+    };
+    await click('[data-act=learners]');
+    await b.js('document.querySelector("#new-nickname").value = "Rocket";');
+    await change('[data-act=add-learner]', 2);
+    const first = await rawSaved();
+    eq([JSON.parse(first).profile.nickname, JSON.parse(first).profile.stars], ['Tester', 321], 'The existing save remains Learner 1');
+    const profile = () => b.js('const d = __arcade.data(); return [d.profile.nickname, d.profile.stars, Object.keys(d.facts).length];');
+    eq(await profile(), ['Rocket', 0, 0], 'Learner 2 has an independent profile');
+    await hash('#/play/derby?facts=2x3'); await asking(); await tap(6); await go();
+    await b.waitFor('__arcadePlay.state().answered === 1');
+    await hash('#/');
+    await click('[data-act=learners]');
+    await change('[data-learner="1"]', 1);
+    eq((await profile()).slice(0, 2), ['Tester', 321], 'Switching restores the first profile');
+    await click('[data-act=learners]');
+    await change('[data-learner="2"]', 2);
+    eq((await profile())[2], 1, 'Practice survives switching away and back');
+    await hash('#/reset');
+    await click('[data-act=reset]'); await click('[data-act=reset-yes]');
+    await b.waitFor('document.querySelector(".home")');
+    eq(await profile(), ['', 0, 0], 'Only selected profile resets');
+    eq(await rawSaved(), first, 'Sibling save stays byte-for-byte intact');
+    await setData(null);
+  }
+
   // ==== R-01 / R-29: a damaged backup never destroys progress ==========================================================
   {
     const mine = progress();
@@ -201,6 +283,41 @@ try {
     setDataQuietly = async () => {};
     await walk('R-01 after the refused files');
     eq(Object.keys((await saved()).facts).length, Object.keys(mine.facts).length, 'R-01: and it is still saved after visiting every screen');
+
+    // A slow first selection must never replace a newer confirmation or clear it on failure.
+    for (const fail of [false, true]) {
+      await open('#/grownups');
+      const confirmed = await b.js(`
+        const input = document.querySelector('[data-act="restore"]');
+        const original = File.prototype.text;
+        const contents = new Map();
+        let release;
+        const slow = new Promise(resolve => { release = resolve; });
+        File.prototype.text = async function () {
+          if (this.name === 'First.json') {
+            await slow;
+            if (${fail}) throw new Error('Read failed');
+          }
+          return contents.get(this.name);
+        };
+        function select(name) {
+          const data = __arcade.data();
+          data.profile.nickname = name;
+          const transfer = new DataTransfer();
+          transfer.items.add(new File([JSON.stringify(data)], name + '.json'));
+          contents.set(name + '.json', JSON.stringify(data));
+          input.files = transfer.files;
+          input.dispatchEvent(new Event('change'));
+        }
+        select('First'); select('Second');
+        await new Promise(resolve => setTimeout(resolve, 0));
+        release();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        File.prototype.text = original;
+        return [input.files[0]?.name, document.querySelector('.restore-table tr:last-child td')?.textContent];
+      `);
+      eq(confirmed, ['Second.json', 'Second'], 'A late read cannot change the selected backup or confirmation');
+    }
 
     // ---- R-12: a usable file asks first, showing the file beside this device ---------------------------------------
     await setData(mine);
@@ -265,12 +382,32 @@ try {
     eq(errorsFrom(from), [], 'R-01/R-12: no script errors through the restores');
   }
 
+  // Losing ownership before the event arrives must also block destructive operations.
+  for (const action of ['reset', 'clearAside', 'startFresh']) {
+    await setData(action === 'startFresh' ? 'unreadable' : progress());
+    await open('#/grownups');
+    const result = await b.js(`
+      const s = await import(new URL('./math-arcade/store.js', location.href).href);
+      localStorage.setItem(s.TAB_KEY, 'other-tab');
+      localStorage.setItem(s.KEY, 'new progress');
+      localStorage.setItem(s.ASIDE_KEY, 'new backup');
+      s.${action}();
+      return [s.isStale(), localStorage.getItem(s.KEY), localStorage.getItem(s.ASIDE_KEY)];
+    `);
+    eq(result, [true, 'new progress', 'new backup'], action + ' cannot erase a newer tab’s data');
+  }
+
   // ==== R-02: a tab that lost ownership never plays or saves =============================================================
   {
     await setData(blank());
     const from = b.errors.length;
     // a normal single tab is unaffected: it routes, plays and saves
     await open('#/');
+    // Isolate this navigation scenario from earlier fixtures. Chromium can evict same-document
+    // entries when a long test fills its history, sending Back into an unrelated fixture.
+    await b.waitFor('document.readyState === "complete"');
+    const resetHistory = await b.send('Page.resetNavigationHistory');
+    if (resetHistory.error) throw new Error(resetHistory.error.message);
     await hash('#/rewards');
     await hash('#/play/derby?facts=3x3,4x4'); await asking();
     await tap(9); await go(); await b.waitFor('__arcadePlay.state().answered >= 1');
@@ -288,7 +425,15 @@ try {
     eq(await stopped(), STOP, 'R-02: the first tab stops');
     // Back and Forward
     for (const step of ['back', 'back', 'forward', 'back']) {
-      await b.js(`history.${step}();`); await b.wait(250);
+      // Navigate from the browser, outside the execution context being tested.
+      // Wait for the intended route and its render, even on a loaded runner.
+      const { currentIndex, entries } = (await b.send('Page.getNavigationHistory')).result;
+      const target = entries[currentIndex + (step === 'back' ? -1 : 1)];
+      expect(target && target.url.startsWith(page + '#/'), 'R-02: history stays inside the arcade');
+      const before = await b.js('return document.body.dataset.ready;');
+      const move = await b.send('Page.navigateToHistoryEntry', { entryId: target.id });
+      if (move.error) throw new Error(move.error.message);
+      await b.waitFor(`location.href === ${JSON.stringify(target.url)} && document.body?.dataset.ready !== ${JSON.stringify(before)}`);
       eq(await stopped(), STOP, `R-02: browser ${step} keeps the stopped screen (address ${await b.js('return location.hash;')})`);
     }
     // typed addresses, every kind of screen
@@ -299,7 +444,7 @@ try {
     // nothing the stopped tab does is saved: its own save calls, the page being hidden, the page being left
     await b.js('window.dispatchEvent(new Event("pagehide")); document.dispatchEvent(new Event("visibilitychange"));');
     eq(await rawSaved(), newer, 'R-02: the stopped tab saved nothing over the newer progress');
-    eq(await b.js('return document.title;'), 'Open in another tab · Math Arcade · Study Scoop', 'R-02: the page title says so too');
+    eq(await b.js('return document.title;'), 'Open in another tab · MathQuest Arcade · Transforming Youth, Inc.', 'R-02: the page title says so too');
     // "Play here instead" reloads: the tab reads the newest progress and owns it again
     await b.js('location.hash = "#/play/derby?facts=4x4";'); await b.wait(150);
     const readyBefore = await b.js('return document.body?.dataset.ready;');
@@ -393,7 +538,7 @@ try {
     await b.js('sessionStorage.setItem("aa-break", "date");');
     const errs = b.errors.length;
     await open('#/grownups');
-    eq([await text('#arcade h1'), await b.js('return document.body?.dataset.error;'), await count('#arcade .loading'), await b.js('return document.title;')], ['Something went wrong', 'true', 0, 'Something went wrong · Math Arcade · Study Scoop'], 'R-06: a screen that cannot be drawn shows a plain error screen, not "Warming up"');
+    eq([await text('#arcade h1'), await b.js('return document.body?.dataset.error;'), await count('#arcade .loading'), await b.js('return document.title;')], ['Something went wrong', 'true', 0, 'Something went wrong · MathQuest Arcade · Transforming Youth, Inc.'], 'R-06: a screen that cannot be drawn shows a plain error screen, not "Warming up"');
     expect((await text('.oops')).includes('Your saved progress has not been changed'), 'R-06: it says the progress is safe');
     eq([await count('[data-act="error-home"]'), await count('[data-act="error-grownups"]'), await count('.oops [data-act="backup"]'), await count('.oops [data-act="restore"]'), await count('.oops [data-act="reset"]')], [1, 1, 1, 1, 1], 'R-06: with Home, For Grown-ups, and the tools to back up, restore or erase');
     expect(b.errors.slice(errs).some((e) => /pretend drawing error/.test(e)), 'R-06: (the error is still reported to the console for a developer)');
@@ -874,7 +1019,7 @@ try {
     state.assessments.push({ id: 'a100', at: Date.now() - 5000, kind: 'part', label: 'Full assessment, part 1', part: 0, ...E.scoreAssessment(answers), answered: 24, skipped: 0, unanswered: 0, seconds: 60, elapsedMs: 60000, limitSeconds: null, perMinute: 24 });
     state.plan.parts[0].assessmentId = 'a100';
     await setData(state);
-    const T = (name) => (name ? `${name} · Math Arcade · Study Scoop` : 'Math Arcade · Study Scoop');
+    const T = (name) => (name ? `${name} · MathQuest Arcade · Transforming Youth, Inc.` : 'MathQuest Arcade · Transforming Youth, Inc.');
     const look = () => b.js('return [document.title, document.querySelectorAll("h1").length];');
     await open('#/');
     eq(await look(), [T(''), 1], 'R-57: Home');

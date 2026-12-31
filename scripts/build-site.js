@@ -64,6 +64,9 @@ export const ALLOW = [
   // learning engine, a daily challenge, an assessment and a grown-up dashboard. Its own modules, styles, artwork manifest and
   // (once supplied) artwork; progress only in this browser.
   /^games\/math-arcade\.html$/,
+  /^games\/math-arcade-sw\.js$/,
+  /^games\/math-arcade\/manifest\.webmanifest$/,
+  /^games\/math-arcade\/brand\/(?:icon-192|icon-512|apple-touch)\.png$/,
   /^games\/math-arcade\/[a-z0-9-]+\.(?:js|css|json)$/,
   /^games\/math-arcade\/art\/[a-z0-9-]+\.(?:webp|png)$/,
   // Projects (D52): the Georgia Habitat Project, a stand-alone step-by-step page listed on the Projects section.
@@ -221,6 +224,8 @@ export function verifySite(dir) {
       if (!used.has(target)) { used.add(target); if (/\.(css|js)$/.test(target)) queue.push(target); }
     }
   }
+  // The offline worker is registered dynamically by install.js (only after explicit choice).
+  if (used.has('games/math-arcade/install.js') && has('games/math-arcade-sw.js')) used.add('games/math-arcade-sw.js');
   for (const rel of files) if (/\.(css|js)$/.test(rel) && !used.has(rel)) problems.push(`${rel} is published but never used`);
 
   // Math Arcade: the Rewards shop shows a small copy (art/thumb-<picture>.webp, made by scripts/make-arcade-thumbs.py) of
@@ -399,4 +404,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   }
   console.log('Verified: only approved files, every reference resolves, data valid, no personal names.');
 }
+
 

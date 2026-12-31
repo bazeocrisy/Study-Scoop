@@ -323,7 +323,7 @@ test('history is capped and the engine is ready for another operation', () => {
   assert.equal(JSON.parse(JSON.stringify(s)).facts['2x2'].attempts, 60, 'state is plain data (it can be saved as JSON)');
 });
 
-test('Math Arcade keeps to Study Scoop rules: one progress key, no network, no personal names', () => {
+test('Math Arcade keeps to Study Scoop rules: one local save per learner, no remote storage, no personal names', () => {
   const dir = path.join(ROOT, 'games/math-arcade');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
   const NAMES = /\bChris\b|Chris's|Christopher|Bazemore/;
@@ -332,23 +332,24 @@ test('Math Arcade keeps to Study Scoop rules: one progress key, no network, no p
     assert.ok(!NAMES.test(src), `${f} has no personal name`);
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
     assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(code), `${f} loads nothing from another site`);
-    assert.ok(!/indexedDB|document\.cookie|serviceWorker|sendBeacon|XMLHttpRequest|gtag|analytics/i.test(code), `${f} has no tracking or other storage`);
+    assert.ok(!/indexedDB|document\.cookie|sendBeacon|XMLHttpRequest|gtag|analytics/i.test(code), `${f} has no tracking or other storage`);
+    if (!f.endsWith('/install.js')) assert.ok(!/serviceWorker|\bcaches\b/.test(code), `${f} leaves offline setup to install.js`);
     if (f.endsWith('.js') && !/\/(store|clock)\.js$/.test(f)) assert.ok(!/localStorage|sessionStorage/.test(code), `${f} leaves storage to store.js`);
     if (f.endsWith('.js') && !f.endsWith('/assets.js')) assert.ok(!/\bfetch\(/.test(code), `${f} makes no requests`);
   }
   const store = fs.readFileSync(path.join(dir, 'store.js'), 'utf8');
   assert.deepEqual([...new Set(store.match(/'studyscoop-math-arcade[^']*'/g))], ["'studyscoop-math-arcade-v1'"]);
-  // Besides the progress itself, store.js writes two tiny markers under the same name: "-probe" (can this browser save?)
-  // and "-tab" (which tab owns the progress, a random id). Neither holds anything about the learner. "-unreadable" keeps
-  // a copy of saved progress the page could not read (audit R-06), in the same browser, until a grown-up removes it.
-  assert.deepEqual([...new Set(store.match(/KEY \+ '[^']*'/g))].sort(), ["KEY + '-probe'", "KEY + '-tab'", "KEY + '-unreadable'"]);
+  // The active learner marker is a slot number only. Each numbered save has its own recovery copy.
+  assert.deepEqual([...new Set(store.match(/(?:BASE_)?KEY \+ '[^']*'/g))].sort(), [
+    "BASE_KEY + '-active-learner'", "BASE_KEY + '-learner-'", "BASE_KEY + '-tab'", "KEY + '-probe'", "KEY + '-unreadable'"
+  ]);
   assert.match(store, /localStorage\.setItem\(TAB_KEY, TAB\)/);
   for (const f of ['engine.js', 'strategies.js']) assert.ok(!/document\.|window\./.test(fs.readFileSync(path.join(dir, f), 'utf8')), `${f} is pure`);
 });
 
 test('the artwork manifest names every picture slot with a path, size, ratio and transparency', () => {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'games/math-arcade/asset-manifest.json'), 'utf8'));
-  assert.equal(m.assets.length, 51, 'the 40 slots are kept, and Basketball Shootout adds 11');
+  assert.equal(m.assets.length, 52, 'the 51 game slots and the arcade logo');
   const size = (file) => {
     const b = fs.readFileSync(file);
     if (b.toString('latin1', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20), b[25] === 6 || b[25] === 4];
@@ -370,7 +371,7 @@ test('the artwork manifest names every picture slot with a path, size, ratio and
   }
   const onDisk = inArt.filter((f) => !f.startsWith('thumb-'));
   assert.deepEqual(onDisk, m.assets.filter((a) => a.status === 'installed').map((a) => a.file.replace('art/', '')).sort(), 'every picture in art/ is an installed slot, and every installed slot has its picture');
-  assert.equal(onDisk.length, 50, '50 pictures are delivered');
+  assert.equal(onDisk.length, 51, '51 pictures are delivered');
   assert.deepEqual(m.assets.filter((x) => x.status === 'pending').map(x => x.id).sort(), ['hoops-hoop']);
   const ids = new Set();
   for (const a of m.assets) {

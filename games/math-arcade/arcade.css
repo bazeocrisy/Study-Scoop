@@ -85,10 +85,16 @@ select { min-height: 44px; }
 .game-card span { font-size: 16px; color: var(--muted); }
 .game-pic { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; object-fit: cover; align-self: center; }
 .game-pic svg { width: 100%; height: 100%; display: block; }
-.home-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.home-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
 .tile-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; padding: 10px; border-radius: 18px; background: rgba(255,255,255,.95); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 20px; text-decoration: none; border: 3px solid var(--ink); text-align: center; }
 .choose { text-align: center; }
 .done { text-align: center; }
+.help-content { max-width: 760px; text-align: left; }
+.help-content h2:not(:first-child) { margin-top: 28px; }
+.help-content p, .help-content li { max-width: 62ch; }
+.help-content ul { padding-left: 1.3em; }
+.help-content li + li { margin-top: 10px; }
+.help-content .offline-status { background: #f1f5f9; color: #0f172a; padding: 12px; border: 1px solid #64748b; border-radius: 12px; margin-top: 18px; }
 .done-burst { font-size: 72px; margin: 0; }
 .earned { list-style: none; margin: 10px auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .earned li { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 2.6vw, 22px); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 4px 16px; }
@@ -673,3 +679,38 @@ img.game-pic { background: #cbd5e1; }
   .court-help .btn { padding:4px 9px; }
   .court-tip { font-size:14px; top:2px; }
 }
+
+/* Leave narrow game HUDs unchanged: Pause contains the explicit Home action on those screens. */
+.hud-home { display:none; }
+@media (min-width:1024px) and (min-height:521px) {
+  .hud-home { display:inline-flex; flex:none; white-space:nowrap; }
+}
+.reset-entry { white-space:nowrap; padding-inline:10px; }
+.reset-progress .restore { text-align:left; width:100%; }
+
+/* Keep the arcade identity readable even when the landscape art is unavailable. */
+.brand { text-align:center; }
+.quest-logo { display:block; width:min(70vw, 42vw + 62px, 448px, max(250px, 49vw - 38px)); height:auto; margin:auto; filter:drop-shadow(0 4px 6px #100c46a8); }
+.brand p { display:inline-block; margin:4px 0 0; padding:4px 13px; border-radius:20px; background:#10113bee; color:#fff; font:600 clamp(13px,1.7vw,17px)/1.25 var(--display); }
+.home-top { flex-wrap:wrap; gap:8px; }
+.learner-switch { gap:8px; min-width:0; max-width:100%; text-align:left; line-height:1.1; }
+.learner-switch > span:first-child { font-size:24px; }
+.learner-switch strong, .learner-switch small { display:block; overflow-wrap:anywhere; }
+.learner-switch small { font-size:13px; }
+.learner-card { display:grid; gap:10px; color:var(--ink); min-width:0; }
+.learner-card :is(h2,p) { margin:0; }
+.learner-card .btn { white-space:normal; overflow-wrap:anywhere; min-width:0; }
+.learner-card [aria-current] { background:#ffdc57; color:#17143f; }
+.learner-card label { margin-top:8px; font-weight:700; }
+.learner-card input { width:100%; min-width:0; padding:10px; border:2px solid var(--ink); border-radius:12px; font:inherit; }
+.learner-card p { font-size:16px; line-height:1.35; }
+.learner-card [role=alert]:empty { display:none; }
+@media(max-width:600px) {
+  .home-top .learner-switch { max-width:calc(100% - 142px); padding:6px; gap:5px; }
+  .home-top .reset-entry { order:1; margin-left:auto; }
+  .quest[data-step="1"] .home-top { display:grid; grid-template-columns:1fr auto auto; }
+  .quest[data-step="1"] .home-top .learner-switch { max-width:100%; justify-self:start; }
+  .home-top .reset-entry { grid-column:1/-1; }
+}
+.learner-switch > span:last-child { min-width:0; }
+.learner-switch strong { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:15ch; }

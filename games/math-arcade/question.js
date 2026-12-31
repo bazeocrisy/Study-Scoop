@@ -2,7 +2,7 @@
 // Multiplication: "7 × 8 = [answer]" on one line (as before). Division: traditional long division, the answer box
 // above the bracket, the divisor outside it on the left and the dividend inside. A screen reader hears
 // "7 times 8 equals" or "56 divided by 7 equals".
-import { factText, factFull, factWords } from './engine.js';
+import { skillFor, factText, factFull, factWords } from './engine.js';
 import { h, clear } from './dom.js';
 export { factText, factFull, factWords };
 export { coachStrategies } from './strategies.js';
@@ -12,8 +12,8 @@ export { coachStrategies } from './strategies.js';
  * kept by the caller so typing still goes into it) where the answer goes. Returns the element that holds the fact text.
  */
 export function paintQuestion(line, fact, ans) {
-  const div = fact.op === 'div';
-  line.dataset.op = div ? 'div' : 'mul';
+  const div = skillFor(fact.op).layout === 'long-division';
+  line.dataset.op = fact.op || 'mul';
   line.setAttribute('aria-label', `${factWords(fact)} equals`);
   if (!div) {
     // The multiplication line keeps its earlier shape: the fact, "=", the answer box.

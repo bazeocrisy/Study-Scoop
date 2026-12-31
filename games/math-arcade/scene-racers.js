@@ -37,7 +37,7 @@ export function createRacers({ profile, art, reduced }) {
   const dark = track.id === 'track-city' || track.id === 'track-rainbow';
   const fx = new Particles(200);
   const speed = reduced ? 3 : 1;
-  const st = { t: 0, fact: null, scroll: 0, race: 0, wins: 0, over: false, place: 0, turbo: 0, slow: 0, light: 0, left: RACE.questions, finish: RACE.questions * RACE.unit, line: RACE.questions * RACE.unit,
+  const st = { t: 0, fact: null, scroll: 0, race: 0, wins: 0, over: false, place: 0, turbo: 0, turboDecay: 1, slow: 0, light: 0, left: RACE.questions, finish: RACE.questions * RACE.unit, line: RACE.questions * RACE.unit,
     me: { m: 0, shown: 0 }, rivals: RIVALS.map((r) => ({ ...r, m: 0, shown: 0 })), asked: 0 };
 
   function newRace() { st.race++; st.over = false; st.me.m = st.me.shown = 0; st.rivals.forEach((r) => { r.m = r.shown = 0; }); st.asked = 0; st.light = 1; st.left = RACE.questions; st.finish = st.line = RACE.questions * RACE.unit; }
@@ -66,6 +66,7 @@ export function createRacers({ profile, art, reduced }) {
   /** `left`: how many questions come after this one in the round (free play), or null when the race keeps its own count. */
   function ask(fact, { left = null } = {}) {
     if (st.over) newRace();
+    st.turbo = 0;   // A skipped celebration must not carry over to the next question.
     st.fact = fact; st.asked++; st.answered = false;
     const own = RACE.questions - st.asked;
     st.left = Math.max(0, left === null ? own : Math.min(own, left));
@@ -87,6 +88,9 @@ export function createRacers({ profile, art, reduced }) {
     st.rivals.forEach((r, i) => { r.m += RACE.rivals[i] * RACE.unit * drag; });
     st.answered = true;   // the gate sign comes down while the banner celebrates, so the two never cover each other
     st.turbo = type === 'hit' ? 1 + tier * 0.4 : 0.5;
+    // Higher tiers have longer flames, but the same 1.3 second answer window.
+    // Finish by 0.9 s to allow for slow frames before the new question.
+    st.turboDecay = st.turbo / 0.9;
     if (!reduced && type === 'hit') fx.emit(350, 760, 18 + tier * 10, { colors: ['#fde047', '#fb923c', '#fff'], speed: 520, life: 0.6, gravity: 0, size: 10, angle: Math.PI, spread: 0.7 });
     const names = ['TURBO BOOST!', 'DOUBLE TURBO!', 'MEGA TURBO!', 'HYPER DRIVE!'];
     let banner = type === 'assist' ? 'YOU WORKED IT OUT!' : names[tier], sub = `${PLACE[placeNow() - 1]} place`, sound = type === 'assist' ? ['engine'] : ['turbo'], won = false;
@@ -103,7 +107,7 @@ export function createRacers({ profile, art, reduced }) {
 
   function update(dt) {
     st.t += dt; fx.update(dt);
-    st.turbo = Math.max(0, st.turbo - dt * 0.9 * speed); st.slow = Math.max(0, st.slow - dt * 1.5); st.light = Math.max(0, st.light - dt * 0.5);
+    st.turbo = Math.max(0, st.turbo - dt * st.turboDecay * speed); st.slow = Math.max(0, st.slow - dt * 1.5); st.light = Math.max(0, st.light - dt * 0.5);
     const k = Math.min(1, dt * 2.6 * speed);
     const before = st.me.shown;
     st.me.shown += (st.me.m - st.me.shown) * k; st.rivals.forEach((r) => { r.shown += (r.m - r.shown) * k; });

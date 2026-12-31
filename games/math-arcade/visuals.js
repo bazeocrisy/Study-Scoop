@@ -38,7 +38,7 @@ function arrayViz(v, reveal) {
     body += `<line x1="4" y1="${8 + top * cell}" x2="${cols * cell + 12}" y2="${8 + top * cell}" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5"/>`;
     if (fadeAfter) {
       body += text(x, y(0, 8 + (rows * cell) / 2 - 8), `${rowsOf(rows)} of ${cols} = ${rows * cols}`, size, 'start', INK);
-      body += text(x, y(1, 8 + (rows * cell) / 2 + 22), `take away 1 row of ${cols}`, size, 'start', '#475569');
+      body += text(x, y(1, 8 + (rows * cell) / 2 + 22), `remove 1 row of ${cols}`, size, 'start', '#475569');
     } else {
       body += text(x, y(0, 8 + (top * cell) / 2 + 7), `${top} × ${cols} = ${top * cols}`, size, 'start', A);
       body += text(x, y(1, 8 + top * cell + (rest * cell) / 2 + 7), `${rest} × ${cols} = ${rest * cols}`, size, 'start', '#b45309');

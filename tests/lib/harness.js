@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BASE = '/Study-Scoop/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.pdf': 'application/pdf', '.woff2': 'font/woff2' };
+  '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 
 /**
  * `root` is the folder served at BASE: the repository by default, or a built site folder (scripts/build-site.js).
@@ -50,13 +50,14 @@ export async function startBrowser() {
   // Keep the browser's own error output, so a browser that cannot start says why instead of failing on a missing port.
   let stderr = '', exited = null;
   proc.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+  proc.on('error', (err) => { exited = err.message; });
   proc.on('exit', (code, signal) => { exited = `exit code ${code}, signal ${signal}`; });
   let port;
-  for (let i = 0; i < 150 && !port && !exited; i++) {
+  for (let i = 0; i < 450 && !port && !exited; i++) {
     await new Promise((r) => setTimeout(r, 100));
     try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { /* not ready */ }
   }
-  if (!port) { proc.kill(); throw new Error(`${exe} did not start (${exited || 'no DevTools port after 15 s'}).\n${stderr.trim()}`); }
+  if (!port) { proc.kill(); throw new Error(`${exe} did not start (${exited || 'no DevTools port after 45 s'}).\n${stderr.trim()}`); }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
@@ -98,6 +99,7 @@ export async function startBrowser() {
     errors, requests, failures, send,
     async js(expr) {
       const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+      if (!r.result) throw new Error('Runtime.evaluate failed: ' + (r.error?.message || 'missing response'));
       if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'evaluate failed');
       return r.result.result.value;
     },

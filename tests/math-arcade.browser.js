@@ -91,7 +91,7 @@ try {
   expect(await b.js('return !!document.querySelector(\'.math-games a[href="games/math-arcade.html"]\');'), 'the Math page links to Math Arcade');
   eq(await count('.math-games a'), 3, 'and still links the two earlier fact games');
   await open();
-  eq(await text('.hero-title'), 'Math Arcade', 'home title');
+  eq(await text('.hero-title'), 'MathQuest Arcade', 'home title');
   eq(await text('[data-act="daily"]'), 'Start Today\'s Challenge', 'one prominent challenge button');
   eq(await count('.game-card'), 4, 'four games (Basketball Shootout is the fourth)');
   expect(await b.js('return !!document.querySelector(\'a.ss-home[href="../index.html#week"]\');'), 'Study Scoop Home link');
@@ -614,7 +614,14 @@ try {
 
   // ---- L. Mastered facts lose mastery after a later miss; due facts lead free play -----------------------------------
   await b.js(`sessionStorage.setItem(${JSON.stringify(CLOCK)}, String(${9 * DAY}));`);
-  await seed((db) => { db.settings.motion = 'on'; });
+  // Use the restored 12x12 record with enough unrelated review facts for all six draws.
+  // Random earlier rounds can otherwise leave too few eligible facts after turnaround exclusions.
+  const review = E.blankState();
+  review.facts['12x12'] = (await saved()).facts['12x12'];
+  for (let n = 2; n <= 9; n++) {
+    E.submit(review, n + 'x' + n, { answer: n % 2 ? n * n : 0, now: Date.now(), ms: 2400, mixed: true, game: 'derby' });
+  }
+  await seed(`(db) => { db.settings.motion = 'on'; db.facts = ${JSON.stringify(review.facts)}; db.freeRun = null; }`);
   const lapsesBefore = (await saved()).facts['12x12'].lapses;
   await open('#/play/galaxy?facts=12x12');
   await asking();
@@ -624,8 +631,7 @@ try {
   const g = E.groups(db, Date.now() + 9 * DAY);
   const seen = [];
   for (let i = 0; i < 6 && await st(); i++) { seen.push((await st()).fact); await step(); }
-  // Free play leads with facts that need work: missed, due for review, or one answer from moving on (D61). Which of
-  // those come up depends on the random games played above, so all three groups count.
+  // Check the real picker, including the scheduled return of the missed 12x12.
   const needy = new Set([...g.missed, ...g.due, ...g.advance]);
   expect(seen.filter((id) => needy.has(id)).length >= 5, `free play asks missed, due and nearly-there facts first (${seen})`);
   expect(seen.includes('12x12'), `the fact just missed comes back in free play (${seen})`);
@@ -906,14 +912,16 @@ try {
   {
     const manifest = JSON.parse(await b.js(`return await (await fetch(${JSON.stringify(server.origin + BASE + 'games/math-arcade/asset-manifest.json')})).text();`));
     const installed = manifest.assets.filter((x) => x.status === 'installed');
-    eq([manifest.assets.length, installed.length], [51, 50], '51 slots, 50 installed');
+    eq([manifest.assets.length, installed.length], [52, 51], '52 slots, 51 installed');
     const mark = b.requests.length, errs = b.errors.length, fails = b.failures.length;
     await setData(E.blankState());
     await open(); await b.wait(500);
     expect(await b.js('const i = document.querySelector(".hero-art"); return !!i && i.complete && i.naturalWidth === 1600;'), 'the home screen shows the hero picture');
-    eq(await b.js('return [...document.querySelectorAll("img.game-pic")].filter((i) => i.complete && i.naturalWidth === 800).length;'), 4, 'and the four game cards');
     const fetched = () => [...new Set(b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1].split('?')[0]))].sort();
-    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp'], 'the home screen downloads only its own five pictures');
+    eq(await fetched(), ['arcade-hero.webp', 'mathquest-logo.webp'], 'the home screen downloads only its visible artwork');
+    await open('#/games');
+    await b.waitFor('[...document.querySelectorAll("img.game-pic")].length === 4 && [...document.querySelectorAll("img.game-pic")].every(i => i.complete && i.naturalWidth === 800)',8000);
+    eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'mathquest-logo.webp'], 'the four game covers download when the chooser is opened');
 
     // Home Run Derby: every stadium, jersey and bat, each on its own field
     const plates = {};
@@ -925,7 +933,7 @@ try {
       eq(sc.art, { stadium: true, batter: true, bat: true, pitcher: true, ball: true }, `derby ${stadium}: every picture is showing (no drawn stand-in)`);
       expect((await colors()) > 60, `derby ${stadium}: the scene is painted with artwork`);
       plates[stadium] = sc.field.px;
-      if (stadium === 'sandlot') eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'derby-ball.png', 'derby-bat-wood.png', 'derby-batter-blue.png', 'derby-pitcher.png', 'derby-stadium-sandlot.webp'].sort(), 'a first game downloads only the equipped stadium, batter and bat');
+      if (stadium === 'sandlot') eq(await fetched(), ['arcade-hero.webp', 'card-derby.webp', 'card-galaxy.webp', 'card-hoops.webp', 'card-racers.webp', 'mathquest-logo.webp', 'derby-ball.png', 'derby-bat-wood.png', 'derby-batter-blue.png', 'derby-pitcher.png', 'derby-stadium-sandlot.webp'].sort(), 'a first game downloads only the equipped stadium, batter and bat');
       // the players stand on this stadium's own mound and plate, and the bat meets the ball beside the plate
       expect(sc.field.mx > sc.field.px && sc.field.my < sc.field.py - 200, `derby ${stadium}: the mound is beyond the plate (${sc.field.mx}, ${sc.field.my} and ${sc.field.px}, ${sc.field.py})`);
       expect(Math.abs(sc.zone[0] - sc.field.px) < 160 && sc.zone[1] < sc.field.py && sc.zone[1] > sc.field.py - 260, `derby ${stadium}: bat meets ball at the plate (${sc.zone})`);
@@ -989,7 +997,7 @@ try {
     }
 
     const asked = b.requests.slice(mark).filter((u) => u.includes('/games/math-arcade/art/')).map((u) => u.split('/art/')[1]);
-    eq([...new Set(asked)].sort(), installed.filter(x => !x.id.startsWith('hoops-')).map((x) => x.file.replace('art/', '')).sort(), 'all original game artwork and four covers are loaded');
+    eq([...new Set(asked)].sort(), installed.filter(x => !x.id.startsWith('hoops-')).map((x) => x.file.replace('art/', '')).sort(), 'all original game artwork, four covers and the logo are loaded');
     eq(b.failures.slice(fails).filter((f) => String(f).includes('/art/')), [], 'no picture failed to load');
     eq(b.errors.slice(errs), [], 'no errors with the artwork');
 
@@ -1064,7 +1072,7 @@ try {
     const errs = b.errors.length;
     try {
       const at = (hash) => broken.origin + BASE + 'games/math-arcade.html' + hash;
-      for (const url of ['about:blank', at('#/')]) await b.send('Page.navigate', { url });
+      for (const url of ['about:blank', at('#/games')]) await b.send('Page.navigate', { url });
       await b.waitFor('document.body && document.body.dataset.ready', 10000); await b.wait(600);
       expect(await b.js('return !document.querySelector(".game-derby img.game-pic") && !!document.querySelector(".game-derby .game-pic svg");'), 'a missing card picture is replaced by the drawn one');
       for (const [game, miss] of [['derby', { stadium: false, batter: false, pitcher: false }], ['galaxy', { ship: false, sector: false }], ['racers', { car: false, track: false }]]) {

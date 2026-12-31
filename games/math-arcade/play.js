@@ -66,7 +66,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i', {}));
   const partLabel = h('span', { class: 'part-label' });
   const banner = h('div', { class: 'banner', role: 'status', 'aria-live': 'polite' });
-  const toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
+  const toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const soundBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Sound on or off', 'aria-pressed': String(!settings.muted), onclick: () => { settings.muted = !settings.muted; audio.configure(settings); audio.unlock(); store.save(); paintSound(); } });
   const pauseBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Pause', onclick: () => pause() }, '⏸');
   const qFact = h('span', { class: 'q-fact' });
@@ -81,7 +81,8 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const coach = h('div', { class: 'coach', hidden: true, role: 'region', 'aria-label': 'Coach' });
   const overlay = h('div', { class: 'overlay', hidden: true });
   const stage = h('div', { class: 'stage' }, canvas, h('div', { class: 'hud-progress' }, partLabel, progress), banner, toast, coach);
-  const hud = h('div', { class: 'hud' }, pauseBtn, chips, soundBtn);
+  const homeBtn = h('button', { class: 'btn btn-small hud-home', type: 'button', 'aria-label': 'Arcade home (save progress)', dataset: { act: 'arcade-home' }, onclick: () => { close(); onExit(); } }, '⌂ Home');
+  const hud = h('div', { class: 'hud' }, pauseBtn, homeBtn, chips, soundBtn);
   const dock = h('div', { class: 'dock' }, h('div', { class: 'q-wrap' }, qLine, hearBtn), pad);
   const view = h('section', { class: `play play-${game}`, dataset: { game, phase: 'loading', pace: settings.pace, reduced: String(reduced) } }, h('h1', { class: 'sr-only' }, GAME_NAMES[game]), hud, stage, dock, overlay, live);
   clear(root).append(view);
@@ -181,10 +182,11 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   }
   // Toasts take turns: each one stays for its whole time (TOAST_MS, the length of its animation) before the next is
   // shown, so "mastered!" is not wiped out by a trophy earned on the same answer, and a screen reader hears each one.
+  // The toast has its own status region. Keep the question and hints in their own region.
   function showToast(text, onShow) {
     const wait = Math.max(0, S.toastFree - T());
     S.toastFree = T() + wait + TOAST_MS;
-    const show = () => { owed.delete(text); clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); live.textContent = text; if (onShow) onShow(); };
+    const show = () => { owed.delete(text); clear(toast).append(h('span', {}, text)); toast.classList.remove('pop'); void toast.offsetWidth; toast.classList.add('pop'); if (onShow) onShow(); };
     if (wait > 0) later(wait, show); else show();
   }
   // Toasts take turns, so one earned on a round's last question can still be waiting when the round ends (W1-05).
@@ -472,7 +474,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
         h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: settings.narration, onchange: (e) => { settings.narration = e.target.checked; audio.configure(settings); store.save(); } }), ' Read questions aloud'),
         h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: settings.pace === 'relaxed', onchange: (e) => { settings.pace = e.target.checked ? 'relaxed' : 'arcade'; view.dataset.pace = settings.pace; store.save(); } }), ' Relaxed pace (no clock)'),
         h('label', { class: 'slider' }, 'Volume ', h('input', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.volume), 'aria-label': 'Volume', oninput: (e) => { settings.volume = Number(e.target.value); audio.configure(settings); store.save(); } })),
-        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { close(); onExit(); } }, 'Save and leave'))));
+        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { close(); onExit(); } }, 'Save and go Home'))));
     overlay.hidden = false; modal(true);
     overlay.querySelector('.btn-go').focus();
   }
@@ -532,6 +534,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
       return;
     }
     const t = e.target, button = t instanceof HTMLButtonElement, padKey = button && t.dataset.k;
+    if (t === homeBtn && (e.key === 'Enter' || e.key === ' ')) return;
     if (padKey && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();   // handled here, once (the browser's own click for the key is cancelled)
       if (!e.repeat) press(e.key === 'Enter' && S.padPointer ? 'go' : padKey);
@@ -562,9 +565,12 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
     cw = Math.max(1, Math.round(r.width * dpr)); ch = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   }
-  const ro = new ResizeObserver(() => { size(); fitCoach(); }); ro.observe(canvas); size();
+  let needsSize = true;
+  // Resize only immediately before drawing: changing a canvas backing store clears it.
+  const ro = new ResizeObserver(() => { needsSize = true; fitCoach(); }); ro.observe(canvas);
   function frame(t) {
     raf = requestAnimationFrame(frame);
+    if (needsSize) { size(); needsSize = false; }
     last = t;
     // Real time since the last frame, on the game clock (so paused and hidden time is already left out).
     const tt = T(), gap = Math.max(0, tt - S.lastT); S.lastT = tt;

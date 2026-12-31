@@ -8,6 +8,7 @@ import * as art from './assets.js';
 import { now } from './clock.js';
 import { h, clear } from './dom.js';
 import { startPlay } from './play.js';
+import { prepareOffline } from './install.js';
 import { runQuiz, finishRun, resultView } from './assess.js';
 import { dashboardView, restorePanel, resetButton, backupButton } from './dashboard.js';
 import { SHOP, SLOT_NAMES, GAME_NAMES, TROPHIES, buy, equip, checkTrophies, shopArtId } from './rewards.js';
@@ -17,7 +18,7 @@ const root = document.getElementById('arcade');
 // shop, trophies and settings are shared by both books (store.book). It is looked up again on every screen.
 let db = store.book();
 audio.configure(db.settings);
-const OP_NAME = { mul: 'Multiplication', div: 'Division' };
+const OP_NAME = Object.fromEntries(E.OPS.map(id => [id, E.SKILLS[id].name]));
 const tablePool = () => practicePool(db);
 function setOp(op) { if (store.opNow() === op) return; db.settings.op = op; store.save(); db = store.book(); }
 let active = null;   // the running game or quiz (closed before the next screen)
@@ -40,7 +41,7 @@ const go = (hash) => { if (location.hash === hash) route(); else location.hash =
 const shut = () => { if (active) { active.close(); active = null; } };
 const isGame = (id) => typeof id === 'string' && Object.hasOwn(GAME_NAMES, id);
 /** The page title follows the screen (a screen reader and the tab strip both read it). */
-const setTitle = (name) => { document.title = name ? `${name} · Math Arcade · Study Scoop` : 'Math Arcade · Study Scoop'; };
+const setTitle = (name) => { document.title = name ? `${name} · MathQuest Arcade · Transforming Youth, Inc.` : 'MathQuest Arcade · Transforming Youth, Inc.'; };
 
 // Another tab took over the saved progress: this one stops (it would overwrite the newer progress) and offers a reload.
 // It stays stopped: every route change, Back, Forward or typed address comes back to this screen (see route).
@@ -61,7 +62,7 @@ const stopped = () => { if (store.checkOwner()) return false; staleScreen(); ret
 function screen(...kids) { if (stopped()) return; shut(); document.body.dataset.screen = 'menu'; clear(root).append(...kids); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 // `heading: false` where the screen below brings its own main heading (one h1 on every screen).
 function topbar(title, back = '#/', { heading = true } = {}) {
-  return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, '‹ Back'), heading ? h('h1', {}, title) : h('p', { class: 'topbar-title' }, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
+  return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, back === '#/' ? '⌂ Home' : '‹ Back'), heading ? h('h1', {}, title) : h('p', { class: 'topbar-title' }, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
 }
 /** A game or a test has just been drawn: put the keyboard and the screen reader inside it. */
 function focusPlay() { if (!root.contains(document.activeElement) || document.activeElement === root) root.focus({ preventScroll: true }); }
@@ -106,22 +107,29 @@ function home(step = 1) {
   const op = E.opOf(db), choice = readPractice(db);
   const selected = choice.facts.length
     ? choice.facts.length <= 3 ? choice.facts.map(id => E.factText(E.getFact(id))).join(' · ') : choice.facts.length + ' chosen facts'
-    : choice.tables.length ? (op === 'div' ? '÷ ' : '× ') + choice.tables.join(', ') : 'All facts mixed';
+    : choice.tables.length ? E.SKILLS[op].sign + ' ' + choice.tables.join(', ') : 'All facts mixed';
   const sum = E.summary(db, now()), ps = E.planStatus(db, now());
   // "Keep going" only for a challenge that was really begun (a game picked or a question answered), not one only looked at.
   const open = db.current && db.current.day === today() && !db.current.done ? db.current : null;
   const cur = open && (open.index > 0 || open.game || open.checkRun) ? open : null;
   const doneToday = db.sessions.some((s) => s.type === 'daily' && s.day === today() && !s.unfinished);
   const name = db.profile.nickname;
-  const hero = art.url('arcade-hero');
+  const hero = step === 1 ? art.url('arcade-hero') : null;
   screen(h('section', { class: 'home quest', dataset: { step } },
     h('header', { class: 'home-top' },
-      step > 1 ? h('a', { class: 'btn btn-small', href: step === 2 ? '#/' : '#/facts' }, '‹ Back') : null,
+      step === 1 && learnerButton(),
+      step > 1 ? h('a', { class: 'btn btn-small', href: step === 2 ? '#/' : '#/facts' }, step === 2 ? '⌂ Home' : '‹ Back') :
+        h('a', { class: 'btn btn-small reset-entry', href: '#/reset', dataset: { act: 'open-reset' } }, 'Reset progress'),
       h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', dataset: { act: 'settings' }, onclick: settingsDialog }, '⚙')),
     h('div', { class: 'quest-banner', hidden: step !== 1 },
       hero ? h('img', { class: 'hero-art', src: hero, alt: '', width: '1600', height: '900', onerror: e => e.target.remove() }) : null,
-      step === 1 && h('h1', { class: 'hero-title' }, 'Math ', h('b', {}, 'Arcade'))),
+      step === 1 && h('div', { class: 'brand' },
+        h('h1', { class: 'hero-title' },
+          h('span', { class: 'sr-only' }, 'MathQuest Arcade'),
+          h('img', { class: 'quest-logo', alt: '', src: 'math-arcade/art/mathquest-logo.webp', width: 900, height: 332,
+            onerror: e => { e.target.previousElementSibling.classList.remove('sr-only'); e.target.remove(); } })),
+        h('p', {}, 'by Transforming Youth, Inc.'))),
     h('ol', { class: 'quest-path', 'aria-label': 'Steps to play' },
       ['Math', 'Facts', 'Game'].map((label, i) =>
         h('li', { 'aria-current': step === i + 1 ? 'step' : null },
@@ -129,11 +137,11 @@ function home(step = 1) {
     h('section', { hidden: step !== 1 },
       h('h2', { class: 'quest-title' }, 'What do you want to practice?'),
       h('div', { class: 'op-switch', role: 'group', 'aria-label': 'What to practice' },
-        ['mul', 'div'].map(id => h('button', {
+        E.OPS.map(id => h('button', {
           class: 'quest-op', type: 'button', dataset: { op: id },
           onclick: () => { if (!stopped()) { setOp(id); go('#/facts'); } }
-        }, h('b', { 'aria-hidden': 'true' }, id === 'mul' ? '×' : '÷'),
-        h('span', {}, h('strong', {}, OP_NAME[id]), h('small', {}, id === 'mul' ? '3 × 4 = 12' : '12 ÷ 3 = 4')),
+        }, h('b', { 'aria-hidden': 'true' }, E.SKILLS[id].sign),
+        h('span', {}, h('strong', {}, OP_NAME[id]), h('small', {}, E.SKILLS[id].example)),
         h('i', { 'aria-hidden': 'true' }, '›'))))),
     h('section', { hidden: step !== 2 },
       step === 2 && h('h1', { class: 'quest-title', tabindex: '-1' }, OP_NAME[op]),
@@ -142,7 +150,8 @@ function home(step = 1) {
     h('section', { hidden: step !== 3 },
       step === 3 && h('h1', { class: 'quest-title', tabindex: '-1' }, 'Pick a game to play!'),
       h('p', { class: 'quest-summary' }, OP_NAME[op] + ' · ' + selected),
-      h('div', { class: 'game-cards' }, GAMES.map(gm => gameCard(gm, '#/play/' + gm.id)))),
+      h('div', { class: 'row' }, h('a', { class: 'btn btn-small', href: '#/' }, '⌂ Arcade home')),
+      h('div', { class: 'game-cards' }, GAMES.map(gm => gameCard(gm, '#/play/' + gm.id, null, step === 3)))),
     h('div', { class: 'hero', hidden: step !== 1 },
       h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : `${OP_NAME[op]} facts 1 to 12`),
       name ? h('p', { class: 'quest-book' }, OP_NAME[op]) : null,
@@ -155,14 +164,15 @@ function home(step = 1) {
     h('nav', { class: 'home-links', hidden: step !== 1, 'aria-label': 'More' },
       h('a', { class: 'tile-link', href: '#/rewards' }, h('span', { 'aria-hidden': 'true' }, '🏆'), ' Rewards'),
       h('a', { class: 'tile-link', href: '#/assess' }, h('span', { 'aria-hidden': 'true' }, '📝'), ' Show What You Know'),
-      h('a', { class: 'tile-link', href: '#/grownups' }, h('span', { 'aria-hidden': 'true' }, '📊'), ' For Grown-ups'))));
+      h('a', { class: 'tile-link', href: '#/grownups' }, h('span', { 'aria-hidden': 'true' }, '📊'), ' For Grown-ups'),
+      h('a', { class: 'tile-link', href: '#/help' }, 'Help & install'))));
   if (step > 1) root.querySelector('section:not([hidden]) > h1.quest-title')?.focus({ preventScroll: true });
   const bar = root.querySelector('.meter i'); bar.style.width = `${Math.max(2, sum.masteryPercent)}%`;
 }
 // The practice picker only changes free play.
 function practicePanel() {
-  const op = E.opOf(db), sign = op === 'div' ? '÷' : '×';
-  let choice = readPractice(db), factTable = choice.facts.length ? (op === 'div' ? E.getFact(choice.facts[0]).b : E.getFact(choice.facts[0]).a) : choice.tables[0] || 1, expanded = false;
+  const op = E.opOf(db), sign = E.SKILLS[op].sign;
+  let choice = readPractice(db), factTable = choice.facts.length ? E.SKILLS[op].table(E.getFact(choice.facts[0])) : choice.tables[0] || 1, expanded = false;
   const panel = h('section', { class:'practice-panel', 'aria-labelledby':'practice-heading' });
   const set = (next, focusPick) => {
     if (stopped()) return;
@@ -205,8 +215,8 @@ function practicePanel() {
   paint();
   return panel;
 }
-function gameCard(gm, href, onPick) {
-  const pic = art.url(`card-${gm.id}`);
+function gameCard(gm, href, onPick, showArt = true) {
+  const pic = showArt ? art.url(`card-${gm.id}`) : null;
   const drawn = () => h('span', { class: 'game-pic', 'aria-hidden': 'true', html: gm.icon });
   const img = pic ? h('img', { class: 'game-pic', src: pic, alt: '', width: '800', height: '600' }) : null;
   // if the picture cannot be loaded, the drawn card picture takes its place
@@ -247,6 +257,42 @@ function openDialog(node, openerSel) {
   dialog = { node, inert, onKey, opener, openerSel };
   document.body.append(node);
   return true;
+}
+const icons = ['⚾', '🚀', '🏀', '🏎️', '⭐'];
+const avatar = id => h('span', { 'aria-hidden': 'true' }, icons[id - 1]);
+function learnerButton() {
+  return h('button', { class: 'btn btn-small learner-switch', type: 'button', dataset: { act: 'learners', slot: store.learnerId },
+    'aria-haspopup': 'dialog', onclick: learnerDialog }, avatar(store.learnerId),
+    h('span', {}, h('strong', {}, db.profile.nickname || 'Learner ' + store.learnerId), h('small', {}, 'Switch learner')));
+}
+function learnerDialog() {
+  if (dialog || stopped()) return;
+  const list = store.learners(), next = list.findIndex(({ id }, i) => id !== i + 1);
+  const slot = (next < 0 ? list.length : next) + 1;
+  const nick = h('input', { type: 'text', maxlength: 16, autocomplete: 'off', id: 'new-nickname', placeholder: 'Learner ' + slot });
+  const error = h('p', { role: 'alert' });
+  function choose(id, name = null) {
+    if (id === store.learnerId) return closeDialogs(true);
+    if (!store.selectLearner(id, name)) {
+      error.textContent = 'Could not switch. Check that this browser can save progress and has free space.';
+      return;
+    }
+    // Replace the recovery or reset route before loading a different profile.
+    history.replaceState(null, '', '#/');
+    location.reload();
+  }
+  const panel = h('section', { class: 'card learner-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'learner-title' },
+    h('h2', { id: 'learner-title' }, 'Who’s playing?'),
+    list.map(({ id, name }) => h('button', { type: 'button', class: 'btn', dataset: { learner: id },
+      'aria-current': id === store.learnerId ? 'true' : null, onclick: () => choose(id) },
+      avatar(id), (name ? name + ' · ' : '') + 'Learner ' + id, id === store.learnerId ? ' ✓' : '')),
+    slot <= store.LEARNER_LIMIT ? [
+      h('label', { for: 'new-nickname' }, 'New learner nickname (optional)'), nick,
+      h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'add-learner' }, onclick: () => choose(slot, nick.value) }, '+ Add learner')
+    ] : h('p', {}, 'All five profiles are in use. A grown-up can rename a learner in For Grown-ups.'),
+    error, h('p', {}, 'Saved only in this browser. Anyone who uses it can switch learners. Use a nickname and save a backup before clearing browser data.'),
+    h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => closeDialogs(true) }, 'Close'));
+  if (openDialog(h('div', { class: 'overlay' }, panel), '[data-act="learners"]')) panel.querySelector('button').focus();
 }
 function settingsDialog() {
   if (dialog) return;
@@ -684,6 +730,7 @@ function recoverScreen(p) {
     h('p', {}, p.kind === 'newer' ? 'The progress saved on this device was made by a newer Math Arcade. This page cannot read it.' : 'The progress saved on this device is damaged. This page cannot read it.'),
     h('p', {}, p.copied ? 'Nothing has been erased. A copy of the old data is kept on this device.' : 'Nothing has been erased. There was no room to keep a second copy, so save the old data as a file first if you want to keep it.'),
     h('p', {}, 'Ask a grown-up to choose what to do.'),
+    store.learners().length > 1 && learnerButton(),
     h('div', { class: 'settings-grid' },
       h('button', { class: 'btn btn-go', type: 'button', dataset: { act: 'start-fresh' }, onclick: (e) => fresh(false, e.currentTarget) }, 'Start fresh'),
       restorePanel({ onDone: done }),
@@ -697,7 +744,47 @@ function saveTextFile(text, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// A dedicated parent page makes shared-browser reset easy to find without clearing unrelated website data.
+function resetProgress() {
+  setTitle('Reset progress');
+  screen(topbar('Reset progress'), h('section', { class: 'done reset-progress' },
+    h('h2', {}, store.learnerLabel()),
+    h('p', {}, 'Taking turns? Switch learners to keep everyone’s progress.'),
+    learnerButton(),
+    h('p', {}, 'Reset erases only this learner’s math progress, stars, trophies, assessments, settings and nickname. Save a backup first if you want to keep them.'),
+    h('div', { class: 'row' }, backupButton(), resetButton(() => go('#/'))),
+    h('h2', {}, 'Restore this learner'),
+    h('p', {}, 'A backup replaces only the selected learner’s record. Other learners stay unchanged.'),
+    restorePanel({ onDone: () => go('#/') })));
+}
+
 // ---- routes --------------------------------------------------------------------------------------------------------
+function helpScreen() {
+  setTitle('Help & install');
+  const status = h('p', { role: 'status', class: 'offline-status' }, 'Optional: download the arcade for offline play while connected to Wi-Fi.');
+  const button = h('button', { type: 'button', class: 'btn btn-go', onclick: async () => {
+    button.disabled = true; status.textContent = 'Downloading the games. Keep this page open…';
+    try { status.textContent = await prepareOffline(); }
+    catch (err) { status.textContent = 'Could not prepare offline play. Check your connection, device storage and browser settings, then try again.'; }
+    finally { button.disabled = false; }
+  } }, 'Prepare offline play');
+  screen(topbar('Help & install'), h('section', { class: 'done help-content' },
+    h('h2', {}, 'Play offline'),
+    h('p', {}, 'Download the four games while connected to Wi-Fi. Installing is optional. Links to Study Scoop still need the internet.'),
+    button, status,
+    h('h2', {}, 'Install on your device'),
+    h('ul', {},
+      h('li', {}, h('strong', {}, 'iPhone and iPad: '), 'Open in Safari, choose Share, then Add to Home Screen.'),
+      h('li', {}, h('strong', {}, 'Android: '), 'In Chrome, open the menu and choose Install app or Add to Home screen if available.'),
+      h('li', {}, h('strong', {}, 'Desktop: '), 'Look for the browser’s install option.')),
+    h('p', {}, 'Offline downloads use device storage. Browser cleanup may remove them.'),
+    h('h2', {}, 'For families and teachers'),
+    h('p', {}, 'Choose the correct learner on the arcade home. Each learner has separate progress in this browser. There is no online account or device sync. Back up before clearing browser data or changing devices.'),
+    h('a', {class: 'btn', href: '#/grownups?tools'}, 'Progress & backup tools'),
+    h('h2', {}, 'Practice a little each day'),
+    h('p', {}, 'Pick multiplication or division, choose facts and a game. Try the daily challenge or a short practice round. Use the coach when a fact is hard.')));
+}
+
 function draw() {
   const [path, query] = (location.hash.replace(/^#/, '') || '/').split('?');
   const parts = path.split('/').filter(Boolean);
@@ -708,6 +795,8 @@ function draw() {
   else if (parts[0] === 'play') freePlay(parts[1], query);
   else if (parts[0] === 'rewards') rewards();
   else if (parts[0] === 'assess') assess();
+  else if (parts[0] === 'reset') resetProgress();
+  else if (parts[0] === 'help') helpScreen();
   else if (parts[0] === 'grownups') { shut(); document.body.dataset.screen = 'menu'; setTitle('Grown-up Dashboard'); dashboardView(root, { onBack: () => go('#/'), tools: query === 'tools' }); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   else home();
 }

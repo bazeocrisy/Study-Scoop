@@ -35,6 +35,8 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
+      - name: Verify exact offline asset catalog
+        run: python3 scripts/make-mathquest-offline.py --check
       - name: Unit tests
         run: npm test
       - name: Build and verify the publishable site (allowlist only)
@@ -80,8 +82,8 @@ jobs:
             repo: simple-learning.browser.js chapter-8-hub.browser.js projects.browser.js fraction-championship.browser.js fraction-flavors.browser.js
             site: simple-learning.browser.js
           - name: arcade-core
-            repo: math-arcade.browser.js math-arcade-audit-data.browser.js math-arcade-audit-engine.browser.js
-            site: math-arcade.browser.js math-arcade-audit-data.browser.js math-arcade-audit-engine.browser.js
+            repo: math-arcade.browser.js math-arcade-audit-data.browser.js math-arcade-audit-engine.browser.js math-arcade-offline.browser.js
+            site: math-arcade.browser.js math-arcade-audit-data.browser.js math-arcade-audit-engine.browser.js math-arcade-offline.browser.js
           - name: arcade-play-visual
             repo: math-arcade-audit-play.browser.js math-arcade-audit-visual.browser.js
             site: math-arcade-audit-play.browser.js math-arcade-audit-visual.browser.js

@@ -84,11 +84,11 @@ export function dashboardView(root, { onBack, tools, op = store.opNow() }) {
   let settingsBox = null;
   const body = h('section', { class: 'dash', dataset: { reportOp: op } },
     h('header', { class: 'dash-head' },
-      h('button', { class: 'btn btn-quiet no-print', type: 'button', onclick: onBack }, '‹ Math Arcade'),
+      h('button', { class: 'btn btn-quiet no-print', type: 'button', onclick: onBack }, '⌂ Arcade home'),
       h('h1', {}, 'Grown-up Dashboard'),
       h('button', { class: 'btn no-print', type: 'button', dataset: { act: 'print' }, onclick: () => window.print() }, '🖨 Print report')),
-    h('p', { class: 'dash-sub' }, `${name}'s ${op === 'div' ? 'division' : 'multiplication'} facts, 1 to 12. Report made ${fmtDay(E.dayKey(t))}. Saved only in this browser.`),
-    h('div', { class: 'op-switch no-print', role: 'group', 'aria-label': 'Which report' }, ['mul', 'div'].map((o) => h('button', { class: `btn btn-small${o === op ? ' on' : ''}`, type: 'button', 'aria-pressed': String(o === op), dataset: { report: o }, onclick: () => { dashboardView(root, { onBack, tools, op: o }); root.querySelector(`[data-report="${o}"]`)?.focus(); } }, o === 'div' ? '÷ Division report' : '× Multiplication report'))),
+    h('p', { class: 'dash-sub' }, `${name}'s ${E.SKILLS[op].name.toLowerCase()} facts, 1 to 12. Report made ${fmtDay(E.dayKey(t))}. Saved only in this browser.`),
+    h('div', { class: 'op-switch no-print', role: 'group', 'aria-label': 'Which report' }, E.OPS.map((o) => h('button', { class: `btn btn-small${o === op ? ' on' : ''}`, type: 'button', 'aria-pressed': String(o === op), dataset: { report: o }, onclick: () => { dashboardView(root, { onBack, tools, op: o }); root.querySelector(`[data-report="${o}"]`)?.focus(); } }, E.SKILLS[o].sign + ' ' + E.SKILLS[o].name + ' report'))),
     WARN[store.saveState()] ? h('p', { class: 'warn', dataset: { save: store.saveState() } }, WARN[store.saveState()]) : null,
     notice ? h('div', { class: 'warn', dataset: { notice: 'aside' } },
       h('p', {}, notice.copied ? 'Some saved progress on this device could not be read and was left out. A copy of the saved data as it was is kept on this device, so nothing is lost without a trace.' : 'Some saved progress on this device could not be read and was left out. There was no room to keep a copy of it.'),
@@ -245,7 +245,7 @@ function confirmButton({ act, label, ask, yes, no, run, danger = false }) {
 }
 export function resetButton(after) {
   // Two steps, so progress cannot be erased by one stray tap. The sound engine follows the settings that come back.
-  return confirmButton({ act: 'reset', label: 'Erase all progress', ask: 'Erase all Math Arcade progress on this device? ', yes: 'Yes, erase it', no: 'Keep it', danger: true,
+  return confirmButton({ act: 'reset', label: 'Erase this learner’s progress', ask: 'Erase all progress for ' + store.learnerLabel() + '? ', yes: 'Yes, erase it', no: 'Keep it', danger: true,
     run: () => { const db = store.reset(); store.save(); audio.configure(db.settings); after(); } });
 }
 
@@ -263,18 +263,26 @@ export function restorePanel({ onDone }) {
   const cancel = (text = '') => { clear(box); box.hidden = true; input.value = ''; say(text, false); input.focus(); };
   input.addEventListener('change', async () => {
     const file = input.files[0];
+    // A previous selection can finish reading after the next one, especially on cloud drives.
+    const current = () => input.isConnected && input.files[0] === file;
     clear(box); box.hidden = true; say('', false);
     if (!file) return;
     let read;
     try {
       if (file.size > store.CAPS.backupChars * 4) throw new Error('That file is too big to be a Math Arcade backup. Nothing was changed.');
-      read = store.readBackup(await file.text());
-    } catch (err) { say(err && err.message ? err.message : 'That file is not a Math Arcade backup.', true); input.value = ''; input.focus(); return; }   // focus never falls to the page body when a pending question is withdrawn
+      const text = await file.text();
+      if (!current()) return;
+      read = store.readBackup(text);
+    } catch (err) {
+      if (!current()) return;
+      say(err && err.message ? err.message : 'That file is not a Math Arcade backup.', true);
+      input.value = ''; input.focus(); return;
+    }
     const here = store.describe(store.load()), there = read.info;
     const row = (label, a, b) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, String(a)), h('td', {}, String(b)));
     const title = h('h3', { tabindex: '-1' }, 'Replace the progress on this device?');
     clear(box).append(title,
-      h('p', {}, 'Restoring swaps everything saved here for what is in the file. This cannot be undone, so save a backup file of this device first if you may want it back.'),
+      h('p', {}, 'Restoring replaces only the progress for ' + store.learnerLabel() + '. Save a backup first if you want to keep it.'),
       scrollBox('What is in the file and what is on this device', h('table', { class: 'table restore-table' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, ''), h('th', { scope: 'col' }, 'In the file'), h('th', { scope: 'col' }, 'On this device now'))),
         h('tbody', {}, row('Facts practiced', there.practiced, here.practiced), row('Facts mastered', there.mastered, here.mastered), there.divPracticed || here.divPracticed ? [row('Division facts practiced', there.divPracticed || 0, here.divPracticed || 0), row('Division facts mastered', there.divMastered || 0, here.divMastered || 0)] : null, row('Stars', there.stars, here.stars), row('Sessions', there.sessions, here.sessions),
           row('Days practiced', there.daysPracticed, here.daysPracticed), row('Last day practiced', fmtInfoDay(there.lastDay), fmtInfoDay(here.lastDay)), row('Nickname', there.nickname || 'none', here.nickname || 'none')))),
