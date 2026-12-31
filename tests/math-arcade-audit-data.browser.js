@@ -380,7 +380,15 @@ try {
     eq(await stopped(), STOP, 'R-02: the first tab stops');
     // Back and Forward
     for (const step of ['back', 'back', 'forward', 'back']) {
-      await b.js(`history.${step}();`); await b.wait(250);
+      // Navigate from the browser, outside the execution context being tested.
+      // Wait for the intended route and its render, even on a loaded runner.
+      const { currentIndex, entries } = (await b.send('Page.getNavigationHistory')).result;
+      const target = entries[currentIndex + (step === 'back' ? -1 : 1)];
+      expect(target && target.url.startsWith(page + '#/'), 'R-02: history stays inside the arcade');
+      const before = await b.js('return document.body.dataset.ready;');
+      const move = await b.send('Page.navigateToHistoryEntry', { entryId: target.id });
+      if (move.error) throw new Error(move.error.message);
+      await b.waitFor(`location.href === ${JSON.stringify(target.url)} && document.body?.dataset.ready !== ${JSON.stringify(before)}`);
       eq(await stopped(), STOP, `R-02: browser ${step} keeps the stopped screen (address ${await b.js('return location.hash;')})`);
     }
     // typed addresses, every kind of screen

@@ -99,6 +99,7 @@ export async function startBrowser() {
     errors, requests, failures, send,
     async js(expr) {
       const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+      if (!r.result) throw new Error('Runtime.evaluate failed: ' + (r.error?.message || 'missing response'));
       if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'evaluate failed');
       return r.result.result.value;
     },
