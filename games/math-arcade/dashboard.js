@@ -84,7 +84,7 @@ export function dashboardView(root, { onBack, tools, op = store.opNow() }) {
   let settingsBox = null;
   const body = h('section', { class: 'dash', dataset: { reportOp: op } },
     h('header', { class: 'dash-head' },
-      h('button', { class: 'btn btn-quiet no-print', type: 'button', onclick: onBack }, '‹ Math Arcade'),
+      h('button', { class: 'btn btn-quiet no-print', type: 'button', onclick: onBack }, '⌂ Arcade home'),
       h('h1', {}, 'Grown-up Dashboard'),
       h('button', { class: 'btn no-print', type: 'button', dataset: { act: 'print' }, onclick: () => window.print() }, '🖨 Print report')),
     h('p', { class: 'dash-sub' }, `${name}'s ${op === 'div' ? 'division' : 'multiplication'} facts, 1 to 12. Report made ${fmtDay(E.dayKey(t))}. Saved only in this browser.`),

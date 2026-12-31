@@ -81,7 +81,8 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
   const coach = h('div', { class: 'coach', hidden: true, role: 'region', 'aria-label': 'Coach' });
   const overlay = h('div', { class: 'overlay', hidden: true });
   const stage = h('div', { class: 'stage' }, canvas, h('div', { class: 'hud-progress' }, partLabel, progress), banner, toast, coach);
-  const hud = h('div', { class: 'hud' }, pauseBtn, chips, soundBtn);
+  const homeBtn = h('button', { class: 'btn btn-small hud-home', type: 'button', 'aria-label': 'Arcade home (save progress)', dataset: { act: 'arcade-home' }, onclick: () => { close(); onExit(); } }, '⌂ Home');
+  const hud = h('div', { class: 'hud' }, pauseBtn, homeBtn, chips, soundBtn);
   const dock = h('div', { class: 'dock' }, h('div', { class: 'q-wrap' }, qLine, hearBtn), pad);
   const view = h('section', { class: `play play-${game}`, dataset: { game, phase: 'loading', pace: settings.pace, reduced: String(reduced) } }, h('h1', { class: 'sr-only' }, GAME_NAMES[game]), hud, stage, dock, overlay, live);
   clear(root).append(view);
@@ -473,7 +474,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
         h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: settings.narration, onchange: (e) => { settings.narration = e.target.checked; audio.configure(settings); store.save(); } }), ' Read questions aloud'),
         h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: settings.pace === 'relaxed', onchange: (e) => { settings.pace = e.target.checked ? 'relaxed' : 'arcade'; view.dataset.pace = settings.pace; store.save(); } }), ' Relaxed pace (no clock)'),
         h('label', { class: 'slider' }, 'Volume ', h('input', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.volume), 'aria-label': 'Volume', oninput: (e) => { settings.volume = Number(e.target.value); audio.configure(settings); store.save(); } })),
-        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { close(); onExit(); } }, 'Save and leave'))));
+        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => { close(); onExit(); } }, 'Save and go Home'))));
     overlay.hidden = false; modal(true);
     overlay.querySelector('.btn-go').focus();
   }
@@ -533,6 +534,7 @@ export function startPlay(root, { game, source, onFinish, onExit, onSwitch, mode
       return;
     }
     const t = e.target, button = t instanceof HTMLButtonElement, padKey = button && t.dataset.k;
+    if (t === homeBtn && (e.key === 'Enter' || e.key === ' ')) return;
     if (padKey && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();   // handled here, once (the browser's own click for the key is cancelled)
       if (!e.repeat) press(e.key === 'Enter' && S.padPointer ? 'go' : padKey);

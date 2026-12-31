@@ -39,7 +39,7 @@ export function runQuiz(root, { title, run, persist, onDone, onExit }) {
   const live = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', dataset: { live: 'question' } });
   const gate = h('div', { class: 'overlay', hidden: true });
   const view = h('section', { class: 'quiz', dataset: { kind: run.kind, clock: 'stopped' } },
-    h('header', { class: 'quiz-head' }, h('button', { class: 'btn btn-quiet', type: 'button', dataset: { act: 'leave' }, onclick: () => { close(); onExit(); } }, 'Save and leave'), h('h1', {}, title), timed ? clock : h('span', {})),
+    h('header', { class: 'quiz-head' }, h('button', { class: 'btn btn-quiet', type: 'button', dataset: { act: 'leave' }, onclick: () => { close(); onExit(); } }, 'Save & Home'), h('h1', {}, title), timed ? clock : h('span', {})),
     h('p', { class: 'quiz-rule' }, 'On your own: no hints here. Just show what you know.'),
     count,
     h('div', { class: 'quiz-card' }, qLine, saved),

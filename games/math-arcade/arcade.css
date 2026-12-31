@@ -673,3 +673,11 @@ img.game-pic { background: #cbd5e1; }
   .court-help .btn { padding:4px 9px; }
   .court-tip { font-size:14px; top:2px; }
 }
+
+/* Leave narrow game HUDs unchanged: Pause contains the explicit Home action on those screens. */
+.hud-home { display:none; }
+@media (min-width:1024px) and (min-height:521px) {
+  .hud-home { display:inline-flex; flex:none; white-space:nowrap; }
+}
+.reset-entry { white-space:nowrap; padding-inline:10px; }
+.reset-progress .restore { text-align:left; width:100%; }

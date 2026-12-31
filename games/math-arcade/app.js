@@ -61,7 +61,7 @@ const stopped = () => { if (store.checkOwner()) return false; staleScreen(); ret
 function screen(...kids) { if (stopped()) return; shut(); document.body.dataset.screen = 'menu'; clear(root).append(...kids); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 // `heading: false` where the screen below brings its own main heading (one h1 on every screen).
 function topbar(title, back = '#/', { heading = true } = {}) {
-  return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, '‹ Back'), heading ? h('h1', {}, title) : h('p', { class: 'topbar-title' }, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
+  return h('header', { class: 'topbar' }, h('a', { class: 'btn btn-quiet', href: back }, back === '#/' ? '⌂ Home' : '‹ Back'), heading ? h('h1', {}, title) : h('p', { class: 'topbar-title' }, title), h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`));
 }
 /** A game or a test has just been drawn: put the keyboard and the screen reader inside it. */
 function focusPlay() { if (!root.contains(document.activeElement) || document.activeElement === root) root.focus({ preventScroll: true }); }
@@ -116,7 +116,8 @@ function home(step = 1) {
   const hero = art.url('arcade-hero');
   screen(h('section', { class: 'home quest', dataset: { step } },
     h('header', { class: 'home-top' },
-      step > 1 ? h('a', { class: 'btn btn-small', href: step === 2 ? '#/' : '#/facts' }, '‹ Back') : null,
+      step > 1 ? h('a', { class: 'btn btn-small', href: step === 2 ? '#/' : '#/facts' }, step === 2 ? '⌂ Home' : '‹ Back') :
+        h('a', { class: 'btn btn-small reset-entry', href: '#/reset', dataset: { act: 'open-reset' } }, 'Reset progress'),
       h('span', { class: 'star-count', 'aria-label': `${db.profile.stars} stars` }, `⭐ ${db.profile.stars}`),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', dataset: { act: 'settings' }, onclick: settingsDialog }, '⚙')),
     h('div', { class: 'quest-banner', hidden: step !== 1 },
@@ -142,6 +143,7 @@ function home(step = 1) {
     h('section', { hidden: step !== 3 },
       step === 3 && h('h1', { class: 'quest-title', tabindex: '-1' }, 'Pick a game to play!'),
       h('p', { class: 'quest-summary' }, OP_NAME[op] + ' · ' + selected),
+      h('div', { class: 'row' }, h('a', { class: 'btn btn-small', href: '#/' }, '⌂ Arcade home')),
       h('div', { class: 'game-cards' }, GAMES.map(gm => gameCard(gm, '#/play/' + gm.id)))),
     h('div', { class: 'hero', hidden: step !== 1 },
       h('p', { class: 'hero-kicker' }, name ? `Welcome back, ${name}!` : `${OP_NAME[op]} facts 1 to 12`),
@@ -697,6 +699,19 @@ function saveTextFile(text, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// A dedicated parent page makes shared-browser reset easy to find without clearing unrelated website data.
+function resetProgress() {
+  setTitle('Reset progress');
+  screen(topbar('Reset progress'), h('section', { class: 'done reset-progress' },
+    h('h2', {}, 'Using the same browser for another learner?'),
+    h('p', {}, 'Everyone using this browser profile shares one Math Arcade learning record. Save a backup before starting over if you want to keep the current learner’s progress.'),
+    h('p', {}, 'Reset removes multiplication and division progress, stars, trophies, assessments, settings and nickname from Math Arcade only. Other websites and Study Scoop activities are unaffected.'),
+    h('div', { class: 'row' }, backupButton(), resetButton(() => go('#/'))),
+    h('h2', {}, 'Return to a previous learner'),
+    h('p', {}, 'Restore a saved backup to replace the current learner’s record. Save the current record first if you want to keep it.'),
+    restorePanel({ onDone: () => go('#/') })));
+}
+
 // ---- routes --------------------------------------------------------------------------------------------------------
 function draw() {
   const [path, query] = (location.hash.replace(/^#/, '') || '/').split('?');
@@ -708,6 +723,7 @@ function draw() {
   else if (parts[0] === 'play') freePlay(parts[1], query);
   else if (parts[0] === 'rewards') rewards();
   else if (parts[0] === 'assess') assess();
+  else if (parts[0] === 'reset') resetProgress();
   else if (parts[0] === 'grownups') { shut(); document.body.dataset.screen = 'menu'; setTitle('Grown-up Dashboard'); dashboardView(root, { onBack: () => go('#/'), tools: query === 'tools' }); root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   else home();
 }

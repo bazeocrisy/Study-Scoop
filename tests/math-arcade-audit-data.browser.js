@@ -167,6 +167,48 @@ let setDataQuietly = async () => {};
 try {
   await b.viewport(1280, 800, false);
 
+  // Shared-browser family workflow: Home always saves, reset is explicit and scoped.
+  {
+    await setData(blank());
+    await open('#/');
+    for (const [w, hgt] of [[320, 568], [768, 1024], [1280, 800]]) {
+      await b.viewport(w, hgt, w < 1024);
+      eq(await b.js('const e = document.querySelector("[data-act=open-reset]"); const r=e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth;'), true, 'Reset progress is visible and reachable on the home screen');
+    }
+    for (const game of ['derby', 'galaxy', 'racers', 'hoops']) {
+      await open('#/play/' + game + '?facts=2x3');
+      await asking();
+      await tap(6); await go();
+      await b.waitFor('__arcadePlay.state().answered === 1');
+      eq(await b.js('const el=document.querySelector("[data-act=arcade-home]"); const r=el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));'), true, 'Desktop Home is visible and clickable in ' + game);
+      await b.clickAt('[data-act="arcade-home"]');
+      await b.waitFor('document.querySelector(".home")?.dataset.step === "1"');
+      expect((await saved()).facts['2x3'].attempts > 0, 'Home saves practice in ' + game);
+    }
+    await b.viewport(390, 844, true);
+    await open('#/play/hoops?facts=7x8'); await asking();
+    await click('.hud [aria-label="Pause"]');
+    await b.js('[...document.querySelectorAll(".pause-card button")].find(b=>b.textContent.includes("Home")).click();');
+    await b.waitFor('document.querySelector(".home")?.dataset.step === "1"');
+    await open('#/play/derby?facts=56/7'); await asking();
+    await tap(8); await go(); await b.waitFor('__arcadePlay.state().answered === 1');
+    await open('#/');
+    await click('[data-act="open-reset"]');
+    await b.waitFor('document.querySelector(".reset-progress")');
+    const before = await rawSaved();
+    expect(Object.keys(JSON.parse(before).div?.facts || {}).length > 0, "Division progress exists before reset");
+    await b.js('localStorage.setItem("unrelated-study-scoop-data","keep");');
+    await click('[data-act="reset"]');
+    await click('[data-act="reset-no"]');
+    eq(await rawSaved(), before, 'Cancel reset keeps the existing record');
+    await click('[data-act="reset"]'); await click('[data-act="reset-yes"]');
+    await b.waitFor('document.querySelector(".home")?.dataset.step === "1"');
+    const after = await saved();
+    eq([Object.keys(after.facts).length, Object.keys(after.div?.facts || {}).length, after.profile.stars, after.profile.nickname], [0, 0, 0, ''], 'Reset returns both operations and profile to fresh state');
+    eq(await b.js('return localStorage.getItem("unrelated-study-scoop-data");'), 'keep', 'Reset does not clear unrelated Study Scoop storage');
+    await b.viewport(1280, 800, false);
+  }
+
   // ==== R-01 / R-29: a damaged backup never destroys progress ==========================================================
   {
     const mine = progress();
